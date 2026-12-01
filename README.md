@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.14.8
+      ref: v1.15.0
 ```
 
 ```dart
@@ -653,6 +653,28 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.15.0: troca de empresa com detalhe, busca e pé do menu (web)
+
+Pedido do minhas-vendas (uma conta em várias empresas: o nome e o CNPJ da empresa sempre à vista e a troca com busca).
+Só parâmetros novos e opcionais no `Ss::AppShellComponent`; sem eles o HTML é o de antes.
+
+- **`detail:`** em cada item de `tenants:` (texto curto, ex. `"CNPJ 35.437.276/0001-16 · Gestor"`): linha pequena e apagada
+  embaixo do nome (`.ss-shell-tenant-detail`, reticências) no nome parado (`.is-single`), no `<summary>` e em cada linha da
+  troca (nome + detalhe num `.ss-shell-tenant-text`). Entra no `title=` e no `aria-label` ("Empresa: Nome · detalhe").
+- **`tenant_search:`** (padrão automático: mais de 8 empresas; `true`/`false` força): campo de busca no topo do
+  `.ss-shell-tenant-menu` (`input.ss-shell-tenant-search`, rótulo "Buscar empresa") que filtra as linhas por nome e detalhe
+  sem acento nem maiúscula (dígitos do CNPJ também, com ou sem pontuação), com `.ss-shell-tenant-empty` ("Nenhuma empresa")
+  quando nada casa. Ao abrir o menu o foco vai para a busca; ao fechar, o filtro limpa. O menu passa a rolar acima de
+  70% da altura da tela.
+- **`tenant_footer:`** `[{ label:, href:, icon:, method: }]`: links no pé do menu (`.ss-shell-tenant-foot`, depois de uma
+  linha; cada um `.ss-shell-tenant-item.is-action` com o ícone num `.ss-shell-tenant-mark.is-icon`), ex. "Ver todas e criar
+  empresa".
+- Com busca ou pé, **Esc** dentro do menu fecha só o menu e devolve o foco ao resumo (`ss-shell#closeTenants`).
+
+Textos em pt/en/es (`componentes_ui.app_shell.tenant_search`/`tenant_empty`). `paridade.yml`: sem par novo (no app a troca é
+o `showSsPicker` com busca). Catálogo: estados `detalhe` e `busca-e-pe` em `ss-shell-tenant`. Teste:
+`rails/sample/test/components/v1_15_0_web_test.rb`.
 
 ## v1.14.8: logo da empresa na moldura e no cabeçalho do menu do app
 
@@ -2915,6 +2937,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.15.0` (01/12/2026): seção "v1.15.0". Troca de empresa da moldura web: `detail:` por empresa, `tenant_search:` (busca no menu, automática com mais de 8) e `tenant_footer:` (links no pé). Só parâmetros novos; sem eles o HTML é o de antes.
 - `v1.14.8` (01/12/2026): seção "v1.14.8". Logo da empresa: `tenants: [{ logo: }]` no `Ss::AppShellComponent` e `SsIconTile(onGradient: true, image:)`. API igual.
 - `v1.14.7` (28/11/2026): seção "v1.14.7". Tudo zero é vazio nos gráficos (`treatZeroAsEmpty`/`treat_zero_as_empty`, `SsStrings.chartEmpty`) e a escala redonda `SsChartScale` ↔ `ComponentesUi::ChartScale`, sem rótulo repetido nas guias. Muda o topo da escala (redondo); API igual.
 - `v1.14.5` (28/11/2026): seção "v1.14.5". Só Flutter: `SsGauge`, `SsBigRing` e `SsThermostat` sem estourar com o texto em 1,6x num cartão estreito; as outras peças de medida e cartões de dado conferidos no `ssA11yAudit`. Desenho igual no tamanho normal, catálogo sem mudança.

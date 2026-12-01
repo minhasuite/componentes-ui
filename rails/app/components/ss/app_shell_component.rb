@@ -62,6 +62,15 @@ module Ss
   # parado (sem seta nem menu; single_tenant: false nem mostra). O nome longo ganha reticências (num <span>, que o
   # grid do rótulo cortava seco) e o nome inteiro no title=.
   #
+  # v1.15.0 (multiempresa do minhas-vendas):
+  # - cada empresa aceita detail: (texto curto, ex. "CNPJ 35.437.276/0001-16 · Gestor"): linha pequena embaixo do nome
+  #   (.ss-shell-tenant-detail) no nome parado, no resumo e em cada linha da troca; vai no title= e no aria-label.
+  # - tenant_search: (padrão: mais de 8 empresas) põe a busca no topo do menu de troca (.ss-shell-tenant-search), que
+  #   filtra por nome e detalhe sem acento nem maiúscula (dígitos do CNPJ também), com "Nenhuma empresa" quando nada casa.
+  #   Esc fecha o menu e devolve o foco ao resumo.
+  # - tenant_footer: [{ label:, href:, icon:, method: }] = links no pé do menu (.ss-shell-tenant-foot), depois de uma linha.
+  # Sem os parâmetros novos o HTML é o de antes.
+  #
   # v1.14.8: cada empresa aceita logo: (URL da imagem) e o quadrado mostra a logo (contida, em fundo claro) no lugar da
   # inicial; sem logo, a inicial como antes. A logo é decorativa (o nome segue ao lado e no aria-label).
   class AppShellComponent < BaseComponent
@@ -81,8 +90,11 @@ module Ss
 
     def initialize(brand: nil, nav: [], tenants: [], tenant_label: nil, search: true,
                    search_label: nil, side_label: nil, search_action: nil, collapsed: false, brand_url: nil,
-                   mobile_brand: true, main_class: nil, main_max: nil, single_tenant: true, tabs: [], tab_transition: true, **opts)
+                   mobile_brand: true, main_class: nil, main_max: nil, single_tenant: true, tabs: [], tab_transition: true,
+                   tenant_search: nil, tenant_footer: [], **opts)
       super(**opts)
+      @tenant_search = tenant_search
+      @tenant_footer = Array(tenant_footer).map { _1.to_h.transform_keys(&:to_sym) }
       @collapsed = collapsed
       @tabs = Array(tabs).map { _1.to_h.transform_keys(&:to_sym) }
       @tab_transition = tab_transition
@@ -171,6 +183,22 @@ module Ss
     end
 
     def current_tenant = @tenants.find { _1[:current] } || @tenants.first
+
+    # v1.15.0: detalhe da empresa (detail:), busca e pé do menu de troca.
+    def tenant_title(tenant) = [ tenant[:name], tenant[:detail].presence ].compact.join(" · ")
+    def tenant_detail(tenant) = (tag.span(tenant[:detail], class: "ss-shell-tenant-detail") if tenant[:detail].present?)
+    def tenant_search? = @tenant_search.nil? ? @tenants.size > 8 : !!@tenant_search
+    def tenant_footer = @tenant_footer
+    def tenant_search_label = ss_t("app_shell.tenant_search", default: "Buscar empresa")
+    def tenant_empty_label = ss_t("app_shell.tenant_empty", default: "Nenhuma empresa")
+
+    # Nome (e o detalhe, quando há) de uma linha da troca. Sem detalhe, o <span> do nome de antes.
+    def tenant_item_text(tenant)
+      name = tag.span(tenant[:name], class: "ss-shell-tenant-name")
+      return name if tenant[:detail].blank?
+
+      tag.span(safe_join([ name, tenant_detail(tenant) ]), class: "ss-shell-tenant-text")
+    end
 
     # v1.14.8: logo da empresa (logo: URL) no lugar da inicial.
     def tenant_mark(tenant)

@@ -43,6 +43,8 @@ pt-BR:
       open: Abrir menu
       search: Buscar…
       tenant: Empresa
+      tenant_search: Buscar empresa
+      tenant_empty: Nenhuma empresa
     # v1.9 · produto
     assistant:
       conversations: "Conversas"

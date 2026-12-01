@@ -7,24 +7,38 @@
       </button>
     </div>
     <% if tenant_menu? %>
-      <details class="ss-shell-tenant">
-        <summary aria-label="<%= tenant_label %>: <%= current_tenant[:name] %>" title="<%= current_tenant[:name] %>">
+      <details class="ss-shell-tenant"<% if tenant_search? || tenant_footer.any? %> data-action="keydown.esc->ss-shell#closeTenants toggle->ss-shell#tenantToggle"<% end %>>
+        <summary aria-label="<%= tenant_label %>: <%= tenant_title(current_tenant) %>" title="<%= tenant_title(current_tenant) %>">
           <%= tenant_mark(current_tenant) %>
-          <span class="ss-shell-label"><small><%= tenant_label %></small><span class="ss-shell-tenant-name"><%= current_tenant[:name] %></span></span>
+          <span class="ss-shell-label"><small><%= tenant_label %></small><span class="ss-shell-tenant-name"><%= current_tenant[:name] %></span><%= tenant_detail(current_tenant) %></span>
           <svg class="ss-shell-label" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>
         </summary>
         <div class="ss-shell-tenant-menu" role="list">
+          <% if tenant_search? %>
+            <input type="search" class="ss-shell-tenant-search" placeholder="<%= tenant_search_label %>" aria-label="<%= tenant_search_label %>" autocomplete="off"
+                   data-ss-shell-target="tenantSearch" data-action="input->ss-shell#filterTenants">
+          <% end %>
           <% @tenants.each do |t| %>
-            <%= link_to t[:href] || "#", class: "ss-shell-tenant-item", role: "listitem", title: t[:name], "aria-current": (t[:current] ? "true" : nil), data: { turbo_method: t[:method] } do %>
-              <%= tenant_mark(t) %><span class="ss-shell-tenant-name"><%= t[:name] %></span>
+            <%= link_to t[:href] || "#", class: "ss-shell-tenant-item", role: "listitem", title: tenant_title(t), "aria-current": (t[:current] ? "true" : nil), data: { turbo_method: t[:method] } do %>
+              <%= tenant_mark(t) %><%= tenant_item_text(t) %>
             <% end %>
+          <% end %>
+          <% if tenant_search? %><p class="ss-shell-tenant-empty" role="status" hidden data-ss-shell-target="tenantEmpty"><%= tenant_empty_label %></p><% end %>
+          <% if tenant_footer.any? %>
+            <div class="ss-shell-tenant-foot">
+              <% tenant_footer.each do |f| %>
+                <%= link_to f[:href] || "#", class: "ss-shell-tenant-item is-action", data: { turbo_method: f[:method] } do %>
+                  <span class="ss-shell-tenant-mark is-icon" aria-hidden="true"><%= ss_icon(f[:icon].presence || "arrow-right", size: :sm) %></span><span class="ss-shell-tenant-name"><%= f[:label] %></span>
+                <% end %>
+              <% end %>
+            </div>
           <% end %>
         </div>
       </details>
     <% elsif tenant_single? %>
-      <div class="ss-shell-tenant is-single" title="<%= current_tenant[:name] %>">
+      <div class="ss-shell-tenant is-single" title="<%= tenant_title(current_tenant) %>">
         <%= tenant_mark(current_tenant) %>
-        <span class="ss-shell-label"><small><%= tenant_label %></small><span class="ss-shell-tenant-name"><%= current_tenant[:name] %></span></span>
+        <span class="ss-shell-label"><small><%= tenant_label %></small><span class="ss-shell-tenant-name"><%= current_tenant[:name] %></span><%= tenant_detail(current_tenant) %></span>
       </div>
     <% end %>
     <nav class="ss-nav ss-shell-nav ss-side-scroll" aria-label="<%= side_label %>" data-controller="ss-indicator" data-ss-indicator-selector-value="a" data-ss-indicator-key-value="shell">

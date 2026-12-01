@@ -27,8 +27,11 @@ function save(on) {
   document.cookie = `${COOKIE}=${v}; path=/; max-age=31536000; samesite=lax`
 }
 
+// Texto para comparar na busca: sem acento e em minúsculas.
+const fold = (v) => (v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
+
 export default class extends Controller {
-  static targets = ["side", "collapse", "burger"]
+  static targets = ["side", "collapse", "burger", "tenantSearch", "tenantEmpty"]
   static values = {
     searchAction: String,
     collapseLabel: { type: String, default: "Recolher menu" },
@@ -88,6 +91,37 @@ export default class extends Controller {
     if (!this.element.hasAttribute("data-open")) return
     this.element.removeAttribute("data-open")
     if (this.hasBurgerTarget) { this.burgerTarget.setAttribute("aria-expanded", "false"); this.burgerTarget.focus() }
+  }
+
+  // v1.15.0: busca no menu de troca de empresa (nome e detalhe, sem acento; dígitos do CNPJ também).
+  filterTenants() {
+    const q = fold(this.tenantSearchTarget.value)
+    // Só dígitos e pontuação (CNPJ digitado com ou sem pontos): compara os dígitos.
+    const digits = /^[\d.\/\s-]+$/.test(q) ? q.replace(/\D/g, "") : ""
+    const items = [...this.tenantSearchTarget.parentElement.querySelectorAll(":scope > .ss-shell-tenant-item")]
+    let shown = 0
+    items.forEach((item) => {
+      const text = fold(item.title || item.textContent)
+      const hit = !q || text.includes(q) || (digits.length >= 2 && text.replace(/\D/g, "").includes(digits))
+      item.hidden = !hit
+      if (hit) shown++
+    })
+    if (this.hasTenantEmptyTarget) this.tenantEmptyTarget.hidden = shown > 0
+  }
+
+  // Abriu o menu de troca: foco na busca (se houver). Fechou: limpa o filtro.
+  tenantToggle(event) {
+    const details = event.currentTarget
+    if (!this.hasTenantSearchTarget) return
+    if (details.open) { this.tenantSearchTarget.focus() } else { this.tenantSearchTarget.value = ""; this.filterTenants() }
+  }
+
+  closeTenants(event) {
+    const details = event.currentTarget
+    if (!details.open) return
+    event.stopPropagation()
+    details.open = false
+    details.querySelector("summary")?.focus()
   }
 
   search(event) {

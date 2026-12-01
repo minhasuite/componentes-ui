@@ -41,6 +41,8 @@ es:
       open: Abrir menú
       search: Buscar…
       tenant: Empresa
+      tenant_search: Buscar empresa
+      tenant_empty: Ninguna empresa
     # v1.9 · produto
     assistant:
       conversations: "Conversaciones"
