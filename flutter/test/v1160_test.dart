@@ -31,9 +31,9 @@ List<SsNewsItem> _itens(int n, {VoidCallback? onWatch}) => [
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  test('versão 1.16.0', () {
-    expect(ssComponentesUiVersion, '1.16.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.16.0'));
+  test('versão 1.16.1', () {
+    expect(ssComponentesUiVersion, '1.16.1');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.16.1'));
   });
 
   testWidgets('abre, mostra até 3, o resto em "E mais", e volta ao fechar', (t) async {
@@ -65,6 +65,13 @@ void main() {
     expect(find.text('Novidade 3'), findsNothing);
     expect(find.text('E mais 3 novidades em Ver todas as novidades.'), findsOneWidget);
     expect(find.text('Ver vídeo'), findsNWidgets(3));
+    // Tamanho normal: a capa ao lado do texto, e o "Ver vídeo" alinhado com o título.
+    expect(t.getRect(find.byType(SsNetImage).first).right, lessThan(t.getRect(find.text('Novidade 0')).left));
+    expect(
+      (t.getRect(find.byIcon(Icons.play_circle_outline_rounded).first).left - t.getRect(find.text('Novidade 0')).left)
+          .abs(),
+      lessThan(2),
+    );
     await t.tap(find.text('Ver vídeo').first);
     await t.tap(find.text('Ver todas as novidades'));
     await t.pump();
@@ -150,6 +157,11 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
+    // Letra grande: a capa vai para cima do texto (não aperta o título e a frase).
+    final capa = t.getRect(find.byType(SsNetImage).first);
+    final titulo = t.getRect(find.text('Novidade 0'));
+    expect(capa.bottom, lessThanOrEqualTo(titulo.top));
+    expect(capa.width, greaterThan(200));
     await ssA11yAudit(t);
   });
 }

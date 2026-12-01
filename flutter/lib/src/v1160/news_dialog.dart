@@ -184,62 +184,83 @@ class _Item extends StatelessWidget {
             style: TextStyle(fontSize: d.font(AppType.sub), color: c.ink2, height: 1.4),
           ),
         ],
-        if (item.onWatch != null) ...[
-          const SizedBox(height: 4),
-          SsButton.ghost(
-            label: s.newsWatch,
-            icon: Icons.play_circle_outline_rounded,
-            small: true,
-            expand: false,
-            onPressed: item.onWatch,
+        if (item.onWatch != null)
+          // O rótulo alinha com o texto de cima (o botão de texto tem o respiro dele por dentro).
+          Transform.translate(
+            offset: Offset(-(d.padX - 4), 0),
+            child: SsButton.text(
+              label: s.newsWatch,
+              icon: Icons.play_circle_outline_rounded,
+              small: true,
+              onPressed: item.onWatch,
+            ),
           ),
-        ],
       ],
     );
+    // Letra grande (acima de 1,3x): a capa vai para cima do texto, na largura do cartão; senão, ao lado.
+    final stacked = MediaQuery.textScalerOf(context).scale(10) > 13;
     return SsCard(
       soft: true,
       padding: const EdgeInsets.all(12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (hasCover) ...[_Cover(item), const SizedBox(width: 12)],
-          Expanded(child: body),
-        ],
-      ),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (hasCover) ...[_Cover(item, expand: true), const SizedBox(height: 12)],
+                body,
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (hasCover) ...[_Cover(item), const SizedBox(width: 12)],
+                Expanded(child: body),
+              ],
+            ),
     );
   }
 }
 
 class _Cover extends StatelessWidget {
-  const _Cover(this.item);
+  const _Cover(this.item, {this.expand = false});
 
   final SsNewsItem item;
+
+  /// Na largura toda (letra grande); senão, 112 px ao lado do texto.
+  final bool expand;
 
   static const width = 112.0;
 
   @override
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
-    final cover = SizedBox(
-      width: width,
-      height: width * 9 / 16,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          SsNetImage(item.imageUrl, image: item.image, width: width, height: width * 9 / 16, radius: 10),
-          if (item.onWatch != null)
-            Center(
-              child: DecoratedBox(
-                decoration: BoxDecoration(color: c.ink.withValues(alpha: .62), shape: BoxShape.circle),
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Icon(Icons.play_arrow_rounded, size: 20, color: c.page),
-                ),
+    final image = SsNetImage(
+      item.imageUrl,
+      image: item.image,
+      width: expand ? null : width,
+      height: expand ? null : width * 9 / 16,
+      aspectRatio: 16 / 9,
+      radius: 10,
+    );
+    final stack = Stack(
+      fit: StackFit.expand,
+      children: [
+        image,
+        if (item.onWatch != null)
+          Center(
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: c.ink.withValues(alpha: .62), shape: BoxShape.circle),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Icon(Icons.play_arrow_rounded, size: 20, color: c.page),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
     );
+    final cover = expand
+        ? AspectRatio(aspectRatio: 16 / 9, child: stack)
+        : SizedBox(width: width, height: width * 9 / 16, child: stack);
     // A capa também toca o vídeo, mas fica fora do leitor de tela (o "Ver vídeo" é o alvo).
     return ExcludeSemantics(
       child: item.onWatch == null ? cover : GestureDetector(onTap: item.onWatch, child: cover),

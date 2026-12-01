@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.16.0
+      ref: v1.16.1
 ```
 
 ```dart
@@ -653,6 +653,17 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.16.1: novidades com a capa pequena no celular e em cima com letra grande
+
+Ajuste das capturas do v1.16.0 nos produtos (minhas-vendas web e apps).
+
+- **Web:** no celular a capa fica ao lado do texto em 7rem (antes ocupava a largura e só cabia uma novidade); no desktop
+  segue 11rem. O "Ver vídeo" (`.ss-news-watch`) sem o recuo negativo: a borda do botão alinha com o texto.
+- **App:** com a letra acima de 1,3x a capa vai para cima do texto, na largura do cartão (o texto não aperta nem corta);
+  no tamanho normal segue ao lado (112 px). "Ver vídeo" virou `SsButton.text` com o rótulo alinhado ao título.
+
+API igual. Testes: `flutter/test/v1160_test.dart` (posição da capa e do "Ver vídeo").
 
 ## v1.16.0: novidades depois de entrar (o modal curto)
 
@@ -2960,6 +2971,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.16.1` (01/12/2026): seção "v1.16.1". Novidades: capa de 7rem ao lado do texto no celular (web), capa em cima com letra acima de 1,3x (app) e o "Ver vídeo" alinhado ao texto. API igual.
 - `v1.16.0` (01/12/2026): seção "v1.16.0". Novidades depois de entrar: `Ss::NewsDialogComponent` ↔ `showSsNewsDialog`/`SsNewsDialog` (até 3 itens com capa, "Ver vídeo", "Ver todas as novidades" e "Fechar"). Peça nova; nada muda no que existe.
 - `v1.15.0` (01/12/2026): seção "v1.15.0". Troca de empresa da moldura web: `detail:` por empresa, `tenant_search:` (busca no menu, automática com mais de 8) e `tenant_footer:` (links no pé). Só parâmetros novos; sem eles o HTML é o de antes.
 - `v1.14.8` (01/12/2026): seção "v1.14.8". Logo da empresa: `tenants: [{ logo: }]` no `Ss::AppShellComponent` e `SsIconTile(onGradient: true, image:)`. API igual.

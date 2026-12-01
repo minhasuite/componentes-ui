@@ -1,8 +1,9 @@
 /* v1.16.0 · Novidades depois de entrar (Ss::NewsDialogComponent ↔ showSsNewsDialog): o modal curto com até 3 itens.
-   Cada item: capa do vídeo (16:9, com o botão de tocar) à esquerda no desktop e em cima no celular, data, título,
+   Cada item: capa do vídeo (16:9, com o botão de tocar) à esquerda (11rem no desktop, 7rem no celular), data, título,
    uma frase e "Ver vídeo". Cor só por token. */
 @layer components {
   .ss-news-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ss-gap); }
+  /* Capa pequena ao lado do texto também no celular: as 3 novidades cabem sem rolar muito. */
   .ss-news-item { display: grid; gap: .75rem; align-items: start; padding: .75rem; border-radius: var(--r-card);
     background: var(--field); border: 1px solid var(--line);
     animation: ss-news-in var(--ss-dur-medium) var(--ss-ease-enter) both; animation-delay: calc(var(--i, 0) * 60ms); }
@@ -19,8 +20,9 @@
   .ss-news-title { margin: 0; font-size: calc(.95rem * var(--ss-font-scale)); font-weight: 800; line-height: 1.3; color: var(--ink); }
   .ss-news-text { margin: 0; font-size: calc(.85rem * var(--ss-font-scale)); line-height: 1.45; color: var(--ink-2);
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .ss-news-watch { margin-top: .25rem; margin-left: -.5rem; }
+  .ss-news-watch { margin-top: .25rem; }
   .ss-news-more { margin: var(--ss-gap) 0 0; font-size: calc(.82rem * var(--ss-font-scale)); color: var(--muted); }
+  .ss-news-item.has-cover { grid-template-columns: 7rem minmax(0, 1fr); }
   @media (min-width: 640px) {
     .ss-news-dialog.ss-dialog-panel { width: min(38rem, calc(100vw - 2rem)); }
     .ss-news-item.has-cover { grid-template-columns: 11rem minmax(0, 1fr); }
