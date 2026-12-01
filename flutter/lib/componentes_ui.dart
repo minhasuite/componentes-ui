@@ -172,3 +172,5 @@ export 'src/v1140/success_check.dart';
 export 'src/v1140/tilt_card.dart';
 // v1.14.7: a escala redonda dos gráficos e o vazio com tudo zero.
 export 'src/v1147/chart_scale.dart';
+// v1.16.0: novidades depois de entrar (showSsNewsDialog ↔ Ss::NewsDialogComponent).
+export 'src/v1160/news_dialog.dart';

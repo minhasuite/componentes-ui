@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.15.0
+      ref: v1.16.0
 ```
 
 ```dart
@@ -653,6 +653,29 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.16.0: novidades depois de entrar (o modal curto)
+
+Pedido do minhas-vendas e do meu-gestor: quando a pessoa entra e saiu novidade desde a última vez, um modal curto com
+o que mudou, aberto sozinho uma vez. Peça nova nos dois lados, com o mesmo desenho.
+
+- **Web:** `Ss::NewsDialogComponent.new(items:, all_url:, more: 0, id: "ss-news", title:, subtitle:, open: true)`. É um
+  `Ss::DialogComponent` (Esc, X, Fechar e clique no fundo fecham; fecha antes do cache do Turbo, e voltar não reabre).
+  Cada item `{ id:, title:, text:, date:, image:, video_url: }`: capa 16:9 com o botão de tocar (à esquerda no desktop,
+  em cima no celular), data, título, uma frase (até 3 linhas) e "Ver vídeo" (`.ss-news-watch`). Rodapé "Ver todas as
+  novidades" (`all_url:`, outra aba) + "Fechar" (primário, com o foco). Só os 3 primeiros itens aparecem; o resto
+  soma em `more:` e vira "E mais N novidades em Ver todas as novidades." (`.ss-news-more`). Sem itens, não renderiza.
+  O "visto" é do produto: ele só renderiza o modal quando há novidade e marca como vista (ao mostrar ou no evento
+  `close` do `<dialog>`). CSS em `v1160_novidades_web.css`.
+- **App:** `showSsNewsDialog(context, items: [SsNewsItem(id:, title:, text:, date:, imageUrl:, image:, onWatch:)],
+  more:, onSeeAll:, title:, subtitle:)` volta quando a pessoa fecha (Fechar, voltar ou toque fora): é a hora de o app
+  marcar como visto. Capa de 112 px à esquerda (tocar abre o vídeo, fora do leitor de tela), "Ver vídeo"
+  (`SsButton.ghost`), "Fechar" (primário) e "Ver todas as novidades". `SsNewsDialog` é o conteúdo (catálogo e testes).
+
+Textos pt/en/es: `componentes_ui.news_dialog.*` ↔ `SsStrings.newsDialogSubtitle`, `newsWatch`, `newsSeeAll`,
+`newsMore(n)` (com padrão em português no construtor: quem monta o próprio `SsStrings` não quebra). `paridade.yml`:
+`SsNewsDialog`/`showSsNewsDialog` ↔ `Ss::NewsDialogComponent`. Catálogo: `ss-news-dialog` (web: 3 novidades e mais 2,
+uma novidade; Flutter: idem). Testes: `rails/sample/test/components/v1_16_0_web_test.rb` e `flutter/test/v1160_test.dart`.
 
 ## v1.15.0: troca de empresa com detalhe, busca e pé do menu (web)
 
@@ -2937,6 +2960,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.16.0` (01/12/2026): seção "v1.16.0". Novidades depois de entrar: `Ss::NewsDialogComponent` ↔ `showSsNewsDialog`/`SsNewsDialog` (até 3 itens com capa, "Ver vídeo", "Ver todas as novidades" e "Fechar"). Peça nova; nada muda no que existe.
 - `v1.15.0` (01/12/2026): seção "v1.15.0". Troca de empresa da moldura web: `detail:` por empresa, `tenant_search:` (busca no menu, automática com mais de 8) e `tenant_footer:` (links no pé). Só parâmetros novos; sem eles o HTML é o de antes.
 - `v1.14.8` (01/12/2026): seção "v1.14.8". Logo da empresa: `tenants: [{ logo: }]` no `Ss::AppShellComponent` e `SsIconTile(onGradient: true, image:)`. API igual.
 - `v1.14.7` (28/11/2026): seção "v1.14.7". Tudo zero é vazio nos gráficos (`treatZeroAsEmpty`/`treat_zero_as_empty`, `SsStrings.chartEmpty`) e a escala redonda `SsChartScale` ↔ `ComponentesUi::ChartScale`, sem rótulo repetido nas guias. Muda o topo da escala (redondo); API igual.

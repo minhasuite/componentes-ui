@@ -433,6 +433,14 @@ pt-BR:
       processing: Processando
     money:
       format: "%u %n"
+    news_dialog:
+      all: "Ver todas as novidades"
+      more:
+        one: "E mais 1 novidade em Ver todas as novidades."
+        other: "E mais %{count} novidades em Ver todas as novidades."
+      subtitle: "O que mudou desde a sua última visita"
+      title: "Novidades"
+      watch: "Ver vídeo"
     notice_card:
       dismiss: Dispensar
       unread: não lido

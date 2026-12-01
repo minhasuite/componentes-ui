@@ -448,6 +448,10 @@ class SsStrings {
     this.tourNext = 'Próximo',
     this.tourDone = 'Concluir',
     this.wizardNext = 'Avançar',
+    this.newsDialogSubtitle = 'O que mudou desde a sua última visita',
+    this.newsWatch = 'Ver vídeo',
+    this.newsSeeAll = 'Ver todas as novidades',
+    this.newsMore = _newsMorePt,
     this.wizardSubmit = 'Concluir',
     this.wizardReview = 'Revisão',
     this.wizardSaveLater = 'Salvar e continuar depois',
@@ -620,6 +624,12 @@ class SsStrings {
   final String tourNext;
   final String tourDone;
   final String wizardNext;
+
+  // v1.16 · showSsNewsDialog (novidades depois de entrar).
+  final String newsDialogSubtitle;
+  final String newsWatch;
+  final String newsSeeAll;
+  final String Function(int n) newsMore;
   final String wizardSubmit;
   final String wizardReview;
   final String wizardSaveLater;
@@ -1814,6 +1824,10 @@ class SsStrings {
     tourNext: 'Próximo',
     tourDone: 'Concluir',
     wizardNext: 'Avançar',
+    newsDialogSubtitle: 'O que mudou desde a sua última visita',
+    newsWatch: 'Ver vídeo',
+    newsSeeAll: 'Ver todas as novidades',
+    newsMore: _newsMorePt,
     wizardSubmit: 'Concluir',
     wizardReview: 'Revisão',
     wizardSaveLater: 'Salvar e continuar depois',
@@ -2354,6 +2368,10 @@ class SsStrings {
     tourNext: 'Next',
     tourDone: 'Finish',
     wizardNext: 'Next',
+    newsDialogSubtitle: 'What changed since your last visit',
+    newsWatch: 'Watch video',
+    newsSeeAll: 'See all updates',
+    newsMore: _newsMoreEn,
     wizardSubmit: 'Finish',
     wizardReview: 'Review',
     wizardSaveLater: 'Save and continue later',
@@ -2894,6 +2912,10 @@ class SsStrings {
     tourNext: 'Siguiente',
     tourDone: 'Terminar',
     wizardNext: 'Siguiente',
+    newsDialogSubtitle: 'Lo que cambió desde tu última visita',
+    newsWatch: 'Ver video',
+    newsSeeAll: 'Ver todas las novedades',
+    newsMore: _newsMoreEs,
     wizardSubmit: 'Terminar',
     wizardReview: 'Revisión',
     wizardSaveLater: 'Guardar y seguir después',
@@ -3421,6 +3443,10 @@ class SsStrings {
     'tourNext': tourNext,
     'tourDone': tourDone,
     'wizardNext': wizardNext,
+    'newsDialogSubtitle': newsDialogSubtitle,
+    'newsWatch': newsWatch,
+    'newsSeeAll': newsSeeAll,
+    'newsMore': newsMore(2),
     'wizardSubmit': wizardSubmit,
     'wizardReview': wizardReview,
     'wizardSaveLater': wizardSaveLater,
@@ -3983,6 +4009,10 @@ class SsStrings {
     String? tourNext,
     String? tourDone,
     String? wizardNext,
+    String? newsDialogSubtitle,
+    String? newsWatch,
+    String? newsSeeAll,
+    String Function(int n)? newsMore,
     String? wizardSubmit,
     String? wizardReview,
     String? wizardSaveLater,
@@ -4477,6 +4507,10 @@ class SsStrings {
     tourNext: tourNext ?? this.tourNext,
     tourDone: tourDone ?? this.tourDone,
     wizardNext: wizardNext ?? this.wizardNext,
+    newsDialogSubtitle: newsDialogSubtitle ?? this.newsDialogSubtitle,
+    newsWatch: newsWatch ?? this.newsWatch,
+    newsSeeAll: newsSeeAll ?? this.newsSeeAll,
+    newsMore: newsMore ?? this.newsMore,
     wizardSubmit: wizardSubmit ?? this.wizardSubmit,
     wizardReview: wizardReview ?? this.wizardReview,
     wizardSaveLater: wizardSaveLater ?? this.wizardSaveLater,
@@ -4817,3 +4851,10 @@ String _v1100FilterButtonPt(int n) => n == 0 ? 'Filtros' : (n == 1 ? 'Filtros, 1
 String _v1100FilterShowResultsPt(int n) =>
     n == 0 ? 'Nenhum resultado' : (n == 1 ? 'Mostrar 1 resultado' : 'Mostrar $n resultados');
 String _v1100TreeCountPt(int n) => n == 1 ? '1 item' : '$n itens';
+
+String _newsMorePt(int n) =>
+    n == 1 ? 'E mais 1 novidade em Ver todas as novidades.' : 'E mais $n novidades em Ver todas as novidades.';
+String _newsMoreEn(int n) =>
+    n == 1 ? 'And 1 more update in See all updates.' : 'And $n more updates in See all updates.';
+String _newsMoreEs(int n) =>
+    n == 1 ? 'Y 1 novedad más en Ver todas las novedades.' : 'Y $n novedades más en Ver todas las novedades.';

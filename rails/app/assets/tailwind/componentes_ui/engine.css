@@ -104,6 +104,8 @@
 @import "./v1142_web.css";
 /* v1.14.7: o vazio com tudo zero nas barras do card na cor da marca. */
 @import "./v1147_web.css";
+/* v1.16.0: novidades depois de entrar (Ss::NewsDialogComponent): o modal curto com até 3 itens. */
+@import "./v1160_novidades_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

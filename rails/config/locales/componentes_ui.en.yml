@@ -431,6 +431,14 @@ en:
       processing: Processing
     money:
       format: "%u%n"
+    news_dialog:
+      all: "See all updates"
+      more:
+        one: "And 1 more update in See all updates."
+        other: "And %{count} more updates in See all updates."
+      subtitle: "What changed since your last visit"
+      title: "What's new"
+      watch: "Watch video"
     notice_card:
       dismiss: Dismiss
       unread: unread
