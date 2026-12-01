@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.14.7
+      ref: v1.14.8
 ```
 
 ```dart
@@ -653,6 +653,23 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.14.8: logo da empresa na moldura e no cabeçalho do menu do app
+
+Pedido do minhas-vendas e do meu-gestor (logo do cliente no lugar da inicial).
+
+- **Web:** cada item de `tenants:` do `Ss::AppShellComponent` aceita `logo:` (URL da imagem). O quadrado da empresa
+  (`.ss-shell-tenant-mark`, no nome parado, no `<summary>` e nas linhas da troca de empresa) ganha `.has-logo` com o
+  `<img alt="">` contido num fundo claro (logo larga ou com fundo transparente não some no menu escuro). Sem `logo:`,
+  a inicial como antes. A imagem é decorativa: o nome segue ao lado, no `title=` e no `aria-label`.
+- **App:** `SsIconTile(onGradient: true, image:)` passa a mostrar a imagem (antes o `onGradient` ignorava o `image:`),
+  contida num fundo claro; carregando ou com falha, o ícone claro na cor da marca. Uso: a logo da empresa no
+  cabeçalho do menu lateral, `SsSideMenu(leading: SsIconTile(Icons.storefront_rounded, onGradient: true, size: 46,
+  image: NetworkImage(url)))`.
+
+Nada muda para quem não passa `logo:`/`image:`. Catálogo: estado `logo` em `ss-shell-tenant` (web) e
+`logo-no-gradiente` em `ss-icon-tile-image` (Flutter). Testes: `flutter/test/v1148_test.dart` e
+`rails/sample/test/components/v1_14_8_web_test.rb`.
 
 ## v1.14.7: gráficos com tudo zero
 
@@ -2898,6 +2915,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.14.8` (01/12/2026): seção "v1.14.8". Logo da empresa: `tenants: [{ logo: }]` no `Ss::AppShellComponent` e `SsIconTile(onGradient: true, image:)`. API igual.
 - `v1.14.7` (28/11/2026): seção "v1.14.7". Tudo zero é vazio nos gráficos (`treatZeroAsEmpty`/`treat_zero_as_empty`, `SsStrings.chartEmpty`) e a escala redonda `SsChartScale` ↔ `ComponentesUi::ChartScale`, sem rótulo repetido nas guias. Muda o topo da escala (redondo); API igual.
 - `v1.14.5` (28/11/2026): seção "v1.14.5". Só Flutter: `SsGauge`, `SsBigRing` e `SsThermostat` sem estourar com o texto em 1,6x num cartão estreito; as outras peças de medida e cartões de dado conferidos no `ssA11yAudit`. Desenho igual no tamanho normal, catálogo sem mudança.
 - `v1.14.4` (28/11/2026): seção "v1.14.4". Só Flutter: `SsPressable(excludeFromSemantics:)` e o `SsDeviceTile` limpo no `ssA11yAudit` (sem tocável sem rótulo por fora; o nó de detalhes cobre o cartão). Desenho igual, catálogo sem mudança.

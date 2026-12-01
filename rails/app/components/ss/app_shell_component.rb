@@ -61,6 +61,9 @@ module Ss
   # v0.24 (auditoria de UX, C02/U14): a troca de empresa só vira menu com 2 ou mais empresas. Com uma só, o nome fica
   # parado (sem seta nem menu; single_tenant: false nem mostra). O nome longo ganha reticências (num <span>, que o
   # grid do rótulo cortava seco) e o nome inteiro no title=.
+  #
+  # v1.14.8: cada empresa aceita logo: (URL da imagem) e o quadrado mostra a logo (contida, em fundo claro) no lugar da
+  # inicial; sem logo, a inicial como antes. A logo é decorativa (o nome segue ao lado e no aria-label).
   class AppShellComponent < BaseComponent
     COOKIE = "ss_shell_collapsed".freeze
 
@@ -168,6 +171,14 @@ module Ss
     end
 
     def current_tenant = @tenants.find { _1[:current] } || @tenants.first
+
+    # v1.14.8: logo da empresa (logo: URL) no lugar da inicial.
+    def tenant_mark(tenant)
+      logo = tenant[:logo].presence
+      tag.span(class: [ "ss-shell-tenant-mark", ("has-logo" if logo) ].compact.join(" "), "aria-hidden": "true") do
+        logo ? tag.img(src: logo, alt: "", decoding: "async") : tenant[:name].to_s[0]
+      end
+    end
 
     # v0.24: menu de troca só com 2+ empresas; com uma, o nome parado (ou nada com single_tenant: false).
     def tenant_menu? = @tenants.size > 1

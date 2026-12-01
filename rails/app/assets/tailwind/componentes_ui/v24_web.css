@@ -51,6 +51,9 @@
   .ss-shell-tenant-name { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ss-shell-tenant-item { min-width: 0; }
   .ss-shell-tenant-item > .ss-shell-tenant-name { flex: 1; }
+  /* v1.14.8: logo da empresa no lugar da inicial (contida, em fundo claro, para logo com fundo transparente). */
+  .ss-shell-tenant-mark.has-logo { background: #fff; overflow: hidden; padding: 1px; }
+  .ss-shell-tenant-mark.has-logo > img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; display: block; }
   .ss-shell-tenant.is-single { display: flex; align-items: center; gap: .6rem; padding: var(--ss-pad-y) .55rem; min-width: 0; }
   .ss-shell-tenant.is-single .ss-shell-label { display: grid; flex: 1; min-width: 0; }
   .ss-shell-tenant.is-single small { font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: color-mix(in srgb, var(--side-ink) 62%, transparent); }

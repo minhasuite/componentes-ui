@@ -452,6 +452,8 @@ class SsIconTile extends StatelessWidget {
 
   /// Foto no lugar do [icon] (v0.14; o `<img>` dentro do `.ss-icon-tile` do
   /// web): cobre o quadrado; o [icon] aparece enquanto carrega ou se falhar.
+  /// Com [onGradient] (v1.14.8), a imagem fica contida num fundo claro: a
+  /// logo da empresa no cabeçalho do [SsSideMenu] (`leading:`).
   final ImageProvider? image;
 
   /// Lado do quadrado. Nulo: o `iconTile` da [SsDensity] (42 no padrão).
@@ -477,16 +479,37 @@ class SsIconTile extends StatelessWidget {
     final size = this.size ?? SsDensity.of(context).iconTile;
     final cor = tone ?? c.accent;
     if (onGradient) {
+      final fallback = Icon(icon, size: size * .5, color: AppColors.onDark);
       return Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: AppColors.onDark.withValues(alpha: .18),
+          // v1.14.8: com [image] (a logo da empresa no cabeçalho do menu) o fundo é claro e a imagem fica
+          // contida, sem cortar a logo larga; o ícone claro aparece enquanto carrega ou se falhar.
+          color: image == null ? AppColors.onDark.withValues(alpha: .18) : AppColors.onDark,
           border: Border.all(color: AppColors.onDark.withValues(alpha: .22)),
           shape: circle ? BoxShape.circle : BoxShape.rectangle,
           borderRadius: circle ? null : BorderRadius.circular(size * .31),
         ),
-        child: Icon(icon, size: size * .5, color: AppColors.onDark),
+        clipBehavior: image == null ? Clip.none : Clip.antiAlias,
+        child: image == null
+            ? fallback
+            : Image(
+                image: image!,
+                width: size,
+                height: size,
+                fit: BoxFit.contain,
+                frameBuilder: (_, child, frame, sync) => sync || frame != null
+                    ? child
+                    : ColoredBox(
+                        color: c.accent,
+                        child: Center(child: fallback),
+                      ),
+                errorBuilder: (_, _, _) => ColoredBox(
+                  color: c.accent,
+                  child: Center(child: fallback),
+                ),
+              ),
       );
     }
     return Container(

@@ -77,7 +77,10 @@ final catalogoV14 = <Componente>[
     'ss-icon-tile-image',
     'SsIconTile(image:)',
     'Ícone tonal com foto no lugar do ícone (planta, pessoa, aparelho). O <img> dentro do .ss-icon-tile do web.',
-    comportamentos: ['A foto cobre o quadrado (ou círculo); enquanto carrega ou se falhar, fica o ícone.'],
+    comportamentos: [
+      'A foto cobre o quadrado (ou círculo); enquanto carrega ou se falhar, fica o ícone.',
+      'v1.14.8: com onGradient a imagem fica contida num fundo claro (a logo da empresa no SsSideMenu(leading:)); carregando ou com falha, o ícone claro na cor da marca.',
+    ],
     estados: [
       Estado(
         'foto',
@@ -90,6 +93,23 @@ final catalogoV14 = <Componente>[
               SsIconTile(Icons.eco_outlined, tone: AppColors.success, image: MemoryImage(Uint8List(0)), size: 52),
               const SsIconTile(Icons.bolt_rounded, tone: AppColors.aquecFg),
             ],
+          ),
+        ),
+        tamanho: const Size(390, 90),
+      ),
+      Estado(
+        'logo-no-gradiente',
+        'v1.14.8: sobre o gradiente · sem logo · logo que falhou (volta ao ícone)',
+        (context) => DecoratedBox(
+          decoration: BoxDecoration(gradient: SsColors.of(context).gradient4),
+          child: _pad(
+            Row(
+              spacing: 12,
+              children: [
+                const SsIconTile(Icons.storefront_rounded, onGradient: true, size: 46),
+                SsIconTile(Icons.storefront_rounded, onGradient: true, size: 46, image: MemoryImage(Uint8List(0))),
+              ],
+            ),
           ),
         ),
         tamanho: const Size(390, 90),

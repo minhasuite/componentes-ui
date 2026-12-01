@@ -9,21 +9,21 @@
     <% if tenant_menu? %>
       <details class="ss-shell-tenant">
         <summary aria-label="<%= tenant_label %>: <%= current_tenant[:name] %>" title="<%= current_tenant[:name] %>">
-          <span class="ss-shell-tenant-mark" aria-hidden="true"><%= current_tenant[:name].to_s[0] %></span>
+          <%= tenant_mark(current_tenant) %>
           <span class="ss-shell-label"><small><%= tenant_label %></small><span class="ss-shell-tenant-name"><%= current_tenant[:name] %></span></span>
           <svg class="ss-shell-label" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>
         </summary>
         <div class="ss-shell-tenant-menu" role="list">
           <% @tenants.each do |t| %>
             <%= link_to t[:href] || "#", class: "ss-shell-tenant-item", role: "listitem", title: t[:name], "aria-current": (t[:current] ? "true" : nil), data: { turbo_method: t[:method] } do %>
-              <span class="ss-shell-tenant-mark" aria-hidden="true"><%= t[:name].to_s[0] %></span><span class="ss-shell-tenant-name"><%= t[:name] %></span>
+              <%= tenant_mark(t) %><span class="ss-shell-tenant-name"><%= t[:name] %></span>
             <% end %>
           <% end %>
         </div>
       </details>
     <% elsif tenant_single? %>
       <div class="ss-shell-tenant is-single" title="<%= current_tenant[:name] %>">
-        <span class="ss-shell-tenant-mark" aria-hidden="true"><%= current_tenant[:name].to_s[0] %></span>
+        <%= tenant_mark(current_tenant) %>
         <span class="ss-shell-label"><small><%= tenant_label %></small><span class="ss-shell-tenant-name"><%= current_tenant[:name] %></span></span>
       </div>
     <% end %>
