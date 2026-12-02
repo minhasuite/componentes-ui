@@ -101,3 +101,15 @@
     <details class="ss-menu"><summary aria-label="Mais ações">⋮</summary><div><a href="#">Duplicar</a><%= button_to "Mover", vitrine_path("layout_pagina"), method: :get %></div></details>
   </div>
 <% end %>
+
+<%= demo "Ss::MenuButtonComponent (v1.17.0)", "Um botão que abre a lista de ações do mesmo tipo. Esc, clique fora e escolher fecham; a lista não sai da tela. Com um item vira o botão comum; sem itens não aparece.",
+         uso: 'render Ss::MenuButtonComponent.new(label: "Novo", icon: "plus", align: :end, items: [{ label: "Cliente", href: "…", icon: "user" }, …])' do %>
+  <div id="menu-botao" class="ss-card ss-card-pad" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;min-height:220px">
+    <% tipos = [{ label: "Produto", href: "#produto", icon: "cube" }, { label: "Serviço", href: "#servico", icon: "cog" }, { label: "Kit", href: "#kit", icon: "collection" }] %>
+    <%= render Ss::MenuButtonComponent.new(label: "Novo", icon: "plus", items: tipos) %>
+    <%= render Ss::MenuButtonComponent.new(label: "Ações", variant: :secondary, items: tipos.first(2)) %>
+    <%= render Ss::MenuButtonComponent.new(label: "Novo", icon: "plus", items: tipos.first(1)) %>
+    <%= render Ss::MenuButtonComponent.new(label: "Novo", icon: "plus", items: []) %>
+    <span style="margin-inline-start:auto"><%= render Ss::MenuButtonComponent.new(label: "Nova compra", icon: "plus", align: :end, items: [{ label: "Digitar a compra", href: "#digitar", icon: "pencil" }, { label: "Entrada pela NF-e (XML)", href: "#nfe", icon: "upload" }]) %></span>
+  </div>
+<% end %>

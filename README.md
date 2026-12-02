@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.16.3
+      ref: v1.17.0
 ```
 
 ```dart
@@ -653,6 +653,31 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.17.0: botão com menu
+
+Pedido do minhas-vendas: "Novo fornecedor" e "Novo cliente" lado a lado no cabeçalho viram um só botão "Novo" que abre os tipos.
+
+| Para | Web | App |
+|---|---|---|
+| Um botão que abre a lista de ações do mesmo tipo | `Ss::MenuButtonComponent.new(label:, icon:, variant:, align:, items: [{ label:, href:, icon: }])` | `SsOverflowMenu(child:)` (já existia) |
+
+```erb
+<%= render Ss::MenuButtonComponent.new(label: "Novo", icon: "plus", align: :end, items: [
+      { label: "Cliente", href: new_person_path, icon: "user" },
+      ({ label: "Fornecedor", href: new_person_path(role: "supplier"), icon: "truck" } if pode) ]) %>
+```
+
+- Com 2 itens ou mais, o gatilho com a seta que gira; com 1, um `Ss::ButtonComponent` comum com o rótulo do item; sem itens, nada.
+  Item `nil` sai da conta, então a condição de acesso fica na lista. `variant: :primary` (padrão) ou `:secondary` (o `.ss-menu-btn`
+  de borda; com um item, o botão `:outline`). `align: :end` abre para a esquerda (`.is-end`). O `icon:` do gatilho vale no botão de
+  um item.
+- Feito sobre o `.ss-menu` (`details`/`summary`): Tab chega ao gatilho, Enter ou Espaço abre, Tab percorre os itens. O controller
+  `ss-menu` da gem fecha com Esc (o foco volta ao gatilho), ao clicar fora, ao sair com o Tab, ao escolher e antes do cache do
+  Turbo; o produto não escreve JS. A lista não sai da tela (390 px inclusive): alinha pela outra ponta do gatilho ou encosta na
+  borda. No cabeçalho da `PageComponent`, aberta, fica por cima do conteúdo abaixo.
+- O `.ss-menu` escrito à mão não muda. Vitrine: Página. Catálogo: `ss-menu-button`. Teste:
+  `rails/sample/test/components/v1_17_0_web_test.rb`.
 
 ## v1.16.3: tabela com campo de rótulo escondido não estica a página
 
@@ -2987,6 +3012,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.17.0` (02/12/2026): seção "v1.17.0". `Ss::MenuButtonComponent` (um botão que abre a lista de ações, sobre o `.ss-menu`; com um item vira o botão comum, sem itens não mostra nada) e o controller `ss-menu` (Esc, clique fora, escolher, cache do Turbo e a lista dentro da tela). Só web; API igual.
 - `v1.16.3` (02/12/2026): seção "v1.16.3". O rótulo escondido de um campo dentro da `DataTableComponent` não estica mais a página (`.ss-dt-scroll` com `position: relative`); `max_height: "none"` documentado (a tabela cresce com a página). API igual.
 - `v1.16.2` (01/12/2026): seção "v1.16.2". `f.ss_check_box` dentro do `RepeaterComponent(header:)` não some mais (a regra dos rótulos escondidos pula o `label.ss-check`). API igual.
 - `v1.16.1` (01/12/2026): seção "v1.16.1". Novidades: capa de 7rem ao lado do texto no celular (web), capa em cima com letra acima de 1,3x (app) e o "Ver vídeo" alinhado ao texto. API igual.

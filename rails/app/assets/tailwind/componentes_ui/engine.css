@@ -106,6 +106,8 @@
 @import "./v1147_web.css";
 /* v1.16.0: novidades depois de entrar (Ss::NewsDialogComponent): o modal curto com até 3 itens. */
 @import "./v1160_novidades_web.css";
+/* v1.17.0: o botão com menu (Ss::MenuButtonComponent): gatilho primário e lista dentro da tela. */
+@import "./v1170_menu_botao_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
