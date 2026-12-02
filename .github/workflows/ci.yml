@@ -41,8 +41,9 @@ jobs:
           path: rails/sample/vendor/bundle
           key: gems-${{ hashFiles('rails/sample/Gemfile.lock', 'rails/*.gemspec') }}
       - run: bundle config set path vendor/bundle && bundle install --jobs 4
-      - run: bin/rails test
+      # o CSS antes dos testes: a vitrine renderiza o layout, que pede o tailwind.css
       - run: bin/rails tailwindcss:build
+      - run: bin/rails test
 
   gerados:
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
