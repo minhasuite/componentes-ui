@@ -31,9 +31,9 @@ List<SsNewsItem> _itens(int n, {VoidCallback? onWatch}) => [
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  test('versão 1.16.2', () {
-    expect(ssComponentesUiVersion, '1.16.2');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.16.2'));
+  test('versão 1.16.3', () {
+    expect(ssComponentesUiVersion, '1.16.3');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.16.3'));
   });
 
   testWidgets('abre, mostra até 3, o resto em "E mais", e volta ao fechar', (t) async {

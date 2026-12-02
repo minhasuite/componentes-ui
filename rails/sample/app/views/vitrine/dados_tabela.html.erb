@@ -52,6 +52,23 @@
   <% end %>
 <% end %>
 
+<% contagem = (1..60).map { |n| { id: n, produto: "Produto #{n}", saldo: n * 3 % 17 } } %>
+<%= demo "Tabela alta com campo de rótulo escondido", "Com 60 linhas, o rótulo só para o leitor de tela (hide_label:) fica dentro da caixa que rola e a página acaba no fim do conteúdo (v1.16.3). Em max_height: \"none\" a tabela cresce com a página, sem rolagem vertical interna; a rolagem de lado continua.",
+      uso: 'render(Ss::DataTableComponent.new(rows:, id: "contagem", caption: "Itens a contar", max_height: "none")) { |t| t.column(:contado, "Contado") { |r| f.ss_text_field :contado, hide_label: true, … } }' do %>
+  <%= ss_form_with url: vitrine_path("dados_tabela"), method: :get do |f| %>
+    <% [["contagem-caixa", nil], ["contagem-pagina", "none"]].each do |id, altura| %>
+      <p class="ss-label" style="margin:1rem 0 .5rem"><%= altura ? 'max_height: "none"' : "caixa de 70vh (padrão)" %></p>
+      <%= render(Ss::DataTableComponent.new(rows: contagem, id:, caption: "Itens a contar", tools: false, max_height: altura)) do |t| %>
+        <% t.column :produto, "Produto" %>
+        <% t.column :saldo, "No sistema", format: :number %>
+        <% t.column :contado, "Contado", align: :right do |r| %>
+          <%= f.ss_text_field :contado, name: nil, id: "#{id}-#{r[:id]}", label: "Contado de #{r[:produto]}", hide_label: true, inputmode: "decimal" %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+
 <%= demo "Vazio", "Sem linhas, a tabela mostra o vazio no lugar do corpo (empty:).", uso: 'Ss::DataTableComponent.new(rows: [], empty: "…")' do %>
   <%= render Ss::DataTableComponent.new(rows: [], id: "vazia-demo", caption: "Títulos", tools: false, empty: "Nenhum título vencido. Tudo em dia!") do |t| %>
     <% t.column :cliente, "Cliente" %><% t.column :total, "Total", format: :money %>

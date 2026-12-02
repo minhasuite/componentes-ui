@@ -5,8 +5,8 @@ class V1148WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   LOGO = "/rails/active_storage/blobs/x/logo.webp".freeze
 
-  test "versão 1.16.2" do
-    assert_equal "1.16.2", ComponentesUi::VERSION
+  test "versão 1.16.3" do
+    assert_equal "1.16.3", ComponentesUi::VERSION
     assert_includes REPO.join("README.md").read, "## v1.14.8"
   end
 
