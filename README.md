@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.16.2
+      ref: v1.16.3
 ```
 
 ```dart
@@ -653,6 +653,15 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.16.3: tabela com campo de rótulo escondido não estica a página
+
+Achado do minhas-vendas (Inventário e Sugestão de compra): na `Ss::DataTableComponent`, o rótulo só para o leitor de tela
+(`.ss-sr`/`sr-only`, `position: absolute`) dos campos da tabela tinha o `.ss-dt` como bloco de contenção, escapava do corte do
+`.ss-dt-scroll` e esticava a página na altura da linha dele (área vazia embaixo, menu lateral curto). O `.ss-dt-scroll` agora é
+`position: relative`. Fica documentado também o `max_height: "none"`: a tabela cresce com a página, sem rolagem vertical interna
+e sem cabeçalho fixo; a rolagem de lado continua. Só CSS; API igual. Vitrine: Tabela de dados e filtros. Teste:
+`rails/sample/test/components/v1_16_3_web_test.rb`.
 
 ## v1.16.2: caixa de marcar no repetidor com cabeçalho
 
@@ -2978,6 +2987,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.16.3` (02/12/2026): seção "v1.16.3". O rótulo escondido de um campo dentro da `DataTableComponent` não estica mais a página (`.ss-dt-scroll` com `position: relative`); `max_height: "none"` documentado (a tabela cresce com a página). API igual.
 - `v1.16.2` (01/12/2026): seção "v1.16.2". `f.ss_check_box` dentro do `RepeaterComponent(header:)` não some mais (a regra dos rótulos escondidos pula o `label.ss-check`). API igual.
 - `v1.16.1` (01/12/2026): seção "v1.16.1". Novidades: capa de 7rem ao lado do texto no celular (web), capa em cima com letra acima de 1,3x (app) e o "Ver vídeo" alinhado ao texto. API igual.
 - `v1.16.0` (01/12/2026): seção "v1.16.0". Novidades depois de entrar: `Ss::NewsDialogComponent` ↔ `showSsNewsDialog`/`SsNewsDialog` (até 3 itens com capa, "Ver vídeo", "Ver todas as novidades" e "Fechar"). Peça nova; nada muda no que existe.

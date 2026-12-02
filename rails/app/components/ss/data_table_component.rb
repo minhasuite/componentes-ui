@@ -65,6 +65,10 @@ module Ss
   # ou a 1ª coluna de dados), sem HTML. select_label: troca: ->(row) { "Selecionar pedido #{row.numero}" } (o texto
   # inteiro) ou :numero (o valor desse campo entra no "Selecionar %{name}"). Sem texto, "Selecionar linha N" (N =
   # a posição na página, nunca o id). Textos em componentes_ui.data_table.select_named / select_row.
+  #
+  # max_height: a altura da caixa que rola ("28rem"; o padrão é 70vh, com o cabeçalho fixo). max_height: "none" (v1.16.3):
+  # a tabela cresce com a página, sem rolagem vertical interna (a página tem uma rolagem só) e sem cabeçalho fixo; a
+  # rolagem de lado continua na caixa. Bom para formulário longo com campos na tabela (inventário, pedido sugerido).
   class DataTableComponent < BaseComponent
     Column = Struct.new(:key, :label, :align, :sortable, :format, :hideable, :block, :sticky, :header, :mobile, keyword_init: true)
     MOBILE = %i[cards compact].freeze
