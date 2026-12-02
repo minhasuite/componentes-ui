@@ -10,9 +10,9 @@ class V1150WebTest < ComponentTest
                          detail: ("CNPJ 35.437.276/000#{i}-16 · Gestor" if detail) } }
   end
 
-  test "versão 1.16.1" do
-    assert_equal "1.16.1", ComponentesUi::VERSION
-    assert_includes REPO.join("README.md").read, "## v1.16.1"
+  test "versão 1.16.2" do
+    assert_equal "1.16.2", ComponentesUi::VERSION
+    assert_includes REPO.join("README.md").read, "## v1.16.2"
   end
 
   test "detail: no nome parado, no title e no aria" do

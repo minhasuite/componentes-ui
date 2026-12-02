@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.16.1
+      ref: v1.16.2
 ```
 
 ```dart
@@ -653,6 +653,13 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.16.2: caixa de marcar no repetidor com cabeçalho
+
+Achado do meu-gestor (revisão das tarefas separadas pela IA): no `Ss::RepeaterComponent(header:)` os rótulos dos campos
+ficam só para o leitor de tela em tela larga (`is-labels-hidden`), e a regra escondia também o `label.ss-check` do
+`f.ss_check_box`, que é o próprio controle: a caixa sumia da linha. Agora a regra pula o `.ss-check` e a caixa aparece
+com o texto ao lado (curto: "Pedir foto"). Só CSS; API igual. Teste: `rails/sample/test/components/v1_16_2_web_test.rb`.
 
 ## v1.16.1: novidades com a capa pequena no celular e em cima com letra grande
 
@@ -2971,6 +2978,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.16.2` (01/12/2026): seção "v1.16.2". `f.ss_check_box` dentro do `RepeaterComponent(header:)` não some mais (a regra dos rótulos escondidos pula o `label.ss-check`). API igual.
 - `v1.16.1` (01/12/2026): seção "v1.16.1". Novidades: capa de 7rem ao lado do texto no celular (web), capa em cima com letra acima de 1,3x (app) e o "Ver vídeo" alinhado ao texto. API igual.
 - `v1.16.0` (01/12/2026): seção "v1.16.0". Novidades depois de entrar: `Ss::NewsDialogComponent` ↔ `showSsNewsDialog`/`SsNewsDialog` (até 3 itens com capa, "Ver vídeo", "Ver todas as novidades" e "Fechar"). Peça nova; nada muda no que existe.
 - `v1.15.0` (01/12/2026): seção "v1.15.0". Troca de empresa da moldura web: `detail:` por empresa, `tenant_search:` (busca no menu, automática com mais de 8) e `tenant_footer:` (links no pé). Só parâmetros novos; sem eles o HTML é o de antes.
