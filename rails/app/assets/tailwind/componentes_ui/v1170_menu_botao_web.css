@@ -1,0 +1,21 @@
+/* v1.17.0 · Botão com menu (Ss::MenuButtonComponent): o .ss-menu com o gatilho primário e a lista que não sai da tela
+   (o ss-menu desloca pelo --ss-menu-dx). Cor só por token. */
+@layer components {
+  .ss-menu-button > summary.ss-menu-btn { white-space: nowrap; }
+  .ss-menu-button > summary.ss-menu-btn:active { scale: .96; }
+  .ss-menu-button > summary.ss-menu-btn.is-primary,
+  .ss-menu-button[open] > summary.ss-menu-btn.is-primary { border-color: transparent; background: var(--grad) border-box; color: var(--on-accent); font-weight: 600;
+                                                          box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 65%, transparent); }
+  .ss-menu-button > summary.ss-menu-btn.is-primary:hover { border-color: transparent; background: var(--grad) border-box; color: var(--on-accent);
+                                                           box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--accent) 80%, transparent); }
+  .ss-menu-button > summary.ss-menu-btn.is-primary svg { color: inherit; }
+  .ss-menu-button > summary.ss-menu-btn + div { width: max-content; max-width: min(20rem, calc(100vw - 1rem)); translate: var(--ss-menu-dx, 0) 0; }
+  /* Com o view-transition-name o cabeçalho vira uma camada própria e os cartões abaixo cobririam a lista: aberto, ele sobe. */
+  :where(.ss-page-head:has(.ss-menu-button[open])) { position: relative; z-index: 5; }
+}
+
+/* Alvo de toque (v0.24): gatilho e itens chegam ao --ss-target só com o dedo. */
+@media (pointer: coarse) {
+  .ss-menu-button > summary.ss-menu-btn { height: max(var(--ss-control-h), var(--ss-target)); }
+  .ss-menu-button > div > a { min-height: var(--ss-target); }
+}

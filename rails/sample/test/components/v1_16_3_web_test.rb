@@ -5,8 +5,7 @@ require "test_helper"
 class V1163WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
-  test "versão 1.16.3" do
-    assert_equal "1.16.3", ComponentesUi::VERSION
+  test "a seção da versão está no README" do
     assert_includes REPO.join("README.md").read, "## v1.16.3"
   end
 
