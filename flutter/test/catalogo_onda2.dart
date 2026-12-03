@@ -94,6 +94,8 @@ final catalogoOnda2 = <Componente>[
       'suffixText põe a unidade ("kg") depois do valor; maxLength limita sem contador; textCapitalization para nome e título.',
       'autocorrect e enableSuggestions (padrão true) desligam a correção e as sugestões do teclado.',
       'v1.14.1: textAlign: TextAlign.end alinha número à direita (quantidade, preço, %).',
+      'v1.18: enabled: false = fundo apagado (fieldOff), texto em muted, sem borda nem halo.',
+      'v1.18: readOnly: true sem onTap = fundo apagado, texto em ink2, sem halo; não abre o teclado e o texto continua selecionável e copiável.',
     ],
     estados: [
       Estado(
@@ -159,6 +161,18 @@ final catalogoOnda2 = <Componente>[
         ),
         tamanho: const Size(360, 160),
       ),
+      Estado(
+        'desabilitado',
+        'desabilitado (enabled: false)',
+        (_) => _pad(const SsTextField(label: 'Código no ERP', initialValue: '000123', enabled: false)),
+        tamanho: _campo,
+      ),
+      Estado(
+        'somente-leitura',
+        'somente leitura (readOnly: true)',
+        (_) => _pad(const SsTextField(label: 'Descrição no ERP', initialValue: 'Arroz tipo 1 5 kg', readOnly: true)),
+        tamanho: _campo,
+      ),
     ],
   ),
   Componente(
@@ -170,6 +184,7 @@ final catalogoOnda2 = <Componente>[
       'Devolve os centavos (int) a cada mudança.',
       'Com keypad, o toque abre o teclado de valor próprio no lugar do teclado do sistema.',
       'v1.14.1: o valor fica à direita (textAlign: TextAlign.end, o padrão), como o .ss-money do web.',
+      'v1.18: enabled: false apaga o fundo e o valor; readOnly: true deixa só ler e copiar (sem teclado nem keypad).',
     ],
     estados: [
       Estado(
@@ -192,6 +207,18 @@ final catalogoOnda2 = <Componente>[
         ),
         tamanho: const Size(360, 140),
         aguarde: 700,
+      ),
+      Estado(
+        'desabilitado',
+        'desabilitado (enabled: false)',
+        (_) => _pad(SsMoneyField(label: 'Preço de custo', cents: 123456, enabled: false, onChanged: (_) {})),
+        tamanho: _campo,
+      ),
+      Estado(
+        'somente-leitura',
+        'somente leitura (readOnly: true)',
+        (_) => _pad(SsMoneyField(label: 'Preço no ERP', cents: 123456, readOnly: true, onChanged: (_) {})),
+        tamanho: _campo,
       ),
     ],
   ),
@@ -229,6 +256,7 @@ final catalogoOnda2 = <Componente>[
       '"Outra…" abre o calendário em pt-BR e passa a mostrar a data escolhida.',
       'Com clearable, um ✕ limpa a data.',
       'helperText: dica fixa embaixo (some enquanto há erro). Vale também no SsDateTimeField.',
+      'v1.18: enabled: false deixa os chips sem toque e apagados; readOnly: true mostra a data num campo para ler e copiar.',
     ],
     estados: [
       Estado(
@@ -256,6 +284,19 @@ final catalogoOnda2 = <Componente>[
           SsDateField(label: 'Vencimento', value: null, onChanged: (_) {}, helperText: 'Avisamos 3 dias antes.'),
         ),
         tamanho: const Size(360, 160),
+      ),
+      Estado(
+        'desabilitado',
+        'desabilitado (enabled: false): chips sem toque e apagados',
+        (_) => _pad(SsDateField(label: 'Vencimento', value: DateTime(2027, 3, 15), enabled: false, onChanged: (_) {})),
+        tamanho: _data,
+      ),
+      Estado(
+        'somente-leitura',
+        'somente leitura (readOnly: true): a data num campo para ler e copiar',
+        (_) =>
+            _pad(SsDateField(label: 'Emissão no ERP', value: DateTime(2027, 3, 15), readOnly: true, onChanged: (_) {})),
+        tamanho: _campo,
       ),
     ],
   ),
@@ -285,8 +326,23 @@ final catalogoOnda2 = <Componente>[
       'Com mais de 8 opções aparece a busca, que ignora acento.',
       'É um FormField: aceita validator dentro de Form.',
       'helperText: dica fixa embaixo (some enquanto há erro).',
+      'v1.18: enabled: false = fundo apagado e texto em muted; readOnly: true mostra a opção num campo para ler e copiar.',
     ],
     estados: [
+      Estado(
+        'desabilitado',
+        'desabilitado (enabled: false)',
+        (_) =>
+            _pad(SsChoiceField<String>(label: 'Estado', value: 'PR', options: _ufs, enabled: false, onChanged: (_) {})),
+        tamanho: _campo,
+      ),
+      Estado(
+        'somente-leitura',
+        'somente leitura (readOnly: true)',
+        (_) =>
+            _pad(SsChoiceField<String>(label: 'Estado', value: 'PR', options: _ufs, readOnly: true, onChanged: (_) {})),
+        tamanho: _campo,
+      ),
       Estado(
         'vazio',
         'vazio',

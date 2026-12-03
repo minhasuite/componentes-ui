@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.17.0
+      ref: v1.18.0
 ```
 
 ```dart
@@ -653,6 +653,36 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.18.0: campo desabilitado e somente leitura
+
+Pedido do minhas-vendas (trava de somente leitura dos dados que vêm do ERP pelo integrador): o campo desabilitado quase não se
+distinguia do normal. Agora os dois estados têm desenho próprio, iguais no web e no app. **API igual** (só parâmetros novos,
+opcionais); muda o visual dos campos desabilitados e somente leitura.
+
+| Estado | Web | App | Fundo | Texto | Cursor e foco |
+|---|---|---|---|---|---|
+| Desabilitado | `disabled` em `.ss-input` (input, `select`, `textarea`, `.ss-money`, `type=date`), no `.ss-affix` e no `.ss-money-input` | `enabled: false` no `SsTextField` (e no `SsMoneyField`, `SsPixKeyField`, `SsBoletoField`, `SsCepField`, `SsDocumentField`), `SsChoiceField`, `SsTimeField`, `SsDateField`, `SsDateTimeField` | `--field` com metade de `--line` ↔ `SsColors.fieldOff` | `--muted` ↔ `c.muted`, sem o esmaecimento do navegador (`opacity: 1`, `-webkit-text-fill-color`) | `not-allowed`; borda parada no hover e no foco, sem `--ring` |
+| Somente leitura | `readonly` em `.ss-input` e no `.ss-affix`/`.ss-money-input` em volta | `readOnly: true` **sem** `onTap` no `SsTextField`; `readOnly:` novo no `SsMoneyField`, `SsChoiceField`, `SsDateField`/`SsDateTimeField` | o mesmo | `--ink-2` ↔ `c.ink2`, selecionável e copiável | `default`; sem `--ring`; no foco pelo teclado, contorno neutro de 2 px (`--muted`) |
+
+- **Contraste** (texto sobre o fundo novo, WCAG): web `--muted` 5,37:1 no claro, 5,51:1 no escuro e 6,29:1 no OLED; `--ink-2`
+  9,20 / 9,30 / 10,63. App `c.muted` 4,60 / 5,06 / 6,27; `c.ink2` 8,43 / 8,51 / 10,55. Os tokens neutros não mudam com a paleta;
+  no alto contraste o `--muted` já é o `--ink-2`.
+- `SsTextField(readOnly: true)` **com** `onTap` (o `SsMoneyField(keypad: true)` e os campos que abrem seletor) continua com o
+  visual de editável: ali o `readOnly` é só o gatilho.
+- Novos no app: `SsColors.fieldOff`; `SsDateField(enabled:, readOnly:)` e `SsDateTimeField(enabled:, readOnly:, adaptive:)`
+  (desabilitado: chips sem toque e apagados; somente leitura: a data num `SsTextField` para ler e copiar);
+  `SsMoneyField(readOnly:)` (sem teclado, sem calculadora e sem microfone); `SsChoiceField(readOnly:)` (a opção num
+  `SsTextField` somente leitura, sem abrir a folha).
+- Os campos de copiar da gem (`PixCardComponent`, `ContinueOnComponent`) já eram `readonly` e passam a ter esse visual.
+- `select` com `readonly` não trava no navegador (o HTML ignora): para travar, use `disabled` (e um hidden com o valor, se precisar
+  enviar).
+- **Ao subir a tag:** tire o esmaecimento feito à mão no produto (`opacity-60` e afins em campo desabilitado ou travado, como no
+  `products/_form` e no `people/_form` do minhas-vendas); somado ao novo, o texto perde o contraste AA.
+- Fica igual: botões, switch, range, stepper e caixa de marcar desabilitados (já têm `opacity: .5` e `not-allowed`).
+- CSS: `rails/app/assets/tailwind/componentes_ui/v1180_campos_web.css`. Catálogo: `ss-input`, `ss-field`, `ss-money-input`
+  (web) e `ss-text-field`, `ss-money-field`, `ss-choice-field`, `ss-date-field` (app), com "desabilitado" e "somente leitura".
+  Testes: `rails/sample/test/components/v1_18_0_web_test.rb` e `flutter/test/v1180_test.dart`.
 
 ## v1.17.0: botão com menu
 
@@ -3012,6 +3042,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.18.0` (03/12/2026): seção "v1.18.0". Campo desabilitado e somente leitura no web (`.ss-input:disabled`/`[readonly]`, `.ss-affix`, `.ss-money-input`) e no app (`SsTextField(enabled: false)`, `readOnly` sem `onTap`, `SsColors.fieldOff`; `enabled:`/`readOnly:` novos no `SsDateField`/`SsDateTimeField`, `readOnly:` no `SsMoneyField` e no `SsChoiceField`). API igual: muda o visual dos campos desabilitados e somente leitura; o produto com esmaecimento feito à mão deve tirá-lo ao subir a tag.
 - `v1.17.0` (02/12/2026): seção "v1.17.0". `Ss::MenuButtonComponent` (um botão que abre a lista de ações, sobre o `.ss-menu`; com um item vira o botão comum, sem itens não mostra nada) e o controller `ss-menu` (Esc, clique fora, escolher, cache do Turbo e a lista dentro da tela). Só web; API igual.
 - `v1.16.3` (02/12/2026): seção "v1.16.3". O rótulo escondido de um campo dentro da `DataTableComponent` não estica mais a página (`.ss-dt-scroll` com `position: relative`); `max_height: "none"` documentado (a tabela cresce com a página). API igual.
 - `v1.16.2` (01/12/2026): seção "v1.16.2". `f.ss_check_box` dentro do `RepeaterComponent(header:)` não some mais (a regra dos rótulos escondidos pula o `label.ss-check`). API igual.
