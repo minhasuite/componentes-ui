@@ -1,0 +1,44 @@
+/* v1.18.0 · Campo desabilitado e somente leitura (par do SsTextField(enabled: false / readOnly: true)).
+   Vale para input, select.ss-input, textarea.ss-input, .ss-input.ss-money e input[type=date].ss-input,
+   no .ss-affix (prefixo/sufixo) e no .ss-money-input (a .ss-money-view pinta o valor).
+   Fundo: --field com metade de --line (o SsColors.fieldOff do app). Contraste do texto sobre ele:
+   --muted 5,37:1 no claro, 5,51:1 no escuro e 6,29:1 no OLED; --ink-2 9,20 / 9,30 / 10,63.
+   Este arquivo entra antes das regras do engine.css: os estados de :hover/:focus repetem a pseudo-classe
+   para ganhar do .ss-input:hover/:focus de lá. Produto que esmaecia à mão (opacity-60) tira ao subir a tag. */
+@layer components {
+  /* ── Desabilitado: texto em --muted sem o esmaecimento do navegador, borda que não muda, sem anel. ── */
+  .ss-input:disabled, .ss-input:disabled:hover, .ss-input:disabled:focus {
+    background-color: color-mix(in srgb, var(--field) 50%, var(--line));
+    color: var(--muted); -webkit-text-fill-color: var(--muted); opacity: 1;
+    border-color: var(--line); box-shadow: none; outline: none; cursor: not-allowed;
+  }
+  .ss-input:disabled::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); }
+  input[type=date].ss-input:disabled::-webkit-calendar-picker-indicator { cursor: not-allowed; }
+
+  /* ── Somente leitura: o mesmo fundo, texto em --ink-2, selecionável e copiável, cursor comum. ── */
+  .ss-input[readonly], .ss-input[readonly]:hover, .ss-input[readonly]:focus {
+    background-color: color-mix(in srgb, var(--field) 50%, var(--line));
+    color: var(--ink-2); border-color: var(--line); box-shadow: none; cursor: default;
+    user-select: text; -webkit-user-select: text;
+  }
+  /* O .ss-input:focus zera o outline: o foco pelo teclado ganha um contorno neutro (não o --ring da marca). */
+  .ss-input[readonly]:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+
+  /* ── Prefixo/sufixo: a caixa é o .ss-affix; o input dentro fica transparente. ── */
+  .ss-affix:has(.ss-input:disabled), .ss-affix:has(.ss-input:disabled):hover, .ss-affix:has(.ss-input:disabled):focus-within,
+  .ss-affix:has(.ss-input[readonly]), .ss-affix:has(.ss-input[readonly]):hover, .ss-affix:has(.ss-input[readonly]):focus-within {
+    background-color: color-mix(in srgb, var(--field) 50%, var(--line)); border-color: var(--line); box-shadow: none;
+  }
+  .ss-affix:has(.ss-input:disabled) { cursor: not-allowed; }
+  .ss-affix:has(.ss-input[readonly]:focus-visible) { outline: 2px solid var(--muted); outline-offset: 2px; }
+  .ss-affix > .ss-input:is(:disabled, [readonly]), .ss-affix > .ss-input:is(:disabled, [readonly]):is(:hover, :focus) { background-color: transparent; outline: none; }
+
+  /* ── Dinheiro: o texto do input é transparente e a .ss-money-view pinta o valor na cor do estado. ── */
+  .ss-money-input .ss-input:is(:disabled, [readonly]), .ss-money-input .ss-input:is(:disabled, [readonly]):is(:hover, :focus) {
+    color: transparent; -webkit-text-fill-color: transparent;
+  }
+  .ss-money-input:has(.ss-input:disabled) .ss-money-view { color: var(--muted); }
+  .ss-money-input:has(.ss-input[readonly]) .ss-money-view { color: var(--ink-2); }
+  .ss-money-input.is-expression .ss-input:disabled { color: var(--muted); -webkit-text-fill-color: var(--muted); }
+  .ss-money-input.is-expression .ss-input[readonly] { color: var(--ink-2); -webkit-text-fill-color: var(--ink-2); }
+}

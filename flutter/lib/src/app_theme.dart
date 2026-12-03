@@ -556,6 +556,11 @@ class SsColors {
   Color get field => _oled ? AppColors.fieldOled : (_dark ? AppColors.fieldDark : AppColors.fieldLight);
   Color get page => _oled ? AppColors.pageOled : (_dark ? AppColors.pageDark : AppColors.pageLight);
   Color get line => _hc ? ink.withValues(alpha: .22) : (_dark ? AppColors.lineDark : AppColors.lineLight);
+
+  /// v1.18: fundo do campo desabilitado e do somente leitura: o [field] com metade da [line] por cima
+  /// (o mesmo `color-mix(--field, --line)` do web). [muted] e [ink2] ficam ≥ 4,5:1 sobre ele no claro,
+  /// no escuro e no OLED.
+  Color get fieldOff => Color.lerp(field, Color.alphaBlend(line, field), .5)!;
   Color get headerBg => _oled ? AppColors.headerOledBg : (_dark ? AppColors.headerDarkBg : AppColors.headerLightBg);
   Color get headerLine => AppColors.headerLine;
   Color get danger => AppColors.danger;

@@ -416,7 +416,14 @@ class _SsTextFieldState extends State<SsTextField> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
-    final on = _focus.hasFocus;
+    // v1.18: desabilitado (texto apagado) e somente leitura sem onTap (texto ink2, selecionável) usam o
+    // fundo [SsColors.fieldOff], sem borda nem halo de foco. Com onTap (seletor, teclado de valor) o
+    // readOnly é só o gatilho e o campo fica com o visual de editável.
+    final off = !widget.enabled;
+    final ro = !off && widget.readOnly && widget.onTap == null;
+    final on = _focus.hasFocus && !off && !ro;
+    final base = widget.style ?? TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w600);
+    final estilo = off ? base.copyWith(color: c.muted) : (ro ? base.copyWith(color: c.ink2) : base);
     OutlineInputBorder borda(Color cor) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(d.radiusField),
       borderSide: BorderSide(color: cor, width: 2),
@@ -449,7 +456,7 @@ class _SsTextFieldState extends State<SsTextField> with SingleTickerProviderStat
       readOnly: widget.readOnly,
       onTap: widget.onTap,
       textAlign: widget.textAlign,
-      style: widget.style ?? TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w600),
+      style: estilo,
       errorBuilder: (_, msg) => _ErrorLine(msg),
       decoration: InputDecoration(
         hintText: widget.hint,
@@ -461,19 +468,20 @@ class _SsTextFieldState extends State<SsTextField> with SingleTickerProviderStat
             ? null
             : Icon(widget.icon, size: d.iconSize + 1, color: on ? c.accent : c.muted),
         prefixText: widget.prefixText,
-        prefixStyle:
-            widget.style ?? TextStyle(color: c.muted, fontSize: d.font(AppType.body), fontWeight: FontWeight.w600),
+        prefixStyle: (widget.style ?? TextStyle(fontSize: d.font(AppType.body), fontWeight: FontWeight.w600)).copyWith(
+          color: off ? c.muted : (ro && widget.style != null ? c.ink2 : (widget.style?.color ?? c.muted)),
+        ),
         suffixIcon: widget.suffix,
         suffixText: widget.suffixText,
         suffixStyle: TextStyle(color: c.muted, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600),
         filled: true,
-        fillColor: on ? c.surface : c.field,
+        fillColor: off || ro ? c.fieldOff : (on ? c.surface : c.field),
         // Padrão 14/14 (52 de altura); a densidade muda a altura pela folga vertical.
         contentPadding: EdgeInsets.symmetric(horizontal: d.padX - 2, vertical: (d.fieldHeight - 24) / 2),
         isDense: d.isCompact,
         enabledBorder: borda(Colors.transparent),
         disabledBorder: borda(Colors.transparent),
-        focusedBorder: borda(c.accent.withValues(alpha: .45)),
+        focusedBorder: borda(ro ? Colors.transparent : c.accent.withValues(alpha: .45)),
         errorBorder: borda(c.danger.withValues(alpha: .55)),
         focusedErrorBorder: borda(c.danger),
       ),
@@ -551,6 +559,7 @@ class SsMoneyField extends StatefulWidget {
     this.hint,
     this.keypad = false,
     this.enabled = true,
+    this.readOnly = false,
     this.formats,
     this.signed = false,
     this.expression = false,
@@ -589,6 +598,10 @@ class SsMoneyField extends StatefulWidget {
   final String? hint;
   final bool keypad;
   final bool enabled;
+
+  /// v1.18: só para ler (valor travado que veio de fora): fundo apagado, texto selecionável e copiável,
+  /// sem teclado (nem o [keypad]), sem calculadora e sem microfone.
+  final bool readOnly;
 
   /// Moeda e separadores do campo; nulo = [SsFormats.of].
   final SsFormats? formats;
@@ -740,7 +753,7 @@ class _SsMoneyFieldState extends State<SsMoneyField> {
   }
 
   Widget? _mic(SsColors c) {
-    if (widget.onVoice == null) return null;
+    if (widget.onVoice == null || widget.readOnly) return null;
     final t = SsTrustStrings.of(context);
     return IconButton(
       tooltip: _ouvindo ? t.voiceListening : t.voiceSpeak,
@@ -851,8 +864,8 @@ class _SsMoneyFieldState extends State<SsMoneyField> {
               prefixText: prefixo,
               suffixText: sufixo,
               enabled: widget.enabled,
-              readOnly: widget.keypad,
-              onTap: widget.keypad ? _abrir : null,
+              readOnly: widget.keypad || widget.readOnly,
+              onTap: widget.keypad && !widget.readOnly ? _abrir : null,
               keyboardType: TextInputType.numberWithOptions(decimal: true, signed: widget.signed),
               textInputAction: widget.textInputAction,
               onSubmitted: widget.onSubmitted,
@@ -860,7 +873,7 @@ class _SsMoneyFieldState extends State<SsMoneyField> {
               style: estilo,
               textAlign: widget.textAlign,
               helperText: mostra ? '= ${f.money(conta)}' : null,
-              suffix: widget.keypad || !widget.calculator
+              suffix: widget.keypad || !widget.calculator || widget.readOnly
                   ? _mic(c)
                   : Row(
                       mainAxisSize: MainAxisSize.min,
@@ -890,8 +903,8 @@ class _SsMoneyFieldState extends State<SsMoneyField> {
         prefixText: prefixo,
         suffixText: sufixo,
         enabled: widget.enabled,
-        readOnly: widget.keypad,
-        onTap: widget.keypad ? _abrir : null,
+        readOnly: widget.keypad || widget.readOnly,
+        onTap: widget.keypad && !widget.readOnly ? _abrir : null,
         keyboardType: TextInputType.numberWithOptions(signed: widget.signed),
         textInputAction: widget.textInputAction,
         onSubmitted: widget.onSubmitted,
@@ -1091,6 +1104,8 @@ class SsDateField extends StatelessWidget {
     this.showShortcuts = true,
     this.helperText,
     this.adaptive = true,
+    this.enabled = true,
+    this.readOnly = false,
   }) : _hora = false;
 
   const SsDateField._hora({
@@ -1106,6 +1121,8 @@ class SsDateField extends StatelessWidget {
     this.showShortcuts = true,
     this.helperText,
     this.adaptive = true,
+    this.enabled = true,
+    this.readOnly = false,
   }) : _hora = true;
 
   final String? label;
@@ -1123,6 +1140,13 @@ class SsDateField extends StatelessWidget {
 
   /// v1.11.0: no iOS, o calendário e o relógio viram a roda numa folha (ver [showSsDatePicker]).
   final bool adaptive;
+
+  /// v1.18: falso deixa os chips sem toque e apagados (e some o ✕ de limpar).
+  final bool enabled;
+
+  /// v1.18: só para ler: a data (e a hora) num [SsTextField] somente leitura, selecionável e copiável,
+  /// sem os chips.
+  final bool readOnly;
   final bool _hora;
 
   /// Os 3 atalhos a partir de [today]: (rótulo, dia). Sem [strings], em
@@ -1185,6 +1209,17 @@ class SsDateField extends StatelessWidget {
     final v = value;
     final outra = v != null && !atalhos.any((a) => DateUtils.isSameDay(a.$2, v));
     final rotulo = showShortcuts ? s.otherDate : s.pickDate;
+    if (readOnly && enabled) {
+      final texto = v == null ? '' : (_hora ? '${s.formatDate(v)} ${two(v.hour)}:${two(v.minute)}' : s.formatDate(v));
+      return SsTextField(
+        key: ValueKey(texto),
+        label: label,
+        initialValue: texto,
+        icon: _hora ? Icons.event_available_outlined : Icons.event_outlined,
+        readOnly: true,
+        helperText: helperText,
+      );
+    }
     final campo = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1199,16 +1234,20 @@ class SsDateField extends StatelessWidget {
               SsFilterChip(
                 nome,
                 selected: v != null && DateUtils.isSameDay(dia, v),
-                onTap: () => onChanged(_comHora(dia)),
+                onTap: enabled ? () => onChanged(_comHora(dia)) : null,
               ),
-            SsFilterChip(outra ? s.formatDate(v) : rotulo, selected: outra, onTap: () => _outra(context)),
+            SsFilterChip(
+              outra ? s.formatDate(v) : rotulo,
+              selected: outra,
+              onTap: enabled ? () => _outra(context) : null,
+            ),
             if (_hora)
               SsFilterChip(
                 v == null ? s.time : '${two(v.hour)}:${two(v.minute)}',
                 selected: v != null,
-                onTap: () => _horario(context),
+                onTap: enabled ? () => _horario(context) : null,
               ),
-            if (clearable && v != null)
+            if (clearable && v != null && enabled)
               IconButton(
                 tooltip: s.clearDate,
                 visualDensity: VisualDensity.compact,
@@ -1254,6 +1293,9 @@ class SsDateTimeField extends SsDateField {
     super.validator,
     super.showShortcuts,
     super.helperText,
+    super.adaptive,
+    super.enabled,
+    super.readOnly,
   }) : super._hora();
 }
 
@@ -1272,6 +1314,7 @@ class SsChoiceField<T> extends StatelessWidget {
     this.icon,
     this.validator,
     this.enabled = true,
+    this.readOnly = false,
     this.helperText,
   });
 
@@ -1287,6 +1330,10 @@ class SsChoiceField<T> extends StatelessWidget {
   final IconData? icon;
   final FormFieldValidator<T>? validator;
   final bool enabled;
+
+  /// v1.18: só para ler: mostra a opção escolhida num [SsTextField] somente leitura (fundo apagado,
+  /// texto selecionável e copiável), sem abrir a folha.
+  final bool readOnly;
 
   /// Dica fixa embaixo do campo (some enquanto há erro).
   final String? helperText;
@@ -1310,6 +1357,17 @@ class SsChoiceField<T> extends StatelessWidget {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
     final hint = this.hint ?? SsStrings.of(context).choose;
+    if (readOnly && enabled) {
+      final texto = options[value] ?? '';
+      return SsTextField(
+        key: ValueKey(texto),
+        label: label,
+        initialValue: texto,
+        icon: icon,
+        readOnly: true,
+        helperText: helperText,
+      );
+    }
     // Chave pelo valor: o estado do campo acompanha o valor que vem de fora.
     return FormField<T>(
       key: ValueKey(value),
@@ -1339,7 +1397,8 @@ class SsChoiceField<T> extends StatelessWidget {
                     height: d.fieldHeight,
                     padding: EdgeInsets.symmetric(horizontal: d.padX - 2),
                     decoration: BoxDecoration(
-                      color: c.field,
+                      // v1.18: desabilitado com o fundo apagado do SsTextField(enabled: false).
+                      color: enabled ? c.field : c.fieldOff,
                       borderRadius: BorderRadius.circular(d.radiusField),
                       border: Border.all(
                         color: erro != null ? c.danger.withValues(alpha: .55) : Colors.transparent,
@@ -1879,7 +1938,7 @@ class SsTimeField extends StatelessWidget {
                 height: d.fieldHeight,
                 padding: EdgeInsets.only(left: d.padX - 2, right: 4),
                 decoration: BoxDecoration(
-                  color: c.field,
+                  color: enabled ? c.field : c.fieldOff,
                   borderRadius: BorderRadius.circular(d.radiusField),
                   // Sem erro, sem borda: o campo fica igual ao de antes.
                   border: erro == null ? null : Border.all(color: c.danger.withValues(alpha: .55), width: 2),
