@@ -63,6 +63,10 @@ class V1190WebTest < ComponentTest
     assert_selector "button.ss-shell-search:not(.is-compact) > span"
     shell(search_style: :qualquer)
     assert_selector "button.ss-shell-search.is-compact"
+    [nil, 1, true].each do |valor|
+      shell(search_style: valor)
+      assert_selector "button.ss-shell-search.is-compact"
+    end
   end
 
   test "Ctrl+K e Cmd+K seguem na moldura nos dois formatos" do

@@ -104,7 +104,7 @@ module Ss
                    mobile_brand: true, main_class: nil, main_max: nil, single_tenant: true, tabs: [], tab_transition: true,
                    tenant_search: nil, tenant_footer: [], search_style: :compact, **opts)
       super(**opts)
-      @search_style = SEARCH_STYLES.include?(search_style&.to_sym) ? search_style.to_sym : :compact
+      @search_style = SEARCH_STYLES.include?(search_style.to_s.to_sym) ? search_style.to_s.to_sym : :compact
       @tenant_search = tenant_search
       @tenant_footer = Array(tenant_footer).map { _1.to_h.transform_keys(&:to_sym) }
       @collapsed = collapsed
