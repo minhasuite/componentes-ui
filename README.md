@@ -671,8 +671,8 @@ opcional); muda o visual padrão da busca.
   (Ctrl+K)", "Buscar (Ctrl+K)"); com `search_label: "Buscar pedido"`, "Buscar pedido (Ctrl+K)". Ganha `aria-keyshortcuts="Control+K
   Meta+K"`; com `search_action:` continua com `aria-controls` e `aria-haspopup="dialog"`.
 - O botão fica no mesmo lugar (depois do menu e da marca, antes do canto direito): mesma ordem do Tab. Clique, Ctrl+K e Cmd+K abrem a
-  mesma paleta (`ss-shell#search`, evento `ss-shell:search`); o controller não mudou. Foco pelo teclado: borda `--accent` e anel
-  `--ring`. Hover: a borda puxa para o `--accent`, como antes.
+  mesma paleta (`ss-shell#search`, evento `ss-shell:search`); o controller não mudou. Foco pelo teclado: o contorno de 2 px
+  `--accent` da gem, a borda `--accent` e o anel `--ring`. Hover: a borda puxa para o `--accent`, como antes.
 - Valor desconhecido em `search_style:` cai no `:compact`.
 - **Ao subir a tag:** se o produto passava `search_label:` com o atalho escrito (ex. "Buscar (Ctrl+K)"), tire: o `title=` já mostra
   o atalho, e o rótulo com o atalho viraria "Buscar (Ctrl+K) (Ctrl+K)". Quem quiser o formato antigo passa `search_style: :field`.
