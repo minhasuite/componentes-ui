@@ -9,6 +9,11 @@ import { Controller } from "@hotwired/stimulus"
 // depois recarrega a página de trás; [data-ss-dialog-refresh] ou [data-modal-refresh-on-close] na
 // resposta também); turbo:frame-missing fecha e segue a URL; clique num [data-ss-dialog-dismiss]
 // fecha; global (frame do layout): abre quando o frame enche, fecha quando esvazia, limpa ao fechar.
+//
+// v1.19.1: aberto sozinho ao carregar (open: true, ex. Ss::NewsDialogComponent), o foco inicial (o [autofocus]) fica
+// sem o anel até a primeira tecla: sem interação na página o navegador trata esse foco como :focus-visible e o anel
+// (2 px + 2 px de afastamento) deixava o botão focado 8 px mais alto que o vizinho no rodapé. O foco continua lá
+// (Enter fecha, o leitor anuncia); a primeira tecla devolve o anel (data-ss-quiet-focus sai).
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export default class extends Controller {
@@ -35,7 +40,8 @@ export default class extends Controller {
       this.observer = new MutationObserver(() => this.frameChanged())
       this.observer.observe(this.frameTarget, { childList: true })
     }
-    if (this.openValue || (this.globalValue && this.frameFilled())) this.open()
+    if (this.openValue) this.open({ quiet: true })
+    else if (this.globalValue && this.frameFilled()) this.open()
   }
 
   disconnect() {
@@ -45,13 +51,30 @@ export default class extends Controller {
     this.element.removeEventListener("cancel", this.onCancel)
     this.observer?.disconnect()
     clearTimeout(this.closeTimer)
+    this.wake()
     delete this.element.ssDialog
   }
 
-  open() {
+  open({ quiet = false } = {}) {
     clearTimeout(this.closeTimer)
     this.element.classList.remove("is-closing")
-    if (!this.element.open) this.element.showModal()
+    if (this.element.open) return
+    if (quiet) this.quiet()
+    this.element.showModal()
+  }
+
+  // Anel do foco inicial guardado até a primeira tecla (ver o topo).
+  quiet() {
+    this.wake()
+    this.element.setAttribute("data-ss-quiet-focus", "")
+    this.onWake = () => this.wake()
+    document.addEventListener("keydown", this.onWake, true)
+  }
+
+  wake() {
+    if (this.onWake) document.removeEventListener("keydown", this.onWake, true)
+    this.onWake = null
+    this.element.removeAttribute("data-ss-quiet-focus")
   }
 
   close(event) {
@@ -72,6 +95,7 @@ export default class extends Controller {
 
   finish({ refresh: allowRefresh = true } = {}) {
     this.element.classList.remove("is-closing")
+    this.wake()
     const visiting = performance.now() - (this.lastVisit ?? -1e9) < 1500
     const refresh = allowRefresh && !visiting && (this.saved || !!this.element.querySelector("[data-ss-dialog-refresh], [data-modal-refresh-on-close]"))
     this.saved = false

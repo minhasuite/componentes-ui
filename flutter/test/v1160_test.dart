@@ -83,6 +83,35 @@ void main() {
     expect(voltou, isTrue);
   });
 
+  // v1.19.1 (conferência do rodapé do web): "Fechar" e "Ver todas as novidades" com a mesma altura e a mesma largura.
+  testWidgets('rodapé: Fechar e Ver todas com a mesma altura', (t) async {
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final scale in [1.0, 1.6]) {
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(
+        _app(
+          Builder(
+            builder: (context) => SsButton(
+              label: 'abrir',
+              onPressed: () => showSsNewsDialog(context, items: _itens(1), onSeeAll: () {}),
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.text('abrir'));
+      await t.pumpAndSettle();
+      final fechar = t.getRect(find.ancestor(of: find.text('Fechar'), matching: find.byType(SsButton)));
+      final todas = t.getRect(find.ancestor(of: find.text('Ver todas as novidades'), matching: find.byType(SsButton)));
+      expect(todas.height, fechar.height, reason: 'texto ${scale}x');
+      expect(todas.width, fechar.width, reason: 'texto ${scale}x');
+      expect(fechar.height, greaterThanOrEqualTo(44));
+    }
+  });
+
   testWidgets('lista vazia não abre; sem vídeo nem Ver todas', (t) async {
     late BuildContext ctx;
     await t.pumpWidget(

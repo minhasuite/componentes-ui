@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.19.0
+      ref: v1.19.1
 ```
 
 ```dart
@@ -653,6 +653,26 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.19.1: botões do rodapé do diálogo com a mesma altura visível
+
+Pedido do meu-financeiro: no modal de Novidades do web (`Ss::NewsDialogComponent`), o "Ver todas as novidades" parecia mais baixo
+que o "Fechar". Só web; o Flutter é igual à v1.19.0 (o `showSsNewsDialog` já põe os dois botões com a mesma altura, agora com
+teste). **API igual**; o desenho dos botões não muda.
+
+- **Medido antes de mexer** (`getBoundingClientRect`, sample na v1.19.0 e meu-financeiro na v1.18.0, 1280 e 390 px): as duas
+  caixas já tinham a mesma altura, 40 px com ponteiro fino e 44 px no toque (`max(--ss-control-h, --ss-target)`), com o mesmo topo.
+- **Causa:** o "Fechar" tem `autofocus`, e o modal abre sozinho ao carregar a página. Sem nenhuma interação ainda, o navegador
+  trata esse foco como `:focus-visible` e desenha o anel da gem (2 px com 2 px de afastamento, por fora do botão): a altura
+  visível do "Fechar" passava a 48 px contra 40.
+- **Correção:** o diálogo aberto sozinho (`Ss::DialogComponent(open: true)` e quem o usa, como o `NewsDialogComponent`) ganha
+  `data-ss-quiet-focus` e o anel do foco inicial fica transparente até a primeira tecla (o `ss_dialog_controller` tira o atributo
+  no primeiro `keydown`, e também ao fechar). O foco continua no `[autofocus]` (Enter fecha, o leitor de tela anuncia); Tab ou
+  qualquer tecla devolve o anel. Aberto por botão ou por frame, nada muda. Regra em `v15_web.css`
+  (`.ss-dialog-panel[data-ss-quiet-focus] :focus-visible`); `.ss-btn` e `.ss-dialog-panel-foot` não mudaram, então nenhum outro
+  botão muda de altura.
+- Vitrine: "Ajuda no menu: Aprenda e Novidades" ganhou o modal (botão "Abrir Novidades"; `?novidades=1` abre sozinho). Testes:
+  `rails/sample/test/components/v1_16_0_web_test.rb` e `flutter/test/v1160_test.dart`. Catálogo igual (o anel é só do foco).
 
 ## v1.19.0: busca compacta na moldura
 
@@ -3068,6 +3088,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.19.1` (04/12/2026): seção "v1.19.1". Botões do rodapé do diálogo com a mesma altura visível: aberto sozinho ao carregar (`open: true`, ex. `Ss::NewsDialogComponent`), o foco inicial fica sem o anel até a primeira tecla (`data-ss-quiet-focus`), e o "Fechar" deixa de parecer 8 px mais alto que o "Ver todas as novidades". Causa: o anel do `:focus-visible` no `autofocus`; as caixas já mediam igual. Só web; API igual.
 - `v1.19.0` (04/12/2026): seção "v1.19.0". Busca compacta na moldura: o `Ss::AppShellComponent` mostra a busca como botão (lupa + "Ctrl K"; só a lupa abaixo de 1024 px), com o rótulo no `aria-label`, `title=` "Buscar (Ctrl+K)" (I18n `app_shell.search_title`) e `aria-keyshortcuts`. API igual: muda o visual padrão da busca; `search_style: :field` volta ao formato antigo. O produto que passava `search_label:` com o atalho escrito deve tirá-lo ao subir a tag.
 - `v1.18.0` (03/12/2026): seção "v1.18.0". Campo desabilitado e somente leitura no web (`.ss-input:disabled`/`[readonly]`, `.ss-affix`, `.ss-money-input`) e no app (`SsTextField(enabled: false)`, `readOnly` sem `onTap`, `SsColors.fieldOff`; `enabled:`/`readOnly:` novos no `SsDateField`/`SsDateTimeField`, `readOnly:` no `SsMoneyField` e no `SsChoiceField`). API igual: muda o visual dos campos desabilitados e somente leitura; o produto com esmaecimento feito à mão deve tirá-lo ao subir a tag.
 - `v1.17.0` (02/12/2026): seção "v1.17.0". `Ss::MenuButtonComponent` (um botão que abre a lista de ações, sobre o `.ss-menu`; com um item vira o botão comum, sem itens não mostra nada) e o controller `ss-menu` (Esc, clique fora, escolher, cache do Turbo e a lista dentro da tela). Só web; API igual.
