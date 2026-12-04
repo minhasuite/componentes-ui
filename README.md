@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.18.0
+      ref: v1.19.0
 ```
 
 ```dart
@@ -653,6 +653,32 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.19.0: busca compacta na moldura
+
+Pedido do minhas-vendas e do meu-gestor: o botão de busca da barra de cima do `Ss::AppShellComponent` parecia um campo de até
+24rem, não aceitava digitação e ocupava espaço à toa. Agora o padrão é um **botão compacto**: a lupa e a tecla "Ctrl K", do
+tamanho do conteúdo, com a altura, o raio, a borda e o fundo dos outros controles da barra. **API igual** (só o parâmetro novo,
+opcional); muda o visual padrão da busca.
+
+| Formato | Computador (≥ 1024 px) | Abaixo de 1024 px | Markup |
+|---|---|---|---|
+| `search_style: :compact` (padrão) | lupa + `Ctrl K`, largura pelo conteúdo (não cresce) | só a lupa, quadrado de `--ss-control-h` | `button.ss-shell-search.is-compact` com o `svg` e a `kbd.ss-kbd` |
+| `search_style: :field` | o "campo" da v1.18.0: lupa, rótulo e `Ctrl K` em até 24rem | lupa e rótulo; abaixo de 721 px, só a lupa | `button.ss-shell-search` com o `<span>` do rótulo (HTML e CSS iguais aos da v1.18.0) |
+
+- O rótulo (`search_label:` ou o I18n `app_shell.search`, "Buscar…") não aparece mais na tela: vai no `aria-label`. O `title=` é o
+  rótulo sem as reticências finais + " (Ctrl+K)" (chave nova `app_shell.search_title`, pt/en/es: "Buscar (Ctrl+K)", "Search
+  (Ctrl+K)", "Buscar (Ctrl+K)"); com `search_label: "Buscar pedido"`, "Buscar pedido (Ctrl+K)". Ganha `aria-keyshortcuts="Control+K
+  Meta+K"`; com `search_action:` continua com `aria-controls` e `aria-haspopup="dialog"`.
+- O botão fica no mesmo lugar (depois do menu e da marca, antes do canto direito): mesma ordem do Tab. Clique, Ctrl+K e Cmd+K abrem a
+  mesma paleta (`ss-shell#search`, evento `ss-shell:search`); o controller não mudou. Foco pelo teclado: o contorno de 2 px
+  `--accent` da gem, a borda `--accent` e o anel `--ring`. Hover: a borda puxa para o `--accent`, como antes.
+- Valor desconhecido em `search_style:` cai no `:compact`.
+- **Ao subir a tag:** se o produto passava `search_label:` com o atalho escrito (ex. "Buscar (Ctrl+K)"), tire: o `title=` já mostra
+  o atalho, e o rótulo com o atalho viraria "Buscar (Ctrl+K) (Ctrl+K)". Quem quiser o formato antigo passa `search_style: :field`.
+- CSS: `.ss-shell-search.is-compact` em `rails/app/assets/tailwind/componentes_ui/v09_layout.css`. Catálogo: `ss-shell` (estados
+  "busca compacta", "busca compacta (celular)" e "busca no formato campo"). Vitrine: Layout do app. Teste:
+  `rails/sample/test/components/v1_19_0_web_test.rb`. Só web: o app não tem o botão (a busca dele é o `SsSideMenu(search:)`).
 
 ## v1.18.0: campo desabilitado e somente leitura
 
@@ -3042,6 +3068,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.19.0` (04/12/2026): seção "v1.19.0". Busca compacta na moldura: o `Ss::AppShellComponent` mostra a busca como botão (lupa + "Ctrl K"; só a lupa abaixo de 1024 px), com o rótulo no `aria-label`, `title=` "Buscar (Ctrl+K)" (I18n `app_shell.search_title`) e `aria-keyshortcuts`. API igual: muda o visual padrão da busca; `search_style: :field` volta ao formato antigo. O produto que passava `search_label:` com o atalho escrito deve tirá-lo ao subir a tag.
 - `v1.18.0` (03/12/2026): seção "v1.18.0". Campo desabilitado e somente leitura no web (`.ss-input:disabled`/`[readonly]`, `.ss-affix`, `.ss-money-input`) e no app (`SsTextField(enabled: false)`, `readOnly` sem `onTap`, `SsColors.fieldOff`; `enabled:`/`readOnly:` novos no `SsDateField`/`SsDateTimeField`, `readOnly:` no `SsMoneyField` e no `SsChoiceField`). API igual: muda o visual dos campos desabilitados e somente leitura; o produto com esmaecimento feito à mão deve tirá-lo ao subir a tag.
 - `v1.17.0` (02/12/2026): seção "v1.17.0". `Ss::MenuButtonComponent` (um botão que abre a lista de ações, sobre o `.ss-menu`; com um item vira o botão comum, sem itens não mostra nada) e o controller `ss-menu` (Esc, clique fora, escolher, cache do Turbo e a lista dentro da tela). Só web; API igual.
 - `v1.16.3` (02/12/2026): seção "v1.16.3". O rótulo escondido de um campo dentro da `DataTableComponent` não estica mais a página (`.ss-dt-scroll` com `position: relative`); `max_height: "none"` documentado (a tabela cresce com a página). API igual.
