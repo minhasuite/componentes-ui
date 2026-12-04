@@ -73,8 +73,19 @@ module Ss
   #
   # v1.14.8: cada empresa aceita logo: (URL da imagem) e o quadrado mostra a logo (contida, em fundo claro) no lugar da
   # inicial; sem logo, a inicial como antes. A logo é decorativa (o nome segue ao lado e no aria-label).
+  #
+  # v1.19.0 (busca compacta na moldura, pedido do minhas-vendas e do meu-gestor):
+  # - search_style: :compact (padrão) | :field. O compacto é um botão do tamanho do conteúdo, na mesma altura dos outros
+  #   controles da barra: a lupa e a tecla "Ctrl K" (.ss-shell-search.is-compact); abaixo de 1024 px, só a lupa, num
+  #   quadrado de --ss-control-h. O rótulo não aparece na tela: vai no aria-label (search_label:, como antes), e o
+  #   title= é o rótulo sem as reticências + " (Ctrl+K)" (I18n app_shell.search_title), com aria-keyshortcuts
+  #   "Control+K Meta+K". :field (valor desconhecido cai no :compact) devolve o HTML e o CSS da v1.18.0: o "campo" de até
+  #   24rem com o rótulo escrito. Clique, Ctrl+K e Cmd+K abrem a mesma paleta (ss-shell#search) nos dois formatos.
+  # - Não escreva o atalho no search_label: (ex. "Buscar (Ctrl+K)"): o title já o mostra.
   class AppShellComponent < BaseComponent
     COOKIE = "ss_shell_collapsed".freeze
+    SEARCH_STYLES = %i[compact field].freeze
+    SEARCH_KEYS = "Control+K Meta+K".freeze
 
     renders_one :logo
     renders_one :mark
@@ -91,8 +102,9 @@ module Ss
     def initialize(brand: nil, nav: [], tenants: [], tenant_label: nil, search: true,
                    search_label: nil, side_label: nil, search_action: nil, collapsed: false, brand_url: nil,
                    mobile_brand: true, main_class: nil, main_max: nil, single_tenant: true, tabs: [], tab_transition: true,
-                   tenant_search: nil, tenant_footer: [], **opts)
+                   tenant_search: nil, tenant_footer: [], search_style: :compact, **opts)
       super(**opts)
+      @search_style = SEARCH_STYLES.include?(search_style&.to_sym) ? search_style.to_sym : :compact
       @tenant_search = tenant_search
       @tenant_footer = Array(tenant_footer).map { _1.to_h.transform_keys(&:to_sym) }
       @collapsed = collapsed
@@ -116,6 +128,9 @@ module Ss
     # Textos: o parâmetro do app ou o do idioma (pt-BR no default:).
     def tenant_label = @tenant_label || ss_t("app_shell.tenant", default: "Empresa")
     def search_label = @search_label || ss_t("app_shell.search", default: "Buscar…")
+    # v1.19.0: title= do botão compacto, o rótulo sem as reticências finais + o atalho.
+    def search_title = ss_t("app_shell.search_title", label: search_label.to_s.sub(/\s*(…|\.\.\.)\s*\z/, ""), default: "%{label} (Ctrl+K)")
+    def search_compact? = @search_style == :compact
     def side_label = @side_label || ss_t("app_shell.menu", default: "Menu principal")
     def collapse_label = ss_t("app_shell.collapse", default: "Recolher menu")
     def expand_label = ss_t("app_shell.expand", default: "Expandir menu")

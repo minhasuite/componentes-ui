@@ -40,6 +40,7 @@ es:
       menu: Menú principal
       open: Abrir menú
       search: Buscar…
+      search_title: "%{label} (Ctrl+K)"
       tenant: Empresa
       tenant_search: Buscar empresa
       tenant_empty: Ninguna empresa

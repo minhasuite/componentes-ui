@@ -38,6 +38,20 @@
   </div>
 <% end %>
 
+<%= demo "Ss::AppShellComponent (v1.19.0): busca compacta", "A busca da barra de cima é um botão do tamanho do conteúdo: a lupa e a tecla Ctrl K (abaixo de 1024 px, só a lupa). O rótulo vai no aria-label e o atalho no title= e no aria-keyshortcuts. search_style: :field volta ao formato antigo, de campo.",
+         uso: 'render Ss::AppShellComponent.new(brand: "Minhas Vendas", nav: […])  ·  search_style: :field (o formato da v1.18.0)' do %>
+  <% [[:compact, "search_style: :compact (padrão)"], [:field, "search_style: :field"]].each do |style, legenda| %>
+    <p style="color:var(--muted);font-size:.85rem;margin:12px 0 6px"><%= legenda %></p>
+    <div style="transform:translateZ(0);height:150px;overflow:hidden;border-radius:20px;border:1px solid var(--line)">
+      <%= render Ss::AppShellComponent.new(brand: "Minhas Vendas", search_style: style, css: "vt-shell-demo",
+            nav: [{ items: [{ label: "Painel", href: "#", icon: ic.("M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 4v3h6V4z"), current: true }] }]) do |s| %>
+        <% s.with_user do %><%= ss_avatar("Ana Souza", size: 34) %><% end %>
+        <p style="color:var(--muted)">Clique na busca ou aperte Ctrl+K.</p>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
+
 <%= demo "Ss::SplitViewComponent", "Lista à esquerda, detalhe à direita num turbo-frame (os links usam data-turbo-frame). No celular empilha: o detalhe vira a tela, com Voltar.",
          uso: 'render Ss::SplitViewComponent.new(frame_id: "pedido") { |s| s.with_list { … link_to …, data: { turbo_frame: "pedido" } }; s.with_detail { … } }' do %>
   <%= render Ss::SplitViewComponent.new(frame_id: "split_pedido") do |s| %>

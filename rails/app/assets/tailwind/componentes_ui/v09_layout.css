@@ -65,6 +65,10 @@
   .ss-shell-search:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
   .ss-shell-search svg { width: var(--ss-icon); height: var(--ss-icon); flex: none; }
   .ss-shell-search span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* v1.19.0: busca compacta (padrão do AppShellComponent): botão do tamanho do conteúdo, lupa + tecla, sem cara de campo. */
+  .ss-shell-search.is-compact { flex: none; gap: .5rem; padding: 0 .5rem 0 calc(var(--ss-pad-x) * .6); }
+  .ss-shell-search.is-compact .ss-kbd { white-space: nowrap; }
+  .ss-shell-search.is-compact:focus-visible { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
   .ss-shell-top-end { margin-left: auto; display: flex; align-items: center; gap: .6rem; }
   .ss-shell-content { flex: 1; min-width: 0; padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem) 5rem; }
   .ss-shell-scrim { display: none; }
@@ -110,6 +114,7 @@
   .ss-shell[data-open] .ss-shell-scrim { opacity: 1; pointer-events: auto; }
   .ss-shell .ss-shell-burger { display: inline-flex; flex: none; }
   .ss-shell-search kbd { display: none; }
+  .ss-shell-search.is-compact { width: var(--ss-control-h); padding: 0; justify-content: center; }
 }
 @media (max-width: 720px) {
   .ss-shell-search { flex: none; width: var(--ss-control-h); padding: 0; justify-content: center; }

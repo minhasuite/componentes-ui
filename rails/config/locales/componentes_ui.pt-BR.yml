@@ -42,6 +42,7 @@ pt-BR:
       menu: Menu principal
       open: Abrir menu
       search: Buscar…
+      search_title: "%{label} (Ctrl+K)"
       tenant: Empresa
       tenant_search: Buscar empresa
       tenant_empty: Nenhuma empresa
