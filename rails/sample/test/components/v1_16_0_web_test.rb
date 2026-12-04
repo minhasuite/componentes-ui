@@ -12,8 +12,8 @@ class V1160WebTest < ComponentTest
     end
   end
 
-  test "versão 1.19.0" do
-    assert_equal "1.19.0", ComponentesUi::VERSION
+  test "versão 1.19.1" do
+    assert_equal "1.19.1", ComponentesUi::VERSION
     assert_includes REPO.join("README.md").read, "## v1.16.0"
   end
 
@@ -30,6 +30,37 @@ class V1160WebTest < ComponentTest
     assert_selector ".ss-dialog-panel-foot a.ss-news-all[href='https://site/novidades/'][target=_blank]", text: "Ver todas as novidades", visible: :all
     assert_selector ".ss-dialog-panel-foot button.ss-news-close[data-action='ss-dialog#close']", text: "Fechar", visible: :all
     refute_selector ".ss-news-more", visible: :all
+  end
+
+  # v1.19.1: "Ver todas as novidades" (link) e "Fechar" (botão) com a mesma altura no rodapé.
+  test "rodapé: link e botão com as mesmas classes de tamanho" do
+    render_inline(Ss::NewsDialogComponent.new(items: items(1), all_url: "/n"))
+    foot = page.find(".ss-dialog-panel-foot", visible: :all)
+    all = foot.find("a.ss-news-all", visible: :all)[:class].split
+    close = foot.find("button.ss-news-close", visible: :all)[:class].split
+    size = ->(cls) { cls.grep(/\Ass-btn(-sm|-lg|-icon)?\z/).sort }
+    assert_equal [ "ss-btn" ], size.(all)
+    assert_equal size.(all), size.(close)
+    refute_selector ".ss-dialog-panel-foot .ss-btn-sm", visible: :all
+  end
+
+  # v1.19.1: o diálogo aberto sozinho ao carregar não desenha o anel no [autofocus] até a primeira tecla (o anel por
+  # fora deixava o "Fechar" 8 px mais alto que o "Ver todas"). A causa foi medida no navegador: os dois têm 40 px
+  # (44 no toque); só o anel mudava a altura visível.
+  test "foco inicial sem o anel até a primeira tecla" do
+    render_inline(Ss::NewsDialogComponent.new(items: items(1), all_url: "/n"))
+    assert_selector "dialog[data-ss-dialog-open-value='true'] button.ss-news-close[autofocus]", visible: :all
+    gem = Pathname(ComponentesUi::Engine.root)
+    css = gem.join("app/assets/tailwind/componentes_ui/v15_web.css").read
+    assert_includes css, ".ss-dialog-panel[data-ss-quiet-focus] :focus-visible { outline-color: transparent; }"
+    refute_match(/quiet-focus[^}]*!important/, css)
+    js = gem.join("app/javascript/componentes_ui/controllers/ss_dialog_controller.js").read
+    assert_includes js, "if (this.openValue) this.open({ quiet: true })"
+    assert_includes js, %(document.addEventListener("keydown", this.onWake, true))
+    assert_includes js, %(this.element.removeAttribute("data-ss-quiet-focus"))
+    readme = REPO.join("README.md").read
+    assert_includes readme, "## v1.19.1: botões do rodapé do diálogo com a mesma altura visível"
+    assert_includes readme, "- `v1.19.1` ("
   end
 
   test "mais de 3: só os 3 primeiros e o aviso do resto" do

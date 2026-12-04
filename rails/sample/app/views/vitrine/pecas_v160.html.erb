@@ -15,4 +15,20 @@
       <%= render Ss::HelpMenuComponent.new(id: "vitrine-ajuda-so-aulas", learn_href: "#") %>
     </div>
   </section>
+  <section class="ss-card ss-card-pad grid gap-3">
+    <%= render Ss::CardHeaderComponent.new(title: "Novidades depois de entrar", subtitle: "Ss::NewsDialogComponent: o produto abre sozinho uma vez depois do login (aqui, também com ?novidades=1)") %>
+    <div class="flex items-center gap-4">
+      <button type="button" class="ss-btn ss-btn-outline" data-ss-dialog-open="vitrine-novidades"><%= ss_icon("sparkles", size: :xs) %>Abrir Novidades</button>
+    </div>
+    <% capa = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%235a45e8'/%3E%3Ccircle cx='12' cy='3' r='4' fill='%237b5cff'/%3E%3C/svg%3E" %>
+    <%= render Ss::NewsDialogComponent.new(id: "vitrine-novidades", open: params[:novidades].present?, more: 2,
+                                           all_url: "https://www.minhasuite.com/vendas/novidades/", items: [
+          { id: "pix", title: "Pix automático no caixa", text: "O caixa gera o Pix do valor e a venda entra sozinha quando o banco confirma.",
+            date: Date.new(2026, 11, 26), image: capa, video_url: "#" },
+          { id: "whatsapp", title: "Vender pelo WhatsApp", text: "A conversa vira pedido com o carrinho, o Pix e o acompanhamento da entrega.",
+            date: Date.new(2026, 11, 26), image: capa, video_url: "#" },
+          { id: "itens", title: "Itens do pedido com cabeçalho único", text: "O nome das colunas só no alto; o preço vem sozinho e os totais mudam na hora.",
+            date: Date.new(2026, 11, 11), image: capa, video_url: "#" }
+        ]) %>
+  </section>
 </div>

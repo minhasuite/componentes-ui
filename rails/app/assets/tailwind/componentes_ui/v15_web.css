@@ -142,6 +142,9 @@
 .ss-dialog-panel[aria-busy="true"] .ss-dialog-panel-body { opacity: .55; pointer-events: none; transition: opacity var(--ss-dur-short); }
 .ss-dialog-panel-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: calc(var(--ss-card-pad) * .75) var(--ss-card-pad);
   border-top: 1px solid var(--line); }
+/* v1.19.1: aberto sozinho ao carregar, o foco inicial fica sem o anel até a primeira tecla (ss_dialog_controller tira o
+   data-ss-quiet-focus): o anel por fora deixava o botão focado do rodapé 8 px mais alto que o vizinho. */
+.ss-dialog-panel[data-ss-quiet-focus] :focus-visible { outline-color: transparent; }
 
 dialog.ss-dialog-panel.is-closing { animation: ss-dialog-out .22s cubic-bezier(.4, 0, 1, 1) forwards; }
 dialog.ss-dialog-panel.is-closing::backdrop { animation: ss-fade-out .22s ease forwards; }
