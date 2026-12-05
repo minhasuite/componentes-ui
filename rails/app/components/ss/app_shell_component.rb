@@ -82,10 +82,18 @@ module Ss
   #   "Control+K Meta+K". :field (valor desconhecido cai no :compact) devolve o HTML e o CSS da v1.18.0: o "campo" de até
   #   24rem com o rótulo escrito. Clique, Ctrl+K e Cmd+K abrem a mesma paleta (ss-shell#search) nos dois formatos.
   # - Não escreva o atalho no search_label: (ex. "Buscar (Ctrl+K)"): o title já o mostra.
+  #
+  # v1.23.0 (card do espaço do meu-financeiro, que tem um espaço por usuário):
+  # - tenant_menu: :auto (padrão) | :always. :auto é o de sempre: menu só com 2+ empresas e, com uma, o nome parado
+  #   (.is-single). :always abre o menu mesmo com uma empresa: o <details class="ss-shell-tenant"> com o item atual
+  #   (aria-current) e o tenant_footer: no pé, e Esc fecha devolvendo o foco ao resumo (como no menu com 2+). Serve ao
+  #   produto que usa o card como atalho de conta/espaço (ações no pé). Valor desconhecido cai no :auto. Sem o
+  #   parâmetro, o HTML é o de antes (o single_tenant: false só vale no :auto).
   class AppShellComponent < BaseComponent
     COOKIE = "ss_shell_collapsed".freeze
     SEARCH_STYLES = %i[compact field].freeze
     SEARCH_KEYS = "Control+K Meta+K".freeze
+    TENANT_MENUS = %i[auto always].freeze
 
     renders_one :logo
     renders_one :mark
@@ -102,8 +110,9 @@ module Ss
     def initialize(brand: nil, nav: [], tenants: [], tenant_label: nil, search: true,
                    search_label: nil, side_label: nil, search_action: nil, collapsed: false, brand_url: nil,
                    mobile_brand: true, main_class: nil, main_max: nil, single_tenant: true, tabs: [], tab_transition: true,
-                   tenant_search: nil, tenant_footer: [], search_style: :compact, **opts)
+                   tenant_search: nil, tenant_footer: [], search_style: :compact, tenant_menu: :auto, **opts)
       super(**opts)
+      @tenant_menu = TENANT_MENUS.include?(tenant_menu.to_s.to_sym) ? tenant_menu.to_s.to_sym : :auto
       @search_style = SEARCH_STYLES.include?(search_style.to_s.to_sym) ? search_style.to_s.to_sym : :compact
       @tenant_search = tenant_search
       @tenant_footer = Array(tenant_footer).map { _1.to_h.transform_keys(&:to_sym) }
@@ -232,8 +241,11 @@ module Ss
     end
 
     # v0.24: menu de troca só com 2+ empresas; com uma, o nome parado (ou nada com single_tenant: false).
-    def tenant_menu? = @tenants.size > 1
-    def tenant_single? = @tenants.size == 1 && @single_tenant
+    # v1.23.0: tenant_menu: :always abre o menu também com uma.
+    def tenant_menu? = @tenant_menu == :always ? @tenants.any? : @tenants.size > 1
+    def tenant_single? = @tenants.size == 1 && @single_tenant && !tenant_menu?
+    # Esc fecha o menu (e devolve o foco ao resumo) quando ele tem busca, pé ou foi aberto à força.
+    def tenant_esc? = tenant_search? || tenant_footer.any? || @tenant_menu == :always
 
     def icon(svg)
       svg if svg.respond_to?(:html_safe?) && svg.html_safe?

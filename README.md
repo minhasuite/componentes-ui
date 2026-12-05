@@ -654,6 +654,29 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.23.0: menu da empresa com uma só
+
+Pedido do meu-financeiro (minhasuite/meu-financeiro#86): lá cada usuário tem um espaço só, e o card "Espaço" do menu lateral
+ficava parado (`.is-single`), enquanto o do meu-gestor e do minhas-vendas abre um menu com a empresa atual e ações no pé.
+Só web; o Flutter é igual à v1.22.0. **Parâmetro novo, opt-in**: sem ele o HTML é o de antes (o meu-gestor e o
+minhas-vendas com uma empresa só não mudam).
+
+```erb
+<%= render Ss::AppShellComponent.new(brand: "Meu Financeiro", tenant_label: "Espaço", tenant_menu: :always,
+      tenants: [{ name: current_tenant.name, detail: current_user.role_label, href: web_profile_path, current: true }],
+      tenant_footer: [{ label: "Meu perfil", href: web_profile_path, icon: "user-circle" },
+                      { label: "Pessoas do espaço", href: web_users_path, icon: "users" }]) %>
+```
+
+- `tenant_menu: :auto` (padrão) | `:always`. `:auto` é o de sempre: menu só com 2 ou mais empresas; com uma, o card parado
+  (ou nada com `single_tenant: false`). `:always` desenha o `<details class="ss-shell-tenant">` também com uma: o resumo
+  com marca, nome e `detail:`, o item atual com `aria-current` e o `tenant_footer:` no pé. Esc fecha e devolve o foco ao
+  resumo, mesmo sem busca nem pé. Valor desconhecido cai no `:auto`; lista vazia não desenha o card.
+- Menu recolhido e gaveta do celular: o mesmo do menu com 2+ (só a marca no recolhido, com a lista ao lado; na gaveta, abre
+  embaixo do card). Nome longo: as 2 linhas e as reticências da v1.19.2, nome inteiro no `title=`.
+- CSS igual. Catálogo: estado "uma empresa com o menu aberto"; vitrine "Menu com uma empresa só" (Layout e app). Teste:
+  `rails/sample/test/components/v1_23_0_web_test.rb`.
+
 ## v1.22.0: grade de escala (Ss::RosterGridComponent ↔ SsRosterGrid)
 
 Pedido do meu-gestor (minhasuite/meu-gestor#132, parte 2 da escala mais simples): a grade pessoa × dia era montada à mão
@@ -3256,6 +3279,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.23.0` (05/12/2026): seção "v1.23.0". `Ss::AppShellComponent(tenant_menu: :always)` abre o menu da empresa também com uma só (item atual marcado e o `tenant_footer:` no pé, Esc fecha); o padrão `:auto` mantém o card parado. Só web; parâmetro novo, API igual.
 - `v1.22.0` (05/12/2026): seção "v1.22.0". Grade de escala `Ss::RosterGridComponent` ↔ `SsRosterGrid` (pessoa × dia, 1ª coluna parada, legenda acima, célula com sigla e cor lida por extenso) e, abaixo de 600 px, a lista do dia com a faixa de dias; `SsRosterCode` ↔ `.ss-roster-code`. Peça nova; API das outras igual.
 - `v1.21.1` (05/12/2026): seção "v1.21.1". Nome do ícone no `Ss::NoteComponent`: `icon: "search"` desenha o ícone do `ss_icon` (aliases da v2, nome desconhecido vira `question-mark-circle`) em vez de imprimir a palavra; SVG já seguro sai igual. String não segura passa a ser nome. Só web; API igual (amplia o que `icon:` aceita).
 - `v1.21.0` (05/12/2026): seção "v1.21.0". Vazio da tabela com título e ação: `Ss::DataTableComponent(empty:)` aceita um Hash (`title:`, `text:`, `variant: :nada | :busca`, `primary:`, `secondary:`) que desenha o `Ss::EmptyStateComponent` na célula, e o slot `t.empty { … }` para ação própria; `variant: :busca` traz "Nada encontrado" e "Limpar filtros" (o path mantendo só `sort` e `dir`). A frase continua igual. Só web: o `SsDataTable` do Flutter já tem `emptyTitle`/`emptySubtitle`, e o botão no vazio dele não entra nesta versão.

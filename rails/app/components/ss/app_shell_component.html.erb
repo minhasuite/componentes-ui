@@ -7,7 +7,7 @@
       </button>
     </div>
     <% if tenant_menu? %>
-      <details class="ss-shell-tenant"<% if tenant_search? || tenant_footer.any? %> data-action="keydown.esc->ss-shell#closeTenants toggle->ss-shell#tenantToggle"<% end %>>
+      <details class="ss-shell-tenant"<% if tenant_esc? %> data-action="keydown.esc->ss-shell#closeTenants toggle->ss-shell#tenantToggle"<% end %>>
         <summary aria-label="<%= tenant_label %>: <%= tenant_title(current_tenant) %>" title="<%= tenant_title(current_tenant) %>">
           <%= tenant_mark(current_tenant) %>
           <span class="ss-shell-label"><small><%= tenant_label %></small><span class="ss-shell-tenant-name"><%= current_tenant[:name] %></span><%= tenant_detail(current_tenant) %></span>
