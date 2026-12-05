@@ -1,0 +1,24 @@
+<%# titulo: Grade de escala | grupo: Tempo e agenda | ordem: 60 | tambem: Listas e tabelas %>
+<%# v1.22: RosterGridComponent (par do SsRosterGrid). Abaixo de 600 px vira a lista do dia; ?quinzena=1 usa colunas estreitas. %>
+<% hoje = Date.current %>
+<% inicio = hoje.beginning_of_week %>
+<% dias = (0...(params[:quinzena] ? 14 : 7)).map { |i| d = inicio + i; { date: d, note: (i == 5 ? "Feriado" : nil), alert: (i == 1 ? "1 furo na cobertura" : nil) } } %>
+<% t = { code: "T", tone: :accent, label: "Trabalha", detail: "08:00–16:20", working: true } %>
+<% f = { code: "F", tone: :muted, label: "Folga" } %>
+<% fg = { code: "FG", tone: :neutral, label: "Folga trocada" } %>
+<% ex = { code: "EX", tone: :success, label: "Extra (trabalha)", detail: "08:00–12:00", working: true } %>
+<% fr = { code: "FR", tone: :warn, label: "Feriado" } %>
+<% ft = { code: "FT", tone: :danger, label: "Falta" } %>
+<% linhas = { "Ana Souza" => [t, t, t, f, t, fr, t], "Bruno Lima" => [t, ft, t, t, t, fr, f], "Carla Mendes" => [f, fg, ex.merge(alert: "7º dia seguido"), t, t, fr, ex] } %>
+<% pessoas = linhas.map { |nome, cs| { name: nome, sub: "5x2 · 08:00–17:00", cells: dias.each_with_index.map { |d, i| cs[i % 7].merge(href: "#") } } } %>
+<div class="grid gap-6">
+  <section class="ss-card ss-card-pad grid gap-3">
+    <%= render Ss::CardHeaderComponent.new(title: "Semana da equipe", subtitle: "Toque no dia para abrir o detalhe; abaixo de 600 px vira a lista do dia") %>
+    <%= render Ss::RosterGridComponent.new(caption: "Escala da semana", days: dias, people: pessoas, legend: [t, ex, f, fg, fr, ft], compact: params[:quinzena].present?) %>
+  </section>
+  <section class="ss-card ss-card-pad grid gap-3">
+    <%= render Ss::CardHeaderComponent.new(title: "Equipe vazia", subtitle: "empty: com o caminho para convidar") %>
+    <%= render Ss::RosterGridComponent.new(caption: "Escala", days: dias, people: [],
+                                           empty: { title: "Sua equipe ainda está vazia.", text: "Convide as pessoas e ponha cada uma num padrão.", primary: { label: "Convidar a equipe", url: "#" } }) %>
+  </section>
+</div>

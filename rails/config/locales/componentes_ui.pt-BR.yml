@@ -205,6 +205,14 @@ pt-BR:
       volume_up: Aumentar volume
     filter_input:
       label: Buscar na lista
+    roster:
+      legend: "Legenda"
+      person: "Pessoa"
+      today: "hoje"
+      days: "Dias do período"
+      empty: "Ninguém na escala ainda."
+      error: "Não deu para carregar a escala. Confira a conexão."
+      retry: "Tentar de novo"
     day_strip:
       ok: No ar
       warn: Instável

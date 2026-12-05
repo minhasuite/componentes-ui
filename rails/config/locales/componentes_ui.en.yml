@@ -203,6 +203,14 @@ en:
       volume_up: Volume up
     filter_input:
       label: Search the list
+    roster:
+      legend: "Legend"
+      person: "Person"
+      today: "today"
+      days: "Days in the period"
+      empty: "Nobody on the roster yet."
+      error: "Couldn't load the roster. Check your connection."
+      retry: "Try again"
     day_strip:
       ok: Up
       warn: Unstable

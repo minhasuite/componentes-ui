@@ -239,6 +239,7 @@ final _porSlug = <String, Categoria>{
     'ss-time-picker', 'ss-date-range', 'ss-gantt', 'ss-clock', 'ss-date-field', 'ss-date-time-field',
     'ss-time-field',
     'ss-date-wheel', // v1.11
+    'ss-roster-grid', 'ss-roster-code', // v1.22
   ])
     s: tempo,
   // Casa e automação
