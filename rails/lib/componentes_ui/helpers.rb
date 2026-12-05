@@ -477,7 +477,7 @@ module ComponentesUi
     #   ss_icon("credit-card")                      → .ss-icon (1,25rem)
     #   ss_icon("star", variant: :solid, size: :xs, css: "text-warn")
     #   ss_icon("bell", title: "Avisos")            → role="img" + <title>
-    #   render Ss::NoteComponent.new(icon: ss_icon("bell", size: nil))  (o componente dimensiona)
+    #   render Ss::NoteComponent.new(icon: "bell")  (v1.21.1: o nome basta; o componente dimensiona)
     # size: :xs (1rem), :sm (1,25rem, padrão), :md (1,5rem), :lg (1,75rem) ou nil (sem tamanho).
     ICON_SIZES = %i[xs sm md lg].freeze
     ICON_FALLBACK = "question-mark-circle".freeze
