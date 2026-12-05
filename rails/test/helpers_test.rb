@@ -29,6 +29,18 @@ class HelpersTest < Minitest::Test
     assert_includes svg, 'class="ss-spark"'
     assert_equal 3, ss_sparkline([1, 3, 2, 5], area: false).scan(" C").size
     assert_equal "", ss_sparkline([1])
+    # v1.23: área em gradiente com id único por chamada, ponto no último valor; area: false sem gradiente.
+    assert_includes svg, "<linearGradient"
+    assert_includes svg, 'stop-color="currentColor" stop-opacity=".24"'
+    id = svg[/linearGradient id="([^"]+)"/, 1]
+    assert_includes svg, "fill:url(##{id})"
+    refute_equal id, ss_sparkline([1, 3, 2, 5])[/linearGradient id="([^"]+)"/, 1]
+    assert_includes svg, '<path class="end" d="M100.0,6.0 h0"/>'
+    assert_includes svg, '<path class="end-halo" d="M100.0,6.0 h0"/>'
+    sem = ss_sparkline([1, 3, 2, 5], area: false)
+    refute_includes sem, "linearGradient"
+    refute_includes sem, 'class="area"'
+    assert_includes sem, '<path class="end"'
     rings = ss_rings([0.72, 1.4], center: "72%")
     assert_includes rings, "--v:72.0;--i:0"
     assert_includes rings, "--v:100.0;--i:1"

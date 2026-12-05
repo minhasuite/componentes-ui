@@ -30,7 +30,8 @@
 .ss-iv:not([data-in-view]) :is(.ss-area-line, .ss-area-fill, .ss-area-dot, .ss-area-pill, .ss-donut-slice, .ss-donut-legend li, .ss-donut-center,
                                .ss-spark, .ss-rings .fill, .ss-bar i, .ss-job-bar i, .ss-level .ss-progress-bar, .ss-bento-cell, .ss-feature,
                                .ss-pricing-plan, .ss-audit-entry, .ss-empty-art, .ss-pass-done, .ss-kpi .ss-delta, .ss-feature-icon,
-                               .ss-ill-accent, .ss-ill-dot, .ss-ill-dot2, .ss-ill-danger),
+                               .ss-ill-accent, .ss-ill-dot, .ss-ill-dot2, .ss-ill-danger, .ss-kpi-card.is-enter),
+.ss-iv:not([data-in-view]).ss-kpi-card.is-enter, .ss-iv:not([data-in-view]).ss-masonry.is-stagger > :not(.contents),
 .ss-iv:not([data-in-view]).ss-gauge::after,
 .ss-htl.ss-iv:not([data-in-view]) li > i::before, .ss-htl.ss-iv:not([data-in-view]) li > i::after {
   animation: none; visibility: hidden;

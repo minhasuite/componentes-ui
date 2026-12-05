@@ -116,6 +116,8 @@
 @import "./v1210_vazio_web.css";
 /* v1.22.0: a grade de escala (Ss::RosterGridComponent) e a lista do dia no celular. */
 @import "./v1220_escala_web.css";
+/* v1.23.0: efeitos de painel (sparkline com gradiente, ponto e transição; hover do KPI com link; entrada em cascata). */
+@import "./v1230_painel_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
