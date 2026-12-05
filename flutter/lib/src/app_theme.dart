@@ -401,6 +401,21 @@ class AppShadows {
   const AppShadows._();
   static const card = [BoxShadow(color: Color(0x4D141628), offset: Offset(0, 4), blurRadius: 14, spreadRadius: -10)];
   static const sheet = [BoxShadow(color: Color(0x99141628), offset: Offset(0, 18), blurRadius: 40, spreadRadius: -14)];
+
+  /// v1.25: card tocável com o mouse em cima (par do `--shadow-hover` do web, claro). Use [hoverOf].
+  static const hover = [
+    BoxShadow(color: Color(0x0D1E1A38), offset: Offset(0, 2), blurRadius: 4),
+    BoxShadow(color: Color(0x475A45E8), offset: Offset(0, 18), blurRadius: 40, spreadRadius: -16),
+  ];
+
+  /// v1.25: o mesmo no escuro e no OLED (contorno claro da marca + brilho embaixo), como o `--shadow-hover` escuro.
+  static const hoverDark = [
+    BoxShadow(color: Color(0x478F80FF), spreadRadius: 1),
+    BoxShadow(color: Color(0x8C5A45E8), offset: Offset(0, 20), blurRadius: 44, spreadRadius: -18),
+  ];
+
+  /// v1.25: a sombra de hover do tema atual ([hover] ou [hoverDark]).
+  static List<BoxShadow> hoverOf(BuildContext context) => SsColors.of(context).isDark ? hoverDark : hover;
 }
 
 /// Escala tipográfica (px lógicos). Manrope para UI, DM Mono tabular p/ números.

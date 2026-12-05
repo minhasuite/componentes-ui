@@ -1,5 +1,6 @@
 require "erb"
 require "date"
+require "securerandom"
 require "i18n"
 require "componentes_ui/icons"
 require "componentes_ui/amount_expression"
@@ -359,13 +360,26 @@ module ComponentesUi
         c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]
         d << " C#{fmt(c1)} #{fmt(c2)} #{fmt(p2)}"
       end
-      area_path = area ? %(<path class="area" d="#{d} L#{w},#{height} L0,#{height} Z"/>) : ""
+      # v1.25: área em gradiente (24% da cor até transparente, como o _SparkPainter do Flutter). O id é único por
+      # chamada: várias sparklines na mesma página (KpiStrip) não dividem o gradiente.
+      gid = "ss-spark-g-#{SecureRandom.hex(5)}"
+      area_path = if area
+                    %(<defs><linearGradient id="#{gid}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="#{height}">) +
+                      %(<stop offset="0" stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>) +
+                      %(</linearGradient></defs><path class="area" style="fill:url(##{gid})" d="#{d} L#{w},#{height} L0,#{height} Z"/>)
+                  else
+                    ""
+                  end
       alvo = target ? %(<path class="target" d="M0,#{(top + h * (1 - (target.to_f - lo) / span)).round(2)} H#{w.to_i}"/>) : ""
       i = vals.index(vals.min)
       # Ponto do menor (não repete o último); a elipse compensa o preserveAspectRatio="none".
       minimo = mark_min && i != vals.size - 1 ? %(<ellipse class="min" cx="#{pts[i][0].round(2)}" cy="#{pts[i][1].round(2)}" rx="1.6" ry="3"/>) : ""
+      # v1.25: ponto no último valor (halo + miolo, como no Flutter). Traço de comprimento zero com ponta redonda e
+      # vector-effect: sai redondo mesmo com o preserveAspectRatio="none", e o `d` anima na troca de dados.
+      fim = "M#{fmt(pts[-1])} h0"
+      ponto = %(<path class="end-halo" d="#{fim}"/><path class="end" d="#{fim}"/>)
       (%(<svg class="ss-spark" viewBox="0 0 #{w.to_i} #{height}" preserveAspectRatio="none" aria-hidden="true">) +
-        %(#{alvo}#{area_path}<path class="line" d="#{d}"/>#{minimo}</svg>)).html_safe
+        %(#{alvo}#{area_path}<path class="line" d="#{d}"/>#{minimo}#{ponto}</svg>)).html_safe
     end
 
     # Anéis concêntricos (até 3), valores de 0 a 1; center = texto do meio.

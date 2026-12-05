@@ -13,12 +13,18 @@ import '../ss_strings.dart';
 /// mosaico recebe), cada coluna descendo na própria altura. [maxColumns]
 /// limita (1 a 4). Espaço entre cards: [spacing] (padrão: o `gap` da densidade).
 /// O web (`Ss::MasonryComponent`) usa o column-count do CSS.
+///
+/// v1.25: os cards entram em cascata ([SsReveal] com o índice de cada um; só os 8 primeiros esperam e, com
+/// movimento reduzido, aparecem sem deslocar). [stagger] falso tira a entrada (par do `stagger: false` do web).
 class SsMasonry extends StatelessWidget {
-  const SsMasonry({super.key, required this.children, this.maxColumns = 4, this.spacing});
+  const SsMasonry({super.key, required this.children, this.maxColumns = 4, this.spacing, this.stagger = true});
 
   final List<Widget> children;
   final int maxColumns;
   final double? spacing;
+
+  /// v1.25: entrada em cascata dos [children] (ligada por padrão).
+  final bool stagger;
 
   /// Colunas para a largura (as mesmas quebras do web).
   static int columnsFor(double width, {int max = 4}) =>
@@ -27,6 +33,7 @@ class SsMasonry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gap = spacing ?? SsDensity.of(context).gap;
+    final children = [for (final (i, w) in this.children.indexed) stagger ? SsReveal(index: i, child: w) : w];
     return LayoutBuilder(
       builder: (context, box) {
         final n = columnsFor(box.maxWidth, max: maxColumns);

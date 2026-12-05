@@ -1,0 +1,26 @@
+/* v1.25.0 · Efeitos dos componentes de painel (minhasuite/issues#87), pares do Flutter:
+   - Sparkline (ss_sparkline ↔ SsSparkline): área em gradiente (o fill vem do style, com o id do gradiente da chamada) e
+     ponto no último valor (halo + miolo); na troca de dados (morph do Turbo, turbo_stream) linha, área e ponto vão do
+     anterior ao novo em .52s, como os outros gráficos (v19_transicoes.css).
+   - Card de indicador com link (.ss-kpi-card.is-link ↔ SsKpiCard/SsStatCard com onTap): sombra de hover e sobe 2 px.
+   - Entrada em cascata (↔ SsReveal): .ss-kpi-card.is-enter e os filhos do .ss-masonry.is-stagger sobem com atraso por --i
+     (index: do componente ou o ss-in-view com stagger do pai). O "armado" (fora da tela) fica em v09_acabamento.css.
+   Movimento reduzido: o * { animation/transition: none } do engine.css tira tudo; o hover fica só com a sombra. */
+@layer components {
+  .ss-spark { padding-inline-end: 5px; } /* o ponto do fim (raio 5) não é cortado pelo card que encosta na borda */
+  .ss-spark .area { opacity: 1; }
+  .ss-spark :is(.end, .end-halo) { fill: none; stroke: currentColor; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .ss-spark .end { stroke-width: 5.2px; }
+  .ss-spark .end-halo { stroke-width: 10px; stroke-opacity: .22; }
+  .ss-spark :is(.line, .area, .end, .end-halo) { transition: d .52s cubic-bezier(.4, 0, .2, 1); }
+
+  .ss-kpi-card.is-link:hover { translate: 0 -2px; }
+
+  .ss-kpi-card.is-enter, .ss-masonry.is-stagger > :not(.contents) {
+    animation: ss-iv-rise .7s var(--ss-bounce) backwards; animation-delay: calc(min(var(--i, 0), 8) * 70ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-kpi-card.is-link:hover { translate: none; }
+}

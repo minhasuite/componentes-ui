@@ -118,6 +118,8 @@
 @import "./v1220_escala_web.css";
 /* v1.24.0: campos livres no "+ Filtro" do Ss::FilterBarComponent */
 @import "./v1240_filtros_web.css";
+/* v1.25.0: efeitos de painel (sparkline com gradiente, ponto e transição; hover do KPI com link; entrada em cascata). */
+@import "./v1250_painel_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

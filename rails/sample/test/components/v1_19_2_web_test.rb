@@ -13,12 +13,12 @@ class V1192WebTest < ComponentTest
     CSS_DIR.join(arquivo).read.gsub(%r{/\*.*?\*/}m, "").scan(/([^{}]+)\{([^{}]*)\}/).select { |sel, _| sel.strip == seletor }.map(&:last)
   end
 
-  test "a seção da versão está no README e a versão é 1.23.0" do
+  test "a seção da versão está no README e a versão é 1.25.0" do
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.19.2: nome e CNPJ inteiros no card da empresa da moldura"
     assert_includes readme, "- `v1.19.2` ("
-    assert_includes readme, "ref: v1.22.0"
-    assert_equal "1.24.0", ComponentesUi::VERSION
+    assert_includes readme, "ref: v1.25.0"
+    assert_equal "1.25.0", ComponentesUi::VERSION
   end
 
   test "nome em até 2 linhas, quebrando por palavra e só depois com reticências" do

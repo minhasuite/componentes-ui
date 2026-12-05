@@ -16,18 +16,22 @@ module Ss
   # v1.14.0: animate: true (o padrão, par do SsKpiCard(animate:)): o valor é o Ss::OdometerComponent, que rola cada
   # dígito ao mudar (morph do Turbo, turbo_stream, JS no data-ss-odometer-text-value). animate: false volta ao texto
   # parado (o ss_amount de antes).
+  # v1.25.0: o card entra subindo (ss-iv-rise), em cascata pelo --i: index: escreve style="--i:N", ou o pai com
+  # data-controller="ss-in-view" data-ss-in-view-stagger-value="true" dá o --i a cada filho (e segura quem está fora
+  # da tela até aparecer). enter: false tira a entrada. Com url:, o hover dá a sombra e sobe 2 px (par do SsKpiCard
+  # com onTap). Movimento reduzido: aparece sem deslocar e o hover fica só com a sombra.
   class KpiCardComponent < BaseComponent
     def initialize(label:, value:, icon: nil, tone: nil, caption: nil, delta: nil, good: nil, trend: nil, hint: nil,
-                   spark: nil, url: nil, money: false, value_tone: nil, animate: true, **rest)
+                   spark: nil, url: nil, money: false, value_tone: nil, animate: true, enter: true, index: nil, **rest)
       super(**rest)
       @label, @value, @icon, @tone, @caption = label, value, icon, tone, caption
       @value_tone = value_tone && ComponentesUi.tone(value_tone).to_s
       @delta, @good, @trend, @hint, @spark, @url, @money = delta, good, trend, hint, spark, url, money
-      @animate = animate
+      @animate, @enter, @index = animate, enter, index
     end
 
     def call
-      tag.div(**root_attrs(class: classes("ss-card", "ss-kpi-card", ("is-link" if @url)))) do
+      tag.div(**root_attrs(class: classes("ss-card", "ss-kpi-card", ("is-link" if @url), ("is-enter" if @enter)), **style_attr)) do
         safe_join([
           render(Ss::CardHeaderComponent.new(title: @url ? link_to(@label, @url, class: "ss-kpi-card-link") : @label,
                                              subtitle: @caption, icon: @icon, tone: @tone || :accent)),
@@ -39,6 +43,13 @@ module Ss
     end
 
     private
+
+    # index: vira o --i da cascata, somado ao style: de quem chamou.
+    def style_attr
+      return {} unless @enter && !@index.nil?
+
+      { style: [@attrs[:style], "--i:#{@index.to_i}"].compact.join(";") }
+    end
 
     def value_html
       return render(Ss::OdometerComponent.new(text: @value.to_s, size: "1em", cents: @money, css: "ss-kpi-odo")) if @animate && @value.to_s.match?(/\d/)
