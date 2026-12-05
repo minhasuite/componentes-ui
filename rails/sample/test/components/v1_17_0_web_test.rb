@@ -5,8 +5,8 @@ class V1170WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   ITEMS = [{ label: "Cliente", href: "/pessoas/nova", icon: "user" }, { label: "Fornecedor", href: "/pessoas/nova?role=supplier", icon: "truck" }].freeze
 
-  test "versão 1.22.0" do
-    assert_equal "1.22.0", ComponentesUi::VERSION
+  test "versão 1.23.0" do
+    assert_equal "1.23.0", ComponentesUi::VERSION
     assert_includes REPO.join("README.md").read, "## v1.17.0"
     assert_includes REPO.join("README.md").read, "- `v1.17.0`"
   end

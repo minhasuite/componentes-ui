@@ -52,6 +52,19 @@
   <% end %>
 <% end %>
 
+<%= demo "Ss::AppShellComponent (v1.23.0): menu com uma empresa só", "tenant_menu: :always abre o card mesmo com uma empresa: o item atual marcado e as ações do tenant_footer no pé; Esc fecha e devolve o foco ao card. O padrão (:auto) deixa o card parado com uma só.",
+         uso: 'render Ss::AppShellComponent.new(tenants: [{ name:, detail: "Admin", href:, current: true }], tenant_label: "Espaço", tenant_menu: :always, tenant_footer: [{ label: "Meu perfil", href:, icon: "user-circle" }])' do %>
+  <div style="transform:translateZ(0);height:360px;overflow:hidden;border-radius:20px;border:1px solid var(--line)">
+    <%= render Ss::AppShellComponent.new(brand: "Meu Financeiro", search: false, css: "vt-shell-demo", tenant_label: "Espaço", tenant_menu: :always,
+          tenants: [{ name: "Família Souza de Albuquerque e Vasconcelos", detail: "Admin", href: "#", current: true }],
+          tenant_footer: [{ label: "Meu perfil", href: "#", icon: "user-circle" }, { label: "Pessoas do espaço", href: "#", icon: "users" }],
+          nav: [{ items: [{ label: "Painel", href: "#", icon: ic.("M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 4v3h6V4z"), current: true }] }]) do |s| %>
+      <% s.with_user do %><%= ss_avatar("Ana Souza", size: 34) %><% end %>
+      <p style="color:var(--muted)">Clique no card do espaço.</p>
+    <% end %>
+  </div>
+<% end %>
+
 <%= demo "Ss::SplitViewComponent", "Lista à esquerda, detalhe à direita num turbo-frame (os links usam data-turbo-frame). No celular empilha: o detalhe vira a tela, com Voltar.",
          uso: 'render Ss::SplitViewComponent.new(frame_id: "pedido") { |s| s.with_list { … link_to …, data: { turbo_frame: "pedido" } }; s.with_detail { … } }' do %>
   <%= render Ss::SplitViewComponent.new(frame_id: "split_pedido") do |s| %>
