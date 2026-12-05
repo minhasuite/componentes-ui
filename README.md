@@ -673,7 +673,7 @@ frase, como na busca sem resultado de `/empresas`. Só web; o Flutter é igual �
   desconhecido vira o `question-mark-circle`, nunca texto.
 - **Padrão que mudou:** uma String com `<svg…>` que **não** está marcada como segura deixa de sair como HTML e passa a ser
   tratada como nome (vira o `question-mark-circle`). Nenhum produto fazia isso; passe `ss_icon(...)` ou `.html_safe`.
-- Catálogo: estado "ícone pelo nome" no `ss-note`. Teste: `rails/sample/test/components/v1_20_1_web_test.rb`.
+- Catálogo: estado "ícone pelo nome" no `ss-note`. Teste: `rails/sample/test/components/v1_21_1_web_test.rb`.
 
 ## v1.21.0: vazio da tabela com título e ação
 

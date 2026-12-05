@@ -2,6 +2,7 @@ require "test_helper"
 
 # v1.21.1 · Ss::NoteComponent aceita o nome do ícone (icon: "search"), como o ButtonComponent: desenha o ícone do
 # ss_icon em vez de imprimir a palavra. SVG já seguro (ss_icon/icon dos produtos) sai igual. API igual.
+# Origem: minhasuite/issues#102 (a palavra "search" saía ao lado de "Nenhuma empresa com ..." em /empresas).
 class V1211WebTest < ComponentTest
   include ComponentesUi::Helpers
 
