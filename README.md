@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.19.2
+      ref: v1.20.0
 ```
 
 ```dart
@@ -653,6 +653,46 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.20.0: formulário de entrar igual nos produtos
+
+Pedido do usuário (minhasuite/issues#76): o login web do meu-financeiro, do meu-gestor e do minhas-vendas montava o
+formulário cada um do seu jeito. A disposição do meu-financeiro virou peça da gem. Só web: no app o login é tela do produto
+(sessão pelo refresh token, sem "Lembrar-me"); o Flutter é igual à v1.19.0.
+
+| Para | Web | App |
+|---|---|---|
+| O formulário de entrar (e-mail, senha, lembrar-me, esqueci, entrar, criar conta) | `Ss::LoginFormComponent.new(url:, forgot_url:, signup_url:, email:, return_to:, remember:)` + `with_google` | — (só web) |
+| Botão do Google (GIS) na largura do contêiner | `Ss::GoogleButtonComponent.new(mode: :gis, …, width: :fill)` | — |
+
+```erb
+<% content_for :auth_title, "Entrar" %><% content_for :auth_subtitle, "no Meu Gestor" %>
+<%= render(Ss::LoginFormComponent.new(url: login_path, forgot_url: forgot_password_path, signup_url: signup_path,
+                                      email: params[:email], return_to: params[:return_to], remember: params[:remember_me] == "1")) do |c| %>
+  <% if ENV["GOOGLE_CLIENT_ID"].present? %>
+    <% c.with_google do %>
+      <%= render Ss::GoogleButtonComponent.new(href: "/users/auth/google_oauth2") %>   <%# redirect (OmniAuth) %>
+      <%# ou: o formulário oculto do credential + GoogleButtonComponent.new(mode: :gis, client_id:, callback:, width: :fill) %>
+    <% end %>
+  <% end %>
+<% end %>
+```
+
+- Ordem: o slot `google` (o divisor "ou com e-mail" só aparece quando o slot vem), E-mail, Senha, a linha com "Lembrar-me"
+  (`remember_me`, "1"/"0") à esquerda e "Esqueci minha senha" à direita, "Entrar" em largura inteira (48 px) e o pé "Não tem
+  conta? Criar conta grátis". `forgot_url: nil`/`signup_url: nil` tiram o link. `return_to:` vira hidden só quando vem.
+- Com `email:`, o campo vem preenchido e o foco vai para a senha; sem ele, para o e-mail.
+- O envio é pelo Turbo: o botão trava e diz "Entrando…" (`data-turbo-submits-with`), sem JS do produto. Por isso o formulário
+  não pode ter `data-turbo=false`: o produto responde o erro com **422** e o sucesso com **redirect 303**. O aviso (senha
+  errada, limite de tentativas) é do layout (`Ss::CalloutComponent` dentro do `Ss::AuthLayoutComponent`), não do formulário.
+- O slot pode trazer o que o GIS pede (o formulário oculto do `credential` e o callback global): fica antes do formulário,
+  fora dele. `width: :fill` no `GoogleButtonComponent(mode: :gis)`: o Stimulus `ss-google-gis` mede o contêiner e passa a
+  largura (200 a 400 px) ao Google; se o script já tinha desenhado, desenha de novo. O desenho dentro do iframe é do Google:
+  não fica idêntico ao botão do modo redirect.
+- Textos em `componentes_ui.login.*` (pt/en/es); `labels: { submit: "Acessar", … }` troca um a um.
+- Classes: `.ss-login`, `.ss-login-google`, `.ss-login-form`, `.ss-login-row`, `.ss-login-forgot`, `.ss-login-submit`,
+  `.ss-login-foot` (só tokens). Vitrine: Entrada (v1.7). Catálogo: `ss-login-form`. Teste:
+  `rails/sample/test/components/v1_20_0_web_test.rb`.
 
 ## v1.19.2: nome e CNPJ inteiros no card da empresa da moldura
 
@@ -3108,6 +3148,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.20.0` (04/12/2026): seção "v1.20.0". Formulário de entrar igual nos produtos: `Ss::LoginFormComponent` (slot do Google com o divisor, e-mail, senha, "Lembrar-me" | "Esqueci minha senha", "Entrar" que trava com "Entrando…" e "Criar conta grátis"; textos `componentes_ui.login.*`) e `Ss::GoogleButtonComponent(mode: :gis, width: :fill)` (Stimulus `ss-google-gis`). Só web; peça nova e parâmetro novo, nada muda no que existe.
 - `v1.19.2` (04/12/2026): seção "v1.19.2". Nome e CNPJ inteiros no card da empresa da moldura: o nome quebra em até 2 linhas e só depois ganha reticências; o detalhe "CNPJ · papel" quebra nos espaços em até 2 linhas, sem partir o CNPJ. Vale no resumo, na lista de troca e na empresa única. Só web; API igual.
 - `v1.19.1` (04/12/2026): seção "v1.19.1". Botões do rodapé do diálogo com a mesma altura visível: aberto sozinho ao carregar (`open: true`, ex. `Ss::NewsDialogComponent`), o foco inicial fica sem o anel até a primeira tecla (`data-ss-quiet-focus`), e o "Fechar" deixa de parecer 8 px mais alto que o "Ver todas as novidades". Causa: o anel do `:focus-visible` no `autofocus`; as caixas já mediam igual. Só web; API igual.
 - `v1.19.0` (04/12/2026): seção "v1.19.0". Busca compacta na moldura: o `Ss::AppShellComponent` mostra a busca como botão (lupa + "Ctrl K"; só a lupa abaixo de 1024 px), com o rótulo no `aria-label`, `title=` "Buscar (Ctrl+K)" (I18n `app_shell.search_title`) e `aria-keyshortcuts`. API igual: muda o visual padrão da busca; `search_style: :field` volta ao formato antigo. O produto que passava `search_label:` com o atalho escrito deve tirá-lo ao subir a tag.

@@ -1,0 +1,21 @@
+<%= tag.div(**root_attrs(class: classes("ss-login"))) do %>
+  <% if google? %>
+    <div class="ss-login-google"><%= google %></div>
+    <div class="ss-divider"><%= text(:or_email) %></div>
+  <% end %>
+  <%= ss_form_with url: url, class: "ss-login-form" do |f| %>
+    <% if return_to %><%= hidden_field_tag :return_to, return_to, id: nil %><% end %>
+    <%= f.ss_email_field :email, label: text(:email), required: true, autofocus: email.nil?, autocomplete: "email",
+                                 value: email, placeholder: text(:email_placeholder) %>
+    <%= f.ss_password_field :password, label: text(:password), required: true, autofocus: !email.nil?,
+                                       autocomplete: "current-password", placeholder: text(:password_placeholder) %>
+    <div class="ss-login-row">
+      <%= f.ss_check_box :remember_me, label: text(:remember), checked: remember? %>
+      <% if forgot_url %><%= link_to text(:forgot), forgot_url, class: "ss-login-forgot" %><% end %>
+    </div>
+    <%= f.ss_submit text(:submit), css: "ss-login-submit", data: { turbo_submits_with: text(:submitting) } %>
+  <% end %>
+  <% if signup_url %>
+    <p class="ss-login-foot"><%= text(:no_account) %> <%= link_to text(:signup), signup_url, class: "ss-link" %></p>
+  <% end %>
+<% end %>

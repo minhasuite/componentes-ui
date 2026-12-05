@@ -1,0 +1,15 @@
+/* v1.20.0 · Formulário de entrar (Ss::LoginFormComponent): a disposição do login do meu-financeiro, igual nos produtos.
+   Campos em grade de 16 px, a linha Lembrar-me | Esqueci minha senha, o Entrar de largura inteira (48 px) e o pé
+   "Não tem conta? Criar conta grátis". O botão do Google (GIS) ocupa a largura do formulário. Cor só por token. */
+@layer components {
+  .ss-login { display: block; }
+  .ss-login-google { display: grid; width: 100%; }
+  .ss-login-form { display: grid; gap: 1rem; }
+  .ss-login-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+  .ss-login-forgot { color: var(--accent); font-size: calc(.875rem * var(--ss-font-scale)); font-weight: 600; text-decoration: none;
+                     text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+  .ss-login-forgot:hover, .ss-login-forgot:focus-visible { text-decoration: underline 2px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .ss-login-submit { width: 100%; min-height: 3rem; }
+  .ss-login-submit:disabled { cursor: progress; }
+  .ss-login-foot { margin: 1.5rem 0 0; text-align: center; font-size: calc(.875rem * var(--ss-font-scale)); color: var(--muted); }
+}
