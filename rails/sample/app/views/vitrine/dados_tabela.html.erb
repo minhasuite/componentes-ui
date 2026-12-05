@@ -28,6 +28,26 @@
         placeholder: "Buscar cliente ou nº") %>
 <% end %>
 
+<%= demo "Ss::FilterBarComponent · campos livres (v1.24.0)", "Datas e faixa de valor no painel do “+ Filtro” (with_fields, com Aplicar), chip legível com × para cada filtro livre (a faixa é um chip só), busca com envio automático e o atalho “/”.",
+      uso: 'render(Ss::FilterBarComponent.new(search: :busca, shortcut: "/", search_form: { autosubmit: 350 }, filters: [{ param: :de, label: "De", value_label: ->(v) { … } }, { param: [:min, :max], label: "Valor", … }])) { |fb| fb.with_fields { … } }' do %>
+  <% data_br = ->(v) { (Date.iso8601(v).strftime("%d/%m/%Y") rescue v) } %>
+  <%= render(Ss::FilterBarComponent.new(search: :busca, placeholder: "Buscar pela descrição  ( / )", shortcut: "/",
+        url: vitrine_path("dados_tabela"), search_form: { autosubmit: 350 },
+        filters: [{ param: :status, label: "Situação", options: mapa.map { |k, (l, _)| [l, k] } },
+                  { param: :de, label: "De", value_label: data_br },
+                  { param: :ate, label: "Até", value_label: data_br },
+                  { param: [:min, :max], label: "Valor", value_label: ->(min, max) { [min || "0", max || "…"].join("–") } }])) do |fb| %>
+    <% fb.with_fields do %>
+      <%= ss_fields do |f| %>
+        <%= f.ss_date_field :de, label: "De", value: params[:de] %>
+        <%= f.ss_date_field :ate, label: "Até", value: params[:ate] %>
+        <%= f.ss_text_field :min, label: "Valor mínimo", value: params[:min], inputmode: "decimal", class: "num" %>
+        <%= f.ss_text_field :max, label: "Valor máximo", value: params[:max], inputmode: "decimal", class: "num" %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+
 <%= demo "Ss::DataTableComponent", "Ordena pelo cabeçalho (link ?sort=&dir=, aria-sort), esconde colunas (menu, lembrado no navegador), densidade, linha expansível, seleção em massa com a barra flutuante e paginação. No celular, cada linha vira um card.",
       uso: 'render Ss::DataTableComponent.new(rows:, id: "pedidos", caption: "Pedidos", sort: params[:sort], dir: params[:dir], selectable: true, pagination: { page:, pages: }) do |t| t.column … end' do %>
   <%= render Ss::DataTableComponent.new(rows: pagina, id: "pedidos-demo", caption: "Pedidos de novembro", sort: params[:sort], dir: params[:dir],

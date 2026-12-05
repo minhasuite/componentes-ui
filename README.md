@@ -654,6 +654,46 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.24.0: campos livres e busca ao vivo no "+ Filtro"
+
+Pedido do meu-financeiro (minhasuite/meu-financeiro#90): em Lançamentos a busca ocupava a linha toda num card com "Mais
+filtros" recolhível. Para ficar igual ao Vendas e ao Gestor (busca de ~380 px e o chip "+ Filtro" ao lado), o
+`Ss::FilterBarComponent` ganhou o que faltava: datas e faixa de valor no painel, busca que troca só a lista e o atalho "/".
+Só web; o Flutter é igual à v1.23.0. **Tudo opt-in**: sem os parâmetros novos o HTML é o de antes (Vendas e Gestor não mudam).
+
+```erb
+<%= render(Ss::FilterBarComponent.new(search: :search, placeholder: "Buscar pela descrição  ( / )", shortcut: "/",
+      url: lancamentos_path(month: "2026-12"),
+      search_form: { frame: "trx-list", turbo_action: "advance", autosubmit: 350 },
+      filters: [{ param: :settled, label: "Situação", options: [["Pago/Recebido", "yes"], ["Em aberto", "no"]] },
+                { param: :from, label: "De", value_label: ->(v) { l(Date.parse(v)) } },
+                { param: [:min_amount, :max_amount], label: "Valor", value_label: ->(min, max) { [min, max].compact.join("–") } }])) do |fb| %>
+  <% fb.with_fields do %>
+    <%= ss_fields do |f| %>
+      <%= f.ss_date_field :from, label: "De", value: params[:from] %>
+      <%= f.ss_date_field :to, label: "Até", value: params[:to] %>
+    <% end %>
+  <% end %>
+<% end %>
+```
+
+- **Filtro livre** (entrada de `filters:` sem `options:`): vira chip com × (rótulo legível pelo `value_label:`, que recebe o
+  valor cru) e não entra na lista de opções. `param:` em lista (`[:min_amount, :max_amount]`) dá **um** chip para a faixa, e
+  o × tira os dois; o `value_label:` recebe um argumento por parâmetro (`nil` no que faltar). Sem `value_label:`, o valor cru.
+- **`with_fields { }`**: os campos livres no topo do painel do "+ Filtro", num `<form class="ss-fb-fields">` GET com o título
+  `fields_label:` (padrão "Período e valor"), os demais filtros ativos em campos escondidos (menos os do próprio form e a
+  página) e o botão "Aplicar". Duas colunas (De + Até, Mín. + Máx.); `fieldset` ou `.ss-fb-full` ocupa a linha. Use as
+  peças da gem (`ss_fields` + `f.ss_date_field`, `f.ss_text_field(inputmode: "decimal")`).
+- **`search_form:` e `fields_form:`** `{ frame:, turbo_action:, autosubmit:, **html }`: `frame:` = `data-turbo-frame`,
+  `turbo_action:` = `data-turbo-action`, `autosubmit:` liga o `ss-autosubmit` (Integer = delay em ms; `true` = o padrão de
+  400). O resto vira atributo do `<form>` (`data:` soma). Com `autosubmit:` na busca entra um `<noscript>` "Filtrar".
+- **`shortcut: "/"`**: `aria-keyshortcuts` no campo, e "/" fora de campo e sem diálogo aberto foca e seleciona a busca.
+- **Busca num frame**: a barra não é redesenhada a cada letra, então o controller novo `ss-filter-bar` (só na raiz com
+  `search_form: { frame: }` ou `shortcut:`) leva o texto atual da busca para os links (chips, opções) e para o form dos
+  campos na hora do clique/envio, e tira a `page`. "Limpar filtros" continua indo ao `url:` puro.
+- `active` ganhou `href:` (o link do ×) em cada item. CSS novo em `v1240_filtros_web.css` (painel de até 22rem, cabe em
+  390 px). Catálogo: estado "campos livres"; vitrine Dados e tabela. Teste: `rails/sample/test/components/v1_24_0_web_test.rb`.
+
 ## v1.23.0: menu da empresa com uma só
 
 Pedido do meu-financeiro (minhasuite/meu-financeiro#86): lá cada usuário tem um espaço só, e o card "Espaço" do menu lateral
@@ -3279,6 +3319,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.24.0` (05/12/2026): seção "v1.24.0". `Ss::FilterBarComponent`: filtros livres (sem `options:`, faixa com `param:` em lista) como chip com ×, `with_fields` (datas e valor no painel do "+ Filtro" com "Aplicar"), `search_form:`/`fields_form:` (`frame:`, `turbo_action:`, `autosubmit:`) e `shortcut: "/"`. Só web; parâmetros novos, API igual.
 - `v1.23.0` (05/12/2026): seção "v1.23.0". `Ss::AppShellComponent(tenant_menu: :always)` abre o menu da empresa também com uma só (item atual marcado e o `tenant_footer:` no pé, Esc fecha); o padrão `:auto` mantém o card parado. Só web; parâmetro novo, API igual.
 - `v1.22.0` (05/12/2026): seção "v1.22.0". Grade de escala `Ss::RosterGridComponent` ↔ `SsRosterGrid` (pessoa × dia, 1ª coluna parada, legenda acima, célula com sigla e cor lida por extenso) e, abaixo de 600 px, a lista do dia com a faixa de dias; `SsRosterCode` ↔ `.ss-roster-code`. Peça nova; API das outras igual.
 - `v1.21.1` (05/12/2026): seção "v1.21.1". Nome do ícone no `Ss::NoteComponent`: `icon: "search"` desenha o ícone do `ss_icon` (aliases da v2, nome desconhecido vira `question-mark-circle`) em vez de imprimir a palavra; SVG já seguro sai igual. String não segura passa a ser nome. Só web; API igual (amplia o que `icon:` aceita).

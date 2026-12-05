@@ -16,13 +16,34 @@ module Ss
   #   (name[k]) inclusive.
   # - url: com query ("/pontos?site_id=3") mantém esses parâmetros em todo link, na busca e no
   #   "Limpar filtros" (que tira só os filtros, não o site_id).
+  #
+  # v1.24.0 (Lançamentos do meu-financeiro, minhasuite/meu-financeiro#90). Tudo opcional: sem os parâmetros novos o
+  # HTML é o de antes.
+  # - Filtro livre (sem options:): { param: :from, label: "De", value_label: ->(v) { ... } } vira chip com × mas não
+  #   entra na lista do "+ Filtro". Faixa: { param: [:min_amount, :max_amount], label: "Valor",
+  #   value_label: ->(min, max) { ... } } dá um chip só, e o × tira os dois. Sem value_label: o valor cru.
+  # - with_fields { campos }: os campos livres (datas, faixa de valor) dentro do painel do "+ Filtro", num form GET
+  #   que leva os demais filtros em campos escondidos e termina em "Aplicar" (fields_label: é o título do grupo).
+  # - search_form: e fields_form: { frame:, turbo_action:, autosubmit:, **html }: frame: = data-turbo-frame,
+  #   turbo_action: = data-turbo-action, autosubmit: liga o ss-autosubmit (Integer = delay em ms; true = o padrão).
+  #   O resto vira atributo do <form>. Com autosubmit: na busca entra um <noscript> "Filtrar".
+  # - shortcut: "/" põe aria-keyshortcuts na busca e "/" (fora de campo e sem diálogo aberto) foca nela.
+  # Com a busca num turbo-frame, a barra não é redesenhada a cada letra: o ss-filter-bar leva o texto da busca para
+  # os links (chips, opções) e para o form dos campos na hora do clique.
   class FilterBarComponent < BaseComponent
     IGNORE = %w[page sort dir].freeze
 
-    def initialize(views: [], filters: [], search: :q, placeholder: nil, url: nil, params: nil, **opts)
+    renders_one :fields
+
+    def initialize(views: [], filters: [], search: :q, placeholder: nil, url: nil, params: nil,
+                   search_form: nil, fields_form: nil, fields_label: nil, shortcut: nil, **opts)
       super(**opts)
       @views = views
       @filters = filters
+      @search_form = search_form&.to_h
+      @fields_form = fields_form&.to_h
+      @fields_label = fields_label
+      @shortcut = shortcut.presence
       @search = search&.to_s
       @placeholder = placeholder || ss_t("filter_bar.placeholder", default: "Buscar")
       @path, query = url.to_s.split("?", 2)
@@ -54,15 +75,23 @@ module Ss
       list.map(&:to_s).reject(&:blank?)
     end
 
-    # Filtros ativos: [{ param:, label:, value_label:, value: }] — um por valor.
+    # Filtros ativos: [{ param:, label:, value_label:, value:, href: }] — um por valor (filtro livre: um por filtro).
     def active
       @filters.flat_map do |f|
+        next [free_chip(f)].compact if free?(f)
+
         values_of(f[:param]).map do |v|
           opt = f[:options].find { |(_, val)| val.to_s == v }
-          { param: f[:param].to_s, label: f[:label], value_label: opt ? opt[0] : v, value: v }
+          { param: f[:param].to_s, label: f[:label], value_label: opt ? opt[0] : v, value: v,
+            href: remove_href(f[:param], v) }
         end
       end
     end
+
+    # Filtro sem options: (data, faixa de valor): só chip, fora da lista do "+ Filtro".
+    def free?(f) = f[:options].nil?
+    def option_filters = @filters.reject { free?(_1) }
+    def free_params = @filters.select { free?(_1) }.flat_map { Array(_1[:param]).map(&:to_s) }
 
     def view_current?(view)
       want = normalize(view[:params].to_h.deep_stringify_keys)
@@ -92,6 +121,33 @@ module Ss
     def option_current?(f, value) = values_of(f[:param]).include?(value.to_s)
     def clear_href = href(base)
 
+    # Campos escondidos do form dos campos livres: os filtros ativos menos os do próprio form.
+    def fields_hidden
+      q = current.except("page", *free_params).to_query
+      q.split("&").map { |kv| kv.split("=", 2).map { |x| CGI.unescape(x.to_s) } }
+    end
+
+    def fields_label = @fields_label || ss_t("filter_bar.fields", default: "Período e valor")
+    def menu? = option_filters.any? || fields?
+    def live? = !!(@shortcut || @search_form&.dig(:frame))
+    def shortcut = @shortcut
+
+    # ss-filter-bar na raiz só com a busca num frame ou com atalho (soma ao data-controller/action do app).
+    def live_attrs
+      return {} unless live?
+
+      app = (@attrs[:data] || {}).to_h
+      { data: { controller: [app[:controller], "ss-filter-bar"].compact.join(" "),
+                action: [app[:action], "click->ss-filter-bar#follow submit->ss-filter-bar#sync keydown@window->ss-filter-bar#key"].compact.join(" ") } }
+    end
+
+    # Atributos do <form> da busca e do dos campos (frame:, turbo_action:, autosubmit:, resto em HTML).
+    # Só o input agenda (Enter envia na hora): o change do blur reenviaria o frame no mesmo clique que leva a um
+    # filtro, e a visita do frame (turbo_action) cancelaria a da página.
+    def search_form_attrs = form_attrs(@search_form, "input->ss-autosubmit#queue")
+    def fields_form_attrs = form_attrs(@fields_form, "change->ss-autosubmit#now")
+    def search_autosubmit? = @search_form&.dig(:autosubmit).present?
+
     # Campos escondidos da busca: [[nome, valor]], com name[] e name[k] para array e hash.
     def hidden_fields
       q = current.except(@search, "page").to_query
@@ -104,6 +160,33 @@ module Ss
     attr_reader :views, :filters, :placeholder
 
     private
+
+    def form_attrs(opts, action)
+      return {} if opts.blank?
+
+      o = opts.dup
+      frame, turbo_action, auto = o.delete(:frame), o.delete(:turbo_action), o.delete(:autosubmit)
+      data = (o.delete(:data) || {}).to_h.dup
+      data[:turbo_frame] = frame if frame
+      data[:turbo_action] = turbo_action if turbo_action
+      if auto.present?
+        data[:controller] = [data[:controller], "ss-autosubmit"].compact.join(" ")
+        data[:ss_autosubmit_delay_value] = auto if auto.is_a?(Integer)
+        data[:action] = [data[:action], action].compact.join(" ")
+      end
+      o.merge(data: data)
+    end
+
+    def free_chip(f)
+      params = Array(f[:param]).map(&:to_s)
+      vals = params.map { |p| values_of(p).first }
+      return nil if vals.all?(&:blank?)
+
+      fmt = f[:value_label]
+      text = fmt ? fmt.call(*vals) : vals.compact.join("–")
+      p = current.except("page", *params)
+      { param: params.join(","), label: f[:label], value_label: text, value: vals.compact.join(","), href: href(p) }
+    end
 
     def blank_value?(v)
       case v

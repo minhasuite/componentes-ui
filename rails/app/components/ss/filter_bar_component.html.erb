@@ -1,4 +1,4 @@
-<%= tag.div(**root_attrs(class: classes("ss-filterbar"))) do %>
+<%= tag.div(**root_attrs(class: classes("ss-filterbar"), **live_attrs)) do %>
   <% if views.any? %>
     <nav class="ss-fb-views" aria-label="<%= ss_t("filter_bar.views", default: "Visões salvas") %>" data-controller="ss-indicator ss-scroll-current" data-ss-indicator-kind-value="line"
          data-ss-indicator-selector-value=".ss-fb-view" data-ss-indicator-key-value="fb-views">
@@ -9,22 +9,31 @@
   <% end %>
   <div class="ss-fb-row">
     <% if search? %>
-      <form class="ss-search ss-fb-search" method="get" action="<%= url %>" role="search">
+      <form class="ss-search ss-fb-search" method="get" action="<%= url %>" role="search"<% if search_form_attrs.any? %> <%= tag.attributes(search_form_attrs) %><% end %>>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
-        <input type="search" name="<%= @search %>" value="<%= query %>" placeholder="<%= placeholder %>" aria-label="<%= placeholder %>">
+        <input type="search" name="<%= @search %>" value="<%= query %>" placeholder="<%= placeholder %>" aria-label="<%= placeholder %>"<% if live? %> autocomplete="off" data-ss-filter-bar-target="search"<% end %><% if shortcut %> aria-keyshortcuts="<%= shortcut %>"<% end %>>
         <% hidden_fields.each do |k, v| %><input type="hidden" name="<%= k %>" value="<%= v %>"><% end %>
+        <% if search_autosubmit? %><noscript><button type="submit" class="ss-btn ss-btn-ghost ss-btn-sm"><%= ss_t("filter_bar.submit", default: "Filtrar") %></button></noscript><% end %>
       </form>
     <% end %>
     <ul class="ss-fb-chips" aria-label="<%= ss_t("filter_bar.active", default: "Filtros ativos") %>">
       <% active.each do |f| %>
-        <li class="ss-fb-chip"><span><%= f[:label] %>: <b><%= f[:value_label] %></b></span><a href="<%= remove_href(f[:param], f[:value]) %>" aria-label="<%= ss_t("filter_bar.remove", default: "Tirar o filtro %{filter}: %{value}", filter: f[:label], value: f[:value_label]) %>">×</a></li>
+        <li class="ss-fb-chip"><span><%= f[:label] %>: <b><%= f[:value_label] %></b></span><a href="<%= f[:href] %>" aria-label="<%= ss_t("filter_bar.remove", default: "Tirar o filtro %{filter}: %{value}", filter: f[:label], value: f[:value_label]) %>">×</a></li>
       <% end %>
     </ul>
-    <% if filters.any? %>
+    <% if menu? %>
       <details class="ss-menu ss-fb-add">
         <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><%= ss_t("filter_bar.add", default: "Filtro") %></summary>
         <div>
-          <% filters.each do |f| %>
+          <% if fields? %>
+            <%= tag.form(class: "ss-fb-fields", method: "get", action: url, **fields_form_attrs) do %>
+              <p class="ss-fb-group"><%= fields_label %></p>
+              <% fields_hidden.each do |k, v| %><input type="hidden" name="<%= k %>" value="<%= v %>"><% end %>
+              <%= fields %>
+              <div class="ss-fb-fields-foot"><button type="submit" class="ss-btn ss-btn-primary ss-btn-sm"><%= ss_t("filter_bar.apply", default: "Aplicar") %></button></div>
+            <% end %>
+          <% end %>
+          <% option_filters.each do |f| %>
             <p class="ss-fb-group"><%= f[:label] %></p>
             <% f[:options].each do |(label, value)| %>
               <%= link_to label, add_href(f[:param], value, multiple: multiple?(f)), "aria-current": (option_current?(f, value) ? "true" : nil) %>

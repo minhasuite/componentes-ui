@@ -1,0 +1,12 @@
+/* v1.24.0 · Campos livres no "+ Filtro" do Ss::FilterBarComponent (with_fields): datas e faixa de valor num form GET
+   dentro do painel, antes dos grupos de opções, com o "Aplicar" no pé. Duas colunas (De + Até, Mín. + Máx.); o painel
+   cabe na tela do celular. Só tokens. */
+@layer components {
+  .ss-menu.ss-fb-add > div:has(> .ss-fb-fields) { width: min(22rem, calc(100vw - 2rem)); }
+  /* Mais específico que o ".ss-menu > :not(summary) > form { display: block }" da v0.10.1 (itens em button_to). */
+  .ss-menu.ss-fb-add > div > form.ss-fb-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; padding: 0 .5rem .75rem;
+                                                    margin-bottom: .35rem; border-bottom: 1px solid var(--line); }
+  .ss-fb-fields > .ss-fb-group { grid-column: 1 / -1; padding-inline: .2rem; }
+  .ss-fb-fields > .ss-fb-full, .ss-fb-fields > fieldset { grid-column: 1 / -1; }
+  .ss-fb-fields-foot { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+}

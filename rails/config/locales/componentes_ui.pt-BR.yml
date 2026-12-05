@@ -341,9 +341,12 @@ pt-BR:
     filter_bar:
       active: Filtros ativos
       add: Filtro
+      apply: Aplicar
       clear: Limpar filtros
+      fields: Período e valor
       placeholder: Buscar
       remove: 'Tirar o filtro %{filter}: %{value}'
+      submit: Filtrar
       views: Visões salvas
     form:
       required: obrigatório
