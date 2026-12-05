@@ -9,6 +9,7 @@ import 'ss_charts.dart';
 import 'ss_odometer.dart';
 import 'ss_strings.dart';
 import 'v15/privacy.dart';
+import 'v123/hover_lift.dart';
 
 /// Valor em DM Mono com os centavos menores e apagados: "R$ 1.234" + ",56".
 /// Sem vírgula seguida de 2 dígitos no fim, mostra o texto inteiro.
@@ -231,59 +232,64 @@ class SsStatCard extends StatelessWidget {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
     final hasSpark = spark != null && spark!.length > 1;
-    return SsPressable(
-      onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: c.surface,
-          borderRadius: BorderRadius.circular(d.radiusCard),
-          boxShadow: AppShadows.card,
-          border: c.isDark ? Border.all(color: c.line) : null,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad - 2, d.cardPad, hasSpark ? 4 : d.cardPad),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // v1.9.3: o rótulo quebra (até 3 linhas) em vez de cortar com texto grande; se a palavra mais
-                  // longa não cabe ao lado do ícone (2 colunas de 360 a 1,6×), o ícone sobe e o rótulo fica com a
-                  // largura toda, sem partir a palavra no meio.
-                  _StatLabel(label: label, icon: _iconBox(c)),
-                  const SizedBox(height: 10),
-                  // Encolhe em vez de estourar na grade de 2 colunas em 360 dp.
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: SsAmount(value, size: valueSize, countUp: true, roll: true, animate: animate),
-                  ),
-                  if (delta != null || caption != null) ...[
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        ?delta,
-                        if (delta != null && caption != null) const SizedBox(width: 6),
-                        if (caption != null)
-                          Flexible(
-                            child: Text(
-                              caption!,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: c.muted, fontSize: AppType.meta),
-                            ),
-                          ),
-                      ],
+    // v1.23: com onTap, o mouse em cima dá a sombra de hover e sobe 2 px ([SsHoverLift]); o toque encolhe.
+    return SsHoverLift(
+      enabled: onTap != null,
+      borderRadius: BorderRadius.circular(d.radiusCard),
+      child: SsPressable(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            color: c.surface,
+            borderRadius: BorderRadius.circular(d.radiusCard),
+            boxShadow: AppShadows.card,
+            border: c.isDark ? Border.all(color: c.line) : null,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad - 2, d.cardPad, hasSpark ? 4 : d.cardPad),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // v1.9.3: o rótulo quebra (até 3 linhas) em vez de cortar com texto grande; se a palavra mais
+                    // longa não cabe ao lado do ícone (2 colunas de 360 a 1,6×), o ícone sobe e o rótulo fica com a
+                    // largura toda, sem partir a palavra no meio.
+                    _StatLabel(label: label, icon: _iconBox(c)),
+                    const SizedBox(height: 10),
+                    // Encolhe em vez de estourar na grade de 2 colunas em 360 dp.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: SsAmount(value, size: valueSize, countUp: true, roll: true, animate: animate),
                     ),
+                    if (delta != null || caption != null) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          ?delta,
+                          if (delta != null && caption != null) const SizedBox(width: 6),
+                          if (caption != null)
+                            Flexible(
+                              child: Text(
+                                caption!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            if (hasSpark) SsSparkline(spark!, height: 44, edgeToEdge: true),
-          ],
+              if (hasSpark) SsSparkline(spark!, height: 44, edgeToEdge: true),
+            ],
+          ),
         ),
       ),
     );

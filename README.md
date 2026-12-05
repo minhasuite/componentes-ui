@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.22.0
+      ref: v1.23.0
 ```
 
 ```dart
@@ -653,6 +653,59 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.23.0: efeitos dos componentes de painel
+
+Pedido de painel mais vivo (minhasuite/issues#87, parte 1: componentes e o painel do Meu Financeiro). Completa as peças
+soltas; **ligado por padrão** nos produtos que subirem a tag (a aparência muda sem mexer no código):
+
+- **Sparkline do web com gradiente e ponto final** (`ss_sparkline`, também dentro do `Ss::KpiCardComponent` e do
+  `KpiStrip`): a área deixa de ser cor chapada a 14% e vira gradiente de 24% da cor até transparente, e o último valor
+  ganha o ponto (halo a 22% + miolo), como o `SsSparkline` do Flutter. O id do gradiente é único por chamada (várias
+  sparklines na página não dividem a cor). O ponto é um traço de comprimento zero com ponta redonda e
+  `vector-effect: non-scaling-stroke`: sai redondo apesar do `preserveAspectRatio="none"`. A sparkline reserva 5 px à
+  direita para o ponto não ser cortado pelo card que encosta na borda. **Desligar o gradiente:** `area: false` (o ponto
+  fica sempre, como no Flutter).
+- **Sparkline com transição ao trocar os dados:** no Flutter, `SsSparkline` vira `StatefulWidget` com o
+  `SsChartTransition` (520 ms, construtor igual); a entrada que se desenha (700 ms) segue, e trocar os dados não
+  redesenha do zero. No web, `.line`, `.area` e o ponto animam o `d` em .52s (morph do Turbo, turbo_stream), como os
+  outros gráficos da v1.19. Série com outro número de pontos e movimento reduzido trocam direto. Sem parâmetro.
+- **Hover dos cards tocáveis:** `SsStatCard` e `SsKpiCard` **com `onTap`** ganham, com o mouse em cima, a sombra de hover
+  e sobem 2 px em `SsMotion.short`, com o cursor de clique (o toque continua encolhendo pelo `SsPressable`). Token novo
+  `AppShadows.hover`/`hoverDark`/`hoverOf(context)`, espelho do `--shadow-hover` do web (claro; escuro e OLED). No web,
+  `.ss-kpi-card.is-link:hover` (card com `url:`) passa a subir 2 px além da sombra. Sem `onTap`/`url:`, nada muda; com
+  movimento reduzido, só a sombra. O `SsCard` genérico não muda. Sem parâmetro.
+- **Entrada em cascata:** `Ss::KpiCardComponent` entra subindo (`ss-iv-rise`, 70 ms entre um e outro, até o 8º) pelo
+  `--i`: `index:` escreve `style="--i:N"`, ou o pai com `data-controller="ss-in-view" data-ss-in-view-stagger-value="true"`
+  dá o `--i` a cada filho e segura quem está fora da tela até aparecer (a lista de armados do `v09_acabamento.css`).
+  `Ss::MasonryComponent` liga esse controller sozinho nos filhos, e o `SsMasonry` envolve cada filho num
+  `SsReveal(index: i)`. **Desligar:** `enter: false` no `KpiCardComponent`, `stagger: false` no `MasonryComponent` e no
+  `SsMasonry`. Movimento reduzido: aparece sem deslocar.
+
+```erb
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4" data-controller="ss-in-view" data-ss-in-view-stagger-value="true">
+  <%= render Ss::KpiCardComponent.new(label: "Receitas", value: "R$ 8.240,00", money: true, spark: serie, url: receitas_path) %>
+  …
+</div>
+<%= render Ss::KpiCardComponent.new(label: "Saldo", value: saldo, index: 2) %>   <%# --i sem o controller %>
+<%= render Ss::KpiCardComponent.new(label: "Saldo", value: saldo, enter: false) %> <%# sem entrada %>
+<%= render(Ss::MasonryComponent.new(max: 3, stagger: false)) { cards } %>
+<%= ss_sparkline(serie, area: false) %>                                           <%# só a linha e o ponto %>
+```
+
+```dart
+SsStatCard(label: 'Receitas', value: money(r), onTap: abrir) // hover sozinho com o mouse
+SsMasonry(stagger: false, children: cards)
+```
+
+**Já existiam** (não mudaram): números contando (`SsAmount(countUp:)`, `SsOdometer` e o `Ss::OdometerComponent` no
+`KpiCardComponent`, desde a v1.14) e a transição dos outros gráficos (`SsChartTransition` na linha, área, barra e tempo
+do Flutter, v1.9; `d`/`cx`/`y` no CSS dos gráficos do web, v1.19). O gradiente da sparkline do Flutter também já existia.
+
+API igual (só parâmetros novos com padrão). CSS em `v1230_painel_web.css`; catálogo: estados novos em `ss-sparkline`,
+`ss-stat-card` e `ss-masonry` (`flutter/test/catalogo_v123.dart`) e em `ss-kpi-card`, `ss-spark-v16` e `ss-masonry`
+(`rails/catalogo/index.html`). Testes: `flutter/test/v123_test.dart`, `rails/sample/test/components/v1_23_0_web_test.rb`
+e `rails/test/helpers_test.rb`. Flutter e gem em 1.23.0.
 
 ## v1.22.0: grade de escala (Ss::RosterGridComponent ↔ SsRosterGrid)
 
@@ -3256,6 +3309,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.23.0` (05/12/2026): seção "v1.23.0". Efeitos de painel, ligados por padrão: sparkline do web com gradiente (id próprio) e ponto no último valor (`area: false` tira o gradiente); transição da sparkline ao trocar os dados (Flutter pelo `SsChartTransition`, web pelo `d`); hover com sombra (`AppShadows.hover`, novo) e subida de 2 px no `SsStatCard`/`SsKpiCard` com `onTap` e no `.ss-kpi-card.is-link`; entrada em cascata no `Ss::KpiCardComponent` (`index:`, `enter: false`), `Ss::MasonryComponent` e `SsMasonry` (`stagger: false`). API igual.
 - `v1.22.0` (05/12/2026): seção "v1.22.0". Grade de escala `Ss::RosterGridComponent` ↔ `SsRosterGrid` (pessoa × dia, 1ª coluna parada, legenda acima, célula com sigla e cor lida por extenso) e, abaixo de 600 px, a lista do dia com a faixa de dias; `SsRosterCode` ↔ `.ss-roster-code`. Peça nova; API das outras igual.
 - `v1.21.1` (05/12/2026): seção "v1.21.1". Nome do ícone no `Ss::NoteComponent`: `icon: "search"` desenha o ícone do `ss_icon` (aliases da v2, nome desconhecido vira `question-mark-circle`) em vez de imprimir a palavra; SVG já seguro sai igual. String não segura passa a ser nome. Só web; API igual (amplia o que `icon:` aceita).
 - `v1.21.0` (05/12/2026): seção "v1.21.0". Vazio da tabela com título e ação: `Ss::DataTableComponent(empty:)` aceita um Hash (`title:`, `text:`, `variant: :nada | :busca`, `primary:`, `secondary:`) que desenha o `Ss::EmptyStateComponent` na célula, e o slot `t.empty { … }` para ação própria; `variant: :busca` traz "Nada encontrado" e "Limpar filtros" (o path mantendo só `sort` e `dir`). A frase continua igual. Só web: o `SsDataTable` do Flutter já tem `emptyTitle`/`emptySubtitle`, e o botão no vazio dele não entra nesta versão.

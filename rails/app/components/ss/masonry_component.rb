@@ -7,14 +7,18 @@ module Ss
   #   render(Ss::MasonryComponent.new(max: 3)) { safe_join(cards) }
   #
   # max: o máximo de colunas (1 a 4; padrão 4). A ordem é a das colunas (de cima para baixo).
+  # v1.23.0 (par do SsMasonry(stagger:)): os filhos entram em cascata pelo controller ss-in-view com stagger (--i 0, 1,
+  # 2… em cada filho; fora da tela, esperam aparecer). stagger: false tira a entrada.
   class MasonryComponent < BaseComponent
-    def initialize(max: 4, **rest)
+    def initialize(max: 4, stagger: true, **rest)
       super(**rest)
       @max = max.to_i.clamp(1, 4)
+      @stagger = stagger
     end
 
     def call
-      tag.div(content, **root_attrs(class: classes("ss-masonry", ("is-max-#{@max}" if @max < 4))))
+      data = @stagger ? { controller: [@attrs.dig(:data, :controller), "ss-in-view"].compact.join(" "), ss_in_view_stagger_value: "true" } : {}
+      tag.div(content, **root_attrs(class: classes("ss-masonry", ("is-max-#{@max}" if @max < 4), ("is-stagger" if @stagger)), data:))
     end
   end
 end

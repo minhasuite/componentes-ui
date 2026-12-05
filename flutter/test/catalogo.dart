@@ -74,6 +74,7 @@ import 'catalogo_v1130.dart';
 import 'catalogo_v1140.dart';
 import 'catalogo_v1160.dart';
 import 'catalogo_v1220.dart';
+import 'catalogo_v123.dart';
 
 class Estado {
   const Estado(
@@ -157,30 +158,32 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1220(
-  comV1160(
-    comV1140(
-      comV1130(
-        comV1120(
-          comV1110(
-            comV1100(
-              comV19Correcoes(
-                comV19ParidadeWeb(
-                  comV19Produto(
-                    comV19ParidadeApp(
-                      comV19Transicoes(
-                        comV19Movimento(
-                          comV130(
-                            comV122(
-                              comV120(
-                                comV28(
-                                  comV27Graficos(
-                                    comV27(
-                                      comV26(
-                                        comV25(
-                                          comV24(
-                                            comV21(
-                                              comV20(comV192(comV191(comV19(comV18(comV16(comV152(_catalogo))))))),
+final catalogo = comV123(
+  comV1220(
+    comV1160(
+      comV1140(
+        comV1130(
+          comV1120(
+            comV1110(
+              comV1100(
+                comV19Correcoes(
+                  comV19ParidadeWeb(
+                    comV19Produto(
+                      comV19ParidadeApp(
+                        comV19Transicoes(
+                          comV19Movimento(
+                            comV130(
+                              comV122(
+                                comV120(
+                                  comV28(
+                                    comV27Graficos(
+                                      comV27(
+                                        comV26(
+                                          comV25(
+                                            comV24(
+                                              comV21(
+                                                comV20(comV192(comV191(comV19(comV18(comV16(comV152(_catalogo))))))),
+                                              ),
                                             ),
                                           ),
                                         ),

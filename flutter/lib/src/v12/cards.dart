@@ -11,6 +11,7 @@ import '../ss_charts.dart';
 import '../ss_list.dart' show SsIconTile;
 import '../ss_stat.dart';
 import '../ss_strings.dart';
+import '../v123/hover_lift.dart';
 
 /// Cabeçalho de card: o título na tipografia padrão de card (14, 800), uma
 /// linha menor embaixo ([subtitle]: período, total) e, à direita, o ícone
@@ -168,51 +169,56 @@ class SsKpiCard extends StatelessWidget {
       container: true,
       label: [label, value, ?caption].join(', '),
       button: onTap != null,
-      child: SsCard(
-        onTap: onTap,
-        padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad, d.cardPad, temSpark ? 0 : d.cardPad * .9),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ExcludeSemantics(
-              child: SsCardHeader(title: label, subtitle: caption, icon: icon, tone: tone, titleMaxLines: 2),
-            ),
-            SizedBox(height: d.gap * .7),
-            ExcludeSemantics(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: SsAmount(
-                  value,
-                  size: d.font(valueSize),
-                  countUp: true,
-                  roll: true,
-                  animate: animate,
-                  color: valueTone?.colors(context).text,
+      // v1.23: com onTap, o mouse em cima dá a sombra de hover e sobe 2 px (par do .ss-kpi-card.is-link:hover).
+      child: SsHoverLift(
+        enabled: onTap != null,
+        borderRadius: BorderRadius.circular(d.radiusCard),
+        child: SsCard(
+          onTap: onTap,
+          padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad, d.cardPad, temSpark ? 0 : d.cardPad * .9),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ExcludeSemantics(
+                child: SsCardHeader(title: label, subtitle: caption, icon: icon, tone: tone, titleMaxLines: 2),
+              ),
+              SizedBox(height: d.gap * .7),
+              ExcludeSemantics(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SsAmount(
+                    value,
+                    size: d.font(valueSize),
+                    countUp: true,
+                    roll: true,
+                    animate: animate,
+                    color: valueTone?.colors(context).text,
+                  ),
                 ),
               ),
-            ),
-            if (delta != null || hint != null) ...[
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  ?delta,
-                  if (delta != null && hint != null) const SizedBox(width: 6),
-                  if (hint != null)
-                    Flexible(
-                      child: Text(
-                        hint!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: c.muted, fontSize: AppType.meta),
+              if (delta != null || hint != null) ...[
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    ?delta,
+                    if (delta != null && hint != null) const SizedBox(width: 6),
+                    if (hint != null)
+                      Flexible(
+                        child: Text(
+                          hint!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                        ),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                ),
+              ],
+              if (temSpark) ...[const SizedBox(height: 8), SsSparkline(spark!, height: 36, color: tone)],
             ],
-            if (temSpark) ...[const SizedBox(height: 8), SsSparkline(spark!, height: 36, color: tone)],
-          ],
+          ),
         ),
       ),
     );
