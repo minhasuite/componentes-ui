@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.21.1
+      ref: v1.22.0
 ```
 
 ```dart
@@ -653,6 +653,50 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.22.0: grade de escala (Ss::RosterGridComponent ↔ SsRosterGrid)
+
+Pedido do meu-gestor (minhasuite/meu-gestor#132, parte 2 da escala mais simples): a grade pessoa × dia era montada à mão
+no produto (tabela com `<details>` no web, `Row` de células no app). Virou peça dos dois lados, genérica para escala de
+turnos, agenda de sala ou reserva. **Peça nova**; nada muda nas que existem.
+
+```erb
+<%= render Ss::RosterGridComponent.new(caption: "Escala de 07/12 a 13/12", frame: "escala-dia", compact: false,
+      legend: [{ code: "T", tone: :accent, label: "Trabalha" }, { code: "F", tone: :muted, label: "Folga" }],
+      days: [{ date: Date.new(2026, 12, 8), note: "Natal", alert: "1 furo na cobertura" }, ...],
+      people: [{ name: "Ana Souza", sub: "6x1 · 08:00–16:20", href: pessoa_path(ana),
+                 cells: [{ code: "T", tone: :accent, label: "Trabalha", detail: "08:00–16:20", working: true,
+                           href: dia_path(...), alert: "7º dia seguido" }, ...] }],
+      empty: { title: "Sua equipe ainda está vazia.", primary: { label: "Convidar a equipe", url: pessoas_path } }) %>
+```
+
+```dart
+SsRosterGrid(
+  days: [SsRosterDay(DateTime(2026, 12, 8), note: 'Natal', alert: '1 furo na cobertura'), ...],
+  people: [SsRosterPerson(name: 'Ana Souza', subtitle: '6x1 · 08:00–16:20', cells: [
+    SsRosterCell(code: 'T', label: 'Trabalha', tone: SsRosterTone.accent, detail: '08:00–16:20', working: true), ...])],
+  legend: [...], onTap: (pessoa, dia) => abrirDia(pessoa, dia), selectedDay: dia, onDayChanged: (d) => dia = d,
+  compact: false, empty: SsEmptyState(...),
+)
+```
+
+- **Grade:** 1ª coluna parada (nome + subtítulo), cabeçalho do dia com dia da semana, número, `note:` (ex. o nome do
+  feriado) e a marca de `alert:` (furo); hoje em destaque (`aria-current="date"`). Célula com sigla e cor pelo `tone:`
+  (`accent`, `success`, `warn`, `danger`, `muted`, `neutral`), ponto de aviso com `alert:`. A sigla é só visual: o leitor
+  de tela lê "Ana Souza, terça 08/12: Folga" (e o aviso). Com `href:` a célula é link (com `frame:`, abre no turbo-frame,
+  ex. o de um `Ss::DrawerComponent`); no Flutter, `onTap(pessoa, dia)`; sem eles, só leitura.
+- **Legenda** numa linha acima da grade (`legend:`, mesmas siglas e tons). `SsRosterCode` ↔ `.ss-roster-code` é a sigla solta.
+- **Semana e quinzena:** a semana cabe em 1280 px sem rolagem lateral; `compact: true` usa colunas estreitas.
+- **Celular (abaixo de 600 px, nos dois lados):** a grade some e entra a **lista do dia**: faixa com os dias do período
+  (hoje aberto; `selected:`/`selectedDay:` escolhe), e quem trabalha (antes) e quem folga no dia, com sigla, nome e
+  `detail:` (horário ou situação). Nada de tabela com rolagem lateral. No web, ← → andam pela faixa (Stimulus `ss-roster`).
+- **Estados:** sem pessoas, o `empty:` (`Ss::EmptyStateComponent`/`SsEmptyState`). No web, dentro de um `<turbo-frame>`,
+  a troca de período mostra o esqueleto da grade (`[busy]`) e, se falhar, "Não deu para carregar a escala" com **Tentar
+  de novo**. No app, carregando/erro/sem rede ficam com o `SsAsyncSliver` de quem usa.
+- Textos em `componentes_ui.roster.*` (pt/en/es) ↔ `SsRosterStrings`. CSS em `v1220_escala_web.css`; catálogo
+  `ss-roster-grid` e `ss-roster-code`; vitrine "Grade de escala" (Tempo e agenda). Testes:
+  `rails/sample/test/components/v1_22_0_web_test.rb` e `flutter/test/v1220_test.dart`. Flutter sobe para 1.22.0 (o
+  pacote estava em 1.19.0; v1.20 e v1.21 foram só web).
 
 ## v1.21.1: nome do ícone no Ss::NoteComponent
 
@@ -3212,6 +3256,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.22.0` (05/12/2026): seção "v1.22.0". Grade de escala `Ss::RosterGridComponent` ↔ `SsRosterGrid` (pessoa × dia, 1ª coluna parada, legenda acima, célula com sigla e cor lida por extenso) e, abaixo de 600 px, a lista do dia com a faixa de dias; `SsRosterCode` ↔ `.ss-roster-code`. Peça nova; API das outras igual.
 - `v1.21.1` (05/12/2026): seção "v1.21.1". Nome do ícone no `Ss::NoteComponent`: `icon: "search"` desenha o ícone do `ss_icon` (aliases da v2, nome desconhecido vira `question-mark-circle`) em vez de imprimir a palavra; SVG já seguro sai igual. String não segura passa a ser nome. Só web; API igual (amplia o que `icon:` aceita).
 - `v1.21.0` (05/12/2026): seção "v1.21.0". Vazio da tabela com título e ação: `Ss::DataTableComponent(empty:)` aceita um Hash (`title:`, `text:`, `variant: :nada | :busca`, `primary:`, `secondary:`) que desenha o `Ss::EmptyStateComponent` na célula, e o slot `t.empty { … }` para ação própria; `variant: :busca` traz "Nada encontrado" e "Limpar filtros" (o path mantendo só `sort` e `dir`). A frase continua igual. Só web: o `SsDataTable` do Flutter já tem `emptyTitle`/`emptySubtitle`, e o botão no vazio dele não entra nesta versão.
 - `v1.20.0` (04/12/2026): seção "v1.20.0". Formulário de entrar igual nos produtos: `Ss::LoginFormComponent` (slot do Google com o divisor, e-mail, senha, "Lembrar-me" | "Esqueci minha senha", "Entrar" que trava com "Entrando…" e "Criar conta grátis"; textos `componentes_ui.login.*`) e `Ss::GoogleButtonComponent(mode: :gis, width: :fill)` (Stimulus `ss-google-gis`, que também desenha o botão GIS na página que chega pelo Turbo: o produto tira o `turbo-visit-control=reload`). Só web; peça nova e parâmetro novo, nada muda na API.
