@@ -502,6 +502,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
         Padding(
           padding: widget.padding.add(const EdgeInsets.only(top: 16, bottom: 4)),
           child: Semantics(
+            container: true,
             header: true,
             child: Text(
               title,
@@ -580,6 +581,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
     final cell = person.cells[i];
     final tap = widget.onTap;
     return Semantics(
+      container: true,
       label: _cellLabel(context, person, i),
       button: tap != null,
       excludeSemantics: true,
