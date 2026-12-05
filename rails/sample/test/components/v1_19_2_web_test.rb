@@ -68,6 +68,18 @@ class V1192WebTest < ComponentTest
     assert_selector ".ss-shell-tenant-item .ss-shell-tenant-text > .ss-shell-tenant-detail", text: "Dono", visible: :all
   end
 
+  test "o número do documento vai num span que não quebra; o texto do detalhe fica igual" do
+    render_inline(Ss::AppShellComponent.new(brand: "Minhas Vendas", nav: [], tenants: [ { name: NOME, detail: DETALHE, current: true } ])) { "c" }
+    assert_selector ".ss-shell-tenant-detail > .ss-shell-tenant-doc", text: "12.345.678/0001-95", count: 1
+    assert_equal DETALHE, page.find(".ss-shell-tenant-detail").text
+    assert_includes regras("v24_web.css", ".ss-shell-tenant-doc").join, "white-space: nowrap"
+    render_inline(Ss::AppShellComponent.new(brand: "Minhas Vendas", nav: [], tenants: [ { name: "Padaria", detail: "Dono", current: true } ])) { "c" }
+    refute_selector ".ss-shell-tenant-doc"
+    render_inline(Ss::AppShellComponent.new(brand: "Minhas Vendas", nav: [], tenants: [ { name: "Ana", detail: "CPF 123.456.789-09 · Dono <b>", current: true } ])) { "c" }
+    assert_selector ".ss-shell-tenant-doc", text: "123.456.789-09"
+    refute_selector ".ss-shell-tenant-detail b"
+  end
+
   test "empresa única com e sem CNPJ" do
     render_inline(Ss::AppShellComponent.new(brand: "Minhas Vendas", nav: [], tenants: [ { name: NOME, detail: DETALHE, current: true } ])) { "c" }
     assert_selector ".ss-shell-tenant.is-single[title='#{NOME} · #{DETALHE}'] .ss-shell-tenant-detail", text: DETALHE

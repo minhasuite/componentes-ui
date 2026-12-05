@@ -201,7 +201,15 @@ module Ss
 
     # v1.15.0: detalhe da empresa (detail:), busca e pé do menu de troca.
     def tenant_title(tenant) = [ tenant[:name], tenant[:detail].presence ].compact.join(" · ")
-    def tenant_detail(tenant) = (tag.span(tenant[:detail], class: "ss-shell-tenant-detail") if tenant[:detail].present?)
+    # v1.19.2: o detalhe quebra linha nos espaços; o número do documento (CNPJ/CPF) vai num <span> que nunca se parte
+    # (o navegador quebraria depois da barra). O detail: continua uma string; o texto da tela não muda.
+    TENANT_DOC = %r{(\d[\d./-]{6,}\d)}
+    def tenant_detail(tenant)
+      return if tenant[:detail].blank?
+
+      parts = tenant[:detail].to_s.split(TENANT_DOC).map.with_index { |p, i| i.odd? ? tag.span(p, class: "ss-shell-tenant-doc") : p }
+      tag.span(safe_join(parts), class: "ss-shell-tenant-detail")
+    end
     def tenant_search? = @tenant_search.nil? ? @tenants.size > 8 : !!@tenant_search
     def tenant_footer = @tenant_footer
     def tenant_search_label = ss_t("app_shell.tenant_search", default: "Buscar empresa")
