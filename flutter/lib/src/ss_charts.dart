@@ -9,13 +9,18 @@ import 'ss_aurora.dart';
 import 'ss_line_chart.dart' show SsChartEmpty;
 import 'ss_strings.dart';
 import 'v1147/chart_scale.dart';
+import 'v19/transicoes/chart_transition.dart';
 
 /// Linha sem eixo com preenchimento que some para baixo e um ponto no último
 /// valor. Desenha-se da esquerda para a direita quando entra na tela (700 ms).
 ///
 /// v0.16: [target] desenha a linha tracejada do alvo (preço desejado, meta),
 /// que entra na escala; [markMin] marca o menor valor com um ponto verde.
-class SsSparkline extends StatelessWidget {
+///
+/// v1.25: quando os [values] mudam, cada ponto vai do valor anterior ao novo
+/// ([SsChartTransition], 520 ms) em vez de redesenhar do zero; série com outro
+/// número de pontos e movimento reduzido trocam direto.
+class SsSparkline extends StatefulWidget {
   const SsSparkline(
     this.values, {
     super.key,
@@ -40,11 +45,20 @@ class SsSparkline extends StatelessWidget {
   final bool markMin;
 
   @override
+  State<SsSparkline> createState() => _SsSparklineState();
+}
+
+class _SsSparklineState extends State<SsSparkline> with SingleTickerProviderStateMixin, SsChartTransition<SsSparkline> {
+  @override
+  List<List<double>> chartValues(SsSparkline w) => [w.values];
+
+  @override
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
-    final cor = color ?? c.accent;
+    final cor = widget.color ?? c.accent;
+    final values = chartShown.first;
     return SizedBox(
-      height: height,
+      height: widget.height,
       width: double.infinity,
       child: SsTweenInView(
         end: 1,
@@ -54,10 +68,10 @@ class SsSparkline extends StatelessWidget {
             values,
             cor,
             t,
-            inset: edgeToEdge ? 0 : 4,
-            target: target,
+            inset: widget.edgeToEdge ? 0 : 4,
+            target: widget.target,
             targetColor: c.muted,
-            minColor: markMin ? AppColors.success : null,
+            minColor: widget.markMin ? AppColors.success : null,
           ),
         ),
       ),
