@@ -689,6 +689,10 @@ formulário cada um do seu jeito. A disposição do meu-financeiro virou peça d
   fora dele. `width: :fill` no `GoogleButtonComponent(mode: :gis)`: o Stimulus `ss-google-gis` mede o contêiner e passa a
   largura (200 a 400 px) ao Google; se o script já tinha desenhado, desenha de novo. O desenho dentro do iframe é do Google:
   não fica idêntico ao botão do modo redirect.
+- **GIS com o Turbo** (todo `mode: :gis`, com ou sem `:fill`): o script do Google só desenha sozinho na carga inteira da
+  página; na página que chega pelo Turbo (navegação ou a resposta 422 do login) o `ss-google-gis` inicializa pelo
+  `g_id_onload` e desenha. **Tire o `<meta name="turbo-visit-control" content="reload">`** que o produto punha para o botão
+  aparecer: com ele, a resposta 422 do login virava recarga e o aviso de senha errada sumia.
 - Textos em `componentes_ui.login.*` (pt/en/es); `labels: { submit: "Acessar", … }` troca um a um.
 - Classes: `.ss-login`, `.ss-login-google`, `.ss-login-form`, `.ss-login-row`, `.ss-login-forgot`, `.ss-login-submit`,
   `.ss-login-foot` (só tokens). Vitrine: Entrada (v1.7). Catálogo: `ss-login-form`. Teste:
@@ -3148,7 +3152,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.20.0` (04/12/2026): seção "v1.20.0". Formulário de entrar igual nos produtos: `Ss::LoginFormComponent` (slot do Google com o divisor, e-mail, senha, "Lembrar-me" | "Esqueci minha senha", "Entrar" que trava com "Entrando…" e "Criar conta grátis"; textos `componentes_ui.login.*`) e `Ss::GoogleButtonComponent(mode: :gis, width: :fill)` (Stimulus `ss-google-gis`). Só web; peça nova e parâmetro novo, nada muda no que existe.
+- `v1.20.0` (04/12/2026): seção "v1.20.0". Formulário de entrar igual nos produtos: `Ss::LoginFormComponent` (slot do Google com o divisor, e-mail, senha, "Lembrar-me" | "Esqueci minha senha", "Entrar" que trava com "Entrando…" e "Criar conta grátis"; textos `componentes_ui.login.*`) e `Ss::GoogleButtonComponent(mode: :gis, width: :fill)` (Stimulus `ss-google-gis`, que também desenha o botão GIS na página que chega pelo Turbo: o produto tira o `turbo-visit-control=reload`). Só web; peça nova e parâmetro novo, nada muda na API.
 - `v1.19.2` (04/12/2026): seção "v1.19.2". Nome e CNPJ inteiros no card da empresa da moldura: o nome quebra em até 2 linhas e só depois ganha reticências; o detalhe "CNPJ · papel" quebra nos espaços em até 2 linhas, sem partir o CNPJ. Vale no resumo, na lista de troca e na empresa única. Só web; API igual.
 - `v1.19.1` (04/12/2026): seção "v1.19.1". Botões do rodapé do diálogo com a mesma altura visível: aberto sozinho ao carregar (`open: true`, ex. `Ss::NewsDialogComponent`), o foco inicial fica sem o anel até a primeira tecla (`data-ss-quiet-focus`), e o "Fechar" deixa de parecer 8 px mais alto que o "Ver todas as novidades". Causa: o anel do `:focus-visible` no `autofocus`; as caixas já mediam igual. Só web; API igual.
 - `v1.19.0` (04/12/2026): seção "v1.19.0". Busca compacta na moldura: o `Ss::AppShellComponent` mostra a busca como botão (lupa + "Ctrl K"; só a lupa abaixo de 1024 px), com o rótulo no `aria-label`, `title=` "Buscar (Ctrl+K)" (I18n `app_shell.search_title`) e `aria-keyshortcuts`. API igual: muda o visual padrão da busca; `search_style: :field` volta ao formato antigo. O produto que passava `search_label:` com o atalho escrito deve tirá-lo ao subir a tag.

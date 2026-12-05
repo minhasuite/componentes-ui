@@ -67,13 +67,14 @@ class V1200WebTest < ComponentTest
     assert_selector "a.ss-login-forgot", text: "Forgot my password"
   end
 
-  test "GoogleButtonComponent(mode: :gis, width: :fill): controller que mede o contêiner; largura fixa continua" do
+  test "GoogleButtonComponent(mode: :gis): controller do Turbo em todos; width: :fill mede o contêiner; largura fixa continua" do
     render_inline(Ss::GoogleButtonComponent.new(mode: :gis, client_id: "abc.apps", callback: "msGoogleLogin", width: :fill))
-    assert_selector ".ss-google-gis.is-fill[data-controller='ss-google-gis'] .g_id_signin[data-width='400'][data-theme='outline'][data-text='signin_with']"
+    assert_selector ".ss-google-gis.is-fill[data-controller='ss-google-gis'][data-ss-google-gis-fill-value='true'] .g_id_signin[data-width='400'][data-theme='outline'][data-text='signin_with']"
     assert_selector "#g_id_onload[data-callback='msGoogleLogin']"
     render_inline(Ss::GoogleButtonComponent.new(mode: :gis, client_id: "abc.apps", callback: "f", width: 320))
     assert_selector ".ss-google-gis:not(.is-fill) .g_id_signin[data-width='320']"
-    refute_selector "[data-controller='ss-google-gis']"
+    # o controller vai em todo botão GIS (desenha na página que chega pelo Turbo), sem medir quando a largura é fixa
+    assert_selector ".ss-google-gis[data-controller='ss-google-gis'][data-ss-google-gis-fill-value='false']"
     assert REPO.join("rails/app/javascript/componentes_ui/controllers/ss_google_gis_controller.js").exist?
   end
 

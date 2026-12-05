@@ -20,7 +20,9 @@ module Ss
   # :continue_with. one_tap: true mostra também o One Tap. O desenho dentro do iframe é do Google.
   # v1.20.0: width: :fill põe o botão na largura do contêiner (ex. o Ss::LoginFormComponent): o Stimulus ss-google-gis
   # mede o contêiner e passa a largura (200 a 400 px) ao Google antes de desenhar; se o script do Google já tinha
-  # desenhado, desenha de novo na largura certa.
+  # desenhado, desenha de novo na largura certa. O mesmo controller deixa o botão funcionar com o Turbo (página que
+  # chega por navegação ou pela resposta 422 de um formulário): se o Google não desenhou, ele inicializa pelo
+  # g_id_onload e desenha. Não precisa mais do <meta name="turbo-visit-control" content="reload"> na página.
   class GoogleButtonComponent < BaseComponent
     GIS_SRC = "https://accounts.google.com/gsi/client".freeze
     G = '<svg viewBox="0 0 24 24" class="ss-google-g" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' \
@@ -63,8 +65,8 @@ module Ss
       signin = { "class" => "g_id_signin", "data-type" => "standard", "data-shape" => "pill", "data-size" => "large",
                  "data-theme" => @theme.to_s, "data-text" => @text.to_s, "data-logo_alignment" => "center",
                  "data-width" => (fill ? 400 : @width.to_i.clamp(200, 400)).to_s, "data-locale" => (@locale || I18n.locale).to_s }
-      own = { class: classes("ss-google-gis", ("is-fill" if fill)), "aria-label": @label, role: "group" }
-      own[:data] = { controller: "ss-google-gis" } if fill
+      own = { class: classes("ss-google-gis", ("is-fill" if fill)), "aria-label": @label, role: "group",
+              data: { controller: "ss-google-gis", ss_google_gis_fill_value: fill } }
       tag.div(**root_attrs(**own)) do
         safe_join([
           (tag.script(src: GIS_SRC, async: true, defer: true, nonce: (content_security_policy_nonce rescue nil)) if @script),
