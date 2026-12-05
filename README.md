@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.21.0
+      ref: v1.21.1
 ```
 
 ```dart
@@ -653,6 +653,27 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.21.1: nome do ícone no Ss::NoteComponent
+
+Pedido do meu-gestor e do minhas-vendas (minhasuite/issues#102): o `Ss::NoteComponent` imprimia o `icon:` como HTML cru, e
+quem passava o nome do ícone (como no `Ss::ButtonComponent`) via a palavra ("search", "magnifying-glass") escrita ao lado da
+frase, como na busca sem resultado de `/empresas`. Só web; o Flutter é igual à v1.19.0 (o `SsNote` já recebe ícone tipado).
+**API igual**: o `icon:` passa a aceitar também o nome.
+
+```erb
+<%= render Ss::NoteComponent.new(text: "Nenhuma empresa com “xyz”.", icon: "search") %>
+<%= render Ss::NoteComponent.new(text: "Nenhum alerta aberto", icon: ss_icon("check-circle", size: nil), tone: :success) %>
+```
+
+- `icon:` é a mesma regra do `ButtonComponent`: em branco, sem ícone; SVG já seguro (`ss_icon(...)`, o `icon(...)` dos
+  produtos, qualquer coisa `html_safe`) passa como está, com o **mesmo HTML** da v1.21.0; o resto vira
+  `ss_icon(nome, size: nil)`, e o `.ss-note-ico` continua dimensionando.
+- Nome da v1 e da v2 do Heroicons valem pelos aliases do `ss_icon` (`"magnifying-glass"` → `data-icon="search"`). Nome
+  desconhecido vira o `question-mark-circle`, nunca texto.
+- **Padrão que mudou:** uma String com `<svg…>` que **não** está marcada como segura deixa de sair como HTML e passa a ser
+  tratada como nome (vira o `question-mark-circle`). Nenhum produto fazia isso; passe `ss_icon(...)` ou `.html_safe`.
+- Catálogo: estado "ícone pelo nome" no `ss-note`. Teste: `rails/sample/test/components/v1_21_1_web_test.rb`.
 
 ## v1.21.0: vazio da tabela com título e ação
 
@@ -3191,6 +3212,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.21.1` (05/12/2026): seção "v1.21.1". Nome do ícone no `Ss::NoteComponent`: `icon: "search"` desenha o ícone do `ss_icon` (aliases da v2, nome desconhecido vira `question-mark-circle`) em vez de imprimir a palavra; SVG já seguro sai igual. String não segura passa a ser nome. Só web; API igual (amplia o que `icon:` aceita).
 - `v1.21.0` (05/12/2026): seção "v1.21.0". Vazio da tabela com título e ação: `Ss::DataTableComponent(empty:)` aceita um Hash (`title:`, `text:`, `variant: :nada | :busca`, `primary:`, `secondary:`) que desenha o `Ss::EmptyStateComponent` na célula, e o slot `t.empty { … }` para ação própria; `variant: :busca` traz "Nada encontrado" e "Limpar filtros" (o path mantendo só `sort` e `dir`). A frase continua igual. Só web: o `SsDataTable` do Flutter já tem `emptyTitle`/`emptySubtitle`, e o botão no vazio dele não entra nesta versão.
 - `v1.20.0` (04/12/2026): seção "v1.20.0". Formulário de entrar igual nos produtos: `Ss::LoginFormComponent` (slot do Google com o divisor, e-mail, senha, "Lembrar-me" | "Esqueci minha senha", "Entrar" que trava com "Entrando…" e "Criar conta grátis"; textos `componentes_ui.login.*`) e `Ss::GoogleButtonComponent(mode: :gis, width: :fill)` (Stimulus `ss-google-gis`, que também desenha o botão GIS na página que chega pelo Turbo: o produto tira o `turbo-visit-control=reload`). Só web; peça nova e parâmetro novo, nada muda na API.
 - `v1.19.2` (04/12/2026): seção "v1.19.2". Nome e CNPJ inteiros no card da empresa da moldura: o nome quebra em até 2 linhas e só depois ganha reticências; o detalhe "CNPJ · papel" quebra nos espaços em até 2 linhas, sem partir o CNPJ. Vale no resumo, na lista de troca e na empresa única. Só web; API igual.
