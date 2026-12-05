@@ -56,6 +56,8 @@ class V1192WebTest < ComponentTest
   test "menu recolhido continua escondendo o texto (só a marca)" do
     corpo = regras("v09_layout.css", ":is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-label").join
     assert_includes corpo, "display: none"
+    lista = regras("v09_layout.css", ":is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-tenant-menu").join
+    assert_includes lista, "width: 16rem"
   end
 
   test "markup igual: nome e detalhe nos mesmos spans, title e aria-label com o nome inteiro" do

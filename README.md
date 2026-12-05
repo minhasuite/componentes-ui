@@ -666,7 +666,8 @@ cortava o nome e o "CNPJ · papel" com reticências numa linha só. Só web; o F
   em até 2 linhas, com números tabulares. O CNPJ formatado não tem espaço e fica sempre inteiro; se não couber com o papel,
   o " · papel" desce para a linha de baixo. O número do documento (sequência de dígitos com `.`, `/` e `-`) sai num
   `<span class="ss-shell-tenant-doc">` com `nowrap`, porque o navegador quebraria depois da barra numa largura estreita (lista
-  de troca do menu recolhido, 14rem). O texto e o `detail:` não mudam.
+  de troca do menu recolhido). O texto e o `detail:` não mudam.
+- Com o menu recolhido, a lista de troca passa de 14rem para 16rem: nela o CNPJ e o papel cabem em 2 linhas, como no menu aberto.
 - O rótulo do resumo (`.ss-shell-tenant > summary .ss-shell-label`) deixa de forçar uma linha só. Vale no resumo, na lista
   de troca (`.ss-shell-tenant-item`) e na empresa única (`.ss-shell-tenant.is-single`); a marca (1,9rem) e a seta ficam no
   centro, sem esticar. Menu recolhido: continua só a marca. Na gaveta do celular, o mesmo que no desktop.

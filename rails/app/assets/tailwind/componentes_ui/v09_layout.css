@@ -86,7 +86,7 @@
   :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-nav details:not([open]) > a { display: flex; }
   :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-badge { position: absolute; top: .2rem; right: .45rem; min-width: .55rem; height: .55rem; padding: 0; font-size: 0; }
   :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-tenant > summary { justify-content: center; padding-inline: 0; }
-  :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-tenant-menu { left: 0; right: auto; width: 14rem; }
+  :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-tenant-menu { left: 0; right: auto; width: 16rem; }
   .ss-shell-collapse:active { scale: .88; transition: background var(--ss-dur-short), rotate var(--ss-dur-medium), scale 80ms ease-out; }
   .ss-shell-collapse { transition: background var(--ss-dur-short), rotate var(--ss-dur-medium), scale var(--ss-dur-indicator) var(--ss-bounce); }
 
