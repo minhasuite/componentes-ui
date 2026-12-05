@@ -339,9 +339,12 @@ en:
     filter_bar:
       active: Active filters
       add: Filter
+      apply: Apply
       clear: Clear filters
+      fields: Period and amount
       placeholder: Search
       remove: 'Remove filter %{filter}: %{value}'
+      submit: Filter
       views: Saved views
     form:
       required: required
