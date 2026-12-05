@@ -80,7 +80,8 @@ module Ss
   #   mantém só sort e dir. primary: { url: pending_path } troca só a URL; primary: false tira o botão.
   #   Textos em componentes_ui.data_table.empty_search_title / empty_search_text / clear_filters.
   # - Slot t.empty(title:, text:, variant:) { … }: o bloco entra nas ações do vazio (form, botão próprio); o título
-  #   e o texto vêm dos parâmetros ou do Hash de empty:.
+  #   e o texto vêm dos parâmetros ou do Hash de empty:. Com variant: :busca e o bloco juntos, o bloco vence: o
+  #   "Limpar filtros" pronto não sai (o app põe a própria ação de limpar no bloco, se quiser).
   # - empty_art: false com Hash ou slot: EmptyState(art: false, compact: true), sem ilustração.
   # - Com Hash ou slot a célula não usa .ss-empty (a arte não sai dobrada); a <tr> segue .ss-dt-empty (mais .is-state).
   #   No celular (cards, compact) o vazio não vira cartão de linha; no stack: false fica na parte visível da rolagem.
