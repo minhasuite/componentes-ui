@@ -227,6 +227,9 @@ pt-BR:
       density: Densidade das linhas
       details: Detalhes
       empty: Nada por aqui ainda.
+      empty_search_title: "Nada encontrado"
+      empty_search_text: "Confira a busca ou tire os filtros."
+      clear_filters: "Limpar filtros"
       items:
         one: "%{count} item"
         other: "%{count} itens"

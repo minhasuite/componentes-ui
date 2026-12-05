@@ -112,6 +112,8 @@
 @import "./v1180_campos_web.css";
 /* v1.20.0: o formulário de entrar (Ss::LoginFormComponent) e o botão do Google (GIS) na largura do contêiner. */
 @import "./v1200_login_web.css";
+/* v1.21.0: o vazio da tabela com título e ação (DataTableComponent(empty: Hash) e t.empty { … }). */
+@import "./v1210_vazio_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

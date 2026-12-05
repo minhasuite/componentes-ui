@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.20.0
+      ref: v1.21.0
 ```
 
 ```dart
@@ -653,6 +653,45 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.21.0: vazio da tabela com título e ação
+
+Pedido da minhasuite/issues#97 (levantamento issues#88, D4): no web, a tabela sem linhas só mostrava uma frase
+(`empty:` era texto). Minhas Vendas e Meu Gestor ficavam com "Nenhum cadastro encontrado." e mais nada, enquanto o
+Meu Financeiro já usava o `Ss::EmptyStateComponent` com título, texto e "Limpar filtros" (ux-design 2). Só web; o
+Flutter é igual à v1.19.0. **API igual**: a frase (`empty: "…"`) desenha o mesmo HTML de antes, byte a byte.
+
+| Para | Web | App |
+|---|---|---|
+| Vazio da tabela com título, texto e ação | `Ss::DataTableComponent(empty: { title:, text:, variant: :nada \| :busca, primary: { label:, url: }, secondary: })` | `SsDataTable(emptyTitle:, emptySubtitle:)` (título e texto, já existia) |
+| Vazio de busca pronto | `empty: { variant: :busca }` ("Nada encontrado", "Confira a busca ou tire os filtros.", "Limpar filtros") | — |
+| Ação própria no vazio (form, botão) | `t.empty(title:, text:, variant:) { … }` | — |
+
+```erb
+<%= render(Ss::DataTableComponent.new(rows: @clientes, id: "clientes", caption: "Clientes",
+      empty: (filtro_ativo ? { variant: :busca }
+                           : { title: "Nenhum cliente ainda", text: "Cadastre o primeiro para fazer pedidos.",
+                               primary: ({ label: "Novo cliente", url: new_cliente_path } if pode_criar) }))) do |t| %>
+  <% t.column :nome, "Nome" %>
+<% end %>
+```
+
+- `variant: :busca`: quem diz que há busca ou filtro é o app; o componente não adivinha quais parâmetros são filtro. Sem
+  `title`/`text`/`primary`, os textos prontos (`componentes_ui.data_table.empty_search_title`, `empty_search_text`,
+  `clear_filters`, pt/en/es). O "Limpar filtros" vai para o `request.path` mantendo só `sort` e `dir` (sem ordenação,
+  o path puro). `primary: { url: pending_path }` troca só a URL (a fila que guarda o contexto no path);
+  `primary: false` tira o botão.
+- Slot `t.empty { … }`: o bloco entra em `.ss-empty-actions` no lugar de primary/secondary; título e texto vêm de
+  `t.empty(title:, text:, variant:)` ou do Hash.
+- `empty_art: false` com Hash ou slot: `EmptyState(art: false, compact: true)`, sem ilustração (tabela dentro de card).
+- A arte vem do `Ss::EmptyStateComponent::ART` (`:nada` e a lupa do `:busca`); com Hash ou slot a célula não usa
+  `.ss-empty`, para não sair a arte dobrada (o `::before` mais o SVG). A `<tr>` segue `.ss-dt-empty`, agora com `.is-state`.
+- No celular (abaixo de 640 px) o vazio não vira cartão de linha (`mobile: :cards`) nem linha de lista
+  (`mobile: :compact`): título, texto e botões ficam centralizados na largura da tabela; no `stack: false` o vazio fica
+  preso à parte visível da rolagem de lado. CSS em `v1210_vazio_web.css` (só tokens).
+- **Flutter:** o `SsDataTable` já tem `emptyTitle`/`emptySubtitle`; o botão no vazio do Flutter não entra nesta versão.
+- Vitrine: Dados › Tabela (vazio com ação e vazio de busca). Catálogo: `ss-data-table`. Teste:
+  `rails/sample/test/components/v1_21_0_web_test.rb`.
 
 ## v1.20.0: formulário de entrar igual nos produtos
 
@@ -3152,6 +3191,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.21.0` (05/12/2026): seção "v1.21.0". Vazio da tabela com título e ação: `Ss::DataTableComponent(empty:)` aceita um Hash (`title:`, `text:`, `variant: :nada | :busca`, `primary:`, `secondary:`) que desenha o `Ss::EmptyStateComponent` na célula, e o slot `t.empty { … }` para ação própria; `variant: :busca` traz "Nada encontrado" e "Limpar filtros" (o path mantendo só `sort` e `dir`). A frase continua igual. Só web: o `SsDataTable` do Flutter já tem `emptyTitle`/`emptySubtitle`, e o botão no vazio dele não entra nesta versão.
 - `v1.20.0` (04/12/2026): seção "v1.20.0". Formulário de entrar igual nos produtos: `Ss::LoginFormComponent` (slot do Google com o divisor, e-mail, senha, "Lembrar-me" | "Esqueci minha senha", "Entrar" que trava com "Entrando…" e "Criar conta grátis"; textos `componentes_ui.login.*`) e `Ss::GoogleButtonComponent(mode: :gis, width: :fill)` (Stimulus `ss-google-gis`, que também desenha o botão GIS na página que chega pelo Turbo: o produto tira o `turbo-visit-control=reload`). Só web; peça nova e parâmetro novo, nada muda na API.
 - `v1.19.2` (04/12/2026): seção "v1.19.2". Nome e CNPJ inteiros no card da empresa da moldura: o nome quebra em até 2 linhas e só depois ganha reticências; o detalhe "CNPJ · papel" quebra nos espaços em até 2 linhas, sem partir o CNPJ. Vale no resumo, na lista de troca e na empresa única. Só web; API igual.
 - `v1.19.1` (04/12/2026): seção "v1.19.1". Botões do rodapé do diálogo com a mesma altura visível: aberto sozinho ao carregar (`open: true`, ex. `Ss::NewsDialogComponent`), o foco inicial fica sem o anel até a primeira tecla (`data-ss-quiet-focus`), e o "Fechar" deixa de parecer 8 px mais alto que o "Ver todas as novidades". Causa: o anel do `:focus-visible` no `autofocus`; as caixas já mediam igual. Só web; API igual.

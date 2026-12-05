@@ -225,6 +225,9 @@ en:
       density: Row density
       details: Details
       empty: Nothing here yet.
+      empty_search_title: "Nothing found"
+      empty_search_text: "Check your search or clear the filters."
+      clear_filters: "Clear filters"
       items:
         one: "%{count} item"
         other: "%{count} items"

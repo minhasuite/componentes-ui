@@ -74,3 +74,27 @@
     <% t.column :cliente, "Cliente" %><% t.column :total, "Total", format: :money %>
   <% end %>
 <% end %>
+
+<%= demo "Vazio com ação (v1.21)", "empty: Hash desenha o Ss::EmptyStateComponent na célula: título, o que fazer e o botão de criar (só para quem pode).", uso: 'empty: { title: "Nenhum cliente ainda", text: "…", primary: { label: "Novo cliente", url: new_cliente_path } }' do %>
+  <%= render Ss::DataTableComponent.new(rows: [], id: "vazia-acao", caption: "Clientes", tools: false,
+        empty: { title: "Nenhum cliente ainda", text: "Cadastre o primeiro cliente para fazer orçamentos e pedidos.",
+                 primary: { label: "Novo cliente", url: "#novo-cliente" } }) do |t| %>
+    <% t.column :nome, "Nome" %><% t.column :documento, "CPF/CNPJ" %><% t.column :cidade, "Cidade" %><% t.column :total, "Comprado", format: :money %>
+  <% end %>
+<% end %>
+
+<%= demo "Vazio de busca (v1.21)", "variant: :busca: a lupa, \"Nada encontrado\" e \"Limpar filtros\" para a página atual mantendo só sort e dir. Quem diz que há busca é o app.", uso: "empty: (filtro_ativo ? { variant: :busca } : { title: … })" do %>
+  <%= render Ss::DataTableComponent.new(rows: [], id: "vazia-busca", caption: "Pedidos", tools: false, mobile: :compact, sort: params[:sort], dir: params[:dir],
+        empty: { variant: :busca }) do |t| %>
+    <% t.column :numero, "Nº", mobile: :meta %><% t.column :cliente, "Cliente", sortable: true %><% t.column :emissao, "Emissão", format: :date, mobile: :meta %><% t.column :total, "Total", format: :money, sortable: true %>
+  <% end %>
+<% end %>
+
+<%= demo "Vazio com ação própria (v1.21)", "Slot t.empty(title:, text:) { … }: o bloco entra nas ações (form, botão do app). empty_art: false deixa o vazio compacto, sem a arte; stack: false mantém a tabela no celular.", uso: 't.empty(title: "Nenhuma tarefa avulsa hoje", text: "…") { link_to "Anotar tarefa", "#nova-tarefa", class: "ss-btn ss-btn-primary" }' do %>
+  <%= render Ss::DataTableComponent.new(rows: [], id: "vazia-slot", caption: "Tarefas", tools: false, empty_art: false, stack: false) do |t| %>
+    <% t.column :tarefa, "Tarefa" %><% t.column :responsavel, "Responsável" %><% t.column :prazo, "Prazo", format: :date %><% t.column :situacao, "Situação" %><% t.column :origem, "Origem" %>
+    <% t.empty(title: "Nenhuma tarefa avulsa hoje", text: "Anote o que precisa ser feito e quem cuida.") do %>
+      <a class="ss-btn ss-btn-primary" href="#nova-tarefa">Anotar tarefa</a>
+    <% end %>
+  <% end %>
+<% end %>

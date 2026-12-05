@@ -40,7 +40,11 @@
       </thead>
       <tbody>
         <% if rows.empty? %>
+          <% if empty_state? %>
+            <tr class="ss-dt-empty is-state"><td colspan="<%= span %>"><%= empty_block? ? render(empty_state_component) { empty_block_html } : render(empty_state_component) %></td></tr>
+          <% else %>
           <tr class="ss-dt-empty"><td colspan="<%= span %>"><div class="<%= empty_class %>"><%= @empty %></div></td></tr>
+          <% end %>
         <% end %>
         <% rows.each_with_index do |row, i| %>
           <% k = row_key(row, i) %>

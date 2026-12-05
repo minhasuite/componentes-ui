@@ -69,6 +69,22 @@ module Ss
   # max_height: a altura da caixa que rola ("28rem"; o padrão é 70vh, com o cabeçalho fixo). max_height: "none" (v1.16.3):
   # a tabela cresce com a página, sem rolagem vertical interna (a página tem uma rolagem só) e sem cabeçalho fixo; a
   # rolagem de lado continua na caixa. Bom para formulário longo com campos na tabela (inventário, pedido sugerido).
+  #
+  # v1.21 (vazio com título e ação, minhasuite/issues#97): empty: aceita, além da frase (String, que continua igual,
+  # byte a byte: <div class="ss-empty"> com a arte do ::before), um Hash que desenha o Ss::EmptyStateComponent dentro
+  # da célula: { title:, text:, variant: :nada | :busca, primary: { label:, url: }, secondary: { label:, url: } }.
+  #   empty: { title: "Nenhum cliente ainda", text: "Cadastre o primeiro para vender.",
+  #            primary: ({ label: "Novo cliente", url: new_cliente_path } if pode_criar) }
+  # - variant: :busca (o app diz que há busca ou filtro ativo; o componente não adivinha): sem title, "Nada encontrado";
+  #   sem text, "Confira a busca ou tire os filtros."; sem primary, o botão "Limpar filtros" para o request.path que
+  #   mantém só sort e dir. primary: { url: pending_path } troca só a URL; primary: false tira o botão.
+  #   Textos em componentes_ui.data_table.empty_search_title / empty_search_text / clear_filters.
+  # - Slot t.empty(title:, text:, variant:) { … }: o bloco entra nas ações do vazio (form, botão próprio); o título
+  #   e o texto vêm dos parâmetros ou do Hash de empty:.
+  # - empty_art: false com Hash ou slot: EmptyState(art: false, compact: true), sem ilustração.
+  # - Com Hash ou slot a célula não usa .ss-empty (a arte não sai dobrada); a <tr> segue .ss-dt-empty (mais .is-state).
+  #   No celular (cards, compact) o vazio não vira cartão de linha; no stack: false fica na parte visível da rolagem.
+  # Par: SsDataTable(emptyTitle:, emptySubtitle:) (o botão no vazio do Flutter não entrou nesta versão).
   class DataTableComponent < BaseComponent
     Column = Struct.new(:key, :label, :align, :sortable, :format, :hideable, :block, :sticky, :header, :mobile, keyword_init: true)
     MOBILE = %i[cards compact].freeze
@@ -93,7 +109,11 @@ module Ss
       @density = density.to_s == "compact" ? "compact" : "comfortable"
       @pagination = pagination
       @params = params
-      @empty = empty || ss_t("data_table.empty", default: "Nada por aqui ainda.")
+      if empty.is_a?(Hash)
+        @empty_state = empty.to_h.transform_keys(&:to_sym)
+      else
+        @empty = empty || ss_t("data_table.empty", default: "Nada por aqui ainda.")
+      end
       @currency = currency
       @max_height = max_height
       @show_caption = show_caption
@@ -183,6 +203,43 @@ module Ss
     end
 
     def empty_class = @empty_art ? "ss-empty" : "ss-empty ss-empty-plain is-compact"
+
+    # v1.21: o vazio com título e ações; o bloco entra nas ações do Ss::EmptyStateComponent.
+    def empty(title: nil, text: nil, variant: nil, &block)
+      @empty_slot = { title:, text:, variant: }.compact
+      @empty_block = block
+      nil
+    end
+
+    # Hash em empty: ou slot t.empty: desenha o Ss::EmptyStateComponent em vez da frase.
+    def empty_state? = !@empty_state.nil? || !@empty_slot.nil?
+
+    def empty_state_component
+      o = (@empty_state || {}).merge(@empty_slot || {})
+      busca = o[:variant].to_s == "busca"
+      variant = busca ? :busca : :nada
+      title = o[:title].presence || (busca ? tt("empty_search_title", default: "Nada encontrado") : tt("empty", default: "Nada por aqui ainda."))
+      text = o.key?(:text) ? o[:text].presence : (tt("empty_search_text", default: "Confira a busca ou tire os filtros.") if busca)
+      primary = action(o[:primary])
+      if busca && o[:primary] != false
+        primary = { label: tt("clear_filters", default: "Limpar filtros"), url: clear_filters_url }.merge(primary.to_h)
+      end
+      Ss::EmptyStateComponent.new(title:, text:, variant:, primary:, secondary: action(o[:secondary]),
+                                  art: @empty_art != false, compact: @empty_art == false)
+    end
+
+    # { label:, url: } com chaves em símbolo; nil, false ou {} = sem o botão.
+    def action(h) = h.is_a?(Hash) && h.any? ? h.transform_keys(&:to_sym).compact : nil
+
+    def empty_block? = !@empty_block.nil?
+    def empty_block_html = capture_block(@empty_block)
+
+    # "Limpar filtros": a página atual mantendo só a ordenação (sort e dir).
+    def clear_filters_url
+      path = (helpers.request&.path rescue nil).presence || ""
+      keep = current_params.slice("sort", "dir").reject { |_, v| v.blank? }
+      keep.empty? ? path.presence || "?" : "#{path}?#{keep.to_query}"
+    end
 
     # Atributos do <tr> da linha: os do app (row_attrs:) + o alvo do ss-table.
     def tr_attrs(row)
