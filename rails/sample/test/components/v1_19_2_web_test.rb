@@ -49,6 +49,10 @@ class V1192WebTest < ComponentTest
     refute_includes corpo, "ellipsis"
   end
 
+  test "a seta do resumo não divide a largura com o nome" do
+    assert_includes regras("v09_layout.css", ".ss-shell-tenant > summary svg.ss-shell-label").join, "flex: none"
+  end
+
   test "menu recolhido continua escondendo o texto (só a marca)" do
     corpo = regras("v09_layout.css", ":is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-label").join
     assert_includes corpo, "display: none"
