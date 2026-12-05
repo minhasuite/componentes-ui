@@ -658,7 +658,7 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 
 Pedido do meu-gestor e do minhas-vendas: no menu lateral do web, o card da empresa (`Ss::AppShellComponent(tenants:)`)
 cortava o nome e o "CNPJ · papel" com reticências numa linha só. Só web; o Flutter é igual à v1.19.0. **API igual**: o
-`detail:` continua vindo pronto do produto e o markup não muda.
+`detail:` continua vindo pronto do produto; o markup só ganha o `<span class="ss-shell-tenant-doc">` em volta do número.
 
 - **Nome** (`.ss-shell-tenant-name`): quebra por palavra (`overflow-wrap: anywhere` para palavra sem espaço) em até 2 linhas
   (`-webkit-line-clamp: 2`) e só depois ganha reticências. O `title=` e o `aria-label` seguem com o nome inteiro.
