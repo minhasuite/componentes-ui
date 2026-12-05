@@ -752,6 +752,18 @@ es:
     privacy:
       hide: Ocultar valores
       hint: '%{label} (P)'
+    login:
+      email: "Correo"
+      password: "Contraseña"
+      remember: "Recordarme"
+      forgot: "Olvidé mi contraseña"
+      submit: "Entrar"
+      submitting: "Entrando…"
+      no_account: "¿No tienes cuenta?"
+      signup: "Crear cuenta gratis"
+      or_email: "o con correo"
+      email_placeholder: "tu@correo.com"
+      password_placeholder: "••••••••"
     google:
       sign_in: Iniciar sesión con Google
     auth:

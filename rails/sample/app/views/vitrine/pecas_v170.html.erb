@@ -11,17 +11,13 @@
 <% links = [["Termos", "#"], ["Privacidade", "#"]] %>
 <% formulario = capture do %>
   <% if params[:erro].present? %>
-    <%= render(Ss::CalloutComponent.new(tone: :danger, title: "E-mail ou senha não conferem.")) { "Confira os dois ou use Esqueci a senha." } %>
+    <%= render(Ss::CalloutComponent.new(tone: :danger, title: "E-mail ou senha não conferem.")) { "Confira os dois ou use Esqueci minha senha." } %>
   <% end %>
-  <%= render Ss::GoogleButtonComponent.new(href: "#", method: :get) %>
-  <div class="ss-divider">ou com e-mail</div>
-  <%= ss_form_with(url: vitrine_path("pecas_v170"), method: :get) do |f| %>
-    <%= f.ss_email_field :email, label: "E-mail", autocomplete: "email", placeholder: "voce@exemplo.com" %>
-    <%= f.ss_password_field :password, label: "Senha", autocomplete: "current-password" %>
-    <p style="margin:-4px 0 12px;text-align:right"><%= render Ss::TextLinkComponent.new(label: "Esqueci a senha", href: "#") %></p>
-    <%= f.ss_submit "Entrar", css: "w-full" %>
+  <%# v1.20.0: o formulário de entrar é o Ss::LoginFormComponent (o mesmo nos produtos). %>
+  <%= render(Ss::LoginFormComponent.new(url: vitrine_path("pecas_v170"), forgot_url: "#", signup_url: "#",
+                                        email: params[:email], remember: params[:remember_me] == "1")) do |c| %>
+    <% c.with_google { render Ss::GoogleButtonComponent.new(href: "#", method: :get) } %>
   <% end %>
-  <p class="ss-auth-sub" style="margin:18px 0 0;text-align:center">Não tem conta? <%= render Ss::TextLinkComponent.new(label: "Criar conta grátis", href: "#") %></p>
 <% end %>
 <% entrada = ->(style: nil) do
      render(Ss::AuthLayoutComponent.new(**p, title: "Entrar", subtitle: "no #{p[:product]}", variant: :cartaz, layout: :split,

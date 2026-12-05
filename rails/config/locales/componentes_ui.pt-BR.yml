@@ -754,6 +754,18 @@ pt-BR:
     privacy:
       hide: Ocultar valores
       hint: '%{label} (P)'
+    login:
+      email: "E-mail"
+      password: "Senha"
+      remember: "Lembrar-me"
+      forgot: "Esqueci minha senha"
+      submit: "Entrar"
+      submitting: "Entrando…"
+      no_account: "Não tem conta?"
+      signup: "Criar conta grátis"
+      or_email: "ou com e-mail"
+      email_placeholder: "seu@email.com"
+      password_placeholder: "••••••••"
     google:
       sign_in: Entrar com o Google
     auth:

@@ -110,6 +110,8 @@
 @import "./v1170_menu_botao_web.css";
 /* v1.18.0: campo desabilitado e somente leitura (.ss-input:disabled/[readonly], .ss-affix, .ss-money-input). */
 @import "./v1180_campos_web.css";
+/* v1.20.0: o formulário de entrar (Ss::LoginFormComponent) e o botão do Google (GIS) na largura do contêiner. */
+@import "./v1200_login_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

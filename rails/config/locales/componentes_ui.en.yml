@@ -752,6 +752,18 @@ en:
     privacy:
       hide: Hide values
       hint: '%{label} (P)'
+    login:
+      email: "Email"
+      password: "Password"
+      remember: "Remember me"
+      forgot: "Forgot my password"
+      submit: "Sign in"
+      submitting: "Signing in…"
+      no_account: "Don't have an account?"
+      signup: "Create a free account"
+      or_email: "or with email"
+      email_placeholder: "you@email.com"
+      password_placeholder: "••••••••"
     google:
       sign_in: Sign in with Google
     auth:
