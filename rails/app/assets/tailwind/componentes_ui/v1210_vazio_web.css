@@ -1,0 +1,24 @@
+/* v1.21.0 · Vazio da tabela com título e ação (Ss::DataTableComponent(empty: { title:, text:, primary: } ou t.empty { … })):
+   o Ss::EmptyStateComponent dentro do <td colspan>, na tr.ss-dt-empty.is-state. O vazio de frase (.ss-empty) não muda.
+   No celular o vazio não vira cartão de linha (modo cards), nem linha de lista (mobile: :compact), e no stack: false
+   fica na parte visível da rolagem de lado. Só tokens. */
+@layer components {
+  .ss-dt-empty.is-state > td { text-align: center; }
+  .ss-dt-empty.is-state .ss-empty-state { padding-block: 2rem; }
+  .ss-dt-empty.is-state .ss-empty-state.is-compact { padding-block: 1.25rem; }
+  .ss-dt-empty.is-state .ss-empty-state p { max-width: 32ch; margin-inline: auto; }
+
+  @media (max-width: 639px) {
+    /* Modo cards (padrão) e compact: a linha do vazio sem a moldura de cartão; o texto centralizado na largura toda. */
+    .ss-dt:where(:not(.is-scroll)) .ss-table tbody tr.ss-dt-empty.is-state { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+    .ss-dt:where(:not(.is-scroll)) .ss-table tr.ss-dt-empty.is-state > td { display: block; width: 100%; padding: 0; text-align: center; }
+    /* Modo cards: a caixa da tabela perde o card no celular; o vazio ganha o fundo do card para não flutuar na página. */
+    .ss-dt:where(:not(.is-scroll, .is-compact, .is-flat)) .ss-table tr.ss-dt-empty.is-state > td {
+      background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
+    .ss-dt-empty.is-state .ss-empty-state { max-width: 100%; padding-inline: var(--ss-pad-x, 1rem); }
+    .ss-dt-empty.is-state .ss-empty-art { width: 7.5rem; }
+    .ss-dt-empty.is-state .ss-empty-actions > .ss-btn { max-width: 100%; }
+    /* stack: false: a célula ocupa a largura da tabela (que pode ser maior que a tela); o vazio fica preso à área visível. */
+    .ss-dt.is-scroll .ss-dt-empty.is-state .ss-empty-state { position: sticky; left: 0; right: 0; max-width: min(26rem, calc(100vw - 3rem)); }
+  }
+}

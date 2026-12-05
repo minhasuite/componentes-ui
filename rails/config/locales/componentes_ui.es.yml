@@ -225,6 +225,9 @@ es:
       density: Densidad de las filas
       details: Detalles
       empty: Nada por aquí todavía.
+      empty_search_title: "No se encontró nada"
+      empty_search_text: "Revisa la búsqueda o quita los filtros."
+      clear_filters: "Quitar filtros"
       items:
         one: "%{count} elemento"
         other: "%{count} elementos"
