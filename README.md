@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.19.1
+      ref: v1.19.2
 ```
 
 ```dart
@@ -653,6 +653,26 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.19.2: nome e CNPJ inteiros no card da empresa da moldura
+
+Pedido do meu-gestor e do minhas-vendas: no menu lateral do web, o card da empresa (`Ss::AppShellComponent(tenants:)`)
+cortava o nome e o "CNPJ · papel" com reticências numa linha só. Só web; o Flutter é igual à v1.19.0. **API igual**: o
+`detail:` continua vindo pronto do produto; o markup só ganha o `<span class="ss-shell-tenant-doc">` em volta do número.
+
+- **Nome** (`.ss-shell-tenant-name`): quebra por palavra (`overflow-wrap: anywhere` para palavra sem espaço) em até 2 linhas
+  (`-webkit-line-clamp: 2`) e só depois ganha reticências. O `title=` e o `aria-label` seguem com o nome inteiro.
+- **Detalhe** (`.ss-shell-tenant-detail`): quebra nos espaços, sem reticências e sem partir palavra (`overflow-wrap: normal`),
+  em até 2 linhas, com números tabulares. O CNPJ formatado não tem espaço e fica sempre inteiro; se não couber com o papel,
+  o " · papel" desce para a linha de baixo. O número do documento (sequência de dígitos com `.`, `/` e `-`) sai num
+  `<span class="ss-shell-tenant-doc">` com `nowrap`, porque o navegador quebraria depois da barra numa largura estreita (lista
+  de troca do menu recolhido). O texto e o `detail:` não mudam.
+- Com o menu recolhido, a lista de troca passa de 14rem para 16rem: nela o CNPJ e o papel cabem em 2 linhas, como no menu aberto.
+- O rótulo do resumo (`.ss-shell-tenant > summary .ss-shell-label`) deixa de forçar uma linha só. Vale no resumo, na lista
+  de troca (`.ss-shell-tenant-item`) e na empresa única (`.ss-shell-tenant.is-single`); a marca (1,9rem) e a seta ficam no
+  centro, sem esticar. Menu recolhido: continua só a marca. Na gaveta do celular, o mesmo que no desktop.
+- **Padrões que mudaram:** o card da empresa pode ter até 5 linhas (rótulo, 2 do nome, 2 do detalhe) e empurra o menu para
+  baixo; a navegação já rola (`.ss-side-scroll`). Catálogo: estados "nome longo com CNPJ e papel" e "sem CNPJ".
 
 ## v1.19.1: botões do rodapé do diálogo com a mesma altura visível
 
@@ -3088,6 +3108,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.19.2` (04/12/2026): seção "v1.19.2". Nome e CNPJ inteiros no card da empresa da moldura: o nome quebra em até 2 linhas e só depois ganha reticências; o detalhe "CNPJ · papel" quebra nos espaços em até 2 linhas, sem partir o CNPJ. Vale no resumo, na lista de troca e na empresa única. Só web; API igual.
 - `v1.19.1` (04/12/2026): seção "v1.19.1". Botões do rodapé do diálogo com a mesma altura visível: aberto sozinho ao carregar (`open: true`, ex. `Ss::NewsDialogComponent`), o foco inicial fica sem o anel até a primeira tecla (`data-ss-quiet-focus`), e o "Fechar" deixa de parecer 8 px mais alto que o "Ver todas as novidades". Causa: o anel do `:focus-visible` no `autofocus`; as caixas já mediam igual. Só web; API igual.
 - `v1.19.0` (04/12/2026): seção "v1.19.0". Busca compacta na moldura: o `Ss::AppShellComponent` mostra a busca como botão (lupa + "Ctrl K"; só a lupa abaixo de 1024 px), com o rótulo no `aria-label`, `title=` "Buscar (Ctrl+K)" (I18n `app_shell.search_title`) e `aria-keyshortcuts`. API igual: muda o visual padrão da busca; `search_style: :field` volta ao formato antigo. O produto que passava `search_label:` com o atalho escrito deve tirá-lo ao subir a tag.
 - `v1.18.0` (03/12/2026): seção "v1.18.0". Campo desabilitado e somente leitura no web (`.ss-input:disabled`/`[readonly]`, `.ss-affix`, `.ss-money-input`) e no app (`SsTextField(enabled: false)`, `readOnly` sem `onTap`, `SsColors.fieldOff`; `enabled:`/`readOnly:` novos no `SsDateField`/`SsDateTimeField`, `readOnly:` no `SsMoneyField` e no `SsChoiceField`). API igual: muda o visual dos campos desabilitados e somente leitura; o produto com esmaecimento feito à mão deve tirá-lo ao subir a tag.
