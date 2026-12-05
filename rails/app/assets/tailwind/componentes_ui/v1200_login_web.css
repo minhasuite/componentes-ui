@@ -3,7 +3,9 @@
    "Não tem conta? Criar conta grátis". O botão do Google (GIS) ocupa a largura do formulário. Cor só por token. */
 @layer components {
   .ss-login { display: block; }
-  .ss-login-google { display: grid; width: 100%; }
+  .ss-login-google { display: grid; width: 100%; min-height: 44px; align-items: center; }
+  /* O botão do modo redirect na altura do GIS (44 px): o Google fica no mesmo lugar e no mesmo tamanho nos produtos. */
+  .ss-login-google .ss-google-btn { min-height: 44px; }
   .ss-login-form { display: grid; gap: 1rem; }
   .ss-login-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
   .ss-login-forgot { color: var(--accent); font-size: calc(.875rem * var(--ss-font-scale)); font-weight: 600; text-decoration: none;
