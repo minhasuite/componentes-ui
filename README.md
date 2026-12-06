@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.27.1
+      ref: v1.28.0
 ```
 
 ```dart
@@ -653,6 +653,21 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.28.0: botão de enviar ocupado fora do Turbo
+
+Pedido do minha-automacao (minhasuite/issues#151, "Sugerir com IA" na prévia do kit): a prévia de pacote responde 200 a
+um POST e por isso roda com `data-turbo="false"`; ali o `submitting:` (`data-turbo-submits-with`) não faz nada, e o botão
+que chama a IA ficava sem estado de espera.
+
+- `Ss::ButtonComponent(busy: "Pedindo à IA…")`, par do `SsButton(loading:)`: num `<button type="submit">` liga o Stimulus
+  `ss-busy`. Quando o form sai **por este botão** (e nenhum outro controller cancelou o envio, como o `ss-validate`), o form
+  ganha `aria-busy="true"` (a regra que já existia trava todos os botões de enviar dele: sem duplo envio), e o botão ganha
+  `aria-busy`, `aria-disabled`, o giro (`.ss-btn[aria-busy="true"]::after`, parado com reduzir movimento), o texto do
+  `busy:` e, no quadro seguinte, `disabled` (o `name`/`value` do botão já foram no envio). Voltar pelo histórico
+  (`pageshow`) devolve o botão como estava. `busy: true` = só trava e gira, sem trocar o texto.
+- Sem `busy:`, igual à v1.27.1. Com o Turbo, os dois convivem (`submitting:` troca o texto pelo Turbo, `busy:` gira).
+- Catálogo: estado `ocupado` no `ss-button`. Teste: `rails/sample/test/components/v1_28_0_web_test.rb`.
 
 ## v1.27.1: erro de entrar e chave solta lidos pelo leitor de tela
 
@@ -3441,6 +3456,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.28.0` (06/12/2026): seção "v1.28.0". `Ss::ButtonComponent(busy:)` (Stimulus `ss-busy`, par do `SsButton(loading:)`): botão de enviar ocupado e form travado também fora do Turbo. Só web; parâmetro novo, opt-in; API igual.
 - `v1.27.1` (06/12/2026): seção "v1.27.1". `SsAuthError` como região viva (o leitor de tela lê o erro de entrar) e `SsSwitch(semanticLabel:)` (chave solta com nome). Parâmetro novo, opt-in; API igual.
 - `v1.27.0` (06/12/2026): seção "v1.27.0". Botões no item da lista do sino: `Ss::NotificationListComponent(items: [{ actions: [{ label:, href:, method:, params:, variant: }] }])`, até 3 botões pequenos embaixo do aviso, fora do form/link da linha (ex. "Correto" / "Falso alarme"). Só web; parâmetro novo, opt-in; API igual.
 - `v1.26.0` (05/12/2026): seção "v1.26.0". Grade de escala com a pessoa: `SsRosterGrid(onPersonTap:, onPersonAction:)` e `SsRosterPerson(note:, actionLabel:)` ↔ `people: [{ href:, note:, action: }]` do `Ss::RosterGridComponent` (nome que abre a pessoa, "Ver <nome>" na lista do dia e a linha da situação com a ação). Parâmetros novos, opt-in; API igual.
