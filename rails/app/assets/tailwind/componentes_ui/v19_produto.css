@@ -46,7 +46,11 @@
                     border: 1px solid var(--line); background: var(--field); }
   .ss-ncenter-replies { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
   .ss-ncenter-mute-list { min-width: 12rem; }
-  @media (max-width: 560px) { .ss-ncenter-extra { padding-left: calc(var(--ss-card-pad) * .75); } }
+  /* Celular: o item vira coluna; sem nowrap e flex: none o bloco extra (flex-basis 100% = altura) pulava para uma 2ª coluna fora do cartão. */
+  @media (max-width: 560px) {
+    .ss-ncenter-item.has-extra { flex-wrap: nowrap; }
+    .ss-ncenter-extra { flex: none; padding-left: calc(var(--ss-card-pad) * .75); }
+  }
   .ss-ncenter-next { display: grid; place-items: center; min-height: 3.5rem; }
   @media (hover: hover) and (min-width: 561px) {
     .ss-ncenter-actions { opacity: 0; transition: opacity var(--ss-dur-short); }
