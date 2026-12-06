@@ -66,6 +66,7 @@ es:
       label: Historial de cambios
       to: a
     bell:
+      actions: "Acciones: %{title}"
       all: Ver todos los avisos
       empty: No hay avisos aquí.
       loading: Cargando…

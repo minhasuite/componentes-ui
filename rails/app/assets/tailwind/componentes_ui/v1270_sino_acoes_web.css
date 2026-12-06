@@ -1,0 +1,13 @@
+/* v1.27.0 · Botões no item da lista do sino (Ss::NotificationListComponent(items: [{ actions: }]), minhasuite/issues#128):
+   até 3 botões pequenos embaixo do aviso, fora do form/link da linha, alinhados ao texto (recuo do ícone quando o item
+   tem ícone) e quebrando linha no popover estreito (390 px). O fundo de hover passa da linha para o item inteiro.
+   Só tokens: claro e escuro pelo tema. */
+@layer components {
+  .ss-bell-list > li.has-actions { display: grid; border-radius: var(--r-field); }
+  .ss-bell-list > li.has-actions:hover { background: var(--field); }
+  .ss-bell-list > li.has-actions > .ss-bell-item:hover { background: transparent; }
+  .ss-bell-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin-top: -.25rem; padding: 0 .65rem .6rem; }
+  .ss-bell-actions.has-icon { padding-left: calc(.65rem + var(--ss-icon-tile) + .65rem); }
+  .ss-bell-actions .ss-btn { max-width: 100%; }
+  .ss-bell-actions .ss-btn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
