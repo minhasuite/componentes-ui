@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.25.0
+      ref: v1.26.0
 ```
 
 ```dart
@@ -653,6 +653,35 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.26.0: grade de escala com a pessoa
+
+Pedido do meu-gestor (minhasuite/meu-gestor#133, parte 3a da escala mais simples): tocar no nome abre a folha da pessoa e
+quem está sem padrão ganha a linha "sem padrão: conta como trabalhando todo dia" com **Pôr num padrão**. Parâmetros
+novos, **opt-in**: sem eles o HTML e o widget são os da v1.22.0.
+
+```erb
+<%= render Ss::RosterGridComponent.new(..., frame: "escala-dia",
+      people: [{ name: "Diego Alves", href: pessoa_path(diego),
+                 note: "sem padrão: conta como trabalhando todo dia",
+                 action: { label: "Pôr num padrão", href: pessoa_path(diego, por: 1) }, cells: [...] }]) %>
+```
+
+```dart
+SsRosterGrid(..., onPersonTap: (p) => abrirPessoa(p), onPersonAction: (p) => porNumPadrao(p),
+  people: [SsRosterPerson(name: 'Diego Alves', note: 'sem padrão: conta como trabalhando todo dia',
+                          actionLabel: 'Pôr num padrão', cells: [...])])
+```
+
+- **Nome que abre a pessoa:** no web já era o `href:` da pessoa (link no `frame:`); no Flutter, `onPersonTap(pessoa)` faz
+  o nome da 1ª coluna virar botão ("Ver Diego Alves" no leitor de tela). Na **lista do dia** (celular), o item continua
+  abrindo o dia e entra à direita o botão "Ver <nome>" (ícone de pessoa, alvo de 44/48), nos dois lados.
+- **Linha da situação:** `note:` (frase curta) e `action:` (`{ label:, href:, data: }`) ↔ `note:`/`actionLabel:` +
+  `onPersonAction(pessoa)`. Na grade, uma linha de largura inteira logo abaixo da linha da pessoa, no fundo de aviso; na
+  lista do dia, embaixo do item. O botão é lido como "Pôr num padrão: Diego Alves".
+- Textos: `componentes_ui.roster.open_person` ("Ver %{name}") ↔ `SsRosterStrings.openPerson` ("Ver %s"; opcional no
+  construtor). CSS em `v1260_escala_pessoa_web.css`. Catálogo: estados "pessoa" (web e Flutter) e "pessoa-lista"
+  (Flutter). Testes: `rails/sample/test/components/v1_26_0_web_test.rb` e `flutter/test/v1260_test.dart`.
 
 ## v1.25.0: efeitos dos componentes de painel
 
@@ -3372,6 +3401,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.26.0` (05/12/2026): seção "v1.26.0". Grade de escala com a pessoa: `SsRosterGrid(onPersonTap:, onPersonAction:)` e `SsRosterPerson(note:, actionLabel:)` ↔ `people: [{ href:, note:, action: }]` do `Ss::RosterGridComponent` (nome que abre a pessoa, "Ver <nome>" na lista do dia e a linha da situação com a ação). Parâmetros novos, opt-in; API igual.
 - `v1.25.0` (05/12/2026): seção "v1.25.0". Efeitos de painel, ligados por padrão: sparkline do web com gradiente (id próprio) e ponto no último valor (`area: false` tira o gradiente); transição da sparkline ao trocar os dados (Flutter pelo `SsChartTransition`, web pelo `d`); hover com sombra (`AppShadows.hover`, novo) e subida de 2 px no `SsStatCard`/`SsKpiCard` com `onTap` e no `.ss-kpi-card.is-link`; entrada em cascata no `Ss::KpiCardComponent` (`index:`, `enter: false`), `Ss::MasonryComponent` e `SsMasonry` (`stagger: false`). API igual.
 - `v1.24.0` (05/12/2026): seção "v1.24.0". `Ss::FilterBarComponent`: filtros livres (sem `options:`, faixa com `param:` em lista) como chip com ×, `with_fields` (datas e valor no painel do "+ Filtro" com "Aplicar"), `search_form:`/`fields_form:` (`frame:`, `turbo_action:`, `autosubmit:`) e `shortcut: "/"`. Só web; parâmetros novos, API igual.
 - `v1.23.0` (05/12/2026): seção "v1.23.0". `Ss::AppShellComponent(tenant_menu: :always)` abre o menu da empresa também com uma só (item atual marcado e o `tenant_footer:` no pé, Esc fecha); o padrão `:auto` mantém o card parado. Só web; parâmetro novo, API igual.

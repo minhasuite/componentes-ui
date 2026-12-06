@@ -22,6 +22,11 @@ module Ss
   # período, senão o 1º). empty: Hash do Ss::EmptyStateComponent (title:, text:, primary:, secondary:) quando não há
   # pessoas. Dentro de um <turbo-frame>, a troca de período mostra o esqueleto da grade (frame [busy]) e, se a página não
   # vier, a frase de erro com "Tentar de novo" (Stimulus ss-roster).
+  #
+  # v1.26.0 (meu-gestor#133), opt-in: a pessoa ganha `note:` (frase curta da situação dela, ex. "sem padrão: conta como
+  # trabalhando todo dia") e `action:` ({ label:, href:, data: }, ex. "Pôr num padrão"), numa linha de largura inteira
+  # logo abaixo da linha dela na grade e embaixo do item na lista do dia. Com `href:` da pessoa, a lista do dia ganha à
+  # direita do item o botão "Ver <nome>" (o item continua abrindo o dia): no celular o nome também abre a pessoa.
   class RosterGridComponent < BaseComponent
     TONES = %i[accent success warn danger muted neutral].freeze
 
@@ -103,9 +108,29 @@ module Ss
         (person[:href] ? link_to(person[:name], person[:href], class: "ss-roster-name", data: frame_data) : tag.span(person[:name], class: "ss-roster-name")),
         (tag.span(person[:sub], class: "ss-roster-sub") if person[:sub].present?)
       ].compact)
-      tag.tr do
+      main = tag.tr(class: ("has-flag" if flag?(person))) do
         safe_join([tag.th(who, scope: "row", class: "ss-roster-who"),
                    *days.each_with_index.map { |day, i| tag.td(cell(person, day, person[:cells][i]), class: ("is-today" if day[:date] == @today)) }])
+      end
+      return main unless flag?(person)
+
+      safe_join([main, tag.tr(class: "ss-roster-flag-row") { tag.td(flag(person), colspan: days.size + 1) }])
+    end
+
+    def flag?(person) = person[:note].present? || action(person)
+
+    def action(person)
+      a = person[:action].to_h.transform_keys(&:to_sym)
+      a if a[:label].present? && a[:href].present?
+    end
+
+    # A linha da situação da pessoa ("sem padrão: ...") com a ação ao lado (v1.26.0).
+    def flag(person)
+      a = action(person)
+      tag.div(class: "ss-roster-flag") do
+        safe_join([(tag.span(person[:note], class: "ss-roster-flag-note") if person[:note].present?),
+                   (link_to(a[:label], a[:href], class: "ss-btn ss-btn-ghost ss-btn-sm", data: frame_data(a[:data]),
+                            "aria-label": "#{a[:label]}: #{person[:name]}") if a)].compact)
       end
     end
 
@@ -141,6 +166,8 @@ module Ss
       end
     end
 
+    def open_label(person) = ss_t("roster.open_person", default: "Ver %{name}", name: person[:name])
+
     def head_label(day) = [long_day(day[:date]), day[:note], day[:alert]].compact_blank.join(", ")
 
     def day_panel(day, i)
@@ -159,7 +186,12 @@ module Ss
                                  tag.span(c[:detail].presence || c[:label], class: "ss-roster-item-detail"),
                                  (tag.i(class: "ss-roster-dot", "aria-hidden": "true") if c[:alert].present?)].compact)
               attrs = { class: "ss-roster-item", "aria-label": label }
-              tag.li(c[:href] ? link_to(c[:href], **attrs, data: frame_data(c[:data])) { inner } : tag.span(inner, **attrs))
+              item = c[:href] ? link_to(c[:href], **attrs, data: frame_data(c[:data])) { inner } : tag.span(inner, **attrs)
+              person_link = (if p[:href]
+                               link_to(p[:href], class: "ss-roster-item-person", data: frame_data, title: open_label(p),
+                                                 "aria-label": open_label(p)) { ss_icon("user-circle", size: :sm) }
+                             end)
+              tag.li(safe_join([item, person_link, (flag(p) if flag?(p))].compact), class: ("has-person" if p[:href]))
             end)
           end
         ])

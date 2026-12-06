@@ -54,6 +54,7 @@ final _v1220 = <Componente>[
       'Abaixo de listBelow (600) a grade some: faixa com os dias do período (hoje aberto) e a lista de quem trabalha e quem folga no dia escolhido.',
       'compact: true usa colunas estreitas (quinzena); a semana cabe sem rolagem lateral.',
       'Sem pessoas mostra o empty: (ou um SsEmptyState com a frase padrão).',
+      'v1.26: onPersonTap(pessoa) faz o nome abrir a pessoa (na lista do dia, o botão "Ver <nome>" à direita); note:/actionLabel: da pessoa põem a linha da situação com a ação (onPersonAction) embaixo da linha dela.',
     ],
     estados: [
       Estado(
@@ -80,6 +81,54 @@ final _v1220 = <Componente>[
           legend: _legenda,
           today: DateTime(2026, 12, 8),
           onTap: (_, _) {},
+        ),
+        tamanho: const Size(390, 420),
+      ),
+      Estado(
+        'pessoa',
+        'v1.26: nome que abre a pessoa e a linha "sem padrão" com a ação',
+        (_) => SizedBox(
+          width: 720,
+          child: SsRosterGrid(
+            days: _dias,
+            people: [
+              ..._pessoas.take(2),
+              const SsRosterPerson(
+                name: 'Diego Alves',
+                subtitle: 'sem padrão',
+                note: 'sem padrão: conta como trabalhando todo dia',
+                actionLabel: 'Pôr num padrão',
+                cells: [_t, _t, _t, _t, _t, _fr, _t],
+              ),
+            ],
+            legend: _legenda,
+            today: DateTime(2026, 12, 8),
+            onTap: (_, _) {},
+            onPersonTap: (_) {},
+            onPersonAction: (_) {},
+          ),
+        ),
+        tamanho: const Size(720, 360),
+      ),
+      Estado(
+        'pessoa-lista',
+        'v1.26: celular, "Ver <nome>" e a linha "sem padrão"',
+        (_) => SsRosterGrid(
+          days: _dias,
+          people: const [
+            SsRosterPerson(name: 'Ana Souza', subtitle: '6x1', cells: [_t, _t, _t, _f, _t, _fr, _t]),
+            SsRosterPerson(
+              name: 'Diego Alves',
+              note: 'sem padrão: conta como trabalhando todo dia',
+              actionLabel: 'Pôr num padrão',
+              cells: [_t, _t, _t, _t, _t, _fr, _t],
+            ),
+          ],
+          legend: _legenda,
+          today: DateTime(2026, 12, 8),
+          onTap: (_, _) {},
+          onPersonTap: (_) {},
+          onPersonAction: (_) {},
         ),
         tamanho: const Size(390, 420),
       ),

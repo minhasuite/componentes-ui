@@ -5,8 +5,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
+import '../ss_button.dart';
 import '../ss_empty_state.dart';
 import '../ss_strings.dart';
+import '../v10/tela_barra.dart';
 
 /// Tom da sigla: a cor sai do tema (nunca só a cor: a sigla vai junto).
 enum SsRosterTone { accent, success, warn, danger, muted, neutral }
@@ -42,10 +44,15 @@ class SsRosterDay {
 }
 
 /// Uma linha: o nome, o subtítulo (padrão e horário) e uma célula por dia (na ordem de [SsRosterGrid.days]).
+///
+/// v1.26.0 (meu-gestor#133): [note] é a frase curta da situação da pessoa ("sem padrão: conta como trabalhando todo
+/// dia") e [actionLabel] o rótulo da ação ao lado dela ("Pôr num padrão", que chama [SsRosterGrid.onPersonAction]).
 class SsRosterPerson {
-  const SsRosterPerson({required this.name, required this.cells, this.subtitle});
+  const SsRosterPerson({required this.name, required this.cells, this.subtitle, this.note, this.actionLabel});
   final String name;
   final String? subtitle;
+  final String? note;
+  final String? actionLabel;
   final List<SsRosterCell> cells;
 }
 
@@ -58,6 +65,7 @@ class SsRosterStrings {
     required this.today,
     required this.days,
     required this.empty,
+    this.openPerson = 'Ver %s',
   });
 
   final String legend;
@@ -65,6 +73,9 @@ class SsRosterStrings {
   final String today;
   final String days;
   final String empty;
+
+  /// "Ver %s" (v1.26.0): o nome do botão que abre a pessoa na lista do dia; `%s` = o nome.
+  final String openPerson;
 
   static SsRosterStrings of(BuildContext context) => switch (SsStrings.of(context).locale.languageCode) {
     'en' => en,
@@ -85,6 +96,7 @@ class SsRosterStrings {
     today: 'today',
     days: 'Days in the period',
     empty: 'Nobody on the roster yet.',
+    openPerson: 'View %s',
   );
   static const es = SsRosterStrings(
     legend: 'Leyenda',
@@ -175,6 +187,9 @@ class SsRosterCode extends StatelessWidget {
 /// Grade de escala. [onTap] recebe a pessoa e o índice do dia (nulo = só leitura). No modo lista (largura menor que
 /// [listBelow]), [selectedDay]/[onDayChanged] dizem o dia aberto (sem eles, a peça guarda: hoje, se estiver no
 /// período, senão o 1º). [compact] = colunas estreitas (quinzena). [empty] entra no lugar quando não há pessoas.
+/// v1.26.0: [onPersonTap] recebe o índice da pessoa: na grade o nome vira botão; na lista do dia entra o botão "Ver
+/// `<nome>`" à direita do item (o item continua abrindo o dia). [onPersonAction] é a ação da linha da situação da pessoa
+/// ([SsRosterPerson.note]/[SsRosterPerson.actionLabel]), em largura inteira embaixo da linha dela.
 class SsRosterGrid extends StatefulWidget {
   const SsRosterGrid({
     super.key,
@@ -182,6 +197,8 @@ class SsRosterGrid extends StatefulWidget {
     required this.people,
     this.legend = const [],
     this.onTap,
+    this.onPersonTap,
+    this.onPersonAction,
     this.selectedDay,
     this.onDayChanged,
     this.compact = false,
@@ -195,6 +212,8 @@ class SsRosterGrid extends StatefulWidget {
   final List<SsRosterPerson> people;
   final List<SsRosterCell> legend;
   final void Function(int person, int day)? onTap;
+  final ValueChanged<int>? onPersonTap;
+  final ValueChanged<int>? onPersonAction;
   final DateTime? selectedDay;
   final ValueChanged<DateTime>? onDayChanged;
   final bool compact;
@@ -343,6 +362,8 @@ class _SsRosterGridState extends State<SsRosterGrid> {
     final avail = width - widget.padding.horizontal - nameW;
     final colW = (avail / widget.days.length).clamp(minCol, 96.0);
     final rowH = scaler.scale(40).clamp(52.0, 96.0);
+    // A linha da situação (v1.26.0) fica embaixo da linha da pessoa, nas duas colunas (nome e dias), com a mesma altura.
+    final flagH = scaler.scale(28).clamp(48.0, 96.0);
     final cellSize = widget.compact ? 32.0 : 40.0;
     final days = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -351,7 +372,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
           children: [
             Row(children: [for (final d in widget.days) _headCell(context, d, colW)]),
             const SizedBox(height: 4),
-            for (var p = 0; p < widget.people.length; p++)
+            for (var p = 0; p < widget.people.length; p++) ...[
               Container(
                 height: rowH,
                 decoration: BoxDecoration(
@@ -367,6 +388,8 @@ class _SsRosterGridState extends State<SsRosterGrid> {
                   ],
                 ),
               ),
+              if (_hasFlag(widget.people[p])) SizedBox(height: flagH),
+            ],
           ],
         ),
       ],
@@ -389,37 +412,21 @@ class _SsRosterGridState extends State<SsRosterGrid> {
             ),
           ),
           const SizedBox(height: 4),
-          for (final p in widget.people)
+          for (var i = 0; i < widget.people.length; i++) ...[
             Container(
               height: rowH,
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: c.line)),
               ),
               alignment: Alignment.centerLeft,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    p.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: AppType.sub),
-                  ),
-                  if (p.subtitle != null)
-                    Text(
-                      p.subtitle!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: c.muted, fontSize: AppType.meta),
-                    ),
-                ],
-              ),
+              child: _name(context, i),
             ),
+            if (_hasFlag(widget.people[i])) SizedBox(height: flagH),
+          ],
         ],
       ),
     );
-    return Padding(
+    final grid = Padding(
       padding: EdgeInsets.only(left: widget.padding.left),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -432,6 +439,99 @@ class _SsRosterGridState extends State<SsRosterGrid> {
               child: days,
             ),
           ),
+        ],
+      ),
+    );
+    if (!widget.people.any(_hasFlag)) return grid;
+    // As linhas da situação ocupam a largura inteira, por cima do espaço reservado nas duas colunas: o cabeçalho tem a
+    // altura medida (headH) e cada pessoa, rowH (+ flagH se tem a linha).
+    final headH = scaler.scale(36) + 4;
+    final flags = <Widget>[];
+    var top = headH;
+    for (var i = 0; i < widget.people.length; i++) {
+      top += rowH;
+      if (_hasFlag(widget.people[i])) {
+        flags.add(
+          Positioned(
+            top: top,
+            left: widget.padding.left,
+            right: widget.padding.right,
+            height: flagH,
+            child: Align(alignment: Alignment.centerLeft, child: _flag(context, i)),
+          ),
+        );
+        top += flagH;
+      }
+    }
+    return Stack(children: [grid, ...flags]);
+  }
+
+  bool _hasFlag(SsRosterPerson p) => (p.note?.isNotEmpty ?? false) || (p.actionLabel?.isNotEmpty ?? false);
+
+  Widget _name(BuildContext context, int i) {
+    final c = SsColors.of(context);
+    final p = widget.people[i];
+    final body = Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          p.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: widget.onPersonTap == null ? c.ink : c.accentText,
+            fontWeight: FontWeight.w700,
+            fontSize: AppType.sub,
+          ),
+        ),
+        if (p.subtitle != null)
+          Text(
+            p.subtitle!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: c.muted, fontSize: AppType.meta),
+          ),
+      ],
+    );
+    final tap = widget.onPersonTap;
+    if (tap == null) return body;
+    return Semantics(
+      button: true,
+      label: SsRosterStrings.of(context).openPerson.replaceAll('%s', p.name),
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => tap(i),
+        borderRadius: BorderRadius.circular(8),
+        child: SizedBox(width: double.infinity, height: double.infinity, child: body),
+      ),
+    );
+  }
+
+  /// A linha da situação da pessoa: a frase e a ação (v1.26.0), no tom de aviso.
+  Widget _flag(BuildContext context, int i) {
+    final c = SsColors.of(context);
+    final p = widget.people[i];
+    final act = widget.onPersonAction;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(color: c.aquecSoft, borderRadius: BorderRadius.circular(8)),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        children: [
+          if (p.note?.isNotEmpty ?? false)
+            Text(
+              p.note!,
+              style: TextStyle(color: c.ink, fontSize: AppType.meta),
+            ),
+          if ((p.actionLabel?.isNotEmpty ?? false) && act != null)
+            Semantics(
+              label: '${p.actionLabel}: ${p.name}',
+              button: true,
+              excludeSemantics: true,
+              child: SsButton.text(label: p.actionLabel!, small: true, onPressed: () => act(i)),
+            ),
         ],
       ),
     );
@@ -578,8 +678,46 @@ class _SsRosterGridState extends State<SsRosterGrid> {
   Widget _item(BuildContext context, int p, int i) {
     final c = SsColors.of(context);
     final person = widget.people[p];
+    final open = widget.onPersonTap;
+    final row = _itemRow(context, p, i);
+    if (open == null && !_hasFlag(person)) return row;
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: row),
+              if (open != null)
+                Padding(
+                  padding: EdgeInsets.only(right: widget.padding.right - 8),
+                  child: SsIconButton(
+                    icon: Icons.account_circle_outlined,
+                    tooltip: SsRosterStrings.of(context).openPerson.replaceAll('%s', person.name),
+                    onPressed: () => open(p),
+                  ),
+                ),
+            ],
+          ),
+          if (_hasFlag(person))
+            Padding(
+              padding: widget.padding.add(const EdgeInsets.only(bottom: 8)),
+              child: Align(alignment: Alignment.centerLeft, child: _flag(context, p)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _itemRow(BuildContext context, int p, int i) {
+    final c = SsColors.of(context);
+    final person = widget.people[p];
     final cell = person.cells[i];
     final tap = widget.onTap;
+    final framed = widget.onPersonTap == null && !_hasFlag(person);
     return Semantics(
       container: true,
       label: _cellLabel(context, person, i),
@@ -589,10 +727,13 @@ class _SsRosterGridState extends State<SsRosterGrid> {
         onTap: tap == null ? null : () => tap(p, i),
         child: Container(
           constraints: const BoxConstraints(minHeight: 52),
-          padding: widget.padding.add(const EdgeInsets.symmetric(vertical: 8)),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.line)),
-          ),
+          padding: (widget.onPersonTap == null ? widget.padding : EdgeInsets.only(left: widget.padding.left, right: 4))
+              .add(const EdgeInsets.symmetric(vertical: 8)),
+          decoration: framed
+              ? BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.line)),
+                )
+              : null,
           child: Row(
             children: [
               SsRosterCode(cell.code, tone: cell.tone, size: 32, alert: cell.alert != null),

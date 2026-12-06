@@ -211,6 +211,7 @@ en:
       empty: "Nobody on the roster yet."
       error: "Couldn't load the roster. Check your connection."
       retry: "Try again"
+      open_person: "View %{name}"
     day_strip:
       ok: Up
       warn: Unstable
