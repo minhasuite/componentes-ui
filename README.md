@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.26.0
+      ref: v1.27.1
 ```
 
 ```dart
@@ -653,6 +653,17 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.27.1: erro de entrar e chave solta lidos pelo leitor de tela
+
+- `SsAuthError` é região viva (`Semantics(liveRegion: true, container: true)`): o TalkBack lê o erro do
+  formulário de entrar assim que ele aparece, sem tirar o foco do campo ou do botão. Desenho e API iguais.
+- `SsSwitch(semanticLabel:)` (opcional): a chave solta (fora da `SsSwitchRow`) vira um nó só para o leitor de
+  tela, com nome, estado e toque ("Luz da sala, chave, ligada"). Um `Semantics(label:)` por fora não chegava no
+  nó do toque, e o TalkBack falava só "chave" (o `ssA11yAudit` acusa "tocável sem rótulo"). Sem o parâmetro,
+  igual à v1.27.0. Par web: o `label:` do `Ss::SwitchComponent`, que já existia.
+  Achado na rodada de acessibilidade do Minha Automação (minhasuite/issues#127); o roteiro de leitor de tela
+  das telas do cliente está em `minha-automacao/docs/acessibilidade.md`. Teste: `flutter/test/v1271_test.dart`.
 
 ## v1.27.0: botões no item da lista do sino
 
@@ -3430,6 +3441,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.27.1` (06/12/2026): seção "v1.27.1". `SsAuthError` como região viva (o leitor de tela lê o erro de entrar) e `SsSwitch(semanticLabel:)` (chave solta com nome). Parâmetro novo, opt-in; API igual.
 - `v1.27.0` (06/12/2026): seção "v1.27.0". Botões no item da lista do sino: `Ss::NotificationListComponent(items: [{ actions: [{ label:, href:, method:, params:, variant: }] }])`, até 3 botões pequenos embaixo do aviso, fora do form/link da linha (ex. "Correto" / "Falso alarme"). Só web; parâmetro novo, opt-in; API igual.
 - `v1.26.0` (05/12/2026): seção "v1.26.0". Grade de escala com a pessoa: `SsRosterGrid(onPersonTap:, onPersonAction:)` e `SsRosterPerson(note:, actionLabel:)` ↔ `people: [{ href:, note:, action: }]` do `Ss::RosterGridComponent` (nome que abre a pessoa, "Ver <nome>" na lista do dia e a linha da situação com a ação). Parâmetros novos, opt-in; API igual.
 - `v1.25.0` (05/12/2026): seção "v1.25.0". Efeitos de painel, ligados por padrão: sparkline do web com gradiente (id próprio) e ponto no último valor (`area: false` tira o gradiente); transição da sparkline ao trocar os dados (Flutter pelo `SsChartTransition`, web pelo `d`); hover com sombra (`AppShadows.hover`, novo) e subida de 2 px no `SsStatCard`/`SsKpiCard` com `onTap` e no `.ss-kpi-card.is-link`; entrada em cascata no `Ss::KpiCardComponent` (`index:`, `enter: false`), `Ss::MasonryComponent` e `SsMasonry` (`stagger: false`). API igual.

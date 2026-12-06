@@ -211,6 +211,9 @@ class SsAuthProviders extends StatelessWidget {
 }
 
 /// Caixa de erro do formulário.
+///
+/// v1.27.1: é região viva (`Semantics(liveRegion: true)`): o leitor de tela lê o erro assim que ele aparece,
+/// sem tirar o foco do campo ou do botão (antes, só quem passasse o dedo nela ouvia).
 class SsAuthError extends StatelessWidget {
   const SsAuthError(this.message, {super.key});
   final String message;
@@ -218,6 +221,10 @@ class SsAuthError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final error = Theme.of(context).colorScheme.error;
+    return Semantics(liveRegion: true, container: true, child: _caixa(error));
+  }
+
+  Widget _caixa(Color error) {
     return Container(
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(12),

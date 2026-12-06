@@ -1608,11 +1608,23 @@ class SsSwitchRow extends StatelessWidget {
 /// v1.11.0: no iOS (com [adaptive]), o desenho e o arrasto do `CupertinoSwitch`, com a trilha ligada na cor
 /// da marca, o mesmo alvo de 48 e o mesmo haptic. `adaptive: false` fica com a chave líquida da suíte.
 class SsSwitch extends StatefulWidget {
-  const SsSwitch({super.key, required this.value, required this.onChanged, this.activeColor, this.adaptive = true});
+  const SsSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.activeColor,
+    this.adaptive = true,
+    this.semanticLabel,
+  });
 
   final bool value;
   final ValueChanged<bool>? onChanged;
   final Color? activeColor;
+
+  /// v1.27.1: o nome que o leitor de tela fala ("Luz da sala, chave, ligada"). Com ele, a chave vira um nó
+  /// só (rótulo, estado e toque juntos); sem ele, como antes (o nome vem de quem a contém, como a
+  /// [SsSwitchRow], que junta tudo). Um `Semantics(label:)` por fora não chegava no nó do toque.
+  final String? semanticLabel;
 
   /// v1.11.0: a chave do iOS no iOS.
   final bool adaptive;
@@ -1680,7 +1692,7 @@ class _SsSwitchState extends State<SsSwitch> with SingleTickerProviderStateMixin
     final on = widget.onChanged != null;
     final accent = widget.activeColor ?? c.accent;
     if (SsPlatform.cupertino(context, adaptive: widget.adaptive)) {
-      return SizedBox(
+      final ios = SizedBox(
         width: 60,
         height: 48,
         child: Center(
@@ -1696,9 +1708,20 @@ class _SsSwitchState extends State<SsSwitch> with SingleTickerProviderStateMixin
           ),
         ),
       );
+      return widget.semanticLabel == null
+          ? ios
+          : Semantics(
+              container: true,
+              label: widget.semanticLabel,
+              child: MergeSemantics(child: ios),
+            );
     }
     const curso = _w - _pad * 2 - _thumb;
+    final rotulo = widget.semanticLabel;
     return Semantics(
+      container: rotulo != null,
+      label: rotulo,
+      excludeSemantics: rotulo != null,
       toggled: widget.value,
       enabled: on,
       onTap: on ? () => widget.onChanged!(!widget.value) : null,
