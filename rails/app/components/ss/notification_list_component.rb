@@ -9,8 +9,14 @@ module Ss
   #
   # href: sem method: vira <a>; com method: (:patch, :post…) vira um button_to (ex. abrir marca como lida e leva ao
   # destino). empty: texto da lista vazia (componentes_ui.bell.empty).
+  #
+  # v1.27.0, botões no item (minhasuite/issues#128, ex. "Correto" / "Falso alarme" num alerta da IA), opcional:
+  #   actions: [{ label:, href:, method: (:post; :get = link), params: {}, variant: (:outline) }]  até 3 botões
+  # pequenos (Ss::ButtonComponent size: :sm) dentro do <li>, depois da linha e fora do form/link dela, alinhados ao
+  # texto; params: vão como campos escondidos do button_to. Sem actions: o HTML é o de antes.
   class NotificationListComponent < BaseComponent
     TONES = %i[accent success warn danger muted].freeze
+    MAX_ACTIONS = 3
 
     def initialize(items: [], empty: nil, frame_id: nil, **rest)
       super(**rest)
@@ -47,7 +53,24 @@ module Ss
             else
               tag.div(inner, class: css)
             end
-      tag.li(row)
+      btns = actions(it)
+      btns ? tag.li(safe_join([row, btns]), class: "has-actions") : tag.li(row)
+    end
+
+    # v1.27.0: botões do item, fora do form/link da linha (form e botão não aninham).
+    def actions(it)
+      list = Array(it[:actions]).map { _1.to_h.transform_keys(&:to_sym) }.select { _1[:label].present? && _1[:href].present? }
+                                .first(MAX_ACTIONS)
+      return if list.empty?
+
+      btns = list.map do |a|
+        method = (a[:method].presence || :post).to_s.downcase
+        render(ButtonComponent.new(label: a[:label], href: a[:href], method: (method unless method == "get"), params: a[:params].presence,
+                                   variant: a[:variant] || :outline, size: :sm, form: { class: "contents" }))
+      end
+      label = (ss_t("bell.actions", title: it[:title], default: "Ações: %{title}") if it[:title].present?)
+      tag.div(safe_join(btns), class: ["ss-bell-actions", ("has-icon" if it[:icon].present?)].compact.join(" "),
+                               role: "group", "aria-label": label)
     end
 
     def svg(icon)

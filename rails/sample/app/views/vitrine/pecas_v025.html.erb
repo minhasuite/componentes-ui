@@ -6,7 +6,10 @@
       <%= render Ss::NotificationBellComponent.new(id: "vitrine-sino", count: 2, all_href: "#", read_all_href: "#", settings_href: "#", items: [
             { title: "Portão principal aberto", text: "Aberto há 10 minutos", time: "há 2 min", href: "#", unread: true, icon: "exclamation-circle", tone: :danger },
             { title: "Resumo do dia", text: "3 automações rodaram, 1 aviso de bateria", time: "há 1 h", href: "#", unread: true, icon: "calendar", tone: :accent },
-            { title: "Movimento na varanda", time: "ontem", href: "#", icon: "bell", tone: :accent }]) %>
+            { title: "Movimento na varanda", time: "ontem", href: "#", icon: "bell", tone: :accent },
+            { title: "Pessoa no portão (IA)", text: "v1.27: avalie pelo sino", time: "agora", href: "#", icon: "sparkles", tone: :warn,
+              actions: [{ label: "Correto", href: "#", params: { veredito: "correto" } },
+                        { label: "Falso alarme", href: "#", params: { veredito: "falso_alarme" } }] }]) %>
       <%= render Ss::NotificationBellComponent.new(id: "vitrine-sino-vazio", count: 0, items: [], all_href: "#") %>
     </div>
   </section>

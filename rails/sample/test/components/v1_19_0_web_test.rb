@@ -12,11 +12,11 @@ class V1190WebTest < ComponentTest
   # Corpo das regras cujo seletor é exatamente o dado (no arquivo inteiro, dentro ou fora de @media).
   def regras(seletor) = CSS.read.gsub(%r{/\*.*?\*/}m, "").scan(/([^{}]+)\{([^{}]*)\}/).select { |sel, _| sel.strip == seletor }.map(&:last)
 
-  test "a seção da versão está no README e a versão é 1.26.0" do
+  test "a seção da versão está no README e a versão é 1.27.0" do
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.19.0: busca compacta na moldura"
     assert_includes readme, "- `v1.19.0` ("
-    assert_equal "1.26.0", ComponentesUi::VERSION
+    assert_equal "1.27.0", ComponentesUi::VERSION
     assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.26.0"
   end
 

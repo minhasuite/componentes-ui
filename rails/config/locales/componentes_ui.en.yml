@@ -66,6 +66,7 @@ en:
       label: Change history
       to: to
     bell:
+      actions: "Actions: %{title}"
       all: See all notifications
       empty: No notifications here.
       loading: Loading…

@@ -654,6 +654,35 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.27.0: botões no item da lista do sino
+
+Pedido do minha-automacao (minhasuite/issues#128): avaliar um alerta da IA ("Correto" / "Falso alarme") direto no popover
+do sino da web, sem abrir a central. O item do `Ss::NotificationListComponent` (o miolo do `Ss::NotificationBellComponent`
+e a resposta da URL `src:` dele) ganha `actions:`, **opt-in**: sem ela o HTML é o da v1.26.0.
+
+```erb
+<%= render Ss::NotificationListComponent.new(frame_id: "ss-bell-list", items: @alertas.map { |a|
+      { title: a.titulo, text: (a.avaliado? ? "Avaliado: #{a.veredito_humano}" : a.resumo), time: "há 2 min",
+        href: alerta_lido_path(a), method: :patch, unread: a.nao_lido?, icon: "sparkles", tone: :warn,
+        actions: (a.avaliado? ? [] : [
+          { label: "Correto", href: avaliar_alerta_path(a), params: { veredito: "correto" }, variant: :primary },
+          { label: "Falso alarme", href: avaliar_alerta_path(a), params: { veredito: "falso_alarme" } }]) } }) %>
+```
+
+- `actions: [{ label:, href:, method: (:post; :get = link), params: {}, variant: (:outline) }]`: até **3** botões (os
+  demais são ignorados; item sem `label:` ou `href:` também), cada um um `Ss::ButtonComponent(size: :sm)`; `params:` vão
+  como campos escondidos do `button_to` (como nas `actions:` do `Ss::NotificationCenterComponent`).
+- Os botões ficam dentro do `<li class="has-actions">`, **depois** da linha e fora do form/link dela (form e botão não
+  aninham), num `<div class="ss-bell-actions" role="group" aria-label="Ações: <título>">` alinhado ao texto (recuo do
+  ícone com `.has-icon`), quebrando linha no popover de 390 px; o alvo é o do `.ss-btn-sm` (`--ss-target`). O fundo de
+  hover passa a cobrir o item inteiro.
+- O resultado volta no texto: depois do POST, o produto redireciona e o item vem com o veredito em `text:` e sem
+  `actions:`.
+- Texto: `componentes_ui.bell.actions` ("Ações: %{title}", pt/en/es). CSS em `v1270_sino_acoes_web.css` (só tokens).
+  Catálogo: estado `v1270-sino-acoes` no `ss-bell`; vitrine "Sino de avisos e selo". Só web: no app os botões por aviso
+  já existem no `SsNotificationCenter`/`SsNoticeCard`, e o `SsNotificationBell` só abre a central. Teste:
+  `rails/sample/test/components/v1_27_0_web_test.rb`.
+
 ## v1.26.0: grade de escala com a pessoa
 
 Pedido do meu-gestor (minhasuite/meu-gestor#133, parte 3a da escala mais simples): tocar no nome abre a folha da pessoa e
@@ -3401,6 +3430,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.27.0` (06/12/2026): seção "v1.27.0". Botões no item da lista do sino: `Ss::NotificationListComponent(items: [{ actions: [{ label:, href:, method:, params:, variant: }] }])`, até 3 botões pequenos embaixo do aviso, fora do form/link da linha (ex. "Correto" / "Falso alarme"). Só web; parâmetro novo, opt-in; API igual.
 - `v1.26.0` (05/12/2026): seção "v1.26.0". Grade de escala com a pessoa: `SsRosterGrid(onPersonTap:, onPersonAction:)` e `SsRosterPerson(note:, actionLabel:)` ↔ `people: [{ href:, note:, action: }]` do `Ss::RosterGridComponent` (nome que abre a pessoa, "Ver <nome>" na lista do dia e a linha da situação com a ação). Parâmetros novos, opt-in; API igual.
 - `v1.25.0` (05/12/2026): seção "v1.25.0". Efeitos de painel, ligados por padrão: sparkline do web com gradiente (id próprio) e ponto no último valor (`area: false` tira o gradiente); transição da sparkline ao trocar os dados (Flutter pelo `SsChartTransition`, web pelo `d`); hover com sombra (`AppShadows.hover`, novo) e subida de 2 px no `SsStatCard`/`SsKpiCard` com `onTap` e no `.ss-kpi-card.is-link`; entrada em cascata no `Ss::KpiCardComponent` (`index:`, `enter: false`), `Ss::MasonryComponent` e `SsMasonry` (`stagger: false`). API igual.
 - `v1.24.0` (05/12/2026): seção "v1.24.0". `Ss::FilterBarComponent`: filtros livres (sem `options:`, faixa com `param:` em lista) como chip com ×, `with_fields` (datas e valor no painel do "+ Filtro" com "Aplicar"), `search_form:`/`fields_form:` (`frame:`, `turbo_action:`, `autosubmit:`) e `shortcut: "/"`. Só web; parâmetros novos, API igual.

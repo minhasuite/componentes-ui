@@ -68,6 +68,7 @@ pt-BR:
       label: Histórico de alterações
       to: para
     bell:
+      actions: "Ações: %{title}"
       all: Ver todos os avisos
       empty: Nenhum aviso por aqui.
       loading: Carregando…
