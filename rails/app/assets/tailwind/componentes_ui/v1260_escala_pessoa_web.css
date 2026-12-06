@@ -1,0 +1,21 @@
+/* v1.26.0 · Grade de escala com a pessoa (meu-gestor#133), par do SsRosterGrid(onPersonTap:, onPersonAction:):
+   a linha da situação da pessoa (note: + action:) em largura inteira embaixo da linha dela e, na lista do dia do
+   celular, o botão "Ver <nome>" à direita do item. Só tokens. */
+@layer components {
+  .ss-roster-grid tr.has-flag > * { border-bottom: 0; }
+  .ss-roster-grid tr.ss-roster-flag-row > td { padding: 0 0 .5rem; text-align: left; }
+  .ss-roster-flag { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .25rem .75rem; border-radius: .5rem;
+                    background: var(--warn-soft); position: sticky; left: 0; width: max-content; max-width: 100%; }
+  .ss-roster-flag-note { font-size: calc(.8rem * var(--ss-font-scale)); color: var(--ink-2); }
+  .ss-roster-flag .ss-btn { min-height: 2rem; }
+  .ss-roster-items li.has-person { display: grid; grid-template-columns: 1fr auto; align-items: center; border-bottom: 1px solid var(--line); }
+  .ss-roster-items li.has-person > .ss-roster-item { border-bottom: 0; }
+  .ss-roster-items li.has-person > .ss-roster-flag { grid-column: 1 / -1; margin: 0 .25rem .5rem; }
+  .ss-roster-items li:not(.has-person) > .ss-roster-flag { margin: .25rem .25rem .5rem; }
+  /* Na lista do dia (celular) a linha cabe na largura: quebra o texto, sem sticky nem max-content. */
+  .ss-roster-items .ss-roster-flag { position: static; width: auto; }
+  .ss-roster-items .ss-roster-flag-note { min-width: 0; flex: 1 1 12rem; }
+  .ss-roster-item-person { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: var(--muted); }
+  .ss-roster-item-person:hover { background: var(--field); color: var(--accent); }
+  .ss-roster-item-person:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+}

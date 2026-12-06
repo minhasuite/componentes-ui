@@ -120,6 +120,8 @@
 @import "./v1240_filtros_web.css";
 /* v1.25.0: efeitos de painel (sparkline com gradiente, ponto e transição; hover do KPI com link; entrada em cascata). */
 @import "./v1250_painel_web.css";
+/* v1.26.0: grade de escala com a pessoa (linha da situação com a ação e "Ver <nome>" na lista do dia). */
+@import "./v1260_escala_pessoa_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

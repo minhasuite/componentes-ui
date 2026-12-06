@@ -213,6 +213,7 @@ pt-BR:
       empty: "Ninguém na escala ainda."
       error: "Não deu para carregar a escala. Confira a conexão."
       retry: "Tentar de novo"
+      open_person: "Ver %{name}"
     day_strip:
       ok: No ar
       warn: Instável
