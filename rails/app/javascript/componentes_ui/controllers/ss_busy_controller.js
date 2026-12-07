@@ -18,6 +18,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    clearTimeout(this.timer)
     this.form?.removeEventListener("submit", this.onSubmit)
     window.removeEventListener("pageshow", this.onShow)
   }
