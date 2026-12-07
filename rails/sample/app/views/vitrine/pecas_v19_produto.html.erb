@@ -22,7 +22,13 @@
             actions: [{ label: "Fechar portão", href: "#" }, { label: "Deixar aberto", href: "#" }],
             mute: { options: [1, 8, 24].map { |h| { label: "Por #{h} h", href: "#" } } }, read_href: "#", archive_href: "#" },
           { id: 12, title: "Bateria fraca no sensor da sala", text: "12% de carga.", at: agora - 2.hours, level: :warning, href: "#",
-            mute: { href: "#" }, archive_href: "#" }]) %>
+            mute: { href: "#" }, archive_href: "#" },
+          { id: 13, title: "Movimento na garagem", text: "Câmera viu alguém às 03:12.", at: agora - 5.hours, level: :critical, href: "#",
+            actions: [{ label: "Fechar", href: "#" }, { label: "Ignorar", href: "#" }],
+            mute: { options: [{ label: "Por 1 hora", href: "#" }, { label: "Até amanhã às 8h da manhã", href: "#" }] }, archive_href: "#" },
+          { id: 14, title: "Porta da cozinha aberta", text: "Rótulo longo no Silenciar.", at: agora - 6.hours, level: :warning, href: "#",
+            actions: [{ label: "Ver", href: "#" }], mute: { label: "Silenciar os avisos da cozinha", href: "#" },
+            archive_href: "#" }]) %>
   </section>
 
   <section class="ss-card ss-card-pad grid gap-3">

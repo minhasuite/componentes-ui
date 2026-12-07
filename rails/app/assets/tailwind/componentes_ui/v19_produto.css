@@ -51,6 +51,23 @@
     .ss-ncenter-item.has-extra { flex-wrap: nowrap; }
     .ss-ncenter-extra { flex: none; padding-left: calc(var(--ss-card-pad) * .75); }
   }
+  /* v1.28.1: o menu do Silenciar nunca passa da tela (o .ss-menu genérico fica como está). */
+  .ss-ncenter-replies .ss-ncenter-mute > .ss-ncenter-mute-list { max-width: min(20rem, calc(100vw - 1rem)); }
+  /* Celular: botões de resposta e Silenciar quebram o rótulo em vez de esticar o cartão (o .ss-btn é nowrap e o
+     min-content dele alargava o item), e a lista do Silenciar abre na largura do bloco, presa às bordas do cartão:
+     com left: 0 a partir do botão ela passava da tela quando o Silenciar ficava à direita. */
+  @media (max-width: 560px) {
+    .ss-ncenter-extra { position: relative; }
+    .ss-ncenter-replies { min-width: 0; }
+    .ss-ncenter-replies .ss-btn, .ss-ncenter-replies .ss-ncenter-mute, .ss-ncenter-replies .ss-ncenter-mute > summary.ss-menu-btn { max-width: 100%; min-width: 0; }
+    .ss-ncenter-replies .ss-btn, .ss-ncenter-replies .ss-ncenter-mute > summary.ss-menu-btn {
+      height: auto; padding-block: .4rem; white-space: normal; overflow-wrap: anywhere; line-height: 1.25; text-align: left; }
+    .ss-ncenter-replies .ss-btn > svg, .ss-ncenter-replies .ss-menu-btn > svg { flex: none; }
+    .ss-ncenter-replies .ss-ncenter-mute { position: static; }
+    .ss-ncenter-replies .ss-ncenter-mute > .ss-ncenter-mute-list {
+      left: calc(var(--ss-card-pad) * .75); right: calc(var(--ss-card-pad) * .75); min-width: 0; max-width: none; transform-origin: top center; }
+    .ss-ncenter-mute-list a, .ss-ncenter-mute-list button { white-space: normal; overflow-wrap: anywhere; }
+  }
   .ss-ncenter-next { display: grid; place-items: center; min-height: 3.5rem; }
   @media (hover: hover) and (min-width: 561px) {
     .ss-ncenter-actions { opacity: 0; transition: opacity var(--ss-dur-short); }
