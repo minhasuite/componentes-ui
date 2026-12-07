@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.28.0
+      ref: v1.28.1
 ```
 
 ```dart
@@ -653,6 +653,23 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.28.1: Silenciar da central de avisos dentro do cartão no celular
+
+Conserto de layout do `Ss::NotificationCenterComponent` (minhasuite/issues#163, visto no minha-automacao em
+`/notificacoes`). **Só CSS** (`v19_produto.css`): a API (`mute:`, `actions:`) fica igual e o Flutter não muda.
+
+- **Medido antes de mexer** (vitrine `pecas_v19_produto`, Playwright, `scrollWidth` × largura da tela): com o Silenciar em
+  menu à direita das respostas ("Fechar", "Ignorar", "Silenciar"), a 390 px a lista aberta (`min-width: 12rem`, `left: 0`
+  a partir do botão) ia até 397 px e a página ganhava 7 px de rolagem lateral. Com o menu fechado o principal já não vazava
+  (o conserto de 560 px da v1.9.x segura o bloco), mas um rótulo longo no Silenciar ("Silenciar os avisos da cozinha", o
+  `.ss-btn` é `nowrap`) esticava o cartão a 320 px além do recuo da página (borda direita de 283 para 304 px).
+- **Celular (até 560 px):** os botões de resposta e o Silenciar quebram o rótulo em vez de esticar o cartão; a lista do
+  Silenciar abre embaixo dos botões presa às bordas do cartão (largura do bloco), nunca a partir do botão.
+- **Sempre:** a lista do Silenciar tem `max-width: min(20rem, 100vw - 1rem)`. Acima de 560 px a central fica como antes
+  (lista a partir do botão, ler e arquivar no hover). O `.ss-menu`/`.ss-menu-btn` genérico não mudou.
+- Vitrine: dois avisos novos (Silenciar em menu à direita e rótulo longo). Teste:
+  `rails/sample/test/components/v1_28_1_web_test.rb`.
 
 ## v1.28.0: botão de enviar ocupado fora do Turbo
 
@@ -3456,6 +3473,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.28.1` (07/12/2026): seção "v1.28.1". Central de avisos no celular: o Silenciar (botão ou menu) e as respostas ficam dentro do cartão e o menu aberto dentro da tela. Só CSS; API igual.
 - `v1.28.0` (06/12/2026): seção "v1.28.0". `Ss::ButtonComponent(busy:)` (Stimulus `ss-busy`, par do `SsButton(loading:)`): botão de enviar ocupado e form travado também fora do Turbo. Só web; parâmetro novo, opt-in; API igual.
 - `v1.27.1` (06/12/2026): seção "v1.27.1". `SsAuthError` como região viva (o leitor de tela lê o erro de entrar) e `SsSwitch(semanticLabel:)` (chave solta com nome). Parâmetro novo, opt-in; API igual.
 - `v1.27.0` (06/12/2026): seção "v1.27.0". Botões no item da lista do sino: `Ss::NotificationListComponent(items: [{ actions: [{ label:, href:, method:, params:, variant: }] }])`, até 3 botões pequenos embaixo do aviso, fora do form/link da linha (ex. "Correto" / "Falso alarme"). Só web; parâmetro novo, opt-in; API igual.
