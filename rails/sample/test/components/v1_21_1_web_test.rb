@@ -11,11 +11,11 @@ class V1211WebTest < ComponentTest
   def note(**opts) = render_inline(Ss::NoteComponent.new(text: "Nenhuma empresa com “xyz”.", **opts))
 
   test "versão 1.27.0, seção no README e estado no catálogo" do
-    assert_equal "1.27.1", ComponentesUi::VERSION
+    assert_equal "1.28.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.21.1: nome do ícone no Ss::NoteComponent"
     assert_includes readme, "- `v1.21.1` ("
-    assert_includes readme, "ref: v1.27.1"
+    assert_includes readme, "ref: v1.28.0"
     assert_includes REPO.join("rails/catalogo/index.html").read, 'data-titulo="ícone pelo nome · icon: &quot;search&quot; (v1.21.1)"'
   end
 

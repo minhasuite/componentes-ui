@@ -31,6 +31,11 @@ module Ss
   # v1.9.3: target: no link (<a>), ex. target: "_blank" para link externo abrir em outra aba; ganha
   # rel="noopener" (rel: troca). Em <button>/button_to não tem efeito.
   #   render Ss::ButtonComponent.new(label: "Ver no site", href: "https://exemplo.com", target: "_blank", trailing_icon: "external-link")
+  # v1.28.0 (par do SsButton(loading:)): busy: "Pedindo à IA…" num botão de enviar (type: :submit, sem href) liga o
+  # Stimulus ss-busy: ao enviar o form por este botão, ele fica ocupado (aria-busy, aria-disabled, girando, o texto
+  # do busy:) e o form inteiro trava (aria-busy), também fora do Turbo (form com data-turbo="false"). Com o Turbo,
+  # o submitting: (data-turbo-submits-with) continua valendo; os dois juntos não brigam.
+  #   render Ss::ButtonComponent.new(label: "Sugerir com IA", type: :submit, name: "ai_suggest", value: "1", busy: "Pedindo à IA…")
   class ButtonComponent < BaseComponent
     VARIANTS = { primary: "ss-btn ss-btn-primary", outline: "ss-btn ss-btn-outline", ghost: "ss-btn ss-btn-ghost",
                  danger: "ss-btn ss-btn-danger", on_grad: "ss-btn is-on-grad", chip: "ss-chip", item: "ss-item",
@@ -39,7 +44,7 @@ module Ss
 
     def initialize(label: nil, icon: nil, trailing_icon: nil, href: nil, method: nil, variant: :primary, size: :md, block: false,
                    type: :button, confirm: nil, confirm_tone: nil, confirm_button: nil, params: nil, form: nil, submitting: nil,
-                   tone: nil, solid: false, stacked: false, target: nil, rel: nil, **rest)
+                   tone: nil, solid: false, stacked: false, target: nil, rel: nil, busy: nil, **rest)
       super(**rest)
       @target = target.presence&.to_s
       @rel = rel.presence || ("noopener" if @target && @target != "_self")
@@ -52,13 +57,14 @@ module Ss
       @type = type.to_s == "submit" ? "submit" : (type.to_s == "reset" ? "reset" : "button")
       @confirm, @confirm_tone, @confirm_button = confirm, confirm_tone, confirm_button
       @params, @form, @submitting, @tone = params, form, submitting, tone
+      @busy = busy.presence
     end
 
     def call
       return button_to_form if @href && METHODS.include?(@method)
       return link_to(@href, **attrs(confirm_data).merge({ target: @target, rel: @rel }.compact)) { body } if @href
 
-      tag.button(type: @type, form: (@form.to_s if @form.is_a?(String) || @form.is_a?(Symbol)), **attrs(confirm_data.merge(submitting_data))) { body }
+      tag.button(type: @type, form: (@form.to_s if @form.is_a?(String) || @form.is_a?(Symbol)), **attrs(confirm_data.merge(submitting_data).merge(busy_data))) { body }
     end
 
     private
@@ -83,6 +89,13 @@ module Ss
     end
 
     def submitting_data = (@submitting ? { turbo_submits_with: @submitting } : {})
+
+    # Só no <button type=submit> (o ss-busy olha o envio do form dele).
+    def busy_data
+      return {} unless @busy && @type == "submit"
+
+      { controller: [ @attrs.dig(:data, :controller), "ss-busy" ].compact.join(" "), ss_busy_label_value: (@busy unless @busy == true) }.compact
+    end
 
     # button_to: o confirm vai no <form> (o Turbo lê dele), o resto no <button>.
     def button_to_form
