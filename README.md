@@ -681,7 +681,7 @@ sem `view_param:` o HTML é o de antes.
 - **`view_param: :origem`**: a visão atual é a que bate **só** nesse parâmetro (a de `params: {}` vale quando ele está
   ausente), e o link da visão mantém a busca e os filtros (e o `url:`), tirando só a `page`. Sem `view_param:`, a regra de
   antes: a visão bate com todos os filtros ativos e o link dela descarta os filtros.
-- CSS novo em `v1330_filtros_web.css` (De/Até lado a lado no painel de 22rem, sem a seta). Textos `filter_bar.period`,
+- CSS novo em `v1330_filtros_web.css` (De/Até lado a lado no painel de 22rem, sem a seta; no celular, abaixo de 40rem, o painel do "+ Filtro" se ancora na linha da barra e não passa da tela, mesmo com o botão no meio da linha). Textos `filter_bar.period`,
   `period_from`, `period_to` em pt/en/es. Catálogo: estado `v1330-periodo-visoes`; vitrine Dados e tabela. Teste:
   `rails/sample/test/components/v1_33_0_web_test.rb`. O Flutter não muda (o app tem os filtros dele).
 
