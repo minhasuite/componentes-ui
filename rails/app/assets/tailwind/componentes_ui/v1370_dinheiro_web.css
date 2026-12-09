@@ -1,0 +1,8 @@
+/* v1.37.0: o campo de dinheiro do FormBuilder (f.ss_money_field) do tamanho do valor (ui-design §2: valor é campo de
+   8–18 caracteres, nunca a linha inteira). "R$ 99.999.999,99" em DM Mono cabe em 14rem; a ajuda e o erro embaixo
+   continuam na largura da coluna. O Ss::MoneyInputComponent (sem .is-sized) segue como era. */
+@layer components {
+  .ss-money-input.is-sized .ss-money-box { width: 100%; max-width: 14rem; }
+  /* A mesma altura dos outros campos da linha: a fonte maior do .ss-money (1,05rem) esticava a caixa em 2 px. */
+  .ss-money-input.is-sized .ss-input.ss-money { height: var(--ss-field-h); }
+}

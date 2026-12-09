@@ -763,6 +763,8 @@ en:
         failed: 'Not sent'
     money_input:
       invalid: 'Invalid amount or sum'
+      min: 'The minimum is %{value}'
+      max: 'The maximum is %{value}'
     month_switcher:
       current: 'Back to this month'
       label: 'Month'
