@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// v1.38.0: erro de rede numa requisição do Turbo (envio de form, visita, frame) não fica mais mudo. O ouvinte de
+// v1.40.0: erro de rede numa requisição do Turbo (envio de form, visita, frame) não fica mais mudo. O ouvinte de
 // turbo:fetch-request-error no documento é ligado aqui mesmo, ao carregar o arquivo (o eagerLoadControllersFrom
 // da gem já importa), sem passo no produto, como o autoAttach do ss_in_view:
 // - mostra um aviso só (sem empilhar) na pilha #ss-toasts, do modelo <template data-ss-net-toast> que o

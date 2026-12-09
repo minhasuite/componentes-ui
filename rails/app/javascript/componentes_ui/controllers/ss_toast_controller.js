@@ -27,7 +27,7 @@ function reflow(stack, skip) {
   })
 }
 
-// v1.38.0: aviso da pilha por JS, com a marcação do Ss::ToastComponent (ícone pelo tom, texto, ×), para o erro de uma
+// v1.40.0: aviso da pilha por JS, com a marcação do Ss::ToastComponent (ícone pelo tom, texto, ×), para o erro de uma
 // ação feita por fetch (edição na linha, por exemplo) no lugar do alert() do navegador:
 //   import { ssToast } from "componentes_ui/controllers/ss_toast_controller"
 //   ssToast("Não deu para salvar.", { tone: "bad" })   // erro: fica até fechar (sticky), role=alert

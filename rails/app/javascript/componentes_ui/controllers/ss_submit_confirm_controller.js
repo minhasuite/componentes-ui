@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// v1.38.0: confirmação da suíte (Ss::ConfirmDialogComponent do layout, a mesma caixa do data-turbo-confirm) num form
+// v1.40.0: confirmação da suíte (Ss::ConfirmDialogComponent do layout, a mesma caixa do data-turbo-confirm) num form
 // que vai fora do Turbo (data-turbo="false": download, página que responde 200 a um POST), onde o data-turbo-confirm
 // não roda. O Ss::ButtonComponent(confirm:, form: { data: { turbo: false } }) liga sozinho; à mão:
 //   <form data-turbo="false" data-controller="ss-submit-confirm" data-ss-submit-confirm-message-value="Continuar?"

@@ -6,7 +6,7 @@ module Ss
   # tone: :good, :bad ou nil (marca). sticky: true não some sozinho (fica até fechar).
   # v0.10.1: role: troca o papel (padrão: "alert" no :bad, "status" no resto), ex. role: "alert"
   # num aviso de marca urgente. A posição é da pilha (ToastStackComponent, position: por aviso).
-  # v1.38.0: action_label: põe um botão de ação (sem URL; o JS de quem abriu o aviso trata o clique) com
+  # v1.40.0: action_label: põe um botão de ação (sem URL; o JS de quem abriu o aviso trata o clique) com
   # action_data: nos data-*, ex. o "Tentar de novo" do aviso de rede (ss_net_controller.js):
   #   Ss::ToastComponent.new(message: "Sem conexão…", tone: :bad, sticky: true, action_label: "Tentar de novo", action_data: { ss_net_retry: "" })
   class ToastComponent < BaseComponent

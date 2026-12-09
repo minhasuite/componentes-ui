@@ -1,7 +1,7 @@
-# Gera a <section data-comp="ss-submit-wait"> do catálogo (rails/catalogo/index.html), v1.38.0: o texto de espera pelo
+# Gera a <section data-comp="ss-submit-wait"> do catálogo (rails/catalogo/index.html), v1.40.0: o texto de espera pelo
 # verbo do botão (ss_submitting_text no f.ss_submit, Ss::FormActionsComponent e Ss::ButtonComponent(busy: true)) e o
 # aviso de erro de rede do Turbo (ss_net_controller.js, o modelo do Ss::ToastStackComponent). minhasuite/issues#201.
-#   bin/rails runner script/catalogo_v1380.rb > /tmp/v1380.html
+#   bin/rails runner script/catalogo_v1400.rb > /tmp/v1400.html
 include ComponentesUi::Helpers
 require "action_dispatch/testing/test_request"
 CTRL = ApplicationController.new.tap { |c| c.request = ActionDispatch::TestRequest.create("PATH_INFO" => "/vitrine/x"); c.response = ActionDispatch::Response.new }
@@ -44,6 +44,6 @@ comps = [
   "ssToast(mensagem, { tone: \"bad\" }) põe o mesmo aviso de erro pela JS, no lugar do alert() do navegador.",
   "confirm: num form fora do Turbo liga o ss-submit-confirm: a mesma caixa de confirmação da suíte, window.confirm só de reserva."
 ]
-puts %(<section data-comp="ss-submit-wait" data-nome="Espera pelo verbo · aviso de rede (v1.38.0)" data-descricao="#{esc('v1.38.0: o texto de espera segue o verbo do botão e o erro de rede no Turbo mostra Sem conexão com Tentar de novo (ss_net_controller.js, ligado pela gem).')}"\n  data-comportamentos='#{esc(comps.to_json)}'>)
+puts %(<section data-comp="ss-submit-wait" data-nome="Espera pelo verbo · aviso de rede (v1.40.0)" data-descricao="#{esc('v1.40.0: o texto de espera segue o verbo do botão e o erro de rede no Turbo mostra Sem conexão com Tentar de novo (ss_net_controller.js, ligado pela gem).')}"\n  data-comportamentos='#{esc(comps.to_json)}'>)
 estados.each { |(s, t, html)| puts %(  <div data-estado="#{s}" data-titulo="#{esc(t)}">#{html}</div>) }
 puts "</section>"

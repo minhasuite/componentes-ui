@@ -36,7 +36,7 @@ module Ss
   # do busy:) e o form inteiro trava (aria-busy), também fora do Turbo (form com data-turbo="false"). Com o Turbo,
   # o submitting: (data-turbo-submits-with) continua valendo; os dois juntos não brigam.
   #   render Ss::ButtonComponent.new(label: "Sugerir com IA", type: :submit, name: "ai_suggest", value: "1", busy: "Pedindo à IA…")
-  # v1.38.0: submitting: true e busy: true tiram o texto de espera do verbo do label: (ss_submitting_text: "Gerar" →
+  # v1.40.0: submitting: true e busy: true tiram o texto de espera do verbo do label: (ss_submitting_text: "Gerar" →
   # "Gerando…", "Ler arquivo e conferir" → "Lendo…"; verbo fora da tabela → "Salvando…"). Texto explícito continua
   # valendo; submitting: false/nil não põe espera. Erro de rede no Turbo devolve o botão do busy: ao normal.
   #   render Ss::ButtonComponent.new(label: "Gerar", type: :submit, busy: true)                 (Gerando…)
@@ -110,7 +110,7 @@ module Ss
     end
 
     # button_to: o confirm vai no <form> (o Turbo lê dele), o resto no <button>.
-    # v1.38.0: form fora do Turbo (form: { data: { turbo: false } }) não roda o data-turbo-confirm: o confirm: liga o
+    # v1.40.0: form fora do Turbo (form: { data: { turbo: false } }) não roda o data-turbo-confirm: o confirm: liga o
     # ss-submit-confirm no <form>, que abre a mesma caixa da suíte (window.confirm só de reserva).
     def button_to_form
       form = (@form.is_a?(Hash) ? @form : {}).dup

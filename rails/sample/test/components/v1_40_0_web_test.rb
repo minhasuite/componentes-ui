@@ -1,26 +1,26 @@
 require "test_helper"
 
-# v1.39.0 · texto de espera pelo verbo do botão (ss_submitting_text no f.ss_submit, Ss::FormActionsComponent e
+# v1.40.0 · texto de espera pelo verbo do botão (ss_submitting_text no f.ss_submit, Ss::FormActionsComponent e
 # Ss::ButtonComponent(submitting: true / busy: true)) e o aviso de erro de rede do Turbo (ss_net_controller.js, modelo
 # no Ss::ToastStackComponent). Origem: minhasuite/issues#201.
-class V1390WebTest < ComponentTest
+class V1400WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   JS = REPO.join("rails/app/javascript/componentes_ui/controllers")
 
   def view = vc_test_controller.view_context
 
-  test "versão 1.39.0; seção no README, linha em Versões, catálogo, script do catálogo e paridade" do
-    assert_equal "1.39.0", ComponentesUi::VERSION
+  test "versão 1.40.0; seção no README, linha em Versões, catálogo, script do catálogo e paridade" do
+    assert_equal "1.40.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
-    assert_includes readme, "## v1.39.0: espera pelo verbo do botão e aviso de erro de rede no Turbo"
-    assert_includes readme, "- `v1.39.0` ("
+    assert_includes readme, "## v1.40.0: espera pelo verbo do botão e aviso de erro de rede no Turbo"
+    assert_includes readme, "- `v1.40.0` ("
     assert_includes readme, "O \"Salvando…\" padrão passou a seguir o verbo"
-    assert_includes REPO.join("paridade.yml").read, "v1.39.0"
+    assert_includes REPO.join("paridade.yml").read, "v1.40.0"
     catalogo = REPO.join("rails/catalogo/index.html").read
     assert_includes catalogo, 'data-comp="ss-submit-wait"'
     assert_includes catalogo, 'data-estado="enviando"'
     assert_includes catalogo, 'data-estado="sem-conexao"'
-    assert REPO.join("rails/sample/script/catalogo_v1390.rb").exist?
+    assert REPO.join("rails/sample/script/catalogo_v1400.rb").exist?
   end
 
   test "o gerúndio sai do 1º verbo do rótulo; fora da tabela, Salvando…" do

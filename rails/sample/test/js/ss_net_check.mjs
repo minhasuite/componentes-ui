@@ -1,4 +1,4 @@
-// v1.38.0: o aviso de erro de rede (ss_net_controller.js) num navegador de verdade (Chromium do Playwright), com o
+// v1.40.0: o aviso de erro de rede (ss_net_controller.js) num navegador de verdade (Chromium do Playwright), com o
 // Turbo 8 e o Stimulus de verdade e a falha simulada pelo page.route (o fetch é rejeitado, como sem internet):
 // envio de form que falha mostra um aviso só, o botão do ss-busy volta ao normal, "Tentar de novo" reenvia o mesmo
 // form pelo mesmo botão, o × só fecha, evento marcado (ssNetHandled) não mostra nada, a resposta boa seguinte tira o

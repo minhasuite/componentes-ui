@@ -10,7 +10,7 @@ module Ss
   #   <%= render Ss::FormActionsComponent.new(form: f, dialog: false, cancel_href: pedidos_path) %>
   #
   # form: o form builder (sem ele, <button type="submit">); submit: texto (padrão "Salvar"); submitting:
-  # texto enquanto envia (data-turbo-submits-with; padrão pelo verbo do submit:, v1.38.0: "Gerar" → "Gerando…",
+  # texto enquanto envia (data-turbo-submits-with; padrão pelo verbo do submit:, v1.40.0: "Gerar" → "Gerando…",
   # fora da tabela "Salvando…"; false tira); cancel: false tira o
   # Cancelar; cancel_label:; dialog: true (padrão) = Cancelar com data-ss-dialog-dismiss e preso no fim
   # do painel; sticky: false solta; align: :end (padrão), :start, :between.

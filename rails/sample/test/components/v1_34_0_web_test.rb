@@ -7,7 +7,7 @@ class V1340WebTest < ComponentTest
   LAYOUT = Pathname(ComponentesUi::Engine.root).join("app/views/layouts/componentes_ui/error.html.erb")
 
   test "versão 1.39.0; seção no README, linha em Versões, catálogo, paridade e CSS importado" do
-    assert_equal "1.39.0", ComponentesUi::VERSION
+    assert_equal "1.40.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.34.0: página de erro do produto (404 e 500)"
     assert_includes readme, "- `v1.34.0` ("

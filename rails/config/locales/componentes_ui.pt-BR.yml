@@ -1147,11 +1147,11 @@ pt-BR:
       sheet_size: "%{percent}% da tela"
       success: "Concluído"
       selection_range_hint: "Shift + clique marca o intervalo"
-    # v1.38.0: aviso de erro de rede no Turbo (Ss::ToastStackComponent + ss_net_controller.js).
+    # v1.40.0: aviso de erro de rede no Turbo (Ss::ToastStackComponent + ss_net_controller.js).
     net:
       offline: "Sem conexão. Confira a internet."
       retry: "Tentar de novo"
-    # v1.38.0: texto de espera pelo 1º verbo do botão (ss_submitting_text): "verbo|sinônimo=Gerúndio…", um por linha, na mesma ordem nos três idiomas.
+    # v1.40.0: texto de espera pelo 1º verbo do botão (ss_submitting_text): "verbo|sinônimo=Gerúndio…", um por linha, na mesma ordem nos três idiomas.
     submitting_verbs:
       - "ler=Lendo…"
       - "gerar=Gerando…"

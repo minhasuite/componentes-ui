@@ -498,7 +498,7 @@ form[aria-busy="true"] [type="submit"] { opacity: .65; cursor: progress; pointer
 .ss-btn[aria-busy="true"]::after { content: ""; box-sizing: border-box; flex: none; width: 1rem; height: 1rem; border-radius: 50%;
                                    border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor;
                                    animation: ss-spin .7s linear infinite; }
-/* v1.38.0: no primário o ::after é o brilho (absoluto, inset 0); ocupado, o giro fica no fluxo, depois do texto. */
+/* v1.40.0: no primário o ::after é o brilho (absoluto, inset 0); ocupado, o giro fica no fluxo, depois do texto. */
 .ss-btn[aria-busy="true"]::after { position: static; inset: auto; transform: none; transition: none; background: none; }
 @media (prefers-reduced-motion: reduce) { .ss-btn[aria-busy="true"]::after { animation: none; } }
 .ss-table tbody tr:has(a[href]) { cursor: pointer; }

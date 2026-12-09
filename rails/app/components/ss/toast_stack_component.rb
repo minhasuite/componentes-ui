@@ -9,7 +9,7 @@ module Ss
   # (:top_center, :bottom_left…). Aviso com posição diferente da pilha sai numa pilha à parte,
   # id "ss-toasts-<posição>" (ex. ss-toasts-top-center), que também recebe turbo_stream.append.
   #
-  # v1.38.0: a pilha principal leva o modelo do aviso de rede (<template data-ss-net-toast>): erro de rede numa
+  # v1.40.0: a pilha principal leva o modelo do aviso de rede (<template data-ss-net-toast>): erro de rede numa
   # requisição do Turbo (turbo:fetch-request-error) mostra "Sem conexão…" com "Tentar de novo" (ss_net_controller.js,
   # ligado sozinho pelo eagerLoadControllersFrom). net: false tira o modelo (o JS cai nos textos de reserva).
   class ToastStackComponent < BaseComponent
