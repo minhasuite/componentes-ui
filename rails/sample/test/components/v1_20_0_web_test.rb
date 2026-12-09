@@ -10,7 +10,7 @@ class V1200WebTest < ComponentTest
   end
 
   test "versão 1.20.0, seção no README e a peça no paridade.yml (só web)" do
-    assert_equal "1.30.0", ComponentesUi::VERSION
+    assert_equal "1.31.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.20.0: formulário de entrar igual nos produtos"
     assert_includes readme, "- `v1.20.0` ("
