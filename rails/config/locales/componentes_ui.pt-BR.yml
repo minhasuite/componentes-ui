@@ -360,6 +360,10 @@ pt-BR:
     form:
       required: obrigatório
       required_error: Preencha este campo.
+      dirty_confirm: 'Há alterações não salvas. Sair mesmo assim?'
+      discard_message: 'Há alterações não salvas. Descartar?'
+      discard_ok: Descartar
+      discard_title: 'Descartar alterações?'
       submit: Salvar
       submitting: Salvando…
     gantt:

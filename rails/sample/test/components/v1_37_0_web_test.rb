@@ -23,8 +23,8 @@ class V1370WebTest < ComponentTest
     Capybara.string(view.ss_form_with(model:, url: "/contas", &block))
   end
 
-  test "versão 1.38.0; seção no README, linha em Versões, catálogo, vitrine e paridade" do
-    assert_equal "1.38.0", ComponentesUi::VERSION
+  test "versão 1.39.0; seção no README, linha em Versões, catálogo, vitrine e paridade" do
+    assert_equal "1.39.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.37.0: dinheiro no formulário (f.ss_money_field)"
     assert_includes readme, "- `v1.37.0` ("

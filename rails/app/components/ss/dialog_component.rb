@@ -33,6 +33,11 @@ module Ss
   #   frame ao fechar (clear_on_close:, padrão = global). header: false tira o cabeçalho (quando a
   #   resposta traz o dela; o nome lido vem de title: ou do 1º h2 da resposta).
   #   Antes do cache do Turbo o diálogo fecha (voltar não mostra o formulário aberto).
+  #
+  # v1.39.0: com um formulário ss_form_with(dirty: true) alterado dentro, Esc, X, clique no fundo, um
+  # [data-ss-dialog-dismiss] e o close perguntam "Descartar alterações?" (Ss::ConfirmDialogComponent do layout,
+  # window.confirm de reserva). O Cancelar do Ss::FormActionsComponent descarta sem perguntar; o envio que deu certo
+  # fecha sem perguntar. Textos em componentes_ui.form.discard_title/discard_message/discard_ok.
   class DialogComponent < BaseComponent
     SIZES = %i[sm md lg].freeze
     renders_one :footer
@@ -69,6 +74,9 @@ module Ss
                          ss_dialog_global_value: (true if @global), ss_dialog_clear_value: (true if @clear_on_close),
                          ss_dialog_refresh_value: (true if @refresh_on_close),
                          ss_dialog_follow_missing_value: (false unless @follow_missing),
+                         ss_dialog_discard_title_value: ss_t("form.discard_title", default: "Descartar alterações?"),
+                         ss_dialog_discard_message_value: ss_t("form.discard_message", default: "Há alterações não salvas. Descartar?"),
+                         ss_dialog_discard_ok_value: ss_t("form.discard_ok", default: "Descartar"),
                          action: "turbo:before-fetch-request->ss-dialog#loading turbo:frame-load->ss-dialog#loaded " \
                                  "turbo:submit-end->ss-dialog#submitted turbo:frame-missing->ss-dialog#missing " \
                                  "click->ss-dialog#backdrop click->ss-dialog#closer" }.compact)

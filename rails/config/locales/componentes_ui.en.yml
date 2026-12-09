@@ -358,6 +358,10 @@ en:
     form:
       required: required
       required_error: Please fill in this field.
+      dirty_confirm: 'You have unsaved changes. Leave anyway?'
+      discard_message: 'You have unsaved changes. Discard them?'
+      discard_ok: Discard
+      discard_title: 'Discard changes?'
       submit: Save
       submitting: Saving…
     gantt:

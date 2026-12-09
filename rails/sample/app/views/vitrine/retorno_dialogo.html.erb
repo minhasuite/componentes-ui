@@ -15,4 +15,19 @@
       </div>
     <% end %>
   <% end %>
+  <%= demo "Ss::DialogComponent + ss_form_with(dirty: true)", "v1.39.0: com o formulário alterado, Esc, X e clique no fundo perguntam “Descartar alterações?” na caixa da suíte; Cancelar descarta sem perguntar; sem mexer (ou voltando ao valor original) fecha direto. Na página, sair com alteração pede confirmação.",
+           uso: 'ss_form_with(model: @conta, dirty: true) · render Ss::FormActionsComponent.new(form: f)' do %>
+    <div class="ss-card ss-card-pad" style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button type="button" class="ss-btn ss-btn-primary" data-ss-dialog-open="vt-dialogo-form"><%= ss_icon("plus", size: :xs) %>Nova conta</button>
+    </div>
+    <%= render(Ss::DialogComponent.new(id: "vt-dialogo-form", title: "Nova conta", icon: ss_icon("credit-card", size: nil))) do %>
+      <%= ss_form_with url: vitrine_path("retorno_dialogo"), scope: :conta, dirty: true, id: "vt-dialogo-form-form" do |f| %>
+        <div style="display:grid;gap:.75rem">
+          <%= f.ss_text_field :nome, label: "Nome", value: "Carteira", required: true %>
+          <%= f.ss_text_field :banco, label: "Banco", placeholder: "Opcional" %>
+        </div>
+        <%= render Ss::FormActionsComponent.new(form: f) %>
+      <% end %>
+    <% end %>
+  <% end %>
 </div>
