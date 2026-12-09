@@ -721,6 +721,14 @@ pt-BR:
       cancel: 'Cancelar'
       label: 'Nome'
       ok: 'Confirmar'
+    # v1.34.0 · página de erro do produto (Ss::ErrorPageComponent, 404 e 500).
+    error_page:
+      code: 'Erro %{status}'
+      title_404: 'Página não encontrada'
+      text_404: "O endereço não existe ou mudou."
+      title_500: 'Algo deu errado do nosso lado'
+      text_500: "Já fomos avisados. Tente de novo em instantes."
+      home: 'Ir para o Painel'
     skip_link:
       label: 'Pular para o conteúdo'
     sortable:

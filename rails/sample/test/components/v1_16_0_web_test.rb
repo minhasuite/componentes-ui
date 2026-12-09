@@ -12,8 +12,8 @@ class V1160WebTest < ComponentTest
     end
   end
 
-  test "versão 1.33.0" do
-    assert_equal "1.33.0", ComponentesUi::VERSION
+  test "versão 1.34.0" do
+    assert_equal "1.34.0", ComponentesUi::VERSION
     assert_includes REPO.join("README.md").read, "## v1.16.0"
   end
 

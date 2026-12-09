@@ -1,0 +1,21 @@
+<%# v1.34.0 · layout mínimo das páginas de erro (404/500) do exceptions_app do produto: sem menu logado, sem
+    usuário nem sessão, sem importmap. Aplica o tema escolhido (ss_theme_head, localStorage) ou o do sistema, a densidade
+    e a CSS do produto ("tailwind", com o --accent dele). O corpo é o Ss::ErrorPageComponent. %>
+<!doctype html>
+<html lang="<%= I18n.locale %>" <%= tag.attributes(ss_density_attrs) %>>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title><%= content_for(:title).presence || ss_t("error_page.title_500", default: "Algo deu errado do nosso lado") %></title>
+  <%= ss_theme_color_tag(dark: true) %>
+  <%= ss_theme_head %>
+  <%= ss_density_head %>
+  <%= ss_font_tags %>
+  <%= stylesheet_link_tag "tailwind" %>
+  <%= yield :head %>
+</head>
+<body class="ss-base min-h-screen">
+  <%= yield %>
+</body>
+</html>

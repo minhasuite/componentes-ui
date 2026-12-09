@@ -53,3 +53,14 @@
     </div>
   </div>
 <% end %>
+
+<%= demo "Ss::ErrorPageComponent (v1.34.0: página de erro 404 e 500)", "A página que o exceptions_app do produto mostra no layout componentes_ui/error (tema, densidade e a CSS do produto, sem menu logado): a marca em cima e o vazio ilustrado com \"Ir para o Painel\". Não lê banco, sessão nem usuário. Tela cheia: /erro/404 e /erro/500.",
+         uso: 'render Ss::ErrorPageComponent.new(product: "Meu Gestor", status: 404, home_url: root_path, icon: "clipboard-document-check"), layout: "componentes_ui/error", status: 404' do %>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+    <% [404, 500].each do |status| %>
+      <div class="ss-card" style="overflow:hidden">
+        <%= render Ss::ErrorPageComponent.new(product: "Meu Produto", status:, home_url: demo_erro_path(status), icon: "sparkles", set_title: false, id: "erro-#{status}", style: "min-height:30rem") %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

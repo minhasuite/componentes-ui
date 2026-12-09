@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.33.0
+      ref: v1.34.0
 ```
 
 ```dart
@@ -653,6 +653,53 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.34.0: página de erro do produto (404 e 500)
+
+Pedido da suíte (minhasuite/issues#185): no meu-financeiro, no meu-gestor e no minhas-vendas, URL que não existe ou
+erro interno mostrava a página padrão do Rails ou uma página em branco, fora da marca. **Só web**: o app não navega por
+URL do servidor e trata o erro da API (JSON) na própria tela (`paridade.yml`, `so_web`).
+
+- `Ss::ErrorPageComponent(product:, status: 404|500, home_url:, home_label: nil, icon: nil, set_title: true)`: a marca do produto em
+  cima (quadrado no `--grad` com o `icon:` ou a inicial, e o nome, com link para `home_url`) e, no meio da tela, o
+  `Ss::EmptyStateComponent` com a ilustração `:no_results` (404) ou `:error` (500, `role=alert`), a linha "Erro 404"
+  em DM Mono e a ação "Ir para o Painel" (`home_url`). Textos em `componentes_ui.error_page.*` (pt-BR, en, es):
+  404 "Página não encontrada" + "O endereço não existe ou mudou."; 500 "Algo deu errado do nosso lado" + "Já fomos
+  avisados. Tente de novo em instantes.". Status fora de 404 vira 500. Não lê banco, sessão, tenant nem usuário; põe o
+  título da aba (`content_for :title`) quando a página não pôs.
+- Layout `layouts/componentes_ui/error` (na engine): `<html lang>` do locale, `ss_density_attrs`,
+  `ss_theme_color_tag(dark: true)`, `ss_theme_head` (tema escolhido pela pessoa, ou o do sistema), `ss_density_head`,
+  `ss_font_tags` e `stylesheet_link_tag "tailwind"` (a CSS do produto, com o `--accent` dele). Sem menu logado, sem
+  `current_user`, sem importmap.
+- CSS `.ss-error-page`, `.ss-error-brand`, `.ss-error-mark`, `.ss-error-panel`, `.ss-error-code`
+  (`v1320_erro_web.css`): ocupa a tela (`100dvh`), marca centrada no celular e à esquerda a partir de 640 px.
+
+**Como o produto liga** (o controller fica no produto, porque o JSON de erro da API e o destino do Painel mudam por
+produto):
+
+```ruby
+# config/application.rb
+config.exceptions_app = ->(env) { ErrorsController.action(:show).call(env) }
+
+# app/controllers/errors_controller.rb: herda de ActionController::Base (sem login, tenant nem allow_browser)
+class ErrorsController < ActionController::Base
+  def show
+    status = request.path_info.delete_prefix("/").to_i # o ShowExceptions chama com PATH_INFO = "/404", "/500"…
+    respond_to do |f|
+      f.html { render html: Ss::ErrorPageComponent.new(product: "Meu Produto", status:, home_url: "/").render_in(view_context),
+                      layout: "componentes_ui/error", status: }
+      f.json { render json: { error: … }, status: } # no formato do render_error da API do produto
+      f.any { head status }
+    end
+  rescue StandardError
+    render file: Rails.public_path.join("500.html"), layout: false, status: 500 # a página estática da marca
+  end
+end
+```
+
+`public/500.html` do produto: estático, da marca, com CSS em linha e `prefers-color-scheme` (sem asset compilado),
+para quando a própria página de erro falhar. Testes: `rails/sample/test/components/v1_34_0_web_test.rb`; vitrine
+"Carregando, offline e vazio" (Retorno e estados) e catálogo `ss-error-page`.
 
 ## v1.33.0: período e visões por um parâmetro na barra de filtros
 
@@ -3612,6 +3659,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.34.0` (09/12/2026): seção "v1.34.0". `Ss::ErrorPageComponent` (página de erro 404/500 com a marca do produto, sobre o `Ss::EmptyStateComponent`) e o layout `componentes_ui/error` (tema, densidade e a CSS do produto, sem menu logado). Só web; só acréscimo.
 - `v1.33.0` (09/12/2026): seção "v1.33.0". `Ss::FilterBarComponent` com `period:` (o `Ss::DateRangeComponent` no "+ Filtro" e um chip só "Período" cujo × tira as duas datas) e `view_param:` (visão marcada por um parâmetro só, com a busca e os filtros mantidos no link); regra de abas e filtros de lista. Só web; opt-in; API igual.
 - `v1.32.0` (09/12/2026): seção "v1.32.0". `Ss::SettingsLayoutComponent(tab_title: true)` grava o título da aba "Configurações › <área>" (`content_for :title`, `flush: true`) e `Ss::SettingsLayoutComponent.tab_title(title, área)` expõe a regra. Só web; opt-in; API igual.
 - `v1.31.0` (09/12/2026): seção "v1.31.0". Stimulus `ss-reveal` com várias fontes (`data-ss-reveal-name` + `data-ss-reveal-when`, E entre condições, `|` = OU, `!=`) e `data-ss-reveal-disable-value` (desliga os campos dos itens escondidos e religa ao mostrar). Só web; opt-in; API igual.

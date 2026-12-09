@@ -9,5 +9,7 @@ Rails.application.routes.draw do
   # v1.13.0: a explicação da IA (Ss::ExplainComponent) e o rascunho que vai para o outro aparelho (Ss::ContinueOnComponent).
   post "demo/explicar" => "vitrine#explicar", as: :demo_explicar
   post "demo/continuar" => "vitrine#continuar", as: :demo_continuar
+  # v1.34.0: a página de erro do produto (Ss::ErrorPageComponent) no layout componentes_ui/error, de tela cheia.
+  get "erro/:status" => "vitrine#erro", as: :demo_erro, constraints: { status: /404|500/ }
   get "up" => "rails/health#show", as: :rails_health_check
 end
