@@ -57,6 +57,24 @@ module ComponentesUi
       "#{"-" if neg}#{int}#{"#{sep}#{dec}" if dec}"
     end
 
+    # v1.36.0: porcentagem com o valor já em pontos percentuais, sem espaço antes do %:
+    #   ss_percent(12.5) → "12,5%" (pt/es) ou "12.5%" (en); ss_percent(0) → "0,0%"; ss_percent(nil) → "—".
+    # sign: true põe "+" no positivo (variação); minus: o sinal do negativo ("-" ou o "−" tipográfico), como
+    # no ss_money. Zero (também o que arredonda para zero) sai sem sinal.
+    #   ss_percent(delta, precision: 0, sign: true, minus: "−") → "+12%", "−3%", "0%"
+    def ss_percent(value, precision: 1, sign: false, locale: nil, minus: "-")
+      return "—" if value.nil?
+
+      v = value.to_f
+      prec = precision.to_i
+      text = ss_number(v.abs, precision: prec, locale:)
+      rounded = v.round(prec)
+      prefix = if rounded.negative? then minus
+               elsif sign && rounded.positive? then "+"
+               end
+      "#{prefix}#{text}%"
+    end
+
     # Espaço não separável (U+00A0) entre símbolo e número (v0.15.2): "R$" nunca fica
     # sozinho no fim da linha. O mesmo do SsFormats (Flutter) e do Intl (JS da gem).
     NBSP = "\u00A0"

@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.35.0
+      ref: v1.36.0
 ```
 
 ```dart
@@ -653,6 +653,26 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.36.0: porcentagem no formato do idioma (ss_percent)
+
+Pedido de minhasuite/issues#194 (formatadores da gem nos web, parte 1: minhas-vendas). A gem já tinha `ss_money` e
+`ss_date`; faltava a porcentagem, que cada produto montava à mão (`"#{x}%"`). **Só web; só acréscimo; API igual.**
+
+- `ss_percent(value, precision: 1, sign: false, locale: nil, minus: "-")`, ao lado do `ss_number`: o valor já vem em
+  pontos percentuais (12.5 → "12,5%"). Separador decimal pelo idioma, pelo `ss_number` ("12,5%" em pt e es,
+  "12.5%" em en), sem espaço antes do %. `sign: true` põe "+" no positivo (variação); o negativo usa o `minus:`
+  ("-" por padrão, "−" tipográfico quando pedido), como no `ss_money`. Zero, também o que arredonda para zero, sai sem
+  sinal ("0,0%"); `nil` devolve "—".
+
+```erb
+<%= ss_percent(12.5) %>                                       <%# 12,5% %>
+<%= ss_percent(delta, precision: 0, sign: true, minus: "−") %> <%# +12% / −3% / 0% %>
+```
+
+- Par no app: o formato de % que o `SsPriceBoard.pct` e o seletor de cor já fazem (sem espaço antes do %). Teste
+  `rails/test/helpers_test.rb` e `rails/sample/test/components/v1_36_0_web_test.rb`; catálogo `ss-formats` (novo:
+  `ss_money`, `ss_date` e `ss_percent`).
 
 ## v1.35.0: grupo do menu fechado por padrão
 
@@ -3688,6 +3708,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.36.0` (09/12/2026): seção "v1.36.0". `ss_percent` (porcentagem pelo idioma, sem espaço antes do %, `sign:` e `minus:` como no `ss_money`, `nil` → "—"), ao lado do `ss_number`; catálogo `ss-formats`. Só web; só acréscimo; API igual.
 - `v1.35.0` (09/12/2026): seção "v1.35.0". `Ss::AppShellComponent`: grupo do menu fechado por padrão, abre sozinho só com o item atual; `open: true` força aberto. Só web; API igual; **muda o padrão** (os web que não passam `open:` veem os grupos fechados ao subir a tag).
 - `v1.34.0` (09/12/2026): seção "v1.34.0". `Ss::ErrorPageComponent` (página de erro 404/500 com a marca do produto, sobre o `Ss::EmptyStateComponent`) e o layout `componentes_ui/error` (tema, densidade e a CSS do produto, sem menu logado). Só web; só acréscimo.
 - `v1.33.0` (09/12/2026): seção "v1.33.0". `Ss::FilterBarComponent` com `period:` (o `Ss::DateRangeComponent` no "+ Filtro" e um chip só "Período" cujo × tira as duas datas) e `view_param:` (visão marcada por um parâmetro só, com a busca e os filtros mantidos no link); regra de abas e filtros de lista. Só web; opt-in; API igual.
