@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.30.0
+      ref: v1.31.0
 ```
 
 ```dart
@@ -653,6 +653,37 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.31.0: `ss-reveal` com várias fontes e campos escondidos desligados
+
+Pedido do meu-gestor (meu-gestor#148, formulário de meta): o campo depende de mais de uma escolha ("Tempo médio" **e** o
+fluxo X mostram as fases do fluxo X) e o campo escondido não pode ir no POST. **Só web** (Stimulus `ss-reveal`);
+opt-in: sem os atributos novos, o comportamento é o de antes (`hidden` só, uma fonte).
+
+- **Várias fontes:** cada source ganha nome (`data-ss-reveal-name="metric"`) e o item diz a condição em
+  `data-ss-reveal-when`: condições separadas por espaço valem juntas (E); `nome=a|b` vale se o valor é `a` ou `b`,
+  `nome!=a|b` se não é nenhum; `nome=` = vazio, `nome!=` = preenchido. Um `<input type="hidden">` também é source (valor
+  fixo, ex. o fluxo já escolhido pela página). `data-ss-reveal-for` continua lendo a fonte sem nome.
+- **Desligar:** `data-ss-reveal-disable-value="true"` no controller põe `disabled` nos `input`/`select`/`textarea` dos
+  itens escondidos (não vão no POST nem cobram `required`) e tira ao mostrar. O que nasceu `disabled` fica. Cada
+  controller só religa o que ele desligou (`data-ss-reveal-off`), então o de dentro de outro não religa o que o de fora
+  escondeu.
+- Lista dependente: um `<select>` por opção da fonte, todos com o mesmo `name` e um `data-ss-reveal-when` cada; só o
+  visível fica ligado e vai no POST.
+
+```erb
+<%= ss_form_with url: goals_path, data: { controller: "ss-reveal", ss_reveal_disable_value: true } do |f| %>
+  <%= f.ss_select :metric, metrics, data: { ss_reveal_target: "source", ss_reveal_name: "metric", action: "change->ss-reveal#update" } %>
+  <%= f.ss_select :flow, flows, data: { ss_reveal_target: "source", ss_reveal_name: "flow", action: "change->ss-reveal#update" } %>
+  <% pipes.each do |p| %>
+    <div data-ss-reveal-when="metric=avg_hours flow=pipe:<%= p.id %>"><%= f.ss_select :phase_key, fases(p), id: "fase_#{p.id}" %></div>
+  <% end %>
+<% end %>
+```
+
+- Catálogo `ss-reveal` (`rails/catalogo/index.html`); testes `rails/sample/test/components/v1_31_0_web_test.rb` e
+  `rails/sample/test/js/ss_reveal_check.mjs` (Chromium do Playwright: o de antes, várias fontes, disable, aninhado e fonte
+  fixa). O Flutter não muda: no app a tela monta só o que vale.
 
 ## v1.30.0: fichas de ordenação (SsSortChips)
 
@@ -3516,6 +3547,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.31.0` (09/12/2026): seção "v1.31.0". Stimulus `ss-reveal` com várias fontes (`data-ss-reveal-name` + `data-ss-reveal-when`, E entre condições, `|` = OU, `!=`) e `data-ss-reveal-disable-value` (desliga os campos dos itens escondidos e religa ao mostrar). Só web; opt-in; API igual.
 - `v1.30.0` (09/12/2026): seção "v1.30.0". `SsSortChips`/`SsSortArrow` (fichas de ordenação para lista que não é tabela; o `SsDataTable` usa as mesmas). Só Flutter; nada muda no Rails.
 - `v1.29.0` (09/12/2026): seção "v1.29.0". `Ss::DataTableComponent` sem a caixa de 70vh por padrão: a tabela rola com a página; `max_height: "70vh"` (ou outro valor) volta a caixa com cabeçalho fixo. Meta vazia some na linha compacta; barra de seleção quebra linha no celular. Só CSS; API igual; muda o padrão.
 - `v1.28.1` (07/12/2026): seção "v1.28.1". Central de avisos no celular: o Silenciar (botão ou menu) e as respostas ficam dentro do cartão e o menu aberto dentro da tela. Só CSS; API igual.
