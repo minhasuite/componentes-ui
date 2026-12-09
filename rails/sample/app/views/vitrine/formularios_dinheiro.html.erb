@@ -1,7 +1,44 @@
 <%# titulo: Dinheiro com conta e seção de formulário | grupo: Formulários e entrada | ordem: 25 | tambem: Comércio e finanças %>
 <%# v0.15 (fase 0 do meu-financeiro); saiu da antiga página financeiro_v015. Pares Flutter no README. %>
+<%
+  # v1.37.0: model de exemplo para o f.ss_money_field (a vitrine não tem banco).
+  divida_class = Class.new do
+    include ActiveModel::Model
+    include ActiveModel::Attributes
+    def self.model_name = ActiveModel::Name.new(self, nil, "Divida")
+    def self.human_attribute_name(attr, _opts = {}) = { "saldo" => "Saldo devedor", "parcela" => "Parcela mínima", "inicial" => "Saldo inicial", "pago" => "Valor pago" }[attr.to_s] || attr.to_s.humanize
+    attribute :saldo, :decimal
+    attribute :parcela, :decimal
+    attribute :inicial, :decimal
+    attribute :pago, :decimal
+    validates :saldo, presence: true
+  end
+  enviado = request.post? && params[:divida].present?
+  divida = divida_class.new(enviado ? params.require(:divida).permit(:saldo, :parcela, :inicial, :pago).to_h : { saldo: BigDecimal("1234.56"), inicial: BigDecimal("-120.5") })
+  divida.valid? if enviado
+  com_erro = divida_class.new
+  com_erro.valid?
+%>
 
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1.5rem;align-items:start">
+  <%= demo "f.ss_money_field (v1.37.0)", "O dinheiro do FormBuilder, par do SsMoneyField: R$ e centavos menores no campo, à direita, rótulo do model com * e erro do model embaixo. O hidden manda o decimal (1234.56) ou, com cents: true, os centavos. signed: true aceita negativo; max: em reais barra o valor acima do limite. Envie para ver o que chega.",
+           uso: 'f.ss_money_field :saldo; f.ss_money_field :inicial, signed: true; f.ss_money_field :pago, max: 500' do %>
+    <div class="ss-card ss-card-pad" style="display:grid;gap:1rem">
+      <%= ss_form_with model: divida, url: vitrine_path("formularios_dinheiro"), method: :post do |f| %>
+        <%= f.ss_money_field :saldo %>
+        <%= f.ss_money_field :parcela, help: "Opcional." %>
+        <%= f.ss_money_field :inicial, signed: true, help: "Pode ser negativo (tecla -)." %>
+        <%= f.ss_money_field :pago, max: 500, help: "Até R$ 500,00." %>
+        <% if enviado %><p class="ss-muted num">Chegou: <%= divida.attributes.compact.transform_values(&:to_s).inspect %></p><% end %>
+        <div><%= f.ss_submit "Salvar" %></div>
+      <% end %>
+      <%= ss_form_with model: com_erro, url: "#" do |f| %>
+        <%= f.ss_money_field :saldo, id: "vt-saldo-erro" %>
+        <%= f.ss_number_field :parcela, step: 0.01, label: "Juros ao mês (%)", id: "vt-juros", help: "ss_number_field com step decimal: à direita sozinho." %>
+      <% end %>
+    </div>
+  <% end %>
+
   <%= demo "Ss::MoneyInputComponent(expression:, signed:)", "Com expression: true aceita conta (45+12,50, 3×19,90): embaixo sai o resultado, o hidden recebe os centavos e, ao sair, o texto vira o valor. signed: false trava o sinal. No servidor, ComponentesUi::AmountExpression. Par: SsMoneyField(expression:, signed:, formats:).",
            uso: 'render Ss::MoneyInputComponent.new(name: "t[amount_cents]", label: "Valor", expression: true, signed: false, currency: "USD")' do %>
     <div class="ss-card ss-card-pad" style="display:grid;gap:.75rem">

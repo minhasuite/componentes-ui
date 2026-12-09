@@ -23,6 +23,8 @@ module ComponentesUi
   #   SsTextField(hideLabel:)); mask: :document (CPF/CNPJ), :phone ou :cep no f.ss_text_field/ss_telephone_field
   #   (Stimulus ss-mask; par do SsMask); f.ss_radio_buttons(checked:) marca a opção sem model (par do
   #   SsRadioGroup(value:)); o id: passado ao f.ss_check_box vale no for= do rótulo.
+  # - v1.37.0: f.ss_money_field (dinheiro, par do SsMoneyField; ver o método) e o f.ss_number_field com step decimal
+  #   ou "any" à direita sozinho (sem align:).
   # - v1.14.1: align: :end (ou :center) em todo f.ss_* de texto alinha o que se digita (número à direita, como a
   #   coluna da tabela); par do SsTextField(textAlign: TextAlign.end). Põe .ss-input-end/.ss-input-center no input.
   class FormBuilder < ActionView::Helpers::FormBuilder
@@ -187,6 +189,64 @@ module ComponentesUi
                   opts.merge(label: label || default_label, mask: :document, autocapitalize: "characters"))
     end
 
+    # ── v1.37.0: dinheiro no FormBuilder (par do SsMoneyField). O markup, o CSS e o Stimulus são os do
+    # Ss::MoneyInputComponent (.ss-money-input, .ss-money-box, .ss-money-view, ss-money): digita só número (empurra
+    # da direita, como caixa), mostra "R$ 1.234,56" com os centavos menores e à direita, teclado numérico no celular.
+    # O resto é o dos outros f.ss_*: rótulo pelo human_attribute_name com * pelo validates presence, erro do model
+    # embaixo (.is-invalid, aria-invalid, aria-describedby), help:, hide_label:, wrapper_class:, required:, id:.
+    #   <%= f.ss_money_field :amount %>                              # coluna decimal: o hidden manda "1234.56"
+    #   <%= f.ss_money_field :price_cents, cents: true %>            # coluna em centavos: manda "123456"
+    #   <%= f.ss_money_field :balance, signed: true %>               # aceita negativo (a tecla "-" inverte)
+    #   <%= f.ss_money_field :paid, max: doc.remaining, value: nil %> # faixa em reais; value: sobrepõe o model
+    # - O label aponta para o input visível (id = field_id, ou id:), que não tem name; só o hidden tem name
+    #   (o field_name do método). Vazio manda vazio, não 0.
+    # - signed: false (padrão) trava o sinal; currency: (padrão ComponentesUi.config.currency) e expression: (conta,
+    #   "45+12,50") vão ao controller. min:/max: em reais: fora da faixa o ss-money marca o campo inválido pelo
+    #   setCustomValidity ("O valor máximo é R$ 80,00"), que o ss-validate do ss_form_with mostra embaixo.
+    # - O resto das opções (data:, placeholder:, disabled:, readonly:, autofocus:, class:) vai no input visível.
+    def ss_money_field(method, label: nil, help: nil, hide_label: false, wrapper_class: nil, required: nil, id: nil,
+                       value: NO_CHECKED, cents: false, signed: false, currency: nil, expression: false, min: nil, max: nil, **opts)
+      ss_no_wrap do
+        errs = ss_errors(method)
+        currency ||= @template.ss_currency
+        raw = value.equal?(NO_CHECKED) ? (object.public_send(method) if object.respond_to?(method)) : value
+        amount = ss_money_cents(raw, cents:)
+        text = amount.nil? ? "" : "#{'-' if amount.negative?}#{@template.ss_money(amount.abs / 100.0, currency:)}"
+        hidden = if amount.nil? then ""
+                 elsif cents then amount.to_s
+                 else format("%s%d.%02d", amount.negative? ? "-" : "", amount.abs / 100, amount.abs % 100)
+                 end
+        input_id = id || field_id(method)
+        required = ss_required?(method) if required.nil?
+        data = (opts.delete(:data) || {}).dup
+        actions = ["input->ss-money#format", "focus->ss-money#toEnd", "click->ss-money#toEnd", "keydown->ss-money#key",
+                   ("blur->ss-money#settle" if expression)]
+        io = opts.merge(ss_aria(method, errs, help))
+        io[:aria] = (io[:aria] || {}).merge(describedby: [io.dig(:aria, :describedby), ("#{input_id}-result" if expression)].compact.join(" ").presence).compact
+        io.delete(:aria) if io[:aria].empty?
+        io = io.merge(type: "text", id: input_id, value: text, inputmode: expression ? "decimal" : "numeric", autocomplete: "off",
+                      placeholder: opts.fetch(:placeholder) { @template.ss_money(0, currency:) },
+                      class: ["ss-input", "ss-money", opts[:class]].compact.join(" "), required: (true if required),
+                      data: data.merge(ss_money_target: "input", action: [data[:action], *actions].compact.join(" ")))
+        input = @template.tag.input(**io.compact)
+        view = @template.tag.span(text.empty? || expression ? "" : @template.ss_amount(text), class: "ss-money-view num", "aria-hidden": "true", data: { ss_money_target: "view" })
+        box = @template.tag.div(@template.safe_join([input, view]), class: "ss-money-box")
+        result = (@template.tag.small("", class: "ss-money-result num", id: "#{input_id}-result", "aria-live": "polite", data: { ss_money_target: "result" }) if expression)
+        lbl = @template.tag.label(for: input_id, class: ("ss-sr" if hide_label)) { @template.safe_join([label || ss_human(method), ss_req(method)]) }
+        hidden_input = @template.tag.input(type: "hidden", name: field_name(method), value: hidden, data: { ss_money_target: "hidden" })
+        ctrl = { controller: "ss-money", ss_money_currency_value: currency, ss_money_signed_value: signed ? true : false,
+                 ss_money_expression_value: (true if expression), ss_money_unit_value: cents ? "cents" : "decimal",
+                 ss_money_invalid_value: (ss_t("money_input.invalid") if expression),
+                 ss_money_min_value: ss_money_limit(min), ss_money_max_value: ss_money_limit(max),
+                 ss_money_min_text_value: (ss_t("money_input.min", value: "%{value}") unless min.nil?),
+                 ss_money_max_text_value: (ss_t("money_input.max", value: "%{value}") unless max.nil?) }.compact
+        @template.tag.div(class: ["ss-field", "ss-money-input", "is-sized", ("is-expression" if expression), ("is-invalid" if errs.any?), wrapper_class],
+                          data: ctrl) do
+          @template.safe_join([lbl, box, result, ss_help(method, help), ss_error(method, errs), hidden_input].compact)
+        end
+      end
+    end
+
     # Botão de enviar; o texto padrão é "Salvar" (componentes_ui.form.submit).
     # variant: :primary (padrão), :outline, :ghost ou :danger (v0.13); small: true = .ss-btn-sm.
     # Máscaras do f.ss_text_field(mask:) → tamanho já formatado (v0.20).
@@ -222,6 +282,34 @@ module ComponentesUi
       ss_field(method, opts.merge(ss_wrapper_data: data, ss_after: after)) { |io| text_field(method, io) }
     end
 
+    # v1.37.0: o valor do model (ou de value:) em centavos inteiros; cents: true = já está em centavos.
+    def ss_money_cents(raw, cents:)
+      return nil if raw.nil? || (raw.respond_to?(:empty?) && raw.empty?)
+
+      dec = BigDecimal(raw.to_s.strip)
+      cents ? dec.round.to_i : (dec * 100).round.to_i
+    rescue ArgumentError
+      nil
+    end
+
+    # min:/max: em reais → "12.5" para o data-*-value (nil some).
+    def ss_money_limit(v)
+      return nil if v.nil? || v.to_s.strip.empty?
+
+      BigDecimal(v.to_s).to_s("F")
+    end
+
+    # v1.37.0: step não inteiro (0.01, "0.001", 0.5) ou "any" é número decimal (alinha à direita sozinho).
+    def ss_decimal_step?(step)
+      return false if step.nil?
+      return true if step.to_s.strip.casecmp?("any")
+
+      dec = BigDecimal(step.to_s)
+      dec.frac.nonzero? ? true : false
+    rescue ArgumentError
+      false
+    end
+
     def ss_chip_icon(icon)
       return nil if icon.blank?
       return icon if icon.respond_to?(:html_safe?) && icon.html_safe?
@@ -243,6 +331,8 @@ module ComponentesUi
       after = opts.delete(:ss_after)               # v1.12.0: a linha de retorno embaixo do campo
       align = opts.delete(:align)&.to_sym          # v1.14.1: :start (padrão), :end ou :center
       raise ArgumentError, "align: #{align} (use :start, :end ou :center)" unless [nil, :start, :end, :center].include?(align)
+
+      align = :end if align.nil? && ss_decimal_step?(opts[:step]) # v1.37.0: número decimal à direita sozinho
       ss_no_wrap do
         errs = ss_errors(method)
         io = opts.merge(ss_aria(method, errs, help))

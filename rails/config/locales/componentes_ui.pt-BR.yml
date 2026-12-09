@@ -765,6 +765,8 @@ pt-BR:
         failed: 'Não enviada'
     money_input:
       invalid: 'Conta ou valor inválido'
+      min: 'O valor mínimo é %{value}'
+      max: 'O valor máximo é %{value}'
     month_switcher:
       current: 'Voltar ao mês atual'
       label: 'Mês'

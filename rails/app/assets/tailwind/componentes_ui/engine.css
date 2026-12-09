@@ -127,6 +127,8 @@
 @import "./v1270_sino_acoes_web.css";
 /* v1.34.0: página de erro do produto (Ss::ErrorPageComponent, 404/500, layout componentes_ui/error). */
 @import "./v1340_erro_web.css";
+/* v1.37.0: o f.ss_money_field do tamanho do valor (.ss-money-input.is-sized). */
+@import "./v1370_dinheiro_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

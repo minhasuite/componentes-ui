@@ -113,3 +113,35 @@ export function ssAmountExpression(text, decimal = ssSeparators().decimal) {
 
 // Tem operador (é conta, não só um número)?
 export function ssIsExpression(text) { return /[-+*/×÷−()]/.test(String(text ?? "").trim().replace(/^[-−]/, "")) }
+
+// v1.37.0 (f.ss_money_field): a conta do ss-money sem DOM (o teste em node usa). O que se digita vira centavos pelos
+// dígitos, empurrando da direita como no caixa; o "-" no começo só vale com signed. unit "cents" (padrão, o de sempre)
+// manda os centavos inteiros no hidden ("123456"); "decimal" manda reais com ponto e 2 casas ("1234.56"), para coluna
+// decimal. Sem dígito o hidden fica vazio (não 0). Devolve { cents: Number|null, hidden: String, neg: Boolean }.
+export function ssMoneyInput(raw, { signed = true, unit = "cents" } = {}) {
+  const text = String(raw ?? "")
+  const digits = text.replace(/\D/g, "").replace(/^0+/, "").slice(0, 13)
+  if (!digits) return { cents: null, hidden: "", neg: false }
+  const neg = signed && /^\s*[-−]/.test(text)
+  const big = BigInt(digits)
+  // Até 13 dígitos cabe sem perda no Number (< 2^53).
+  const cents = Number(big) * (neg ? -1 : 1)
+  return { cents, hidden: ssMoneyHidden(cents, unit), neg }
+}
+
+// Centavos inteiros → o valor do hidden na unidade ("cents" → "-1250"; "decimal" → "-12.50"). null → "".
+export function ssMoneyHidden(cents, unit = "cents") {
+  if (cents === null || cents === undefined || Number.isNaN(cents)) return ""
+  if (unit !== "decimal") return String(cents)
+  const abs = BigInt(Math.abs(cents))
+  return `${cents < 0 ? "-" : ""}${abs / 100n}.${String(abs % 100n).padStart(2, "0")}`
+}
+
+// O inverso: o hidden na unidade → centavos inteiros (vazio ou inválido → null).
+export function ssMoneyCents(hidden, unit = "cents") {
+  const s = String(hidden ?? "").trim()
+  if (!s) return null
+  const n = Number(s)
+  if (!Number.isFinite(n)) return null
+  return unit === "decimal" ? Math.round(n * 100) : Math.trunc(n)
+}

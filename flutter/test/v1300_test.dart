@@ -58,8 +58,8 @@ List<String> _ordem(WidgetTester t) => [
 ];
 
 void main() {
-  test('versão 1.36.0; seção v1.30.0 no README e par no paridade.yml', () {
-    expect(ssComponentesUiVersion, '1.36.0');
+  test('versão 1.37.0; seção v1.30.0 no README e par no paridade.yml', () {
+    expect(ssComponentesUiVersion, '1.37.0');
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.30.0: fichas de ordenação (SsSortChips)'));
     expect(readme, contains('- `v1.30.0` ('));
