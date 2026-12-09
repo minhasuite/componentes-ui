@@ -18,6 +18,11 @@ module Ss
   # - href: (e current: true na da página) faz do menu a navegação entre áreas em páginas próprias: o item vai
   #   para a URL (sem rolar até a âncora nem scrollspy) e só a seção atual (current:) aparece no corpo.
   #     s.with_section(id: "empresa", title: "Empresa", href: config_path(:empresa), current: @area == "empresa", form: {…}) { … }
+  #
+  # v1.32 (minhasuite/issues#172): tab_title: true grava o título da aba "<title> › <área atual>" (a seção com current:)
+  # em content_for(:title, …, flush: true), trocando o que a view já gravou; o layout do produto põe o sufixo
+  # (" — Meu Gestor"). Quem precisa do texto antes de renderizar a moldura (o layout que escreve o <title> antes de
+  # montá-la) usa a mesma regra em Ss::SettingsLayoutComponent.tab_title("Configurações", "Empresa").
   class SettingsLayoutComponent < BaseComponent
     class Section < ViewComponent::Base
       class Item < ViewComponent::Base
@@ -87,10 +92,25 @@ module Ss
 
     renders_many :sections, Section
 
-    def initialize(title: nil, nav_label: nil, **opts)
+    # v1.32: o título da aba de uma área das configurações ("Configurações › Empresa"); sem área, nil.
+    def self.tab_title(title, area)
+      return nil if area.blank?
+
+      [title.presence, area].compact.join(" › ")
+    end
+
+    def initialize(title: nil, nav_label: nil, tab_title: false, **opts)
       super(**opts)
       @title = title
       @nav_label = nav_label || ss_t("settings_layout.nav", default: "Seções")
+      @tab_title = tab_title
+    end
+
+    def before_render
+      return unless @tab_title
+
+      text = self.class.tab_title(@title, sections.find(&:current?)&.title)
+      helpers.content_for(:title, text, flush: true) if text
     end
 
     # v0.24: áreas em páginas (alguma seção com href:): o menu navega e só a atual aparece.

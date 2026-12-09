@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.31.0
+      ref: v1.32.0
 ```
 
 ```dart
@@ -653,6 +653,29 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.32.0: título da aba nas configurações em áreas
+
+Pedido de minhasuite/issues#172 (Configurações iguais no Meu Financeiro, no Minhas Vendas e no Meu Gestor): a aba do
+navegador diz em que área a pessoa está, "Configurações › Empresa — Meu Gestor". A regra saiu do meu-gestor e mora na
+gem. **Só web**; opt-in: sem `tab_title:`, o componente não toca no título.
+
+- `Ss::SettingsLayoutComponent.new(title: "Configurações", tab_title: true)`: com uma seção `current: true`, grava
+  `"<title> › <título da seção atual>"` em `content_for(:title, …, flush: true)`, trocando o que a view já gravou
+  (`content_for :title, "Empresa"` não se soma). Sem seção atual (moldura de âncoras), nada muda. O sufixo do produto
+  (" — Minhas Vendas") continua no layout.
+- `Ss::SettingsLayoutComponent.tab_title("Configurações", "Empresa")` → `"Configurações › Empresa"` (sem área, `nil`):
+  a mesma regra para quem precisa do texto antes de renderizar a moldura, como o layout que escreve o `<title>` antes
+  de montar as áreas (minhas-vendas).
+
+```erb
+<%= render(Ss::SettingsLayoutComponent.new(title: "Configurações", tab_title: true)) do |s| %>
+  <% s.with_section(id: "conta", title: "Minha conta", href: conta_path, current: true, form: {…}) { … } %>
+<% end %>
+<%# no layout do produto, o <title> junta content_for(:title) e o nome do produto com " — " %>
+```
+
+- Teste `rails/sample/test/components/v1_32_0_web_test.rb`. Sem par no Flutter (o app não tem aba de navegador).
 
 ## v1.31.0: `ss-reveal` com várias fontes e campos escondidos desligados
 
@@ -3547,6 +3570,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.32.0` (09/12/2026): seção "v1.32.0". `Ss::SettingsLayoutComponent(tab_title: true)` grava o título da aba "Configurações › <área>" (`content_for :title`, `flush: true`) e `Ss::SettingsLayoutComponent.tab_title(title, área)` expõe a regra. Só web; opt-in; API igual.
 - `v1.31.0` (09/12/2026): seção "v1.31.0". Stimulus `ss-reveal` com várias fontes (`data-ss-reveal-name` + `data-ss-reveal-when`, E entre condições, `|` = OU, `!=`) e `data-ss-reveal-disable-value` (desliga os campos dos itens escondidos e religa ao mostrar). Só web; opt-in; API igual.
 - `v1.30.0` (09/12/2026): seção "v1.30.0". `SsSortChips`/`SsSortArrow` (fichas de ordenação para lista que não é tabela; o `SsDataTable` usa as mesmas). Só Flutter; nada muda no Rails.
 - `v1.29.0` (09/12/2026): seção "v1.29.0". `Ss::DataTableComponent` sem a caixa de 70vh por padrão: a tabela rola com a página; `max_height: "70vh"` (ou outro valor) volta a caixa com cabeçalho fixo. Meta vazia some na linha compacta; barra de seleção quebra linha no celular. Só CSS; API igual; muda o padrão.
