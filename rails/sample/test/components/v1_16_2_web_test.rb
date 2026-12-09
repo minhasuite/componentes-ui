@@ -12,7 +12,7 @@ class V1162WebTest < ComponentTest
 
   test "a regra dos rótulos escondidos não pega a caixa de marcar" do
     css = CSS.read
-    assert_includes css, ".ss-repeater.is-labels-hidden .ss-repeater-fields :is(.ss-field > label:not(.ss-check), .ss-field > legend, .ss-label)"
+    assert_includes css, ".ss-repeater.is-labels-hidden .ss-repeater-fields :is(.ss-field > label:not(.ss-check, .ss-file-drop-zone), .ss-field > legend, .ss-label)" # v1.38.0: nem a zona do ss_file_field
     refute_match(/:is\(\.ss-field > label, /, css)
   end
 

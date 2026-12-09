@@ -68,15 +68,62 @@ class V19WebTest < ComponentTest
     assert_includes CSS.join("engine.css").read, %(@import "./v19_web.css";)
   end
 
-  test "FormBuilder: ss_file_field e ss_color_field no desenho do campo" do
+  test "FormBuilder: ss_file_field (área de arrastar, v1.38.0) e ss_color_field no desenho do campo" do
     view = ApplicationController.new.view_context
     html = view.ss_form_with(url: "/x", scope: :cat) do |f|
       f.ss_file_field(:arquivo, label: "Arquivo", accept: ".csv") + f.ss_color_field(:cor, label: "Cor", value: "#336699")
     end
     page = Capybara.string(html)
-    assert page.has_css?(".ss-field label[for=cat_arquivo]", text: "Arquivo")
-    assert page.has_css?("input.ss-input[type=file][name='cat[arquivo]'][accept='.csv']")
+    assert page.has_css?(".ss-field.ss-file-drop[data-controller=ss-file-drop] > label#cat_arquivo_label[for=cat_arquivo]", text: "Arquivo")
+    assert page.has_css?(".ss-field.ss-file-drop > label.ss-file-drop-zone[for=cat_arquivo][data-ss-file-drop-target=zone] svg[aria-hidden=true]")
+    assert page.has_css?(".ss-file-drop-zone strong", text: "Arraste aqui ou clique para escolher")
+    assert page.has_css?(".ss-file-drop-zone small", text: "Tipos: CSV")
+    assert page.has_css?(".ss-file-drop-zone input.ss-sr[type=file][name='cat[arquivo]'][accept='.csv'][aria-labelledby=cat_arquivo_label]" \
+                         "[data-ss-file-drop-target=input][data-action='change->ss-file-drop#render']")
+    assert page.has_no_css?("input.ss-input[type=file]")
+    assert page.has_css?(".ss-field.ss-file-drop > small.ss-file-drop-warn[hidden][data-ss-file-drop-target=warn]", visible: :all)
+    assert page.has_css?(".ss-field.ss-file-drop > ul.ss-file-list[data-ss-file-drop-target=list][aria-live=polite]", visible: :all)
+    assert page.has_css?(".ss-field.ss-file-drop[data-ss-file-drop-rejected-label-value='Tipo não aceito: %{names}']")
     assert page.has_css?("input.ss-input[type=color][name='cat[cor]'][value='#336699']")
+  end
+
+  # Model com o arquivo obrigatório e erro do servidor (o * e o .ss-field-error como nos outros f.ss_*).
+  class Recibo
+    include ActiveModel::Model
+    include ActiveModel::Validations
+    attr_accessor :foto, :anexos
+    validates :foto, presence: true
+    def self.model_name = ActiveModel::Name.new(self, nil, "Recibo")
+  end
+
+  test "ss_file_field: obrigatório, erro do model, ajuda, multiple, capture, id, wrapper_class, data e compact" do
+    view = ApplicationController.new.view_context
+    recibo = Recibo.new.tap(&:validate)
+    html = view.ss_form_with(model: recibo, url: "/x") do |f|
+      f.ss_file_field(:foto, label: "Foto", accept: "image/jpeg,image/png,application/pdf", capture: "environment",
+                             help: "JPG, PNG ou PDF", wrapper_class: "max-w-sm", data: { x: "1" }) +
+        f.ss_file_field(:anexos, label: "Anexos", multiple: true, accept: "image/*", compact: true, id: "anx", hide_label: true)
+    end
+    page = Capybara.string(html)
+    assert page.has_css?(".ss-field.ss-file-drop.is-invalid.max-w-sm > label[for=recibo_foto] abbr.ss-req", text: "*")
+    input = "input.ss-sr[type=file][name='recibo[foto]'][required][capture=environment][data-x='1']"
+    assert page.has_css?("#{input}[aria-invalid=true][aria-describedby='recibo_foto_help recibo_foto_error']")
+    assert page.has_css?(".ss-file-drop-zone small", text: "Tipos: JPG, PNG, PDF")
+    assert page.has_css?("small.ss-field-help#recibo_foto_help", text: "JPG, PNG ou PDF")
+    assert page.has_css?("small.ss-field-error#recibo_foto_error", text: /não pode ficar em branco|can.t be blank|Preencha/i)
+    assert page.has_css?("label.ss-file-drop-zone:not(.is-compact)[for=recibo_foto]")
+    # multiple e compact; o id: vale no for= do rótulo e da zona.
+    assert page.has_css?("label#anx_label.ss-sr[for=anx]", text: "Anexos")
+    assert page.has_css?("label.ss-file-drop-zone.is-compact[for=anx] input#anx[type=file][multiple][name='recibo[anexos][]'][accept='image/*']")
+    assert page.has_css?(".ss-file-drop-zone.is-compact small", text: "Tipos: imagens")
+  end
+
+  test "ss_file_field dentro do ss_fields com namespace guarda o name do form builder" do
+    view = ApplicationController.new.view_context
+    html = view.ss_fields(:proofs, namespace: "c7_foto_prova") { |p| p.ss_file_field("foto", label: "Foto da prova", accept: "image/*", capture: "environment", compact: true) }
+    page = Capybara.string(html)
+    assert page.has_css?("label[for=c7_foto_prova_proofs_foto]", text: "Foto da prova")
+    assert page.has_css?("label.ss-file-drop-zone.is-compact[for=c7_foto_prova_proofs_foto] input#c7_foto_prova_proofs_foto[name='proofs[foto]'][capture=environment]")
   end
 
   test "DataTableComponent: select_name e bulk_method" do

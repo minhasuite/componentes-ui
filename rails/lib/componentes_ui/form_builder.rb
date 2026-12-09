@@ -25,15 +25,48 @@ module ComponentesUi
   #   SsRadioGroup(value:)); o id: passado ao f.ss_check_box vale no for= do rótulo.
   # - v1.37.0: f.ss_money_field (dinheiro, par do SsMoneyField; ver o método) e o f.ss_number_field com step decimal
   #   ou "any" à direita sozinho (sem align:).
+  # - v1.38.0: f.ss_file_field é a área de arrastar do Ss::FileDropComponent (mesmo markup, CSS e controller
+  #   ss-file-drop) dentro do .ss-field: rótulo com *, ajuda, erro e aria como nos outros; o input fica na zona com
+  #   .ss-sr (focável, nunca display:none), então o texto do navegador ("Choose File") não aparece. compact: true
+  #   deixa a zona da altura de um campo (lista). Arquivo fora do accept é recusado com aviso.
   # - v1.14.1: align: :end (ou :center) em todo f.ss_* de texto alinha o que se digita (número à direita, como a
   #   coluna da tabela); par do SsTextField(textAlign: TextAlign.end). Põe .ss-input-end/.ss-input-center no input.
   class FormBuilder < ActionView::Helpers::FormBuilder
     TEXT_KINDS = %i[text_field email_field number_field password_field telephone_field url_field search_field date_field
-                    datetime_local_field time_field month_field text_area file_field color_field].freeze
+                    datetime_local_field time_field month_field text_area color_field].freeze
 
     TEXT_KINDS.each do |kind|
       define_method(:"ss_#{kind}") do |method, **opts|
         ss_field(method, opts) { |input_opts| public_send(kind, method, input_opts) }
+      end
+    end
+
+    # v1.38.0: arquivo na área de arrastar (a do Ss::FileDropComponent), com prévia, nome, tamanho e remover.
+    #   <%= f.ss_file_field :foto, label: "Foto", accept: "image/*", capture: "environment" %>
+    #   <%= f.ss_file_field :fotos, label: "Fotos", multiple: true, accept: "image/*", compact: true %>
+    # Vale toda a assinatura dos f.ss_* (label:, hide_label:, help:, required:, id:, wrapper_class:, data:) e o
+    # resto vai no input (accept:, multiple:, capture:, direct_upload:). compact: true = zona baixa, numa linha.
+    def ss_file_field(method, compact: false, **opts)
+      id = opts[:id] || field_id(method)
+      label_id = "#{id}_label"
+      accept = opts[:accept].presence
+      wrapper_data = { controller: "ss-file-drop", ss_file_drop_remove_label_value: ss_t("file_drop.remove", default: "Remover %{name}"),
+                       ss_file_drop_rejected_label_value: ss_t("file_drop.rejected", default: "Tipo não aceito: %{names}") }
+      warn = @template.tag.small("", class: "ss-file-drop-warn", hidden: true, role: "status", data: { ss_file_drop_target: "warn" })
+      list = @template.tag.ul("", class: "ss-file-list", "aria-live": "polite", data: { ss_file_drop_target: "list" })
+      opts = opts.merge(wrapper_class: ["ss-file-drop", opts[:wrapper_class]].compact.join(" "), ss_wrapper_data: wrapper_data,
+                        ss_after: @template.safe_join([warn, list]), ss_label_id: label_id, ss_bare: true)
+      ss_field(method, opts) do |io|
+        io[:class] = ["ss-sr", io[:class]].compact_blank.join(" ")
+        io[:aria] = (io[:aria] || {}).merge(labelledby: label_id)
+        io[:data] = (io[:data] || {}).merge(ss_file_drop_target: "input", action: [io.dig(:data, :action), "change->ss-file-drop#render"].compact.join(" "))
+        zone_data = { ss_file_drop_target: "zone",
+                      action: "dragenter->ss-file-drop#over dragover->ss-file-drop#over dragleave->ss-file-drop#leave drop->ss-file-drop#drop" }
+        @template.tag.label(class: ["ss-file-drop-zone", ("is-compact" if compact)], for: id, data: zone_data) do
+          @template.safe_join([ComponentesUi::FileTypes::ICON,
+                               @template.tag.strong(ss_t("file_drop.hint", default: "Arraste aqui ou clique para escolher")),
+                               @template.tag.small(ComponentesUi::FileTypes.text(accept)), file_field(method, io)])
+        end
       end
     end
 
@@ -331,13 +364,15 @@ module ComponentesUi
       wrapper_data = opts.delete(:ss_wrapper_data) # v1.12.0: o controller do campo do Kit Brasil no .ss-field
       after = opts.delete(:ss_after)               # v1.12.0: a linha de retorno embaixo do campo
       align = opts.delete(:align)&.to_sym          # v1.14.1: :start (padrão), :end ou :center
+      label_id = opts.delete(:ss_label_id)         # v1.38.0: id do rótulo (o input do ss_file_field aponta para ele)
+      bare = opts.delete(:ss_bare)                 # v1.38.0: input sem .ss-input (o do ss_file_field fica na zona)
       raise ArgumentError, "align: #{align} (use :start, :end ou :center)" unless [nil, :start, :end, :center].include?(align)
 
       align = :end if align.nil? && ss_decimal_step?(opts[:step]) # v1.37.0: número decimal à direita sozinho
       ss_no_wrap do
         errs = ss_errors(method)
         io = opts.merge(ss_aria(method, errs, help))
-        io[:class] = ["ss-input", ("ss-input-#{align}" if %i[end center].include?(align)), io[:class]].compact.join(" ")
+        io[:class] = [("ss-input" unless bare), ("ss-input-#{align}" if %i[end center].include?(align)), io[:class]].compact.join(" ").presence
         io[:required] = true if !io.key?(:required) && ss_required?(method)
         if mask
           kind = mask.to_s
@@ -361,7 +396,7 @@ module ComponentesUi
                                  (@template.tag.span(suffix, class: "ss-affix-suf") if suffix)].compact)
           end
         end
-        lbl = @template.tag.label(for: io[:id] || field_id(method), class: ("ss-sr" if hide_label)) { @template.safe_join([label || ss_human(method), ss_req(method)]) }
+        lbl = @template.tag.label(for: io[:id] || field_id(method), id: label_id, class: ("ss-sr" if hide_label)) { @template.safe_join([label || ss_human(method), ss_req(method)]) }
         count = (@template.tag.small("0/#{counter}", class: "ss-counter num", data: { ss_counter_target: "output" }, "aria-live": "polite") if counter)
         ss_wrap(method, errs, help, [lbl, input, after, count].compact, counter:, wrapper_class:, data: wrapper_data)
       end

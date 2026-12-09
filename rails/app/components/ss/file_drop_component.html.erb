@@ -1,4 +1,4 @@
-<%= tag.div(class: classes("ss-field", "ss-file-drop"), **root_attrs(data: { controller: "ss-file-drop", ss_file_drop_remove_label_value: ss_t("file_drop.remove", default: "Remover %{name}") })) do %>
+<%= tag.div(class: classes("ss-field", "ss-file-drop"), **root_attrs(data: { controller: "ss-file-drop", ss_file_drop_remove_label_value: ss_t("file_drop.remove", default: "Remover %{name}"), ss_file_drop_rejected_label_value: ss_t("file_drop.rejected", default: "Tipo não aceito: %{names}") })) do %>
   <span class="ss-label" id="<%= id %>-label"><%= label %></span>
   <label class="ss-file-drop-zone" for="<%= id %>" data-ss-file-drop-target="zone"
          data-action="dragenter->ss-file-drop#over dragover->ss-file-drop#over dragleave->ss-file-drop#leave drop->ss-file-drop#drop">
@@ -10,5 +10,6 @@
            <% if direct_upload_url %>data-direct-upload-url="<%= direct_upload_url %>"<% end %>
            data-ss-file-drop-target="input" data-action="change->ss-file-drop#render">
   </label>
+  <small class="ss-file-drop-warn" role="status" hidden data-ss-file-drop-target="warn"></small>
   <ul class="ss-file-list" data-ss-file-drop-target="list" aria-live="polite"></ul>
 <% end %>
