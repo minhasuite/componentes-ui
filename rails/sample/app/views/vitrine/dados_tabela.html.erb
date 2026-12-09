@@ -48,6 +48,15 @@
   <% end %>
 <% end %>
 
+<%= demo "Ss::FilterBarComponent · período e visões por um parâmetro (v1.33.0)", "period: põe os atalhos (Hoje, 7 dias, Este mês, Mês passado) e De/Até no “+ Filtro”, com um chip só “Período” cujo × tira as duas datas. view_param: marca a visão só por aquele parâmetro e o link dela mantém a busca e os filtros.",
+      uso: 'render Ss::FilterBarComponent.new(views: [{ label: "Pedidos", params: {} }, { label: "Vendas do caixa", params: { origem: "caixa" } }], view_param: :origem, period: { from: :de, to: :ate }, filters: [...], shortcut: "/")' do %>
+  <%= render Ss::FilterBarComponent.new(
+        url: vitrine_path("dados_tabela"), shortcut: "/", placeholder: "Número ou cliente",
+        views: [{ label: "Pedidos", params: {} }, { label: "Vendas do caixa", params: { origem: "caixa" } }, { label: "Todos", params: { origem: "todos" } }],
+        view_param: :origem, period: { from: :de, to: :ate },
+        filters: [{ param: :status, label: "Situação", options: mapa.map { |k, (l, _)| [l, k] } }]) %>
+<% end %>
+
 <%= demo "Ss::DataTableComponent", "Ordena pelo cabeçalho (link ?sort=&dir=, aria-sort), esconde colunas (menu, lembrado no navegador), densidade, linha expansível, seleção em massa com a barra flutuante e paginação. No celular, cada linha vira um card.",
       uso: 'render Ss::DataTableComponent.new(rows:, id: "pedidos", caption: "Pedidos", sort: params[:sort], dir: params[:dir], selectable: true, pagination: { page:, pages: }) do |t| t.column … end' do %>
   <%= render Ss::DataTableComponent.new(rows: pagina, id: "pedidos-demo", caption: "Pedidos de novembro", sort: params[:sort], dir: params[:dir],

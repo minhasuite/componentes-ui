@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.32.0
+      ref: v1.33.0
 ```
 
 ```dart
@@ -653,6 +653,48 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.33.0: período e visões por um parâmetro na barra de filtros
+
+Pedido da suíte (minhasuite/issues#178): cada produto filtrava a lista de um jeito (formulário com rótulos e datas
+soltas no Vendas, De/Até em chips separados no Financeiro, nada nos Fluxos do Gestor) e as abas mudavam de peça. O
+`Ss::FilterBarComponent` ganha o período e as visões que somam com os filtros. **Só web; tudo opt-in**: sem `period:` e
+sem `view_param:` o HTML é o de antes.
+
+```erb
+<%= render Ss::FilterBarComponent.new(
+      url: orders_path, placeholder: "Número ou cliente", shortcut: "/",
+      views: [{ label: "Pedidos", params: {} }, { label: "Vendas do caixa", params: { origem: "caixa" } },
+              { label: "Todos", params: { origem: "todos" } }],
+      view_param: :origem,
+      period: { from: :from, to: :to, label: "Período" },
+      filters: [{ param: :status, label: "Situação", options: [["Aberto", "open"], ["Faturado", "invoiced"]] }]) %>
+```
+
+- **`period: { from:, to:, label:, legend:, shortcuts: }`**: o `Ss::DateRangeComponent` (atalhos Hoje, 7 dias, Este mês,
+  Mês passado e os campos De/Até, `input type=date` no estilo da gem) no topo do form dos campos livres do "+ Filtro",
+  com o "Aplicar". As datas entram como filtro livre de faixa (`param: [from, to]`): **um** chip "Período:
+  01/12/2026–07/12/2026" ("a partir de …" / "até …" com uma data só), o × tira as duas e elas ficam fora dos campos
+  escondidos do form. `label:` padrão "Período"; `legend:` e `shortcuts:` vão para o DateRange. Sem JS os campos e o
+  "Aplicar" funcionam; só os atalhos dependem do `ss-date-range`. Junto com `with_fields` o período vem antes dos campos
+  do app, com o título do grupo (`fields_label:`); sozinho, a legenda do DateRange é o título.
+- **`view_param: :origem`**: a visão atual é a que bate **só** nesse parâmetro (a de `params: {}` vale quando ele está
+  ausente), e o link da visão mantém a busca e os filtros (e o `url:`), tirando só a `page`. Sem `view_param:`, a regra de
+  antes: a visão bate com todos os filtros ativos e o link dela descarta os filtros.
+- CSS novo em `v1330_filtros_web.css` (De/Até lado a lado no painel de 22rem, sem a seta; no celular, abaixo de 40rem, o painel do "+ Filtro" se ancora na linha da barra e não passa da tela, mesmo com o botão no meio da linha). Textos `filter_bar.period`,
+  `period_from`, `period_to` em pt/en/es. Catálogo: estado `v1330-periodo-visoes`; vitrine Dados e tabela. Teste:
+  `rails/sample/test/components/v1_33_0_web_test.rb`. O Flutter não muda (o app tem os filtros dele).
+
+### Abas e filtros de lista: qual peça usar
+
+- **Aba que só muda o filtro da mesma lista** (Pedidos / Vendas do caixa / Todos, Todos / Com atrasados): `views:` da
+  `Ss::FilterBarComponent`, com `view_param:` quando a aba precisa somar com a busca e os outros filtros.
+- **Aba que leva a outra tela** (Fluxos / Processos, as seções de uma área): `Ss::SubnavComponent` da área.
+- **`Ss::SegmentedComponent` não é filtro de lista**: é escolha dentro de um formulário ou troca de modo de exibição
+  (lista/quadro).
+- **Filtrar uma lista**: `Ss::FilterBarComponent` com a busca e `shortcut: "/"`, as opções como chips (filtro com
+  `options:`), o período pelo `period:` e faixas (valor) como filtro livre com `with_fields`. Nada de formulário com
+  rótulos e botão "Filtrar" em cima da lista.
 
 ## v1.32.0: título da aba nas configurações em áreas
 
@@ -3570,6 +3612,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.33.0` (09/12/2026): seção "v1.33.0". `Ss::FilterBarComponent` com `period:` (o `Ss::DateRangeComponent` no "+ Filtro" e um chip só "Período" cujo × tira as duas datas) e `view_param:` (visão marcada por um parâmetro só, com a busca e os filtros mantidos no link); regra de abas e filtros de lista. Só web; opt-in; API igual.
 - `v1.32.0` (09/12/2026): seção "v1.32.0". `Ss::SettingsLayoutComponent(tab_title: true)` grava o título da aba "Configurações › <área>" (`content_for :title`, `flush: true`) e `Ss::SettingsLayoutComponent.tab_title(title, área)` expõe a regra. Só web; opt-in; API igual.
 - `v1.31.0` (09/12/2026): seção "v1.31.0". Stimulus `ss-reveal` com várias fontes (`data-ss-reveal-name` + `data-ss-reveal-when`, E entre condições, `|` = OU, `!=`) e `data-ss-reveal-disable-value` (desliga os campos dos itens escondidos e religa ao mostrar). Só web; opt-in; API igual.
 - `v1.30.0` (09/12/2026): seção "v1.30.0". `SsSortChips`/`SsSortArrow` (fichas de ordenação para lista que não é tabela; o `SsDataTable` usa as mesmas). Só Flutter; nada muda no Rails.

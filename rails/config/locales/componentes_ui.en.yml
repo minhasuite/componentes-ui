@@ -344,6 +344,9 @@ en:
       apply: Apply
       clear: Clear filters
       fields: Period and amount
+      period: Period
+      period_from: 'from %{date}'
+      period_to: 'until %{date}'
       placeholder: Search
       remove: 'Remove filter %{filter}: %{value}'
       submit: Filter

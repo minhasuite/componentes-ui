@@ -25,10 +25,11 @@
       <details class="ss-menu ss-fb-add">
         <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><%= ss_t("filter_bar.add", default: "Filtro") %></summary>
         <div>
-          <% if fields? %>
+          <% if fields_form? %>
             <%= tag.form(class: "ss-fb-fields", method: "get", action: url, **fields_form_attrs) do %>
-              <p class="ss-fb-group"><%= fields_label %></p>
+              <% if fields_heading? %><p class="ss-fb-group"><%= fields_label %></p><% end %>
               <% fields_hidden.each do |k, v| %><input type="hidden" name="<%= k %>" value="<%= v %>"><% end %>
+              <% if period? %><%= render period_range %><% end %>
               <%= fields %>
               <div class="ss-fb-fields-foot"><button type="submit" class="ss-btn ss-btn-primary ss-btn-sm"><%= ss_t("filter_bar.apply", default: "Aplicar") %></button></div>
             <% end %>

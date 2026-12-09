@@ -346,6 +346,9 @@ pt-BR:
       apply: Aplicar
       clear: Limpar filtros
       fields: Período e valor
+      period: Período
+      period_from: 'a partir de %{date}'
+      period_to: 'até %{date}'
       placeholder: Buscar
       remove: 'Tirar o filtro %{filter}: %{value}'
       submit: Filtrar
