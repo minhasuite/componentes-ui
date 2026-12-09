@@ -73,7 +73,7 @@ class V1370WebTest < ComponentTest
   test "zero: o model com 0 mostra R$ 0,00 e manda 0.00; o controller trata digitar 0 como zero (zero-value)" do
     f = form(Conta.new(saldo: BigDecimal("0"))) { |b| b.ss_money_field(:saldo) }
     assert_equal "0.00", f.find("input[type=hidden][name='conta[saldo]']", visible: :all).value
-    assert_equal "R$ 0,00", f.find("input#conta_saldo").value
+    assert_equal "R$ 0,00", f.find("input#conta_saldo").value
     assert f.has_css?(".ss-money-input[data-ss-money-zero-value='true']")
   end
 
