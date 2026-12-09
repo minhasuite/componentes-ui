@@ -334,10 +334,14 @@ en:
       run: Run %{name}
     file_drop:
       any_type: Any file type
+      audio_any: audio
       hint: Drag here or click to choose
+      image_any: images
       label: Files
+      rejected: 'File type not accepted: %{names}'
       remove: Remove %{name}
       types: 'Types: %{types}'
+      video_any: video
     filter_bar:
       active: Active filters
       add: Filter

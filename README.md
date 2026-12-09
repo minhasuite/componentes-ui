@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.37.0
+      ref: v1.38.0
 ```
 
 ```dart
@@ -653,6 +653,42 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.38.0: campo de arquivo na área de arrastar (f.ss_file_field)
+
+Pedido de minhasuite/issues#200 (campos nativos do navegador, parte 1: arquivo). O `f.ss_file_field` era o input
+nativo e mostrava "Choose File / No file chosen" no navegador em inglês. **Só web; API igual; muda o desenho.**
+
+- `f.ss_file_field` desenha a área de arrastar do `Ss::FileDropComponent` (mesmo markup, CSS e controller
+  `ss-file-drop`: zona, ícone, "Arraste aqui ou clique para escolher", linha de tipos, prévia com miniatura, nome,
+  tamanho e ×) **dentro do `.ss-field`**: o rótulo com o `*` do obrigatório, a ajuda, o erro do servidor, o
+  `.is-invalid` e o `aria-describedby`/`aria-invalid` ficam como nos outros `f.ss_*`. O input vai dentro da zona com
+  `.ss-sr` (focável, nunca `display: none`): Tab foca, Enter ou espaço abre o seletor, o leitor de tela lê o rótulo
+  (`aria-labelledby`) e, sem JS, o `required` ainda barra o envio. `accept:`, `multiple:`, `capture:` (câmera no
+  celular), `id:`, `data:`, `help:`, `hide_label:` e `wrapper_class:` continuam valendo, e o `name` é o do form builder
+  (também no `ss_fields` com `namespace:`).
+- Com o `ss-validate` do `ss_form_with`, o obrigatório vazio mostra "Preencha este campo." embaixo e a zona ganha a
+  borda de erro; o foco vai para o input e a zona mostra o contorno.
+- `compact: true`: zona da altura de um campo, ícone pequeno e texto numa linha (a linha de tipos some abaixo de
+  40rem), para o campo que se repete em cada item de uma lista. Prévia e × continuam.
+- Tipo errado recusado com aviso, aqui e no `Ss::FileDropComponent`: arquivo fora do `accept:` (arrastado ou escolhido
+  em "Todos os arquivos" no seletor) não entra no input e a área diz "Tipo não aceito: x.docx"
+  (`componentes_ui.file_drop.rejected`); se nada servia, fica o que já estava escolhido. Antes o arrastar descartava em
+  silêncio e o seletor aceitava.
+- A linha de tipos em texto de gente nos dois (`ComponentesUi::FileTypes.text`): `"image/jpeg,application/pdf"` →
+  "Tipos: JPG, PDF", `"image/*"` → "Tipos: imagens", `".xml,text/xml"` → "Tipos: XML".
+- **Aviso aos produtos.** Todo produto que subir para a v1.38.0 recebe a área de arrastar no lugar do input nativo
+  em todos os `f.ss_file_field`, sem mexer na chamada. Confira a largura (`wrapper_class:`) e use `compact: true` no
+  campo que se repete numa lista. Spec de sistema que fazia `attach_file` no input visível passa a precisar de
+  `make_visible: true` (o input agora é `.ss-sr`). Subiram nesta entrega o minhas-vendas e o meu-gestor.
+
+```erb
+<%= f.ss_file_field :foto, label: "Foto", accept: "image/jpeg,image/png", capture: "environment" %>
+<%= f.ss_file_field :fotos, label: "Fotos", multiple: true, accept: "image/*", compact: true %>
+```
+
+- Teste `rails/sample/test/components/v19_web_test.rb` (o HTML novo) e `v1_38_0_web_test.rb`; catálogo `ss-file-color`
+  (vazio, com arquivo, erro e compacto) e `ss-file-drop`. Sem par novo no Flutter: o app usa o seletor do sistema.
 
 ## v1.37.0: dinheiro no formulário (f.ss_money_field)
 
@@ -3760,6 +3796,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.38.0` (09/12/2026): seção "v1.38.0". `f.ss_file_field` vira a área de arrastar do `Ss::FileDropComponent` dentro do `.ss-field` (rótulo, ajuda, erro e aria como nos outros), `compact: true` para listas, tipo fora do `accept:` recusado com aviso (também no componente) e tipos em texto de gente. Só web; API igual; **muda o desenho** (todo produto que subir a tag recebe a área de arrastar no lugar do input nativo).
 - `v1.37.0` (09/12/2026): seção "v1.37.0". `f.ss_money_field` (dinheiro no `FormBuilder`, par do `SsMoneyField`: R$ e centavos menores no campo, à direita, rótulo com `*`, erro do model; coluna decimal por padrão ou `cents: true`; `signed:`, `min:`/`max:` em reais) e o `ss-money` com `unit`/`zero`/`min`/`max` opt-in. Só web; acréscimo; **muda o visual padrão**: o `f.ss_number_field` com `step` decimal ou `"any"` passa a alinhar à direita (API igual; `align: :start` desliga).
 - `v1.36.0` (09/12/2026): seção "v1.36.0". `ss_percent` (porcentagem pelo idioma, sem espaço antes do %, `sign:` e `minus:` como no `ss_money`, `nil` → "—"), ao lado do `ss_number`; catálogo `ss-formats`. Só web; só acréscimo; API igual.
 - `v1.35.0` (09/12/2026): seção "v1.35.0". `Ss::AppShellComponent`: grupo do menu fechado por padrão, abre sozinho só com o item atual; `open: true` força aberto. Só web; API igual; **muda o padrão** (os web que não passam `open:` veem os grupos fechados ao subir a tag).

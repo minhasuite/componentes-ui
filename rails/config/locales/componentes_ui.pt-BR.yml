@@ -336,10 +336,14 @@ pt-BR:
       run: Acionar %{name}
     file_drop:
       any_type: Qualquer tipo de arquivo
+      audio_any: áudio
       hint: Arraste aqui ou clique para escolher
+      image_any: imagens
       label: Arquivos
+      rejected: 'Tipo não aceito: %{names}'
       remove: Remover %{name}
       types: 'Tipos: %{types}'
+      video_any: vídeo
     filter_bar:
       active: Filtros ativos
       add: Filtro

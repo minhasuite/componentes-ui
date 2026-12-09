@@ -3,10 +3,14 @@ import { ssFormat, ssNumber } from "componentes_ui/controllers/ss_intl"
 
 // Arrastar e soltar: põe os arquivos no <input type=file>, mostra prévia, tamanho e progresso.
 // Com Active Storage (data-direct-upload-url), a barra segue os eventos direct-upload:*.
+// v1.38.0: arquivo fora do accept (arrastado ou escolhido em "Todos os arquivos" no seletor) não entra no input e o
+// aviso (target warn) diz qual foi; se nada da escolha servia, fica o que já estava escolhido. Usado também pelo
+// f.ss_file_field, dentro do .ss-field.
 export default class extends Controller {
-  static targets = ["zone", "input", "list"]
-  // Texto do botão de tirar (I18n do componente); %{name} = nome do arquivo.
-  static values = { removeLabel: { type: String, default: "Remover %{name}" } }
+  static targets = ["zone", "input", "list", "warn"]
+  // Texto do botão de tirar (I18n do componente); %{name} = nome do arquivo. rejectedLabel: %{names} = os recusados.
+  static values = { removeLabel: { type: String, default: "Remover %{name}" },
+                    rejectedLabel: { type: String, default: "Tipo não aceito: %{names}" } }
 
   connect() {
     this.onUpload = this.upload.bind(this)
@@ -26,9 +30,12 @@ export default class extends Controller {
   drop(e) {
     e.preventDefault()
     this.zoneTarget.classList.remove("is-over")
+    const files = [...e.dataTransfer.files]
+    const incoming = files.filter((f) => this.accepts(f))
+    this.rejected = files.filter((f) => !this.accepts(f))
+    if (!incoming.length) return this.warn()
     const dt = new DataTransfer()
     const keep = this.inputTarget.multiple ? [...this.inputTarget.files] : []
-    const incoming = [...e.dataTransfer.files].filter((f) => this.accepts(f))
     ;[...keep, ...(this.inputTarget.multiple ? incoming : incoming.slice(0, 1))].forEach((f) => dt.items.add(f))
     this.inputTarget.files = dt.files
     this.inputTarget.dispatchEvent(new Event("change", { bubbles: true }))
@@ -41,7 +48,32 @@ export default class extends Controller {
       a.startsWith(".") ? file.name.toLowerCase().endsWith(a) : a.endsWith("/*") ? file.type.startsWith(a.slice(0, -1)) : file.type === a)
   }
 
+  // Aviso dos recusados (some na próxima escolha válida ou ao remover).
+  warn() {
+    const names = (this.rejected || []).map((f) => f.name)
+    this.rejected = []
+    if (!this.hasWarnTarget) return
+    this.warnTarget.textContent = names.length ? ssFormat(this.rejectedLabelValue, { names: names.join(", ") }) : ""
+    this.warnTarget.hidden = !names.length
+  }
+
+  // O seletor do sistema deixa escolher fora do accept ("Todos os arquivos"): tira os recusados do input; sem nenhum
+  // válido, volta o que estava antes.
+  sift() {
+    const all = [...this.inputTarget.files]
+    const bad = all.filter((f) => !this.accepts(f))
+    if (!bad.length) return
+    this.rejected = [...(this.rejected || []), ...bad]
+    const good = all.filter((f) => this.accepts(f))
+    const dt = new DataTransfer()
+    ;(good.length ? good : this.current || []).forEach((f) => dt.items.add(f))
+    this.inputTarget.files = dt.files
+  }
+
   render() {
+    this.sift()
+    this.warn()
+    this.current = [...this.inputTarget.files]
     this.urls?.forEach((u) => URL.revokeObjectURL(u))
     this.urls = []
     this.listTarget.replaceChildren(...[...this.inputTarget.files].map((f, i) => {

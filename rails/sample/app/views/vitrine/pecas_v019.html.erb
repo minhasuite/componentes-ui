@@ -28,12 +28,14 @@
     </div>
   <% end %>
 
-  <%= demo "f.ss_file_field · f.ss_color_field", "Arquivo e cor no desenho do campo do ss_form_with.",
-           uso: 'f.ss_file_field :arquivo, label: "Arquivo", accept: ".csv"   ·   f.ss_color_field :cor, label: "Cor"' do %>
-    <div class="ss-card ss-card-pad">
+  <%= demo "f.ss_file_field · f.ss_color_field", "Arquivo na área de arrastar (v1.38.0: prévia, remover, tipo errado recusado com aviso) e cor no desenho do campo do ss_form_with.",
+           uso: 'f.ss_file_field :arquivo, label: "Arquivo", accept: ".csv", required: true   ·   compact: true (em listas)   ·   f.ss_color_field :cor, label: "Cor"' do %>
+    <div class="ss-card ss-card-pad" style="display:grid;gap:1rem">
       <%= ss_form_with url: "#", scope: :demo19 do |f| %>
-        <%= f.ss_file_field :arquivo, label: "Extrato (CSV, OFX)", accept: ".csv,.ofx" %>
+        <%= f.ss_file_field :arquivo, label: "Extrato (CSV, OFX)", accept: ".csv,.ofx", required: true, help: "Até 10 MB." %>
+        <%= f.ss_file_field :fotos, label: "Fotos da prova (compacto)", multiple: true, accept: "image/*", capture: "environment", compact: true %>
         <%= f.ss_color_field :cor, label: "Cor", value: "#0ea5e9" %>
+        <%= f.ss_submit "Enviar" %>
       <% end %>
     </div>
   <% end %>

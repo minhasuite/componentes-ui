@@ -6,8 +6,8 @@ class V1250WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   CSS = REPO.join("rails/app/assets/tailwind/componentes_ui")
 
-  test "versão 1.37.0; seção v1.25.0 no README e catálogo" do
-    assert_equal "1.37.0", ComponentesUi::VERSION
+  test "versão 1.38.0; seção v1.25.0 no README e catálogo" do
+    assert_equal "1.38.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.25.0: efeitos dos componentes de painel"
     assert_includes readme, "- `v1.25.0` ("

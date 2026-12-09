@@ -27,10 +27,29 @@ out << section("ss-wallet-card", "Ss::WalletCardComponent", "Cartão físico (v0
    "href: o cartão vira link; o valor é borrado no modo privacidade."],
   [["marca", "cores da marca", %(<div style="width:300px">#{r(Ss::WalletCardComponent.new(amount: "R$ 1.234,56", label: "Fatura", holder: "Nubank Roxinho", number: "4086", network: "visa", tilt: false))}</div>)],
    ["cores", "cores do cartão", %(<div style="width:300px">#{r(Ss::WalletCardComponent.new(amount: "R$ 89,90", label: "Fatura", holder: "Inter", number: "1123", network: "elo", colors: ["#1f1b2e", "#eb5e28"], tilt: false))}</div>)]])
-form = view.ss_form_with(url: "#", scope: :cat19) { |f| f.ss_file_field(:arquivo, label: "Extrato (CSV, OFX)") + f.ss_color_field(:cor, label: "Cor", value: "#0ea5e9") }.to_s.gsub(/\n\s*/, "")
-out << section("ss-file-color", "f.ss_file_field · f.ss_color_field", "Campos de arquivo e de cor no ss_form_with (v0.19).",
-  ["O botão do arquivo é uma pílula na linha do campo; accept:/multiple: passam ao input.", "A cor abre o seletor do navegador e mostra a amostra arredondada no desenho do campo."],
-  [["campos", "arquivo e cor", %(<div style="width:360px" class="ss-card ss-card-pad">#{form}</div>)]])
+# v1.38.0: o arquivo é a área de arrastar do Ss::FileDropComponent dentro do .ss-field.
+flat = ->(html) { html.to_s.gsub(/\n\s*/, "") }
+form = flat.(view.ss_form_with(url: "#", scope: :cat19) { |f| f.ss_file_field(:arquivo, label: "Extrato (CSV, OFX)", accept: ".csv,.ofx", help: "Até 10 MB.") + f.ss_color_field(:cor, label: "Cor", value: "#0ea5e9") })
+item = %(<li class="ss-file"><span class="ss-file-thumb" aria-hidden="true">CSV</span><span class="ss-file-main"><b>extrato-novembro.csv</b><small class="num">18 KB</small><span class="ss-progress ss-file-progress"><span class="ss-progress-bar" style="width:0%"></span></span></span><button type="button" class="ss-file-remove" aria-label="Remover extrato-novembro.csv">×</button></li>)
+com_arquivo = flat.(view.ss_form_with(url: "#", scope: :cat19b) { |f| f.ss_file_field(:arquivo, label: "Extrato (CSV, OFX)", accept: ".csv,.ofx") }).sub(%(aria-live="polite"></ul>), %(aria-live="polite">#{item}</ul>))
+erro = flat.(view.ss_form_with(url: "#", scope: :cat19c) { |f| f.ss_file_field(:logo, label: "Imagem da logo", accept: "image/png,image/jpeg", required: true) })
+       .sub('class="ss-field ss-file-drop"', 'class="ss-field ss-file-drop is-invalid"')
+       .sub(%(<ul class="ss-file-list"), %(<small class="ss-field-error">Preencha este campo.</small><ul class="ss-file-list"))
+recusado = flat.(view.ss_form_with(url: "#", scope: :cat19d) { |f| f.ss_file_field(:xml, label: "XML da NF-e", accept: ".xml,text/xml") })
+           .sub(%(<small class="ss-file-drop-warn" hidden="hidden" role="status" data-ss-file-drop-target="warn"></small>), %(<small class="ss-file-drop-warn" role="status" data-ss-file-drop-target="warn">Tipo não aceito: nota.pdf</small>))
+compacto = flat.(view.ss_form_with(url: "#", scope: :cat19e) { |f| f.ss_file_field(:fotos, label: "Foto da prova", multiple: true, accept: "image/*", capture: "environment", compact: true) })
+out << section("ss-file-color", "f.ss_file_field · f.ss_color_field", "Arquivo na área de arrastar do Ss::FileDropComponent dentro do .ss-field (v1.38.0) e cor no ss_form_with (v0.19).",
+  ["v1.38.0: a zona tem o rótulo, o * do obrigatório, a ajuda e o erro do .ss-field; o input fica na zona com .ss-sr (Tab foca, Enter ou espaço abre o seletor) e o texto do navegador (\"Choose File\") não aparece.",
+   "Escolher ou arrastar mostra a prévia (miniatura da imagem, ou a extensão), o nome e o tamanho; × tira o arquivo; sem multiple:, a nova escolha troca a anterior.",
+   "Arquivo fora do accept: (arrastado ou em \"Todos os arquivos\") não entra e a área avisa \"Tipo não aceito: x.docx\"; fica o que já estava escolhido.",
+   "Obrigatório vazio: \"Preencha este campo.\" embaixo e a zona com a borda de erro (ss-validate), sem o balão do navegador.",
+   "compact: true: altura de um campo, ícone pequeno e texto numa linha, para o campo repetido numa lista; capture: \"environment\" abre a câmera no celular.",
+   "A cor abre o seletor do navegador e mostra a amostra arredondada no desenho do campo."],
+  [["campos", "vazio e cor", %(<div style="width:360px" class="ss-card ss-card-pad">#{form}</div>)],
+   ["com-arquivo", "com arquivo", %(<div style="width:360px" class="ss-card ss-card-pad">#{com_arquivo}</div>)],
+   ["erro", "obrigatório vazio", %(<div style="width:360px" class="ss-card ss-card-pad">#{erro}</div>)],
+   ["recusado", "tipo recusado", %(<div style="width:360px" class="ss-card ss-card-pad">#{recusado}</div>)],
+   ["compacto", "compacto (lista)", %(<div style="width:360px" class="ss-card ss-card-pad">#{compacto}</div>)]])
 dias = (1..30).map(&:to_s)
 rec = Array.new(30) { |i| [5, 18].include?(i) ? 4200 : (i % 7).zero? ? 300 : 0 }
 des = Array.new(30) { |i| -[120, 0, 80, 0, 260, 40, 0][i % 7] }
