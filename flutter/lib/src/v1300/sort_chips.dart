@@ -83,37 +83,41 @@ class SsSortChips extends StatelessWidget {
             style: TextStyle(fontSize: d.font(AppType.meta), color: c.muted, fontWeight: FontWeight.w600),
           ),
         ),
+        // Ficha de 29 px no desenho, alvo de 48 no toque e no leitor de tela (SsTapTarget).
         for (var i = 0; i < options.length; i++)
-          Semantics(
-            button: true,
-            selected: selected == i,
-            label: '$rotulo ${options[i].label}${selected == i ? ', $sentido' : ''}',
-            excludeSemantics: true,
-            onTap: () => _toca(i),
-            child: SsPressable(
+          SsTapTarget(
+            semantics: true,
+            child: Semantics(
+              button: true,
+              selected: selected == i,
+              label: '$rotulo ${options[i].label}${selected == i ? ', $sentido' : ''}',
+              excludeSemantics: true,
               onTap: () => _toca(i),
-              child: AnimatedContainer(
-                duration: reduceMotion(context) ? Duration.zero : SsMotion.fast,
-                padding: EdgeInsets.fromLTRB(d.space(10), d.space(5), d.space(8), d.space(5)),
-                decoration: BoxDecoration(
-                  color: selected == i ? c.accentSoft : c.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  border: Border.all(color: selected == i ? AppColors.transparent : c.line),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      options[i].label,
-                      style: TextStyle(
-                        fontSize: d.font(AppType.meta),
-                        fontWeight: FontWeight.w700,
-                        color: selected == i ? c.accentText : c.ink2,
+              child: SsPressable(
+                onTap: () => _toca(i),
+                child: AnimatedContainer(
+                  duration: reduceMotion(context) ? Duration.zero : SsMotion.fast,
+                  padding: EdgeInsets.fromLTRB(d.space(10), d.space(5), d.space(8), d.space(5)),
+                  decoration: BoxDecoration(
+                    color: selected == i ? c.accentSoft : c.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    border: Border.all(color: selected == i ? AppColors.transparent : c.line),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        options[i].label,
+                        style: TextStyle(
+                          fontSize: d.font(AppType.meta),
+                          fontWeight: FontWeight.w700,
+                          color: selected == i ? c.accentText : c.ink2,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 2),
-                    SsSortArrow(active: selected == i, ascending: ascending),
-                  ],
+                      const SizedBox(width: 2),
+                      SsSortArrow(active: selected == i, ascending: ascending),
+                    ],
+                  ),
                 ),
               ),
             ),

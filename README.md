@@ -665,7 +665,8 @@ fichas "Ordenar por" que o `SsDataTable` já mostrava no celular viram peça pú
   onChanged: (i, asc) {...}, label:, ascendingLabel:, descendingLabel:, padding:)`. Tocar noutra ficha escolhe ela no
   sentido inicial (crescente, ou decrescente com `descendingFirst`, para total, saldo e quantidade); tocar na escolhida
   inverte. `selected: null` = nenhuma escolhida (a ordem padrão da tela). A ordenação é do app: o widget só avisa.
-- Leitor de tela: cada ficha é um botão "Ordenar por Nome, crescente", com o estado de selecionada.
+- Leitor de tela: cada ficha é um botão "Ordenar por Nome, crescente", com o estado de selecionada; alvo de 48 no
+  toque e no leitor (`SsTapTarget(semantics: true)`), com a ficha de 29 px no desenho.
 - `SsSortArrow(active:, ascending:)`: a seta que gira com a mola (a mesma do cabeçalho do `SsDataTable`).
 - O `SsDataTable` passou a desenhar as fichas com o `SsSortChips` (mesmo visual e mesmo comportamento).
 - Catálogo `ss-sort-chips` (`flutter/test/catalogo_v1300.dart`); teste `flutter/test/v1300_test.dart`; `paridade.yml`.

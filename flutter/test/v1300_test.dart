@@ -3,6 +3,7 @@
 import 'dart:io';
 
 import 'package:componentes_ui/componentes_ui.dart';
+import 'package:componentes_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -103,6 +104,11 @@ void main() {
       matchesSemantics(label: 'Ordenar por Nome', isButton: true, hasSelectedState: true, hasTapAction: true),
     );
     h.dispose();
+  });
+
+  testWidgets('alvo de 48 no toque e no leitor de tela (ssA11yAudit)', (t) async {
+    await t.pumpWidget(_app(SsSortChips(options: _opcoes, selected: 0, onChanged: (_, _) {})));
+    await ssA11yAudit(t);
   });
 
   testWidgets('o SsDataTable no celular usa as mesmas fichas', (t) async {
