@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.38.0
+      ref: v1.39.0
 ```
 
 ```dart
@@ -653,6 +653,48 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.39.0: aviso de alteração não salva nos cadastros e no modal
+
+Pedido de minhasuite/issues#197 (rodada 2 de paridade UI/UX). O aviso de "alterações não salvas" só existia onde havia o
+`Ss::StickyActionBarComponent`; os cadastros comuns saíam sem perguntar e o `Ss::DialogComponent` fechava por Esc, X ou
+clique no fundo sem olhar o formulário. **Só web; opt-in; API igual.**
+
+- `ss_form_with(dirty: true)` (padrão `false`): põe o Stimulus `ss-dirty` no próprio `<form>`, junto do
+  `data-controller` que o produto passa e do `ss-validate` (vale com `validate: :native` também), sem a barra fixa e sem
+  efeito visual. Mensagem do aviso em `componentes_ui.form.dirty_confirm`. Busca, filtro e login ficam sem.
+- **Sujo calculado na hora**: ao sair (`beforeunload`, `turbo:before-visit`) e ao fechar o modal o `ss-dirty` compara o
+  `FormData` com o inicial, então valor posto por JS sem evento (leitura de comprovante) conta. O inicial é tirado
+  depois que os controllers do form conectaram (`requestAnimationFrame`): máscara e valor padrão por JS não sujam.
+  Mexer e voltar ao valor original não pergunta. `form.ssDirty.dirty()` e `form[data-dirty]` expõem o estado.
+- **Form que voltou com erro (422)** nasce sujo: com `model:` (ou `[:web, @x]`) com `errors.any?`, o form ganha
+  `data-ss-dirty-start-value="true"` e o que foi digitado não se perde ao sair, na página e no modal.
+- **Cancelar e Salvar não perguntam**: o Cancelar do `Ss::FormActionsComponent` (botão no modal, link `cancel_href:` na
+  página) leva `data-ss-dirty-discard` e sai sem perguntar; enviar libera a saída (envio barrado pelo `ss-validate` ou
+  que volta com erro não libera). Envio que deu certo com o form ficando na página (edição inline respondida por
+  `turbo_stream`) faz do estado de agora o novo inicial, e a próxima alteração volta a avisar. A barra fixa continua
+  igual (Cancelar = `ss-dirty#reset`).
+- **Modal**: `Ss::DialogComponent` (também `global: true`) com form sujo pergunta antes de fechar por Esc, X, clique no
+  fundo, outro `[data-ss-dialog-dismiss]` e `ss-dialog#close`/`elemento.ssDialog.close()`: "Descartar alterações?" na
+  caixa da suíte (`Ss::ConfirmDialogComponent` do layout, tom `warn`, OK "Descartar"), com `window.confirm` de reserva.
+  Confirmar fecha e descarta; recusar deixa aberto com os dados. Não perguntam: o envio que deu certo,
+  `[data-ss-dialog-close]` na resposta, o cache do Turbo, o `turbo:frame-missing` e o frame global esvaziado pelo app.
+  Esc vem pelo `keydown` no documento, valendo também com o foco fora do `<dialog>` (no Chrome o `cancel` do segundo
+  Esc sem interação não é cancelável e fecharia sujo).
+  Textos em `componentes_ui.form.discard_title`/`discard_message`/`discard_ok`. "Salvar e criar outro" traz o form novo
+  limpo; ao fechar, o form deixa de contar como alterado e o frame limpo leva os listeners junto (nenhum aviso preso).
+
+```erb
+<%= ss_form_with model: [:web, @conta], dirty: true, data: { controller: "conta-form" } do |f| %>
+  <%= f.ss_text_field :nome %>
+  <%= render Ss::FormActionsComponent.new(form: f) %>          <%# Cancelar descarta sem perguntar %>
+<% end %>
+```
+
+- Teste `rails/sample/test/components/v1_39_0_web_test.rb` e o `rails/sample/test/js/ss_dirty_dialog_check.mjs`
+  (Chromium do Playwright com o Stimulus de verdade: limpo, sujo, recusar, confirmar, Esc duas vezes, valor posto por
+  JS, Cancelar, 422 e a página); vitrine "Diálogo e folha" (modal com formulário); catálogo `ss-dialog-panel` (estado
+  `form-sujo`). Sem par novo no Flutter: o aviso ao voltar com formulário sujo no app é outro card.
 
 ## v1.38.0: campo de arquivo na área de arrastar (f.ss_file_field)
 
@@ -3796,6 +3838,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.39.0` (09/12/2026): seção "v1.39.0". `ss_form_with(dirty: true)` (aviso de alteração não salva no form, sem a barra; sujo calculado na hora, inicial depois dos scripts, 422 nasce sujo), Cancelar do `Ss::FormActionsComponent` descarta sem perguntar e `Ss::DialogComponent` pergunta "Descartar alterações?" antes de fechar com o form sujo. Só web; opt-in; API igual.
 - `v1.38.0` (09/12/2026): seção "v1.38.0". `f.ss_file_field` vira a área de arrastar do `Ss::FileDropComponent` dentro do `.ss-field` (rótulo, ajuda, erro e aria como nos outros), `compact: true` para listas, tipo fora do `accept:` recusado com aviso (também no componente) e tipos em texto de gente. Só web; API igual; **muda o desenho** (todo produto que subir a tag recebe a área de arrastar no lugar do input nativo).
 - `v1.37.0` (09/12/2026): seção "v1.37.0". `f.ss_money_field` (dinheiro no `FormBuilder`, par do `SsMoneyField`: R$ e centavos menores no campo, à direita, rótulo com `*`, erro do model; coluna decimal por padrão ou `cents: true`; `signed:`, `min:`/`max:` em reais) e o `ss-money` com `unit`/`zero`/`min`/`max` opt-in. Só web; acréscimo; **muda o visual padrão**: o `f.ss_number_field` com `step` decimal ou `"any"` passa a alinhar à direita (API igual; `align: :start` desliga).
 - `v1.36.0` (09/12/2026): seção "v1.36.0". `ss_percent` (porcentagem pelo idioma, sem espaço antes do %, `sign:` e `minus:` como no `ss_money`, `nil` → "—"), ao lado do `ss_number`; catálogo `ss-formats`. Só web; só acréscimo; API igual.

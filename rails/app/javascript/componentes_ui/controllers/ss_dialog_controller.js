@@ -14,12 +14,25 @@ import { Controller } from "@hotwired/stimulus"
 // sem o anel até a primeira tecla: sem interação na página o navegador trata esse foco como :focus-visible e o anel
 // (2 px + 2 px de afastamento) deixava o botão focado 8 px mais alto que o vizinho no rodapé. O foco continua lá
 // (Enter fecha, o leitor anuncia); a primeira tecla devolve o anel (data-ss-quiet-focus sai).
+//
+// v1.39.0: com um form[data-controller~=ss-dirty] sujo dentro (ss_form_with(dirty: true)), Esc, X, clique no fundo,
+// um [data-ss-dialog-dismiss] e o close (ss-dialog#close, elemento.ssDialog.close()) perguntam "Descartar alterações?"
+// na caixa da suíte (Ss::ConfirmDialogComponent do layout; window.confirm de reserva). Confirmar fecha e descarta;
+// recusar deixa aberto com os dados. O Cancelar marcado ([data-ss-dirty-discard], o do Ss::FormActionsComponent)
+// descarta sem perguntar. Não perguntam: o envio que deu certo, [data-ss-dialog-close] na resposta, o cache do
+// Turbo, o frame-missing e o frame global esvaziado pelo app. Esc vem pelo keydown (o cancel do <dialog> no Chrome
+// deixa de ser cancelável no segundo Esc sem interação, e fecharia sujo sem perguntar). O keydown é ouvido no
+// documento, para valer também com o foco fora do <dialog> (no body); a tecla dentro de outro <dialog> aberto (a
+// própria caixa da pergunta) fica com ele.
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export default class extends Controller {
   static targets = ["frame", "title", "subtitle"]
   static values = { open: Boolean, closeOnSubmit: { type: Boolean, default: true }, global: Boolean, clear: Boolean,
-                    refresh: Boolean, followMissing: { type: Boolean, default: true } }
+                    refresh: Boolean, followMissing: { type: Boolean, default: true },
+                    discardTitle: { type: String, default: "Descartar alterações?" },
+                    discardMessage: { type: String, default: "Há alterações não salvas. Descartar?" },
+                    discardOk: { type: String, default: "Descartar" } }
 
   connect() {
     this.onClick = (e) => {
@@ -27,8 +40,17 @@ export default class extends Controller {
       if (opener) { e.preventDefault(); this.open() }
     }
     this.onCancel = (e) => { e.preventDefault(); this.close() }
+    this.onKey = (e) => {
+      if (e.key !== "Escape" || e.defaultPrevented || !this.element.open || this.asking) return
+      const other = e.target.closest?.("dialog")
+      if (other && other !== this.element) return
+      if (!this.dirtyForms().length) return
+      e.preventDefault()
+      this.close()
+    }
     document.addEventListener("click", this.onClick)
     this.element.addEventListener("cancel", this.onCancel)
+    document.addEventListener("keydown", this.onKey)
     this.element.ssDialog = { open: () => this.open(), close: () => this.close() }
     this.onCache = () => { if (this.element.open) this.finish({ refresh: false }) }
     document.addEventListener("turbo:before-cache", this.onCache)
@@ -49,6 +71,7 @@ export default class extends Controller {
     document.removeEventListener("turbo:before-cache", this.onCache)
     document.removeEventListener("turbo:visit", this.onVisit)
     this.element.removeEventListener("cancel", this.onCancel)
+    document.removeEventListener("keydown", this.onKey)
     this.observer?.disconnect()
     clearTimeout(this.closeTimer)
     this.wake()
@@ -77,8 +100,34 @@ export default class extends Controller {
     this.element.removeAttribute("data-ss-quiet-focus")
   }
 
+  // Fechar pedido pela pessoa (Esc, X, fundo, dismiss, ss-dialog#close, ssDialog.close()): com form sujo, pergunta.
   close(event) {
     event?.preventDefault?.()
+    if (!this.element.open || this.element.classList.contains("is-closing") || this.asking) return
+    const forms = this.dirtyForms()
+    if (!forms.length) return this.shut()
+    this.asking = true
+    this.askDiscard().then((ok) => {
+      this.asking = false
+      if (!ok) return
+      forms.forEach((f) => f.ssDirty?.discard({ reset: true }))
+      this.shut()
+    })
+  }
+
+  dirtyForms() {
+    return [...this.element.querySelectorAll("form[data-controller~='ss-dirty']")].filter((f) => f.ssDirty?.dirty())
+  }
+
+  askDiscard() {
+    const msg = this.discardMessageValue
+    const box = document.querySelector('[data-controller~="ss-confirm-dialog"]')
+    if (box?.ssConfirm) return box.ssConfirm(msg, { title: this.discardTitleValue, ok: this.discardOkValue, tone: "warn" })
+    return Promise.resolve(window.confirm(msg))
+  }
+
+  // Fecha sem perguntar (envio certo, resposta que pede fechar, frame esvaziado, ou depois da pergunta).
+  shut() {
     const dialog = this.element
     if (!dialog.open || dialog.classList.contains("is-closing")) return
     if (reduced()) return this.finish()
@@ -99,6 +148,8 @@ export default class extends Controller {
     const visiting = performance.now() - (this.lastVisit ?? -1e9) < 1500
     const refresh = allowRefresh && !visiting && (this.saved || !!this.element.querySelector("[data-ss-dialog-refresh], [data-modal-refresh-on-close]"))
     this.saved = false
+    // Fechou: o que estava no form deixa de ser "alteração" (sem aviso preso se o form fica no DOM).
+    this.element.querySelectorAll("form[data-controller~='ss-dirty']").forEach((f) => f.ssDirty?.discard())
     if (this.element.open) this.element.close()
     if (this.clearValue && this.hasFrameTarget) {
       this.clearing = true
@@ -114,7 +165,7 @@ export default class extends Controller {
   frameChanged() {
     if (this.clearing) return
     if (this.frameFilled()) this.open()
-    else if (this.element.open) this.close()
+    else if (this.element.open) this.shut()
   }
 
   frameFilled() {
@@ -133,9 +184,13 @@ export default class extends Controller {
 
   // Clique num [data-ss-dialog-dismiss] dentro (Cancelar do rodapé, X da resposta): fecha.
   // ([data-ss-dialog-close] é outra coisa: na resposta do frame, pede para fechar ao carregar.)
+  // v1.39.0: o dismiss marcado com [data-ss-dirty-discard] (Cancelar) descarta sem perguntar; os outros perguntam.
   closer(event) {
     const el = event.target.closest?.("[data-ss-dialog-dismiss]")
-    if (el && this.element.contains(el) && !el.matches("[data-action*='ss-dialog#close']")) this.close(event)
+    if (!el || !this.element.contains(el) || el.matches("[data-action*='ss-dialog#close']")) return
+    if (!el.matches("[data-ss-dirty-discard]")) return this.close(event)
+    event.preventDefault()
+    this.shut()
   }
 
   loading(event) {
@@ -150,7 +205,7 @@ export default class extends Controller {
     if (head && this.hasTitleTarget) this.titleTarget.textContent = head.dataset.dialogTitle
     const sub = f.querySelector("[data-dialog-subtitle]") || (f.dataset.dialogSubtitle !== undefined ? f : null)
     if (sub && this.hasSubtitleTarget) { this.subtitleTarget.textContent = sub.dataset.dialogSubtitle; this.subtitleTarget.hidden = !sub.dataset.dialogSubtitle }
-    if (f.querySelector("[data-ss-dialog-close]")) return this.close()
+    if (f.querySelector("[data-ss-dialog-close]")) return this.shut()
     if (!this.hasTitleTarget && !this.element.getAttribute("aria-label")) {
       const h = f.querySelector("h1, h2")
       if (h) this.element.setAttribute("aria-label", h.textContent.trim())
@@ -165,7 +220,7 @@ export default class extends Controller {
     const keep = form.hasAttribute?.("data-ss-dialog-keep-open") || submitter?.hasAttribute?.("data-ss-dialog-keep-open")
     if (keep || !this.closeOnSubmitValue) { this.saved = this.saved || keep || this.refreshValue; return }
     if (this.refreshValue) this.saved = true
-    this.close()
+    this.shut()
   }
 
   backdrop(event) {

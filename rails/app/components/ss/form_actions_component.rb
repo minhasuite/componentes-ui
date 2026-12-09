@@ -15,6 +15,7 @@ module Ss
   # do painel; sticky: false solta; align: :end (padrão), :start, :between.
   # v0.19: submit: false tira o botão de enviar (a ação vem no bloco, ex. um Ss::ButtonComponent com
   # method: :post fora de formulário: "Cancelar · Aplicar em 12").
+  # v1.39.0: o Cancelar leva data-ss-dirty-discard: com ss_form_with(dirty: true), descarta sem perguntar.
   class FormActionsComponent < BaseComponent
     ALIGN = %i[end start between].freeze
 
@@ -40,9 +41,11 @@ module Ss
 
     def cancel_button
       return unless @cancel
-      return link_to(@cancel_label, @cancel_href, class: "ss-btn ss-btn-ghost") if @cancel_href
+      # v1.39.0: data-ss-dirty-discard = Cancelar explícito; o ss-dirty e o ss-dialog saem sem perguntar.
+      return link_to(@cancel_label, @cancel_href, class: "ss-btn ss-btn-ghost", data: { ss_dirty_discard: "" }) if @cancel_href
 
-      tag.button(@cancel_label, type: "button", class: "ss-btn ss-btn-ghost", data: ({ ss_dialog_dismiss: "" } if @dialog))
+      tag.button(@cancel_label, type: "button", class: "ss-btn ss-btn-ghost",
+                                data: { ss_dialog_dismiss: ("" if @dialog), ss_dirty_discard: "" }.compact)
     end
 
     def submit_button

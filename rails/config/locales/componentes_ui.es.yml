@@ -358,6 +358,10 @@ es:
     form:
       required: obligatorio
       required_error: Completa este campo.
+      dirty_confirm: 'Hay cambios sin guardar. ¿Salir de todos modos?'
+      discard_message: 'Hay cambios sin guardar. ¿Descartarlos?'
+      discard_ok: Descartar
+      discard_title: '¿Descartar los cambios?'
       submit: Guardar
       submitting: Guardando…
     gantt:
