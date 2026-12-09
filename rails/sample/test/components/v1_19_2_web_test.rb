@@ -17,8 +17,8 @@ class V1192WebTest < ComponentTest
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.19.2: nome e CNPJ inteiros no card da empresa da moldura"
     assert_includes readme, "- `v1.19.2` ("
-    assert_includes readme, "ref: v1.39.0"
-    assert_equal "1.39.0", ComponentesUi::VERSION
+    assert_includes readme, "ref: v1.40.0"
+    assert_equal "1.40.0", ComponentesUi::VERSION
   end
 
   test "nome em até 2 linhas, quebrando por palavra e só depois com reticências" do

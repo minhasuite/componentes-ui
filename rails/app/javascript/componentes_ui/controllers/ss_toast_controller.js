@@ -27,6 +27,48 @@ function reflow(stack, skip) {
   })
 }
 
+// v1.40.0: aviso da pilha por JS, com a marcação do Ss::ToastComponent (ícone pelo tom, texto, ×), para o erro de uma
+// ação feita por fetch (edição na linha, por exemplo) no lugar do alert() do navegador:
+//   import { ssToast } from "componentes_ui/controllers/ss_toast_controller"
+//   ssToast("Não deu para salvar.", { tone: "bad" })   // erro: fica até fechar (sticky), role=alert
+// tone: "good" | "bad" | null; sticky: padrão só no "bad". Vai para a pilha #ss-toasts (cria uma se não houver).
+const CLOSE = {
+  pt: "Fechar aviso",
+  en: "Close notice",
+  es: "Cerrar aviso"
+}
+const TOAST_ICONS = {
+  good: '<path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  bad: '<path d="M12 7v6m0 3.5v.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  info: '<path d="M12 11v6m0-9.5v.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
+}
+export function ssToast(message, { tone = null, sticky = tone === "bad", duration = 5 } = {}) {
+  let stack = document.getElementById("ss-toasts")
+  if (!stack) {
+    stack = document.createElement("div")
+    stack.id = "ss-toasts"
+    stack.className = "ss-toasts"
+    stack.dataset.position = "bottom-right"
+    stack.setAttribute("aria-live", "polite")
+    document.body.appendChild(stack)
+  }
+  const lang = (document.documentElement.lang || "pt").slice(0, 2).toLowerCase()
+  const t = document.createElement("div")
+  t.className = ["ss-toast", tone === "good" || tone === "bad" ? `is-${tone}` : null, sticky ? "is-paused" : null].filter(Boolean).join(" ")
+  t.setAttribute("role", tone === "bad" ? "alert" : "status")
+  t.style.setProperty("--ss-toast-d", `${duration}s`)
+  t.dataset.controller = "ss-toast"
+  t.dataset.ssToastDurationValue = String(duration * 1000)
+  t.dataset.ssToastStickyValue = String(!!sticky)
+  t.dataset.action = "mouseenter->ss-toast#pause mouseleave->ss-toast#resume focusin->ss-toast#pause focusout->ss-toast#resume"
+  t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".18"/>${TOAST_ICONS[tone] || TOAST_ICONS.info}</svg>` +
+    '<span class="ss-toast-msg"></span><button type="button" class="ss-toast-close" data-action="ss-toast#close">×</button>'
+  t.querySelector(".ss-toast-msg").textContent = message
+  t.querySelector(".ss-toast-close").setAttribute("aria-label", CLOSE[lang] || CLOSE.pt)
+  stack.appendChild(t)
+  return t
+}
+
 export default class extends Controller {
   static targets = ["timer"]
   static values = { duration: { type: Number, default: 5000 }, sticky: Boolean }

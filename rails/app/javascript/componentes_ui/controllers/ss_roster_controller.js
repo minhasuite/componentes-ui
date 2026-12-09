@@ -9,7 +9,8 @@ export default class extends Controller {
 
   connect() {
     this.frame = this.element.closest("turbo-frame")
-    this.fail = (e) => { if (e.type === "turbo:frame-missing") e.preventDefault(); this.showError() }
+    // v1.40.0: ssNetHandled = o aviso global de rede (ss_net) não repete o erro que a grade já mostra.
+    this.fail = (e) => { e.ssNetHandled = true; if (e.type === "turbo:frame-missing") e.preventDefault(); this.showError() }
     this.frame?.addEventListener("turbo:fetch-request-error", this.fail)
     this.frame?.addEventListener("turbo:frame-missing", this.fail)
   }

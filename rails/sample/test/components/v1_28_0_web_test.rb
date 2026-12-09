@@ -6,7 +6,7 @@ class V1280WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
   test "versão 1.28.0; seção no README, catálogo, paridade e o controller" do
-    assert_equal "1.39.0", ComponentesUi::VERSION
+    assert_equal "1.40.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.28.0: botão de enviar ocupado fora do Turbo"
     assert_includes readme, "- `v1.28.0` ("
@@ -29,10 +29,10 @@ class V1280WebTest < ComponentTest
     assert_equal "Sugerir com IA", btn.text.strip
   end
 
-  test "busy: true trava sem trocar o texto; sem busy:, igual à v1.27.1; em link ou botão comum, nada" do
+  test "busy: true trava com o texto pelo verbo (v1.40.0); sem busy:, igual à v1.27.1; em link ou botão comum, nada" do
     render_inline(Ss::ButtonComponent.new(label: "Enviar", type: :submit, busy: true))
     assert_equal "ss-busy", page.find("button")["data-controller"]
-    assert_nil page.find("button")["data-ss-busy-label-value"]
+    assert_equal "Enviando…", page.find("button")["data-ss-busy-label-value"]
 
     render_inline(Ss::ButtonComponent.new(label: "Enviar", type: :submit, submitting: "Enviando…"))
     assert_nil page.find("button")["data-controller"]

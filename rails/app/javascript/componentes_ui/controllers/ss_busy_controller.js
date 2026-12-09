@@ -6,6 +6,8 @@ import { Controller } from "@hotwired/stimulus"
 // os botões de enviar dele, sem duplo envio) e o botão ganha aria-busy, aria-disabled, o texto de espera
 // (label-value) e, no quadro seguinte, disabled (o nome e o valor do botão já foram no envio). Voltar pelo
 // histórico (bfcache) devolve o botão como estava.
+// v1.40.0: erro de rede no envio pelo Turbo (turbo:fetch-request-error no form) também devolve o botão e o form
+// ao normal (o aviso "Sem conexão" é do ss_net_controller.js).
 export default class extends Controller {
   static values = { label: String }
 
@@ -14,12 +16,14 @@ export default class extends Controller {
     this.onSubmit = (e) => this.submit(e)
     this.onShow = () => this.reset()
     this.form?.addEventListener("submit", this.onSubmit)
+    this.form?.addEventListener("turbo:fetch-request-error", this.onShow)
     window.addEventListener("pageshow", this.onShow)
   }
 
   disconnect() {
     clearTimeout(this.timer)
     this.form?.removeEventListener("submit", this.onSubmit)
+    this.form?.removeEventListener("turbo:fetch-request-error", this.onShow)
     window.removeEventListener("pageshow", this.onShow)
   }
 
