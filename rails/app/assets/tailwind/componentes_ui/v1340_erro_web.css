@@ -1,0 +1,24 @@
+/* v1.34.0 · página de erro do produto (Ss::ErrorPageComponent): a marca em cima e o estado vazio ilustrado no
+   meio da tela, sem a moldura logada. Cor só por tokens (--accent/--grad do produto, --ink, --muted). */
+@layer components {
+  .ss-error-page { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; gap: 1.5rem;
+    padding: 1.5rem 1rem calc(2rem + env(safe-area-inset-bottom, 0px)); background: var(--page); color: var(--ink); }
+  .ss-error-page:focus { outline: none; }
+  .ss-error-brand { justify-self: center; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px;
+    padding-inline: .5rem; border-radius: .75rem; font-weight: 800; font-size: 1rem; color: var(--ink); text-decoration: none; }
+  .ss-error-brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ss-error-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .625rem; font-size: .875rem; font-weight: 800; }
+  .ss-error-mark-icon { width: 1.125rem; height: 1.125rem; }
+  .ss-error-panel { align-self: center; justify-self: center; width: 100%; max-width: 30rem; display: grid; justify-items: center; }
+  .ss-error-code { font-family: var(--font-mono); font-size: .75rem; font-weight: 500;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .ss-error-panel .ss-empty-state { padding-top: .5rem; }
+  .ss-error-panel .ss-empty-state h3 { font-size: 1.375rem; }
+  .ss-error-panel .ss-empty-state p { font-size: 1rem; }
+  .ss-error-panel .ss-empty-actions { margin-top: 1rem; }
+  @media (min-width: 640px) {
+    .ss-error-page { padding-block: 2rem; }
+    .ss-error-brand { justify-self: start; }
+    .ss-error-panel .ss-empty-art { width: 12rem; }
+  }
+}

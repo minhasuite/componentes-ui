@@ -61,6 +61,12 @@ class VitrineController < ApplicationController
     render json: Ss::ContinueOnComponent.payload(ComponentesUi::Handoff.link("#{request.base_url}/vitrine/pecas_v1130", estado))
   end
 
+  # v1.34.0: o que o ErrorsController do produto faz no exceptions_app (aqui com status 200, para a vitrine abrir).
+  def erro
+    render Ss::ErrorPageComponent.new(product: "Meu Produto", status: params[:status].to_i, home_url: root_path, icon: "sparkles"),
+           layout: "componentes_ui/error"
+  end
+
   def show
     @pagina = params[:pagina].to_s
     raise ActionController::RoutingError, "não achei" unless paginas.any? { |p| p[:slug] == @pagina }
