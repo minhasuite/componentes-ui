@@ -21,7 +21,9 @@ import { Controller } from "@hotwired/stimulus"
 // recusar deixa aberto com os dados. O Cancelar marcado ([data-ss-dirty-discard], o do Ss::FormActionsComponent)
 // descarta sem perguntar. Não perguntam: o envio que deu certo, [data-ss-dialog-close] na resposta, o cache do
 // Turbo, o frame-missing e o frame global esvaziado pelo app. Esc vem pelo keydown (o cancel do <dialog> no Chrome
-// deixa de ser cancelável no segundo Esc sem interação, e fecharia sujo sem perguntar).
+// deixa de ser cancelável no segundo Esc sem interação, e fecharia sujo sem perguntar). O keydown é ouvido no
+// documento, para valer também com o foco fora do <dialog> (no body); a tecla dentro de outro <dialog> aberto (a
+// própria caixa da pergunta) fica com ele.
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export default class extends Controller {
@@ -39,13 +41,16 @@ export default class extends Controller {
     }
     this.onCancel = (e) => { e.preventDefault(); this.close() }
     this.onKey = (e) => {
-      if (e.key !== "Escape" || e.defaultPrevented || !this.element.open || !this.dirtyForms().length) return
+      if (e.key !== "Escape" || e.defaultPrevented || !this.element.open || this.asking) return
+      const other = e.target.closest?.("dialog")
+      if (other && other !== this.element) return
+      if (!this.dirtyForms().length) return
       e.preventDefault()
       this.close()
     }
     document.addEventListener("click", this.onClick)
     this.element.addEventListener("cancel", this.onCancel)
-    this.element.addEventListener("keydown", this.onKey)
+    document.addEventListener("keydown", this.onKey)
     this.element.ssDialog = { open: () => this.open(), close: () => this.close() }
     this.onCache = () => { if (this.element.open) this.finish({ refresh: false }) }
     document.addEventListener("turbo:before-cache", this.onCache)
@@ -66,7 +71,7 @@ export default class extends Controller {
     document.removeEventListener("turbo:before-cache", this.onCache)
     document.removeEventListener("turbo:visit", this.onVisit)
     this.element.removeEventListener("cancel", this.onCancel)
-    this.element.removeEventListener("keydown", this.onKey)
+    document.removeEventListener("keydown", this.onKey)
     this.observer?.disconnect()
     clearTimeout(this.closeTimer)
     this.wake()

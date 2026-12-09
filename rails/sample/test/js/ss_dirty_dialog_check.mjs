@@ -135,6 +135,15 @@ await page.click("#d2-x"); await settle()
 check((await st("d2")).asked === 1, "422: fechar pergunta")
 await settle()
 
+// 7b. Esc com o foco fora do <dialog> (no body), form sujo: pergunta também
+await reset(); await openD("d1")
+await page.fill("#f1 [name=banco]", "BB")
+await page.evaluate(() => { document.activeElement?.blur(); document.body.focus() })
+await page.evaluate(() => { window.answer = false })
+await page.keyboard.press("Escape"); await settle(); await page.keyboard.press("Escape"); await settle()
+check((await st("d1")).open && (await st("d1")).asked >= 1, `Esc com o foco no body, sujo: pergunta e não fecha (${JSON.stringify(await st("d1"))})`)
+await page.evaluate(() => { window.answer = true; document.getElementById("d1").ssDialog.close() }); await settle()
+
 // 8. página: turbo:before-visit pergunta só com alteração, Cancelar e enviar liberam; fechar o modal não deixa aviso
 const visit = () => page.evaluate(() => {
   let n = 0; const old = window.confirm; window.confirm = () => { n++; return false }
@@ -155,6 +164,13 @@ v = await visit()
 check(v.asked === 0 && !v.blocked, `página, enviar: sai sem perguntar (${JSON.stringify(v)})`)
 const unload = await page.evaluate(() => { const e = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented })
 check(!unload, "depois de enviar, beforeunload não segura")
+// envio que deu certo com o form ficando na página (edição inline): a próxima alteração volta a avisar
+await page.evaluate(() => document.getElementById("p1").dispatchEvent(new CustomEvent("turbo:submit-end", { bubbles: true, detail: { success: true } })))
+v = await visit()
+check(v.asked === 0 && !v.blocked, `salvo e o form ficou: sem alteração nova, sai sem perguntar (${JSON.stringify(v)})`)
+await page.fill("#p1 [name=banco]", "Sicoob")
+v = await visit()
+check(v.asked === 1 && v.blocked, `salvo e o form ficou: alteração nova pergunta (${JSON.stringify(v)})`)
 // form do modal removido (frame limpo): o listener sai junto
 await page.evaluate(() => { document.querySelector("#f1 [name=banco]").value = "x"; document.getElementById("f1").remove(); document.getElementById("p1").remove() })
 await page.waitForTimeout(50)

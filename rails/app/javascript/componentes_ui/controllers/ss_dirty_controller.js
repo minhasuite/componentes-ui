@@ -18,6 +18,8 @@ import { Controller } from "@hotwired/stimulus"
 //   voltar ao valor de agora não limpa (o que foi digitado ainda não está salvo).
 // - Clique num [data-ss-dirty-discard] do form (o Cancelar do Ss::FormActionsComponent) descarta: sai sem perguntar.
 // - form.ssDirty = { dirty(), discard({ reset }) }: o Ss::DialogComponent pergunta antes de fechar com ele sujo.
+// - Envio que deu certo (turbo:submit-end com success) faz do estado de agora o novo inicial: um form que fica na
+//   página depois de salvar (edição inline respondida por turbo_stream) volta a avisar na próxima alteração.
 export default class extends Controller {
   static values = {
     message: { type: String, default: "Há alterações não salvas. Sair mesmo assim?" },
@@ -42,7 +44,11 @@ export default class extends Controller {
     }
     // Enviar libera a saída; o ss-validate (captura) já cancelou o envio inválido.
     this.submitted = (e) => { if (!e.defaultPrevented) { this.released = true; this.refresh() } }
-    this.ended = (e) => { if (e.target === this.form && !e.detail?.success) { this.released = false; this.refresh() } }
+    this.ended = (e) => {
+      if (e.target !== this.form) return
+      if (e.detail?.success) this.discard()
+      else { this.released = false; this.refresh() }
+    }
     this.discarding = (e) => {
       const el = e.target.closest?.("[data-ss-dirty-discard]")
       if (el && this.form.contains(el)) { this.released = true; this.refresh() }

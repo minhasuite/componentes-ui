@@ -671,13 +671,16 @@ clique no fundo sem olhar o formulário. **Só web; opt-in; API igual.**
   `data-ss-dirty-start-value="true"` e o que foi digitado não se perde ao sair, na página e no modal.
 - **Cancelar e Salvar não perguntam**: o Cancelar do `Ss::FormActionsComponent` (botão no modal, link `cancel_href:` na
   página) leva `data-ss-dirty-discard` e sai sem perguntar; enviar libera a saída (envio barrado pelo `ss-validate` ou
-  que volta com erro não libera). A barra fixa continua igual (Cancelar = `ss-dirty#reset`).
+  que volta com erro não libera). Envio que deu certo com o form ficando na página (edição inline respondida por
+  `turbo_stream`) faz do estado de agora o novo inicial, e a próxima alteração volta a avisar. A barra fixa continua
+  igual (Cancelar = `ss-dirty#reset`).
 - **Modal**: `Ss::DialogComponent` (também `global: true`) com form sujo pergunta antes de fechar por Esc, X, clique no
   fundo, outro `[data-ss-dialog-dismiss]` e `ss-dialog#close`/`elemento.ssDialog.close()`: "Descartar alterações?" na
   caixa da suíte (`Ss::ConfirmDialogComponent` do layout, tom `warn`, OK "Descartar"), com `window.confirm` de reserva.
   Confirmar fecha e descarta; recusar deixa aberto com os dados. Não perguntam: o envio que deu certo,
   `[data-ss-dialog-close]` na resposta, o cache do Turbo, o `turbo:frame-missing` e o frame global esvaziado pelo app.
-  Esc vem pelo `keydown` (no Chrome o `cancel` do segundo Esc sem interação não é cancelável e fecharia sujo).
+  Esc vem pelo `keydown` no documento, valendo também com o foco fora do `<dialog>` (no Chrome o `cancel` do segundo
+  Esc sem interação não é cancelável e fecharia sujo).
   Textos em `componentes_ui.form.discard_title`/`discard_message`/`discard_ok`. "Salvar e criar outro" traz o form novo
   limpo; ao fechar, o form deixa de contar como alterado e o frame limpo leva os listeners junto (nenhum aviso preso).
 
