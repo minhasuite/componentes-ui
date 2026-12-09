@@ -20,8 +20,8 @@ class V1281WebTest < ComponentTest
                                                                 **item }]))
   end
 
-  test "versão 1.35.0; seção e linha em Versões no README" do
-    assert_equal "1.35.0", ComponentesUi::VERSION
+  test "versão 1.36.0; seção e linha em Versões no README" do
+    assert_equal "1.36.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.28.1: Silenciar da central de avisos dentro do cartão no celular"
     assert_includes readme, "- `v1.28.1` ("

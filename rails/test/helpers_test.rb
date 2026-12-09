@@ -121,6 +121,28 @@ class HelpersTest < Minitest::Test
     assert_equal "CHF\u00A010,00", ss_money(10, currency: "CHF")
   end
 
+  # v1.36.0: ss_percent (valor já em pontos percentuais, sem espaço antes do %).
+  def test_percent_em_portugues
+    assert_equal "12,5%", ss_percent(12.5, locale: :"pt-BR")
+    assert_equal "0,0%", ss_percent(0)
+    assert_equal "0,0%", ss_percent(-0.01)
+    assert_equal "-3,2%", ss_percent(-3.2)
+    assert_equal "−3,2%", ss_percent(-3.2, minus: "−")
+    assert_equal "+12,5%", ss_percent(12.5, sign: true)
+    assert_equal "0,0%", ss_percent(0, sign: true)
+    assert_equal "13%", ss_percent(12.6, precision: 0)
+    assert_equal "+1.235%", ss_percent(1234.6, precision: 0, sign: true)
+    assert_equal "—", ss_percent(nil)
+  end
+
+  def test_percent_em_ingles
+    I18n.backend.store_translations(:en, componentes_ui: { number: { separator: ".", delimiter: "," } })
+    assert_equal "12.5%", ss_percent(12.5, locale: :en)
+    assert_equal "-1,234.5%", ss_percent(-1234.5, locale: :en)
+  ensure
+    I18n.backend.reload!
+  end
+
   def test_qty_com_litro_maiusculo
     assert_equal "1,5 L", ss_qty(1.5, "l")
     assert_equal "2", ss_qty(2.0)
