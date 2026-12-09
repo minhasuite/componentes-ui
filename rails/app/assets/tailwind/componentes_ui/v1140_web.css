@@ -94,6 +94,12 @@
     .ss-selection-bar { left: .75rem; right: .75rem; translate: none; justify-content: flex-start; }
     .ss-selection-bar :is(button, a) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .ss-selection-bar .ss-selection-clear { margin-left: auto; }
+    /* v1.29.0: a barra ocupa a largura da tela (a regra acima perdia para a do engine.css, que vem depois na mesma
+       camada, e a barra ficava centrada em left: 50%) e as ações que não cabem (campo de categoria + botões) quebram em
+       outra linha dentro dela, em vez de passar da borda da tela e ficar sem toque. */
+    .ss-selection-bar:not([hidden]) { left: .75rem; right: .75rem; translate: none; justify-content: flex-start; flex-wrap: wrap;
+                                      row-gap: .35rem; border-radius: 1.5rem; }
+    .ss-selection-bar :is(select, input) { max-width: 100%; min-width: 0; }
   }
 
   .ss-drawer-handle { display: none; }

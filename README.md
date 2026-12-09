@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.28.1
+      ref: v1.29.0
 ```
 
 ```dart
@@ -653,6 +653,32 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.29.0: tabela sem a caixa de 70vh por padrão
+
+Pedido do meu-financeiro (meu-financeiro#106, Lançamentos): a `Ss::DataTableComponent` vinha numa caixa de `max-height:
+70vh` com rolagem própria, dentro de uma página que também rola: duas rolagens na mesma tela. **Só CSS** (`v09_dados.css`);
+a API fica igual e o Flutter não muda (o `SsDataTable` não tem caixa de altura fixa).
+
+- **Padrão novo:** `.ss-dt-scroll` perde o `max-height: 70vh`. Sem `max_height:`, a tabela faz o que o `max_height: "none"`
+  (v1.16.3) fazia: cresce com a página, sem rolagem vertical interna e sem cabeçalho fixo; a rolagem de lado continua na
+  caixa (tabela larga no computador, `stack: false` no celular).
+- **Quem quer a caixa:** `max_height: "28rem"` (ou outro valor) continua dando a caixa com o cabeçalho fixo. Para voltar
+  exatamente ao de antes, `max_height: "70vh"`. `max_height: "none"` continua aceito (igual ao padrão).
+- **Linha compacta (`mobile: :compact`):** a célula de meta vazia (ex. pessoa sem nome) some no celular, sem deixar
+  "· ·" na 2ª linha (`td[data-mobile="meta"]:empty`). O bloco da coluna precisa devolver nada (sem espaço) quando não
+  há valor.
+- **Barra de seleção no celular (até 30rem):** a regra da v1.14 que a abria de borda a borda (`left`/`right` de .75rem)
+  perdia para a do `engine.css` (mesma camada, vem depois), e a barra ficava centrada em `left: 50%`. Agora ela ocupa a
+  largura da tela e, quando as ações não cabem (campo de categoria e vários botões, como em Lançamentos do
+  meu-financeiro), quebra em outra linha por dentro, em vez de passar da borda da tela e deixar botões sem toque. Botão da barra sem ícone fica sem texto abaixo de 30rem (regra da v1.14): dê `icon:` a todos.
+- Vitrine `dados_tabela` e catálogo (`ss-dt-v1163`, estado `pagina`) com os dois modos. Testes:
+  `rails/sample/test/components/v1_29_0_web_test.rb` e `v1_16_3_web_test.rb`.
+
+**Padrões que mudaram.**
+
+- Tabela sem `max_height:` não tem mais cabeçalho fixo nem rolagem própria: ela rola com a página. Ao subir a tag, confira
+  as telas com tabela comprida que dependiam do cabeçalho parado e passe `max_height: "70vh"` onde ele fizer falta.
 
 ## v1.28.1: Silenciar da central de avisos dentro do cartão no celular
 
@@ -3473,6 +3499,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.29.0` (09/12/2026): seção "v1.29.0". `Ss::DataTableComponent` sem a caixa de 70vh por padrão: a tabela rola com a página; `max_height: "70vh"` (ou outro valor) volta a caixa com cabeçalho fixo. Meta vazia some na linha compacta; barra de seleção quebra linha no celular. Só CSS; API igual; muda o padrão.
 - `v1.28.1` (07/12/2026): seção "v1.28.1". Central de avisos no celular: o Silenciar (botão ou menu) e as respostas ficam dentro do cartão e o menu aberto dentro da tela. Só CSS; API igual.
 - `v1.28.0` (06/12/2026): seção "v1.28.0". `Ss::ButtonComponent(busy:)` (Stimulus `ss-busy`, par do `SsButton(loading:)`): botão de enviar ocupado e form travado também fora do Turbo. Só web; parâmetro novo, opt-in; API igual.
 - `v1.27.1` (06/12/2026): seção "v1.27.1". `SsAuthError` como região viva (o leitor de tela lê o erro de entrar) e `SsSwitch(semanticLabel:)` (chave solta com nome). Parâmetro novo, opt-in; API igual.

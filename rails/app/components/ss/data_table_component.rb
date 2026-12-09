@@ -66,9 +66,10 @@ module Ss
   # inteiro) ou :numero (o valor desse campo entra no "Selecionar %{name}"). Sem texto, "Selecionar linha N" (N =
   # a posição na página, nunca o id). Textos em componentes_ui.data_table.select_named / select_row.
   #
-  # max_height: a altura da caixa que rola ("28rem"; o padrão é 70vh, com o cabeçalho fixo). max_height: "none" (v1.16.3):
-  # a tabela cresce com a página, sem rolagem vertical interna (a página tem uma rolagem só) e sem cabeçalho fixo; a
-  # rolagem de lado continua na caixa. Bom para formulário longo com campos na tabela (inventário, pedido sugerido).
+  # max_height: a altura da caixa que rola, com o cabeçalho fixo ("28rem", "70vh"). Sem max_height (padrão desde a
+  # v1.29.0; antes era uma caixa de 70vh) ou com max_height: "none" (v1.16.3), a tabela cresce com a página: sem
+  # rolagem vertical interna (a página tem uma rolagem só) e sem cabeçalho fixo; a rolagem de lado continua na caixa.
+  # Quem quer a caixa de antes passa max_height: "70vh".
   #
   # v1.21 (vazio com título e ação, minhasuite/issues#97): empty: aceita, além da frase (String, que continua igual,
   # byte a byte: <div class="ss-empty"> com a arte do ::before), um Hash que desenha o Ss::EmptyStateComponent dentro

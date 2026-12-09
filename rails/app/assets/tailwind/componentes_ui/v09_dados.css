@@ -23,7 +23,9 @@
   .ss-dt-menu-title { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: .2rem .25rem .3rem; }
   /* v1.16.3: position: relative faz da caixa o bloco de contenção do rótulo escondido (.ss-sr/.sr-only, absoluto) dos
      campos da tabela: sem ele o rótulo escapava do corte e esticava a página na altura da linha dele. */
-  .ss-dt-scroll { position: relative; overflow: auto; max-height: 70vh; }
+  /* v1.29.0: sem a caixa de 70vh por padrão (rolagem dupla com a página): a tabela cresce com a página e só rola de lado.
+     max_height: "28rem" (ou "70vh") no componente volta a caixa com rolagem própria e cabeçalho fixo. */
+  .ss-dt-scroll { position: relative; overflow: auto; }
   .ss-dt-scroll > .ss-table thead th { position: sticky; top: 0; z-index: 2; }
   .ss-dt-scroll > .ss-table thead th:first-child { border-top-left-radius: var(--r-card); }
   .ss-dt-scroll > .ss-table thead th:last-child { border-top-right-radius: var(--r-card); }
