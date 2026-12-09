@@ -40,7 +40,9 @@ comps = [
   "Enviando: o botão gira, fica aria-busy/aria-disabled e o form inteiro trava (sem envio duplo).",
   "Erro de rede numa requisição do Turbo (form ou frame): aviso de erro na pilha com Sem conexão e Tentar de novo; um só por vez, sem empilhar.",
   "Tentar de novo reenvia o mesmo form pelo mesmo botão (ou recarrega o frame) só no clique; o × só fecha; some na próxima resposta boa.",
-  "O botão que enviou volta ao normal (texto, aria-busy, disabled); evento já tratado no lugar (ssNetHandled) não mostra o aviso."
+  "O botão que enviou volta ao normal (texto, aria-busy, disabled); evento já tratado no lugar (ssNetHandled) não mostra o aviso.",
+  "ssToast(mensagem, { tone: \"bad\" }) põe o mesmo aviso de erro pela JS, no lugar do alert() do navegador.",
+  "confirm: num form fora do Turbo liga o ss-submit-confirm: a mesma caixa de confirmação da suíte, window.confirm só de reserva."
 ]
 puts %(<section data-comp="ss-submit-wait" data-nome="Espera pelo verbo · aviso de rede (v1.38.0)" data-descricao="#{esc('v1.38.0: o texto de espera segue o verbo do botão e o erro de rede no Turbo mostra Sem conexão com Tentar de novo (ss_net_controller.js, ligado pela gem).')}"\n  data-comportamentos='#{esc(comps.to_json)}'>)
 estados.each { |(s, t, html)| puts %(  <div data-estado="#{s}" data-titulo="#{esc(t)}">#{html}</div>) }

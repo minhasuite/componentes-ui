@@ -35,10 +35,12 @@ const head = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
   import { Application } from "@hotwired/stimulus"
   import Net from "componentes_ui/controllers/ss_net_controller.js"
   import Busy from "componentes_ui/controllers/ss_busy_controller.js"
-  import Toast from "componentes_ui/controllers/ss_toast_controller.js"
+  import Toast, { ssToast } from "componentes_ui/controllers/ss_toast_controller.js"
+  import SubmitConfirm from "componentes_ui/controllers/ss_submit_confirm_controller.js"
+  window.ssToast = ssToast
   window.Turbo = Turbo
   const app = Application.start()
-  app.register("ss-net", Net); app.register("ss-busy", Busy); app.register("ss-toast", Toast)
+  app.register("ss-net", Net); app.register("ss-busy", Busy); app.register("ss-toast", Toast); app.register("ss-submit-confirm", SubmitConfirm)
   window.ready = true
 </script></head>`
 
@@ -49,6 +51,10 @@ const home = `${head}<body><h1>Início</h1><p id="msg"></p>
   <button id="gerar" type="submit" name="acao" value="gerar" data-controller="ss-busy" data-ss-busy-label-value="Gerando…"><span>Gerar</span></button>
 </form>
 <div id="local"><form id="f2" action="/tratado" method="post"><button id="b2" type="submit">Enviar</button></form></div>
+<form id="f3" action="/segredo" method="post" data-turbo="false" data-controller="ss-submit-confirm"
+  data-ss-submit-confirm-message-value="O secret atual para de valer. Continuar?" data-ss-submit-confirm-tone-value="danger"><button id="b3" type="submit" name="op" value="girar">Gerar novo</button></form>
+<div id="caixa" data-controller="ss-confirm-dialog"></div>
+<script>window.answers = []; window.asked = []; document.getElementById("caixa").ssConfirm = (m, o) => { window.asked.push([m, o.tone]); return Promise.resolve(window.answers.shift()) }</script>
 <turbo-frame id="quadro"><a id="ql" href="/quadro">Quadro</a></turbo-frame>
 <div id="ss-toasts" class="ss-toasts" data-position="bottom-right">${toast}</div>
 <script>document.getElementById("local").addEventListener("turbo:fetch-request-error", (e) => { e.ssNetHandled = true; window.localSaw = true })</script>
@@ -81,8 +87,13 @@ await page.route(`${BASE}/**`, async (route) => {
     return route.fulfill({ contentType: "text/vnd.turbo-stream.html; charset=utf-8",
       body: '<turbo-stream action="update" target="msg"><template>Chegou</template></turbo-stream>' })
   }
+  if (path === "/segredo") { posts.push("segredo:" + req.postData()); return html(route, `<html lang="pt-BR"><body><h1>Segredo novo</h1></body></html>`) }
   if (path === "/tratado") return route.abort("internetdisconnected")
-  if (path === "/quadro") return html(route, `<html><body><turbo-frame id="quadro">Quadro novo</turbo-frame></body></html>`)
+  if (path === "/quadro") return html(route, `<html><body><form id="f3" action="/segredo" method="post" data-turbo="false" data-controller="ss-submit-confirm"
+  data-ss-submit-confirm-message-value="O secret atual para de valer. Continuar?" data-ss-submit-confirm-tone-value="danger"><button id="b3" type="submit" name="op" value="girar">Gerar novo</button></form>
+<div id="caixa" data-controller="ss-confirm-dialog"></div>
+<script>window.answers = []; window.asked = []; document.getElementById("caixa").ssConfirm = (m, o) => { window.asked.push([m, o.tone]); return Promise.resolve(window.answers.shift()) }</script>
+<turbo-frame id="quadro">Quadro novo</turbo-frame></body></html>`)
   return route.fulfill({ status: 404, body: "" })
 })
 
@@ -149,6 +160,28 @@ await page.waitForTimeout(600)
 ok("reenviou uma vez", posts.length === 5, String(posts.length))
 ok("reenviou pelo Gerar com os campos", (posts[4] || "").includes("acao=gerar") && posts[4].includes("nome=Ana"), posts[4])
 ok("sem aviso depois", (await nets()) === 0, String(await nets()))
+
+// 7. ssToast por JS (o lugar do alert()): aviso de erro na pilha, fica até fechar.
+await page.goto(`${BASE}/`)
+await page.waitForFunction(() => window.ready)
+await page.evaluate(() => window.ssToast("Não deu para salvar.", { tone: "bad" }))
+await page.waitForTimeout(300)
+ok("ssToast de erro", await page.locator("#ss-toasts .ss-toast.is-bad[role=alert][data-ss-toast-sticky-value=true] .ss-toast-msg").textContent() === "Não deu para salvar.")
+await page.waitForTimeout(5600)
+ok("erro fica até fechar", (await page.locator("#ss-toasts .ss-toast.is-bad:not([data-ss-net])").count()) === 1)
+await page.click("#ss-toasts .ss-toast.is-bad .ss-toast-close")
+
+// 8. ss-submit-confirm num form fora do Turbo: Voltar não envia; OK envia pelo mesmo botão, uma vez.
+posts.length = 0
+await page.evaluate(() => { window.answers.push(false) })
+await page.click("#b3")
+await page.waitForTimeout(300)
+ok("perguntou com o tom de perigo", JSON.stringify(await page.evaluate(() => window.asked)) === JSON.stringify([["O secret atual para de valer. Continuar?", "danger"]]))
+ok("Voltar não envia", posts.length === 0, JSON.stringify(posts))
+await page.evaluate(() => { window.answers.push(true) })
+await page.click("#b3")
+await page.waitForSelector("h1:has-text('Segredo novo')")
+ok("OK envia pelo botão", JSON.stringify(posts) === JSON.stringify(["segredo:op=girar"]), JSON.stringify(posts))
 
 await browser.close()
 if (erros) { console.log(`${erros} falha(s)`); process.exit(1) }

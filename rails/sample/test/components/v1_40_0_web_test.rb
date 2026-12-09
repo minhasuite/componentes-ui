@@ -124,6 +124,31 @@ class V1390WebTest < ComponentTest
     assert_includes JS.join("ss_busy_controller.js").read, 'addEventListener("turbo:fetch-request-error", this.onShow)'
   end
 
+  test "confirm: num button_to fora do Turbo liga o ss-submit-confirm no form; com Turbo, o data-turbo-confirm de sempre" do
+    render_inline(Ss::ButtonComponent.new(label: "Gerar novo client_secret", href: "/apps/1/rotate", method: :patch, variant: :ghost,
+                                          confirm: "O secret atual para de valer. Continuar?", confirm_tone: :danger,
+                                          confirm_button: "Gerar novo", form: { data: { turbo: false } }))
+    form = page.find("form[data-turbo=false]")
+    assert_equal "ss-submit-confirm", form["data-controller"]
+    assert_equal "O secret atual para de valer. Continuar?", form["data-ss-submit-confirm-message-value"]
+    assert_equal "danger", form["data-ss-submit-confirm-tone-value"]
+    assert_equal "Gerar novo", form["data-ss-submit-confirm-ok-value"]
+    assert_nil form["data-turbo-confirm"]
+    assert_nil form["onsubmit"]
+
+    render_inline(Ss::ButtonComponent.new(label: "Remover", href: "/x/1", method: :delete, confirm: "Remover?", confirm_tone: :danger))
+    form = page.find("form")
+    assert_equal "Remover?", form["data-turbo-confirm"]
+    assert_nil form["data-controller"]
+  end
+
+  test "JS: ssToast exportado e o ss-submit-confirm com o window.confirm só de reserva" do
+    toast = JS.join("ss_toast_controller.js").read
+    assert_includes toast, "export function ssToast(message"
+    sc = JS.join("ss_submit_confirm_controller.js").read
+    assert_includes sc, "dialog?.ssConfirm ? await dialog.ssConfirm(this.messageValue, opts) : window.confirm(this.messageValue)"
+  end
+
   test "comportamento no navegador (Playwright, Turbo e Stimulus) quando há os pacotes" do
     node = ENV.fetch("PATH", "").split(":").map { File.join(_1, "node") }.find { File.executable?(_1) }
     skip "sem node no PATH: rode rails/sample/test/js/ss_net_check.mjs à mão (comando no arquivo)" unless node

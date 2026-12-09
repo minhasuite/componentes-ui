@@ -687,6 +687,15 @@ rede do Dio, que cada app já trata.
     `Ss::ToastStackComponent` põe (`net: false` tira); sem a pilha na página, o JS monta a pilha e o aviso com os
     textos de reserva pelo `lang` da página.
 - `Ss::ToastComponent(action_label:, action_data:)`: botão de ação sem URL no aviso (o "Tentar de novo" acima).
+- **`ssToast(mensagem, { tone })`** (exportado do `ss_toast_controller.js`): aviso da pilha por JS, com a marcação do
+  `Ss::ToastComponent`; `tone: "bad"` fica até fechar (`role="alert"`). É o lugar do `alert()` do navegador no erro de
+  uma ação feita por `fetch`: `import { ssToast } from "componentes_ui/controllers/ss_toast_controller"`.
+- **Confirmação num form fora do Turbo** (`ss-submit-confirm`): `Ss::ButtonComponent(href:, method:, confirm:,
+  form: { data: { turbo: false } })` (download, página que responde 200 ao POST) não rodava o `data-turbo-confirm`; agora
+  o `confirm:` (com `confirm_tone:`/`confirm_button:`) liga o `ss-submit-confirm` no `<form>`, que abre a mesma caixa da
+  suíte (`Ss::ConfirmDialogComponent` do layout) e, no OK, envia pelo mesmo botão; `window.confirm` só de reserva, sem a
+  caixa na página. À mão: `data-controller="ss-submit-confirm"` + `data-ss-submit-confirm-message-value` (`tone`, `ok`,
+  `title`). Some o `onsubmit: "return confirm(…)"` dos produtos.
 
 **Padrões que mudaram.**
 
@@ -700,7 +709,7 @@ rede do Dio, que cada app já trata.
 Teste `rails/sample/test/components/v1_40_0_web_test.rb` (verbo nos três idiomas, verbo desconhecido, os três
 componentes, explícito e `false`, modelo do aviso) e `rails/sample/test/js/ss_net_check.mjs` (Chromium com o Turbo e
 o Stimulus de verdade e o fetch rejeitado: um aviso só, botão de volta ao normal, × só fecha, evento tratado, resposta
-boa tira, "Tentar de novo" reenvia pelo mesmo botão); catálogo `ss-submit-wait` (botões enviando e o aviso de rede).
+boa tira, "Tentar de novo" reenvia pelo mesmo botão; o `ssToast` e o `ss-submit-confirm`); catálogo `ss-submit-wait` (botões enviando e o aviso de rede).
 
 ## v1.39.0: aviso de alteração não salva nos cadastros e no modal
 
@@ -3886,7 +3895,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.40.0` (09/12/2026): seção "v1.40.0". Texto de espera pelo verbo do botão (`ss_submitting_text`, tabela `submitting_verbs` em pt/en/es) no `f.ss_submit`, `Ss::FormActionsComponent` e `Ss::ButtonComponent(submitting: true / busy: true)`; aviso de erro de rede no Turbo (`ss_net_controller.js`, "Sem conexão" com "Tentar de novo", ligado sozinho) e `Ss::ToastComponent(action_label:)`. Só web; **muda o texto padrão de espera** ("Salvando…" passa a seguir o verbo) e o erro de rede deixa de ser mudo.
+- `v1.40.0` (09/12/2026): seção "v1.40.0". Texto de espera pelo verbo do botão (`ss_submitting_text`, tabela `submitting_verbs` em pt/en/es) no `f.ss_submit`, `Ss::FormActionsComponent` e `Ss::ButtonComponent(submitting: true / busy: true)`; aviso de erro de rede no Turbo (`ss_net_controller.js`, "Sem conexão" com "Tentar de novo", ligado sozinho), `Ss::ToastComponent(action_label:)`, `ssToast` por JS e o `confirm:` do `Ss::ButtonComponent` em form fora do Turbo (`ss-submit-confirm`). Só web; **muda o texto padrão de espera** ("Salvando…" passa a seguir o verbo) e o erro de rede deixa de ser mudo.
 - `v1.39.0` (09/12/2026): seção "v1.39.0". `ss_form_with(dirty: true)` (aviso de alteração não salva no form, sem a barra; sujo calculado na hora, inicial depois dos scripts, 422 nasce sujo), Cancelar do `Ss::FormActionsComponent` descarta sem perguntar e `Ss::DialogComponent` pergunta "Descartar alterações?" antes de fechar com o form sujo. Só web; opt-in; API igual.
 - `v1.38.0` (09/12/2026): seção "v1.38.0". `f.ss_file_field` vira a área de arrastar do `Ss::FileDropComponent` dentro do `.ss-field` (rótulo, ajuda, erro e aria como nos outros), `compact: true` para listas, tipo fora do `accept:` recusado com aviso (também no componente) e tipos em texto de gente. Só web; API igual; **muda o desenho** (todo produto que subir a tag recebe a área de arrastar no lugar do input nativo).
 - `v1.37.0` (09/12/2026): seção "v1.37.0". `f.ss_money_field` (dinheiro no `FormBuilder`, par do `SsMoneyField`: R$ e centavos menores no campo, à direita, rótulo com `*`, erro do model; coluna decimal por padrão ou `cents: true`; `signed:`, `min:`/`max:` em reais) e o `ss-money` com `unit`/`zero`/`min`/`max` opt-in. Só web; acréscimo; **muda o visual padrão**: o `f.ss_number_field` com `step` decimal ou `"any"` passa a alinhar à direita (API igual; `align: :start` desliga).

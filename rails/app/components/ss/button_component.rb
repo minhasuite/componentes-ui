@@ -92,6 +92,14 @@ module Ss
       { turbo_confirm: @confirm, turbo_confirm_tone: @confirm_tone&.to_s, turbo_confirm_button: @confirm_button }.compact
     end
 
+    def no_turbo?(data) = @confirm && [false, "false"].include?(data.to_h.with_indifferent_access[:turbo])
+
+    def submit_confirm_data(data)
+      { controller: [data.to_h.with_indifferent_access[:controller], "ss-submit-confirm"].compact.join(" "),
+        ss_submit_confirm_message_value: @confirm, ss_submit_confirm_tone_value: @confirm_tone&.to_s,
+        ss_submit_confirm_ok_value: @confirm_button }.compact
+    end
+
     def submitting_data = (@submitting ? { turbo_submits_with: (@submitting == true ? ss_submitting_text(@label) : @submitting) } : {})
 
     # Só no <button type=submit> (o ss-busy olha o envio do form dele).
@@ -102,9 +110,11 @@ module Ss
     end
 
     # button_to: o confirm vai no <form> (o Turbo lê dele), o resto no <button>.
+    # v1.38.0: form fora do Turbo (form: { data: { turbo: false } }) não roda o data-turbo-confirm: o confirm: liga o
+    # ss-submit-confirm no <form>, que abre a mesma caixa da suíte (window.confirm só de reserva).
     def button_to_form
       form = (@form.is_a?(Hash) ? @form : {}).dup
-      form[:data] = form[:data].to_h.merge(confirm_data)
+      form[:data] = form[:data].to_h.merge(no_turbo?(form[:data]) ? submit_confirm_data(form[:data]) : confirm_data)
       opts = attrs(submitting_data).merge(method: @method.to_sym, form:)
       opts[:params] = @params if @params
       button_to(@href, **opts) { body }
