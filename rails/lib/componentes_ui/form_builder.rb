@@ -236,6 +236,7 @@ module ComponentesUi
         hidden_input = @template.tag.input(type: "hidden", name: field_name(method), value: hidden, data: { ss_money_target: "hidden" })
         ctrl = { controller: "ss-money", ss_money_currency_value: currency, ss_money_signed_value: signed ? true : false,
                  ss_money_expression_value: (true if expression), ss_money_unit_value: cents ? "cents" : "decimal",
+                 ss_money_zero_value: true,
                  ss_money_invalid_value: (ss_t("money_input.invalid") if expression),
                  ss_money_min_value: ss_money_limit(min), ss_money_max_value: ss_money_limit(max),
                  ss_money_min_text_value: (ss_t("money_input.min", value: "%{value}") unless min.nil?),

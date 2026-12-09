@@ -117,11 +117,14 @@ export function ssIsExpression(text) { return /[-+*/×÷−()]/.test(String(text
 // v1.37.0 (f.ss_money_field): a conta do ss-money sem DOM (o teste em node usa). O que se digita vira centavos pelos
 // dígitos, empurrando da direita como no caixa; o "-" no começo só vale com signed. unit "cents" (padrão, o de sempre)
 // manda os centavos inteiros no hidden ("123456"); "decimal" manda reais com ponto e 2 casas ("1234.56"), para coluna
-// decimal. Sem dígito o hidden fica vazio (não 0). Devolve { cents: Number|null, hidden: String, neg: Boolean }.
-export function ssMoneyInput(raw, { signed = true, unit = "cents" } = {}) {
+// decimal. Sem dígito o hidden fica vazio (não 0). zero=true (o f.ss_money_field): só zeros ("0", "R$ 0,00") é o
+// valor zero, e não vazio, para coluna NOT NULL poder gravar 0; o padrão (false) segue tratando zeros como vazio,
+// então o Ss::MoneyInputComponent não muda. Devolve { cents: Number|null, hidden: String, neg: Boolean }.
+export function ssMoneyInput(raw, { signed = true, unit = "cents", zero = false } = {}) {
   const text = String(raw ?? "")
-  const digits = text.replace(/\D/g, "").replace(/^0+/, "").slice(0, 13)
-  if (!digits) return { cents: null, hidden: "", neg: false }
+  const all = text.replace(/\D/g, "")
+  const digits = all.replace(/^0+/, "").slice(0, 13)
+  if (!digits) return zero && all ? { cents: 0, hidden: ssMoneyHidden(0, unit), neg: false } : { cents: null, hidden: "", neg: false }
   const neg = signed && /^\s*[-−]/.test(text)
   const big = BigInt(digits)
   // Até 13 dígitos cabe sem perda no Number (< 2^53).

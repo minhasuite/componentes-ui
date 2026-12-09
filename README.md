@@ -671,7 +671,8 @@ só acréscimo, com uma mudança de visual padrão (o número decimal à direita
 - **Coluna decimal (padrão) ou em centavos (`cents: true`).** Decimal: o hidden manda reais com ponto e 2 casas
   (`"1234.56"`), que o Rails grava direto na coluna `decimal` (e o `tr(",", ".")` dos controllers aceita sem mudança).
   `cents: true`: manda o inteiro em centavos (`"123456"`), para `*_cents`. O valor inicial sai do model (ou de
-  `value:`) nos dois modos, com sinal. **Vazio manda vazio, não 0.**
+  `value:`) nos dois modos, com sinal. **Vazio manda vazio, não 0**, mas digitar zeros ("0") é o valor zero
+  (R$ 0,00, hidden `"0.00"`), para coluna `NOT NULL` poder gravar 0; em R$ 0,00 o backspace limpa o campo.
 - `signed: false` é o padrão (a tecla "-" não inverte; passe `signed: true` onde negativo vale, como saldo inicial);
   `currency:` e `expression:` (conta, "45+12,50") vão ao controller como no componente.
 - **`min:`/`max:` em reais** (o limite que o `number_field` tinha): fora da faixa o `ss-money` marca o campo inválido
@@ -679,7 +680,7 @@ só acréscimo, com uma mudança de visual padrão (o número decimal à direita
   o `ss-validate` do `ss_form_with` mostra embaixo do campo e que barra o envio.
 - **Largura pelo valor**: o campo do formulário tem até 14rem (`.ss-money-input.is-sized`, `v1370_dinheiro_web.css`;
   valor é campo de 8–18 caracteres na `ui-design` §2), sem esticar a linha toda. O `Ss::MoneyInputComponent` não muda.
-- Stimulus `ss-money`: `unit` (`"cents"` padrão, `"decimal"`), `min`/`max` (reais) e `minText`/`maxText`, todos opt-in;
+- Stimulus `ss-money`: `unit` (`"cents"` padrão, `"decimal"`), `zero` (só zeros = 0, o `f.ss_money_field` liga), `min`/`max` (reais) e `minText`/`maxText`, todos opt-in;
   a conta saiu para `ssMoneyInput`/`ssMoneyHidden`/`ssMoneyCents` do `ss_intl.js` (testada em node por
   `rails/sample/test/js/ss_money_check.mjs`).
 
@@ -3759,7 +3760,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.37.0` (09/12/2026): seção "v1.37.0". `f.ss_money_field` (dinheiro no `FormBuilder`, par do `SsMoneyField`: R$ e centavos menores no campo, à direita, rótulo com `*`, erro do model; coluna decimal por padrão ou `cents: true`; `signed:`, `min:`/`max:` em reais) e o `ss-money` com `unit`/`min`/`max` opt-in. Só web; acréscimo; **muda o visual padrão**: o `f.ss_number_field` com `step` decimal ou `"any"` passa a alinhar à direita (API igual; `align: :start` desliga).
+- `v1.37.0` (09/12/2026): seção "v1.37.0". `f.ss_money_field` (dinheiro no `FormBuilder`, par do `SsMoneyField`: R$ e centavos menores no campo, à direita, rótulo com `*`, erro do model; coluna decimal por padrão ou `cents: true`; `signed:`, `min:`/`max:` em reais) e o `ss-money` com `unit`/`zero`/`min`/`max` opt-in. Só web; acréscimo; **muda o visual padrão**: o `f.ss_number_field` com `step` decimal ou `"any"` passa a alinhar à direita (API igual; `align: :start` desliga).
 - `v1.36.0` (09/12/2026): seção "v1.36.0". `ss_percent` (porcentagem pelo idioma, sem espaço antes do %, `sign:` e `minus:` como no `ss_money`, `nil` → "—"), ao lado do `ss_number`; catálogo `ss-formats`. Só web; só acréscimo; API igual.
 - `v1.35.0` (09/12/2026): seção "v1.35.0". `Ss::AppShellComponent`: grupo do menu fechado por padrão, abre sozinho só com o item atual; `open: true` força aberto. Só web; API igual; **muda o padrão** (os web que não passam `open:` veem os grupos fechados ao subir a tag).
 - `v1.34.0` (09/12/2026): seção "v1.34.0". `Ss::ErrorPageComponent` (página de erro 404/500 com a marca do produto, sobre o `Ss::EmptyStateComponent`) e o layout `componentes_ui/error` (tema, densidade e a CSS do produto, sem menu logado). Só web; só acréscimo.

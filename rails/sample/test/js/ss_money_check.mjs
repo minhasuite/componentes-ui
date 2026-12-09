@@ -21,7 +21,16 @@ igual("cents padrão com sinal", ssMoneyInput("-R$ 12,50").hidden, "-1250")
 // Apagar tudo: vazio, não 0.
 igual("vazio", ssMoneyInput("", dec), { cents: null, hidden: "", neg: false })
 igual("só R$", ssMoneyInput("R$ ", dec).hidden, "")
-igual("só zeros", ssMoneyInput("0", dec).hidden, "")
+igual("só zeros (componente)", ssMoneyInput("0").hidden, "")
+// zero: true (o f.ss_money_field): digitar 0 é R$ 0,00, não vazio (coluna NOT NULL grava 0); sem dígito segue vazio.
+const decZero = { unit: "decimal", signed: false, zero: true }
+igual("zero decimal", ssMoneyInput("0", decZero), { cents: 0, hidden: "0.00", neg: false })
+igual("zero já formatado", ssMoneyInput("R$ 0,00", decZero).hidden, "0.00")
+igual("zero cents", ssMoneyInput("00", { unit: "cents", zero: true }).hidden, "0")
+igual("zero sem dígito", ssMoneyInput("R$ ", decZero).hidden, "")
+igual("zero vazio", ssMoneyInput("", decZero).hidden, "")
+igual("zero e depois 5", ssMoneyInput("R$ 0,005", decZero).hidden, "0.05")
+igual("zero com sinal", ssMoneyInput("-0", { ...decZero, signed: true }), { cents: 0, hidden: "0.00", neg: false })
 igual("só o sinal", ssMoneyInput("-", decSigned).hidden, "")
 // O "-" só vale com signed.
 igual("negativo sem signed", ssMoneyInput("-R$ 12,50", dec).hidden, "12.50")

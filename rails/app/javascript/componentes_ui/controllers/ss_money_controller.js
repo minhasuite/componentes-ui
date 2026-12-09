@@ -8,13 +8,15 @@ import { ssMoney, ssSplitCents, ssAmountExpression, ssIsExpression, ssFormat, ss
 // v1.37.0 (f.ss_money_field), tudo opt-in:
 // - unit="decimal" manda no hidden reais com ponto e 2 casas ("1234.56", coluna decimal); o padrão "cents"
 //   continua os centavos inteiros ("123456"), então o Ss::MoneyInputComponent não muda.
+// - zero=true: digitar só zeros é R$ 0,00 (hidden "0.00"), não vazio, para coluna NOT NULL gravar 0. Apagar
+//   (backspace/delete) estando em R$ 0,00 limpa o campo; selecionar tudo e apagar também.
 // - min/max em reais (vazio = sem limite): fora da faixa o campo fica inválido pelo setCustomValidity, com o
 //   texto minText/maxText ("%{value}" vira o limite formatado), que o ss-validate do form mostra embaixo.
 export default class extends Controller {
   static targets = ["input", "view", "hidden", "result"]
   static values = { currency: { type: String, default: "BRL" }, signed: { type: Boolean, default: true },
                     expression: Boolean, invalid: { type: String, default: "Conta ou valor inválido" },
-                    unit: { type: String, default: "cents" }, min: String, max: String,
+                    unit: { type: String, default: "cents" }, zero: Boolean, min: String, max: String,
                     minText: { type: String, default: "O valor mínimo é %{value}" },
                     maxText: { type: String, default: "O valor máximo é %{value}" } }
 
@@ -23,9 +25,11 @@ export default class extends Controller {
     if (this.hasRange()) this.checkRange(this.cents)
   }
 
-  format() {
+  format(event) {
     if (this.expressionValue) return this.evaluate()
-    const { cents, hidden, neg } = ssMoneyInput(this.inputTarget.value, { signed: this.signedValue, unit: this.unitValue })
+    let { cents, hidden, neg } = ssMoneyInput(this.inputTarget.value, { signed: this.signedValue, unit: this.unitValue, zero: this.zeroValue })
+    // Em R$ 0,00 o backspace não sai do zero (os zeros que sobram ainda são zero): a 2ª tecla de apagar limpa.
+    if (cents === 0 && this.cents === 0 && event?.inputType?.startsWith("delete")) cents = null
     this.cents = cents
     if (cents === null) {
       this.inputTarget.value = ""; this.hiddenTarget.value = ""; this.viewTarget.replaceChildren()

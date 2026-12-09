@@ -70,6 +70,13 @@ class V1370WebTest < ComponentTest
     assert_no_selector_in f, ".ss-money-view .ss-amount"
   end
 
+  test "zero: o model com 0 mostra R$ 0,00 e manda 0.00; o controller trata digitar 0 como zero (zero-value)" do
+    f = form(Conta.new(saldo: BigDecimal("0"))) { |b| b.ss_money_field(:saldo) }
+    assert_equal "0.00", f.find("input[type=hidden][name='conta[saldo]']", visible: :all).value
+    assert_equal "R$ 0,00", f.find("input#conta_saldo").value
+    assert f.has_css?(".ss-money-input[data-ss-money-zero-value='true']")
+  end
+
   test "value: sobrepõe o model (form sem model) e id: muda o alvo do rótulo" do
     view = vc_test_controller.view_context
     f = Capybara.string(view.ss_form_with(url: "/pagar", scope: :pagamento) { |b| b.ss_money_field(:valor, value: "80.5", id: "pg", label: "Valor pago", max: BigDecimal("80.5")) })
