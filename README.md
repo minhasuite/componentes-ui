@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.34.0
+      ref: v1.35.0
 ```
 
 ```dart
@@ -653,6 +653,35 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.35.0: grupo do menu fechado por padrão
+
+Pedido de minhasuite/issues#189 (padrão único do menu lateral do web da suíte, regra na skill `ux-design`, seção
+"4. Navegação"): o menu é feito de grupos recolhíveis e, em cada página, só o grupo da tela atual vem aberto. A regra
+saiu dos produtos (o meu-financeiro calculava o `open:` e o minhas-vendas forçava "Vender" aberto) e mora na gem.
+**Só web; muda o padrão; API igual.**
+
+- `Ss::AppShellComponent`: o grupo sem `open:` vem **fechado** (antes vinha aberto) e abre sozinho quando um item dele
+  tem `current: true`. `open: true` continua forçando o grupo aberto (tela sem item próprio que pertence ao grupo, como
+  o detalhe de um card); `open: false` não fecha o grupo do item atual. Sem JS novo e sem lembrar o grupo aberto à mão
+  entre páginas: tocar no título abre e fecha pelo `<details>`/`<summary>` nativo, que dá o estado ao leitor de tela.
+  Na gaveta do celular vale o mesmo, com o item atual em `aria-current="page"`.
+- **Aviso aos outros web.** Quem passa grupos sem `open:` e sem item atual vê os grupos fechados ao subir para a
+  v1.35.0. Subiram nesta entrega o minhas-vendas, o meu-financeiro e o meu-gestor; o licencas, o meulog, o meu-cultivo,
+  o minhas-compras e o minhas-viagens ganham o padrão quando subirem a tag por outro motivo (o licencas hoje abre
+  todos os grupos por causa do padrão antigo). Quem precisa de um grupo sempre aberto passa `open: true`.
+
+```erb
+<%= render Ss::AppShellComponent.new(brand: "Minhas Vendas", nav: [
+      { items: [{ label: "Painel", href: root_path, current: current_page?(root_path) }] },
+      { title: "Vender", items: [{ label: "Pedidos", href: pedidos_path, current: true }] },  # aberto: tem o item atual
+      { title: "Estoque", items: [{ label: "Produtos", href: produtos_path }] },               # fechado
+      { title: "Compras", open: true, items: [...] }                                          # aberto à força
+    ]) %>
+```
+
+- Teste `rails/sample/test/components/v1_33_0_web_test.rb`; catálogo `ss-shell` (comportamento novo). Sem par no
+  Flutter: a gaveta do app (`SsSideMenu`) tem regra própria (lista-clara v1.1/v1.3).
 
 ## v1.34.0: página de erro do produto (404 e 500)
 
@@ -3659,6 +3688,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.35.0` (09/12/2026): seção "v1.35.0". `Ss::AppShellComponent`: grupo do menu fechado por padrão, abre sozinho só com o item atual; `open: true` força aberto. Só web; API igual; **muda o padrão** (os web que não passam `open:` veem os grupos fechados ao subir a tag).
 - `v1.34.0` (09/12/2026): seção "v1.34.0". `Ss::ErrorPageComponent` (página de erro 404/500 com a marca do produto, sobre o `Ss::EmptyStateComponent`) e o layout `componentes_ui/error` (tema, densidade e a CSS do produto, sem menu logado). Só web; só acréscimo.
 - `v1.33.0` (09/12/2026): seção "v1.33.0". `Ss::FilterBarComponent` com `period:` (o `Ss::DateRangeComponent` no "+ Filtro" e um chip só "Período" cujo × tira as duas datas) e `view_param:` (visão marcada por um parâmetro só, com a busca e os filtros mantidos no link); regra de abas e filtros de lista. Só web; opt-in; API igual.
 - `v1.32.0` (09/12/2026): seção "v1.32.0". `Ss::SettingsLayoutComponent(tab_title: true)` grava o título da aba "Configurações › <área>" (`content_for :title`, `flush: true`) e `Ss::SettingsLayoutComponent.tab_title(title, área)` expõe a regra. Só web; opt-in; API igual.
