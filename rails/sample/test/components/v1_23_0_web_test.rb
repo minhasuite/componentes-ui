@@ -9,8 +9,8 @@ class V1230WebTest < ComponentTest
 
   def shell(**opts) = render_inline(Ss::AppShellComponent.new(brand: "Meu Financeiro", tenant_label: "Espaço", **opts))
 
-  test "versão 1.40.0; seção v1.23.0 no README, catálogo e vitrine" do
-    assert_equal "1.40.0", ComponentesUi::VERSION
+  test "versão 1.41.0; seção v1.23.0 no README, catálogo e vitrine" do
+    assert_equal "1.41.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.23.0: menu da empresa com uma só"
     assert_includes readme, "- `v1.23.0` ("

@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.40.0
+      ref: v1.41.0
 ```
 
 ```dart
@@ -653,6 +653,43 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.41.0: blocos de painel por frame com esqueleto e "Tentar de novo"
+
+Pedido de minhasuite/issues#204 (Painéis do Minhas Vendas e do Meu Gestor por blocos). Só o Financeiro carregava o
+painel por blocos, e nem a gem nem ele tratavam a falha de um frame. **Só web; só acréscimo; API igual.**
+
+- **`Ss::SkeletonComponent(frame:)`** aceita `target:` (`"_top"`: links e formulários de dentro do bloco navegam a
+  página inteira, não o frame), `class:` (a grade do bloco final, para a página não pular), `data:` (somado ao
+  `ss-skeleton`, que continua ligado) e `loading: nil` (frame que carrega na hora, sem o `loading="lazy"`). Outras
+  chaves viram atributos do `<turbo-frame>`.
+- **Frame com bloco:** `render(Ss::SkeletonComponent.new(css: "grid gap-4 lg:grid-cols-3", frame: {…})) { esqueletos }`
+  põe o bloco (vários esqueletos na grade do conteúdo final) num `.ss-skel-group` como recheio do frame; o crossfade, a
+  falha e o "Tentar de novo" valem igual.
+- **Falha do bloco** (`ss_skeleton_controller.js`): resposta de erro (403, 404, 500: `turbo:before-fetch-response`, antes
+  de o Turbo trocar a página inteira pela de erro, que traz `turbo-visit-control` "reload"), resposta sem o frame
+  (`turbo:frame-missing`) ou erro de rede (`turbo:fetch-request-error`) não troca a página nem mostra "Content missing".
+  O recheio vira uma nota curta no estilo do `Ss::NoteComponent` (`.ss-note.ss-frame-failed`, tom de aviso,
+  `role="status"`) com "Não deu para carregar este bloco." (`common.load_failed`) e o botão "Tentar de novo"
+  (`common.retry`), em pt/en/es. O botão põe o esqueleto do começo de volta e chama `frame.reload()`; o resto da página
+  continua usável.
+- **Formatos novos do esqueleto:** `shape: :chart` (título, subtítulo e barras; `height:` em px, padrão 220, `cols:`
+  barras, padrão 12) e `shape: :kpis` (a linha de cartões de número; `cols:` cartões, padrão 3, uma coluna abaixo de
+  40rem). Com `css: "min-h-[…]"` o esqueleto segura a altura do bloco final.
+- **Carregando de frame com conteúdo:** `turbo-frame.ss-frame-busy` (classe no frame). Enquanto o Turbo marca `[busy]`
+  (e `aria-busy`), o conteúdo esmaece, não recebe clique e uma barra fina passa no topo; com menos movimento a barra
+  fica parada. Para o painel lateral que troca de conteúdo a cada escolha.
+
+```erb
+<%= render Ss::SkeletonComponent.new(shape: :chart, height: 220, css: "min-h-[330px]",
+      frame: { id: "painel-vendas", src: painel_parte_path("vendas"), target: "_top", class: "block mt-8" }) %>
+<%= render Ss::SkeletonComponent.new(shape: :kpis, cols: 3,
+      frame: { id: "painel", src: panel_url, loading: nil, class: "block ss-frame-busy", data: { canvas_target: "panel" } }) %>
+```
+
+- Teste `rails/sample/test/components/v1_41_0_web_test.rb`; catálogo `ss-skel` (gráfico, KPIs, falha e frame
+  ocupado). Sem par novo no Flutter: o app já tem o `SsAsyncBody`/`SsSkeletonSwitch` com o erro e o tentar de novo.
+  Subiram nesta entrega o minhas-vendas e o meu-gestor.
 
 ## v1.40.0: espera pelo verbo do botão e aviso de erro de rede no Turbo
 
@@ -3897,6 +3934,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.41.0` (09/12/2026): seção "v1.41.0". `Ss::SkeletonComponent(frame:)` com `target:`/`class:`/`data:`/`loading: nil`, falha do frame com a nota e "Tentar de novo" no `ss-skeleton`, esqueletos `:chart` e `:kpis` e o carregando `.ss-frame-busy`. Só web; acréscimo.
 - `v1.40.0` (09/12/2026): seção "v1.40.0". Texto de espera pelo verbo do botão (`ss_submitting_text`, tabela `submitting_verbs` em pt/en/es) no `f.ss_submit`, `Ss::FormActionsComponent` e `Ss::ButtonComponent(submitting: true / busy: true)`; aviso de erro de rede no Turbo (`ss_net_controller.js`, "Sem conexão" com "Tentar de novo", ligado sozinho), `Ss::ToastComponent(action_label:)`, `ssToast` por JS e o `confirm:` do `Ss::ButtonComponent` em form fora do Turbo (`ss-submit-confirm`). Só web; **muda o texto padrão de espera** ("Salvando…" passa a seguir o verbo) e o erro de rede deixa de ser mudo.
 - `v1.39.0` (09/12/2026): seção "v1.39.0". `ss_form_with(dirty: true)` (aviso de alteração não salva no form, sem a barra; sujo calculado na hora, inicial depois dos scripts, 422 nasce sujo), Cancelar do `Ss::FormActionsComponent` descarta sem perguntar e `Ss::DialogComponent` pergunta "Descartar alterações?" antes de fechar com o form sujo. Só web; opt-in; API igual.
 - `v1.38.0` (09/12/2026): seção "v1.38.0". `f.ss_file_field` vira a área de arrastar do `Ss::FileDropComponent` dentro do `.ss-field` (rótulo, ajuda, erro e aria como nos outros), `compact: true` para listas, tipo fora do `accept:` recusado com aviso (também no componente) e tipos em texto de gente. Só web; API igual; **muda o desenho** (todo produto que subir a tag recebe a área de arrastar no lugar do input nativo).

@@ -165,6 +165,7 @@ en:
       close: Close
       copied: Copied!
       copy: Copy
+      load_failed: "Couldn't load this section."
       loading: Loading…
       more_actions: More actions
       retry: Try again
