@@ -19,7 +19,7 @@ class V1220WebTest < ComponentTest
   end
 
   test "versão 1.27.0, seção no README, catálogo e paridade" do
-    assert_equal "1.34.0", ComponentesUi::VERSION
+    assert_equal "1.35.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.22.0: grade de escala"
     assert_includes readme, "- `v1.22.0` ("

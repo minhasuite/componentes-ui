@@ -40,9 +40,9 @@ class ALayoutTest < ComponentTest
     assert_selector ".ss-shell[data-controller='ss-shell']"
     assert_selector "aside.ss-shell-side .ss-shell-brand-name", text: "Minhas Vendas"
     assert_selector "nav.ss-nav a[aria-current='page'][href='/'] svg"
-    assert_selector "details[open] summary", text: "Vendas"
-    assert_selector "a[href='/pedidos'] .ss-nav-badge", text: "3"
-    assert_selector "a[href='/pedidos'] .ss-shell-initial", text: "P"
+    assert_selector "details:not([open]) summary", text: "Vendas" # v1.35.0: sem item atual, fechado
+    assert_selector "a[href='/pedidos'] .ss-nav-badge", text: "3", visible: :all
+    assert_selector "a[href='/pedidos'] .ss-shell-initial", text: "P", visible: :all
     assert_selector ".ss-shell-tenant summary", text: "Loja Centro"
     assert_selector ".ss-shell-tenant-item", count: 2, visible: :all
     assert_selector "button.ss-shell-search[data-action='ss-shell#search']"

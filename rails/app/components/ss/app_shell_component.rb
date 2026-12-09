@@ -14,6 +14,10 @@ module Ss
   # icon: SVG já seguro (html_safe). Item sem title = itens soltos, sem grupo.
   # Estado recolhido fica no localStorage ("ss-shell-collapsed").
   #
+  # v1.35.0 (minhasuite/issues#189, padrão único do menu lateral): o grupo vem **fechado** por padrão e só abre
+  # sozinho quando tem o item atual (current: true). open: true continua forçando aberto (ex. tela sem item
+  # próprio que pertence ao grupo); open: false não fecha o grupo do item atual. Antes o padrão era aberto.
+  #
   # v0.10: search_action: "id-do-dialog" faz a busca (botão e Ctrl+K) abrir aquele
   # <dialog> (ex. o Ss::CommandPaletteComponent); sem ele, abre o 1º dialog.ss-command.
   # Antes de abrir, dispara "ss-shell:search" (cancelável, detail: { action }), para o
@@ -251,6 +255,7 @@ module Ss
       svg if svg.respond_to?(:html_safe?) && svg.html_safe?
     end
 
-    def group_open?(group) = group.fetch(:open, true) || group[:items].any? { _1[:current] }
+    # v1.35.0: o grupo vem fechado por padrão e só abre sozinho com o item atual; open: true força aberto.
+    def group_open?(group) = group.fetch(:open, false) || group[:items].any? { _1[:current] }
   end
 end
