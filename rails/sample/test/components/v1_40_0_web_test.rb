@@ -142,6 +142,11 @@ class V1390WebTest < ComponentTest
     assert_nil form["data-controller"]
   end
 
+  test "CSS: o giro do botão ocupado fica no fluxo (o ::after do primário é o brilho absoluto)" do
+    css = REPO.join("rails/app/assets/tailwind/componentes_ui/engine.css").read
+    assert_includes css, '.ss-btn[aria-busy="true"]::after { position: static; inset: auto; transform: none; transition: none; background: none; }'
+  end
+
   test "JS: ssToast exportado e o ss-submit-confirm com o window.confirm só de reserva" do
     toast = JS.join("ss_toast_controller.js").read
     assert_includes toast, "export function ssToast(message"

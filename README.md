@@ -686,6 +686,8 @@ rede do Dio, que cada app já trata.
   - Textos `componentes_ui.net.offline`/`net.retry` em pt/en/es, num `<template data-ss-net-toast>` que o
     `Ss::ToastStackComponent` põe (`net: false` tira); sem a pilha na página, o JS monta a pilha e o aviso com os
     textos de reserva pelo `lang` da página.
+- Botão ocupado (`aria-busy`, v1.28.0) no primário: o giro ficava em cima do texto (o `::after` do brilho é absoluto);
+  agora fica no fluxo, depois do texto.
 - `Ss::ToastComponent(action_label:, action_data:)`: botão de ação sem URL no aviso (o "Tentar de novo" acima).
 - **`ssToast(mensagem, { tone })`** (exportado do `ss_toast_controller.js`): aviso da pilha por JS, com a marcação do
   `Ss::ToastComponent`; `tone: "bad"` fica até fechar (`role="alert"`). É o lugar do `alert()` do navegador no erro de
