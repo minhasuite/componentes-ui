@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.29.0
+      ref: v1.30.0
 ```
 
 ```dart
@@ -653,6 +653,22 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.30.0: fichas de ordenação (SsSortChips)
+
+Pedido do meu-financeiro (meu-financeiro#111: Pessoas, Carteira e Relatórios no app ganham escolha de ordem). As
+fichas "Ordenar por" que o `SsDataTable` já mostrava no celular viram peça pública, para lista que não é tabela
+(`SsListItem`, linhas de relatório). **Só Flutter**; o Rails não muda (o par web é o cabeçalho que ordena do
+`Ss::DataTableComponent`, `.ss-sort` + `.ss-dt-arrow`).
+
+- `SsSortChips(options: [SsSortOption('Nome'), SsSortOption('Saldo', descendingFirst: true)], selected:, ascending:,
+  onChanged: (i, asc) {...}, label:, ascendingLabel:, descendingLabel:, padding:)`. Tocar noutra ficha escolhe ela no
+  sentido inicial (crescente, ou decrescente com `descendingFirst`, para total, saldo e quantidade); tocar na escolhida
+  inverte. `selected: null` = nenhuma escolhida (a ordem padrão da tela). A ordenação é do app: o widget só avisa.
+- Leitor de tela: cada ficha é um botão "Ordenar por Nome, crescente", com o estado de selecionada.
+- `SsSortArrow(active:, ascending:)`: a seta que gira com a mola (a mesma do cabeçalho do `SsDataTable`).
+- O `SsDataTable` passou a desenhar as fichas com o `SsSortChips` (mesmo visual e mesmo comportamento).
+- Catálogo `ss-sort-chips` (`flutter/test/catalogo_v1300.dart`); teste `flutter/test/v1300_test.dart`; `paridade.yml`.
 
 ## v1.29.0: tabela sem a caixa de 70vh por padrão
 
@@ -3499,6 +3515,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.30.0` (09/12/2026): seção "v1.30.0". `SsSortChips`/`SsSortArrow` (fichas de ordenação para lista que não é tabela; o `SsDataTable` usa as mesmas). Só Flutter; nada muda no Rails.
 - `v1.29.0` (09/12/2026): seção "v1.29.0". `Ss::DataTableComponent` sem a caixa de 70vh por padrão: a tabela rola com a página; `max_height: "70vh"` (ou outro valor) volta a caixa com cabeçalho fixo. Meta vazia some na linha compacta; barra de seleção quebra linha no celular. Só CSS; API igual; muda o padrão.
 - `v1.28.1` (07/12/2026): seção "v1.28.1". Central de avisos no celular: o Silenciar (botão ou menu) e as respostas ficam dentro do cartão e o menu aberto dentro da tela. Só CSS; API igual.
 - `v1.28.0` (06/12/2026): seção "v1.28.0". `Ss::ButtonComponent(busy:)` (Stimulus `ss-busy`, par do `SsButton(loading:)`): botão de enviar ocupado e form travado também fora do Turbo. Só web; parâmetro novo, opt-in; API igual.

@@ -90,9 +90,9 @@ final Map<String, Widget Function(double largura)> _pecas = {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  test('versão 1.29.0', () {
-    expect(ssComponentesUiVersion, '1.29.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.29.0'));
+  test('versão 1.30.0', () {
+    expect(ssComponentesUiVersion, '1.30.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.30.0'));
   });
 
   for (final largura in [150.0, 328.0]) {

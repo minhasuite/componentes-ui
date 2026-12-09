@@ -176,3 +176,5 @@ export 'src/v1147/chart_scale.dart';
 export 'src/v1160/news_dialog.dart';
 // v1.22.0: grade de escala (SsRosterGrid ↔ Ss::RosterGridComponent) com a lista do dia no celular.
 export 'src/v1220/roster_grid.dart';
+// v1.30.0: fichas de ordenação para lista que não é tabela (SsSortChips + SsSortArrow; o SsDataTable usa as mesmas).
+export 'src/v1300/sort_chips.dart';
