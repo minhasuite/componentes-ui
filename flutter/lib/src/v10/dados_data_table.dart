@@ -10,6 +10,7 @@ import '../motion_view.dart';
 import '../skeleton.dart';
 import '../ss_empty_state.dart';
 import '../ss_strings.dart';
+import '../v1300/sort_chips.dart';
 
 /// Coluna do [SsDataTable]. [numeric] alinha à direita em DM Mono; [onSort]
 /// torna o cabeçalho tocável (recebe o sentido novo: true = crescente);
@@ -175,11 +176,13 @@ class SsDataTable extends StatelessWidget {
   final String? descendingLabel;
 
   void _ordena(int i) {
-    final s = columns[i].onSort;
-    if (s == null) return;
+    if (columns[i].onSort == null) return;
     SsHaptics.tick();
-    s(sortColumn == i ? !sortAscending : true);
+    _ordenaSemToque(i);
   }
+
+  // As fichas (SsSortChips) já dão o toque háptico.
+  void _ordenaSemToque(int i) => columns[i].onSort?.call(sortColumn == i ? !sortAscending : true);
 
   String _sentido(BuildContext context, int i) {
     if (sortColumn != i) return '';
@@ -428,69 +431,31 @@ class SsDataTable extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 2),
-            _Seta(ativa: ativa, asc: sortAscending),
+            SsSortArrow(active: ativa, ascending: sortAscending),
           ],
         ),
       ),
     );
   }
 
-  /// Fichas de ordenação do celular (cartões e linha compacta); nulo sem coluna ordenável.
+  /// Fichas de ordenação do celular (cartões e linha compacta); nulo sem coluna ordenável. v1.30.0: é o
+  /// [SsSortChips] público.
   Widget? _fichas(BuildContext context) {
-    final c = SsColors.of(context);
-    final d = SsDensity.of(context);
     final ordenaveis = [
       for (var i = 0; i < columns.length; i++)
         if (columns[i].onSort != null) i,
     ];
     if (ordenaveis.isEmpty) return null;
-    return Padding(
-      padding: EdgeInsets.only(bottom: d.space(10)),
-      child: Wrap(
-        spacing: d.space(6),
-        runSpacing: d.space(6),
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            sortByLabel ?? SsStrings.of(context).sortBy,
-            style: TextStyle(fontSize: d.font(AppType.meta), color: c.muted, fontWeight: FontWeight.w600),
-          ),
-          for (final i in ordenaveis)
-            Semantics(
-              button: true,
-              selected: sortColumn == i,
-              label: '${sortByLabel ?? SsStrings.of(context).sortBy} ${columns[i].label}${_sentido(context, i)}',
-              excludeSemantics: true,
-              child: SsPressable(
-                onTap: () => _ordena(i),
-                child: AnimatedContainer(
-                  duration: reduceMotion(context) ? Duration.zero : SsMotion.fast,
-                  padding: EdgeInsets.fromLTRB(d.space(10), d.space(5), d.space(8), d.space(5)),
-                  decoration: BoxDecoration(
-                    color: sortColumn == i ? c.accentSoft : c.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    border: Border.all(color: sortColumn == i ? Colors.transparent : c.line),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        columns[i].label,
-                        style: TextStyle(
-                          fontSize: d.font(AppType.meta),
-                          fontWeight: FontWeight.w700,
-                          color: sortColumn == i ? c.accentText : c.ink2,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      _Seta(ativa: sortColumn == i, asc: sortAscending),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+    final escolhida = ordenaveis.indexOf(sortColumn ?? -1);
+    return SsSortChips(
+      padding: EdgeInsets.only(bottom: SsDensity.of(context).space(10)),
+      options: [for (final i in ordenaveis) SsSortOption(columns[i].label)],
+      selected: escolhida < 0 ? null : escolhida,
+      ascending: sortAscending,
+      label: sortByLabel,
+      ascendingLabel: ascendingLabel,
+      descendingLabel: descendingLabel,
+      onChanged: (k, _) => _ordenaSemToque(ordenaveis[k]),
     );
   }
 
@@ -818,30 +783,6 @@ class SsDataTable extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// Seta da ordenação: gira com a mola quando o sentido troca; apagada se a
-/// coluna não é a ordenada.
-class _Seta extends StatelessWidget {
-  const _Seta({required this.ativa, required this.asc});
-
-  final bool ativa;
-  final bool asc;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = SsColors.of(context);
-    return AnimatedRotation(
-      turns: ativa && !asc ? .5 : 0,
-      duration: reduceMotion(context) ? Duration.zero : SsMotion.indicator,
-      curve: SsMotion.bounce,
-      child: Icon(
-        ativa ? Icons.arrow_upward_rounded : Icons.unfold_more_rounded,
-        size: 14,
-        color: ativa ? c.accentText : c.muted2,
       ),
     );
   }

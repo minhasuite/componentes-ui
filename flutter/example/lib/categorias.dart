@@ -182,7 +182,13 @@ final _porSlug = <String, Categoria>{
   for (final s in [
     'ss-expandable-row', // v1.14
     'ss-list-item', 'ss-paged-list', 'ss-pull-to-refresh', 'ss-swipe-action', 'ss-value-row', 'ss-value-tile', //
-    'ss-rows', 'ss-reorderable-list', 'ss-data-table', 'ss-block-list', 'ss-collapsible', 'ss-compare-table',
+    'ss-rows',
+    'ss-reorderable-list',
+    'ss-data-table',
+    'ss-sort-chips',
+    'ss-block-list',
+    'ss-collapsible',
+    'ss-compare-table',
     'ss-kanban', 'ss-avatar', 'ss-avatar-extras', 'ss-task-item', 'ss-audit',
     'ss-filter-bar', 'ss-filter-sheet', 'ss-tree-view', // v1.10
   ])
