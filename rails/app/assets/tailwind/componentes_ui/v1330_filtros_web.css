@@ -1,0 +1,10 @@
+/* v1.33.0 · Período no "+ Filtro" do Ss::FilterBarComponent (period:): o Ss::DateRangeComponent ocupa a linha toda do
+   form dos campos livres, com os atalhos em cima e De/Até lado a lado (sem a seta, que não cabe no painel de 22rem).
+   Com o período sozinho (sem with_fields), a legenda faz o papel do título do grupo. Só tokens. */
+@layer components {
+  .ss-fb-fields > .ss-fb-period { grid-column: 1 / -1; gap: .5rem; }
+  .ss-fb-fields > .ss-fb-period .ss-date-range-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; }
+  .ss-fb-fields > .ss-fb-period .ss-date-range-sep { display: none; }
+  .ss-fb-fields:not(:has(> .ss-fb-group)) > .ss-fb-period > legend {
+    padding: .5rem .2rem .2rem; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+}

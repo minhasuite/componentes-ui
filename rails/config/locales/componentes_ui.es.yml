@@ -344,6 +344,9 @@ es:
       apply: Aplicar
       clear: Borrar filtros
       fields: Período e importe
+      period: Período
+      period_from: 'desde %{date}'
+      period_to: 'hasta %{date}'
       placeholder: Buscar
       remove: 'Quitar el filtro %{filter}: %{value}'
       submit: Filtrar

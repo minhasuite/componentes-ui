@@ -30,16 +30,26 @@ module Ss
   # - shortcut: "/" põe aria-keyshortcuts na busca e "/" (fora de campo e sem diálogo aberto) foca nela.
   # Com a busca num turbo-frame, a barra não é redesenhada a cada letra: o ss-filter-bar leva o texto da busca para
   # os links (chips, opções) e para o form dos campos na hora do clique.
+  #
+  # v1.33.0 (minhasuite/issues#178). Tudo opcional: sem os parâmetros novos o HTML é o de antes.
+  # - period: { from: :from, to: :to, label: "Período" }: o Ss::DateRangeComponent (atalhos Hoje, 7 dias, Este mês,
+  #   Mês passado e os campos De/Até) no topo do form dos campos livres, e um chip só "Período: 01/12/2026–07/12/2026"
+  #   ("a partir de …" / "até …" com uma data) cujo × tira as duas. As datas são um filtro livre de faixa
+  #   (param: [from, to]): ficam fora dos campos escondidos do form. legend:/shortcuts: vão para o DateRange.
+  # - view_param: :origem: a visão atual é a que bate só nesse parâmetro (params: {} vale quando ele está ausente) e o
+  #   link da visão mantém a busca e os filtros (tira só a page). Sem view_param:, a regra de antes (todos os filtros).
   class FilterBarComponent < BaseComponent
     IGNORE = %w[page sort dir].freeze
 
     renders_one :fields
 
     def initialize(views: [], filters: [], search: :q, placeholder: nil, url: nil, params: nil,
-                   search_form: nil, fields_form: nil, fields_label: nil, shortcut: nil, **opts)
+                   search_form: nil, fields_form: nil, fields_label: nil, shortcut: nil, period: nil, view_param: nil, **opts)
       super(**opts)
       @views = views
-      @filters = filters
+      @period = period&.to_h
+      @view_param = view_param&.to_s
+      @filters = @period ? [*filters, period_filter] : filters
       @search_form = search_form&.to_h
       @fields_form = fields_form&.to_h
       @fields_label = fields_label
@@ -94,6 +104,8 @@ module Ss
     def free_params = @filters.select { free?(_1) }.flat_map { Array(_1[:param]).map(&:to_s) }
 
     def view_current?(view)
+      return view[:params].to_h.stringify_keys[@view_param].to_s == current[@view_param].to_s if @view_param
+
       want = normalize(view[:params].to_h.deep_stringify_keys)
       have = normalize(current.except(*IGNORE, @search, *base.keys))
       want == have
@@ -103,7 +115,12 @@ module Ss
       q = params.reject { |_, v| blank_value?(v) }.to_query
       q.empty? ? (@path || "?") : "#{@path}?#{q}"
     end
-    def view_href(view) = href(base.merge(view[:params].to_h.deep_stringify_keys).merge(@search => current[@search]))
+    def view_href(view)
+      own = view[:params].to_h.deep_stringify_keys
+      return href(current.except("page", @view_param).merge(own)) if @view_param
+
+      href(base.merge(own).merge(@search => current[@search]))
+    end
 
     # Tira o filtro (ou só aquele valor, quando há vários).
     def remove_href(param, value = nil)
@@ -128,7 +145,22 @@ module Ss
     end
 
     def fields_label = @fields_label || ss_t("filter_bar.fields", default: "Período e valor")
-    def menu? = option_filters.any? || fields?
+    def menu? = option_filters.any? || fields? || period?
+
+    # Form dos campos livres: os do app (with_fields) e/ou o período. Só com o período, o título do grupo é a legenda
+    # do próprio DateRange.
+    def fields_form? = fields? || period?
+    def fields_heading? = fields? || @fields_label.present?
+    def period? = !@period.nil?
+
+    def period_range
+      Ss::DateRangeComponent.new(
+        from_name: @period[:from].to_s, to_name: @period[:to].to_s,
+        from: values_of(@period[:from]).first, to: values_of(@period[:to]).first,
+        legend: @period[:legend] || period_label, shortcuts: @period[:shortcuts] || Ss::DateRangeComponent::SHORTCUTS.keys,
+        class: "ss-fb-period", id: @period[:id]
+      )
+    end
     def live? = !!(@shortcut || @search_form&.dig(:frame))
     def shortcut = @shortcut
 
@@ -175,6 +207,29 @@ module Ss
         data[:action] = [data[:action], action].compact.join(" ")
       end
       o.merge(data: data)
+    end
+
+    def period_label = @period[:label] || ss_t("filter_bar.period", default: "Período")
+
+    def period_filter
+      { param: [@period[:from], @period[:to]], label: period_label,
+        value_label: ->(from, to) { period_text(from, to) } }
+    end
+
+    def period_text(from, to)
+      a, b = period_date(from), period_date(to)
+      return "#{a}–#{b}" if a && b
+      return ss_t("filter_bar.period_from", default: "a partir de %{date}", date: a) if a
+
+      ss_t("filter_bar.period_to", default: "até %{date}", date: b)
+    end
+
+    def period_date(v)
+      return nil if v.blank?
+
+      Date.iso8601(v.to_s).strftime("%d/%m/%Y")
+    rescue ArgumentError
+      v.to_s
     end
 
     def free_chip(f)
