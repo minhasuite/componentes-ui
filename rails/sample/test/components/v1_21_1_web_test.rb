@@ -15,7 +15,7 @@ class V1211WebTest < ComponentTest
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.21.1: nome do ícone no Ss::NoteComponent"
     assert_includes readme, "- `v1.21.1` ("
-    assert_includes readme, "ref: v1.39.0"
+    assert_includes readme, "ref: v1.40.0"
     assert_includes REPO.join("rails/catalogo/index.html").read, 'data-titulo="ícone pelo nome · icon: &quot;search&quot; (v1.21.1)"'
   end
 
