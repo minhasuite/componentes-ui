@@ -40,6 +40,8 @@
     .ss-dt.is-compact .ss-table td[data-mobile="badge"] { order: 6; flex: none; margin-left: auto; }
     .ss-dt.is-compact .ss-table td[data-mobile="actions"] { order: 7; flex: none; }
     .ss-dt.is-compact .ss-table td[data-mobile="hide"] { display: none; }
+    /* v1.29.0: meta vazia (pessoa sem nome) não deixa "· ·" na 2ª linha. */
+    .ss-dt.is-compact .ss-table td[data-mobile="meta"]:empty { display: none; }
     .ss-dt.is-compact .ss-table tfoot td:empty { display: none; }
     .ss-dt.is-compact .ss-table :is(td.ss-dt-check, td.ss-dt-x) { order: 0; position: static; flex: none; width: auto; }
     .ss-dt.is-compact .ss-table .ss-dt-detail > td { border-radius: 0; border-top: 1px solid var(--line); }

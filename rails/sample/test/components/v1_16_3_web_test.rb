@@ -1,7 +1,8 @@
 require "test_helper"
 
 # v1.16.3 · O rótulo escondido (.ss-sr, absoluto) de um campo na DataTable não estica mais a página: a caixa que rola
-# (.ss-dt-scroll) é o bloco de contenção dele. max_height: "none" deixa a tabela crescer com a página.
+# (.ss-dt-scroll) é o bloco de contenção dele. max_height: "none" deixa a tabela crescer com a página (desde a v1.29.0
+# isso é o padrão; a caixa é max_height: "70vh").
 class V1163WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
@@ -28,7 +29,7 @@ class V1163VitrineTest < ActionDispatch::IntegrationTest
   test "tabela alta com rótulo escondido, na caixa e crescendo com a página" do
     get vitrine_path("dados_tabela")
     assert_response :success
-    assert_select "#contagem-caixa .ss-dt-scroll:not([style]) label.ss-sr", 60
-    assert_select "#contagem-pagina .ss-dt-scroll[style='max-height:none'] label.ss-sr", 60
+    assert_select "#contagem-caixa .ss-dt-scroll[style='max-height:70vh'] label.ss-sr", 60
+    assert_select "#contagem-pagina .ss-dt-scroll:not([style]) label.ss-sr", 60
   end
 end

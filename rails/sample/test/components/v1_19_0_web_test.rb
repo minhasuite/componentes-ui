@@ -16,8 +16,8 @@ class V1190WebTest < ComponentTest
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.19.0: busca compacta na moldura"
     assert_includes readme, "- `v1.19.0` ("
-    assert_equal "1.28.1", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.28.1"
+    assert_equal "1.29.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.29.0"
   end
 
   test "padrão compacto: lupa e tecla, sem o rótulo escrito, com aria-label, title e aria-keyshortcuts" do
