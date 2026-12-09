@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // - Chegou: o dia que continua da página anterior não repete o cabeçalho.
 // - "Carregar mais" (lazy: false): o rodapé vira "Carregando…" enquanto busca.
 // - Falhou (rede ou resposta sem o frame): o rodapé mostra o erro e "Tentar de novo",
-//   que busca de novo o mesmo frame.
+//   que busca de novo o mesmo frame. (v1.38.0: marca o evento como tratado; o aviso global de rede não aparece.)
 export default class extends Controller {
   static targets = ["more"]
   static values = { error: String, retry: String, loading: String }
@@ -49,6 +49,7 @@ export default class extends Controller {
   fail(e) {
     const frame = e.target.closest?.("turbo-frame") || e.target
     if (!frame || frame.tagName !== "TURBO-FRAME") return
+    e.ssNetHandled = true // v1.38.0: o aviso global de rede (ss_net) não repete o erro que o rodapé já mostra
     e.preventDefault?.()
     this.element.setAttribute("aria-busy", "false")
     const src = frame.getAttribute("src") || frame.querySelector("a[href]")?.getAttribute("href")

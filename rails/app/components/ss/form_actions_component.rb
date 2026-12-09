@@ -10,7 +10,8 @@ module Ss
   #   <%= render Ss::FormActionsComponent.new(form: f, dialog: false, cancel_href: pedidos_path) %>
   #
   # form: o form builder (sem ele, <button type="submit">); submit: texto (padrão "Salvar"); submitting:
-  # texto enquanto envia (data-turbo-submits-with; padrão "Salvando…"; false tira); cancel: false tira o
+  # texto enquanto envia (data-turbo-submits-with; padrão pelo verbo do submit:, v1.38.0: "Gerar" → "Gerando…",
+  # fora da tabela "Salvando…"; false tira); cancel: false tira o
   # Cancelar; cancel_label:; dialog: true (padrão) = Cancelar com data-ss-dialog-dismiss e preso no fim
   # do painel; sticky: false solta; align: :end (padrão), :start, :between.
   # v0.19: submit: false tira o botão de enviar (a ação vem no bloco, ex. um Ss::ButtonComponent com
@@ -25,7 +26,7 @@ module Ss
       @form, @cancel, @cancel_href, @dialog = form, cancel, cancel_href, dialog
       @no_submit = submit == false
       @submit = submit || ss_t("common.save", default: "Salvar")
-      @submitting = submitting.nil? ? ss_t("common.saving", default: "Salvando…") : submitting
+      @submitting = submitting.nil? || submitting == true ? ss_submitting_text(@submit) : submitting
       @cancel_label = cancel_label || ss_t("common.cancel", default: "Cancelar")
       @sticky = sticky.nil? ? dialog : sticky
       @align = ALIGN.include?(align.to_s.to_sym) ? align.to_s.to_sym : :end

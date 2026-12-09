@@ -291,7 +291,8 @@ module ComponentesUi
     def ss_submit(value = nil, css: nil, variant: :primary, small: false, **opts)
       value ||= ss_t("form.submit", default: "Salvar")
       klass = ["ss-btn", SUBMIT_VARIANTS.fetch(variant.to_s.to_sym, SUBMIT_VARIANTS[:primary]), ("ss-btn-sm" if small), css].compact.join(" ")
-      submit(value, { class: klass, data: { turbo_submits_with: ss_t("form.submitting", default: "Salvando…") } }.deep_merge(opts))
+      # v1.38.0: a espera segue o verbo do rótulo ("Ler a nota" → "Lendo…"; fora da tabela, "Salvando…").
+      submit(value, { class: klass, data: { turbo_submits_with: @template.ss_submitting_text(value) } }.deep_merge(opts))
     end
 
     # Grupo de campos com legenda e uma ajuda do grupo (v0.13; o SsFieldGroup do Flutter):

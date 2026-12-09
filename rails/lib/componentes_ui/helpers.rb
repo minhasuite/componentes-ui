@@ -31,6 +31,23 @@ module ComponentesUi
       (ComponentesUi.config.locale if ComponentesUi.respond_to?(:config)) || I18n.locale
     end
 
+    # v1.38.0: texto de espera pelo verbo do botão ("Ler arquivo e conferir" → "Lendo…", "Gerar" → "Gerando…",
+    # "Enviar link" → "Enviando…"). O gerúndio sai do 1º verbo do rótulo pela tabela componentes_ui.submitting_verbs
+    # do idioma (lista "verbo|sinônimo=Gerúndio…", na mesma ordem nos três YAML); verbo fora da tabela, rótulo
+    # vazio ou sem tabela cai no form.submitting ("Salvando…" / "Saving…" / "Guardando…"). Usado pelo f.ss_submit,
+    # Ss::FormActionsComponent e Ss::ButtonComponent(submitting: true / busy: true).
+    def ss_submitting_text(label = nil)
+      fallback = ss_t("form.submitting", default: "Salvando…")
+      word = label.to_s.strip[/\A[[:alpha:]]+/]&.downcase
+      return fallback unless word
+
+      Array(ss_t("submitting_verbs", default: "")).each do |pair|
+        verbs, text = pair.to_s.split("=", 2)
+        return text.strip if !text.to_s.strip.empty? && verbs.split("|").map(&:strip).include?(word)
+      end
+      fallback
+    end
+
     # Moeda ISO dos helpers de dinheiro (padrão BRL).
     def ss_currency
       (ComponentesUi.config.currency if ComponentesUi.respond_to?(:config)) || "BRL"

@@ -29,10 +29,10 @@ class V1280WebTest < ComponentTest
     assert_equal "Sugerir com IA", btn.text.strip
   end
 
-  test "busy: true trava sem trocar o texto; sem busy:, igual à v1.27.1; em link ou botão comum, nada" do
+  test "busy: true trava com o texto pelo verbo (v1.38.0); sem busy:, igual à v1.27.1; em link ou botão comum, nada" do
     render_inline(Ss::ButtonComponent.new(label: "Enviar", type: :submit, busy: true))
     assert_equal "ss-busy", page.find("button")["data-controller"]
-    assert_nil page.find("button")["data-ss-busy-label-value"]
+    assert_equal "Enviando…", page.find("button")["data-ss-busy-label-value"]
 
     render_inline(Ss::ButtonComponent.new(label: "Enviar", type: :submit, submitting: "Enviando…"))
     assert_nil page.find("button")["data-controller"]

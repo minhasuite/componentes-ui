@@ -654,6 +654,54 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.40.0: espera pelo verbo do botão e aviso de erro de rede no Turbo
+
+Pedido de minhasuite/issues#201 (rodada 2 de paridade UI/UX no Minhas Vendas, Meu Financeiro e Meu Gestor): o envio
+mostrava "Salvando…" até em "Ler a nota", "Gerar código" e "Enviar link", o `busy: true` não trocava o texto, e com a
+rede caída o clique pelo Turbo não dava retorno nenhum. **Só web.** Par no app: o `SsButton(loading:)` e o erro de
+rede do Dio, que cada app já trata.
+
+- **Texto de espera pelo verbo** (`ss_submitting_text(label)`, helper novo): o 1º verbo do rótulo vira o gerúndio pela
+  tabela `componentes_ui.submitting_verbs` do idioma ("Ler arquivo e conferir" → "Lendo…", "Gerar" → "Gerando…",
+  "Enviar link" → "Enviando…"; en "Generate" → "Generating…", es "Generar" → "Generando…"). Verbo fora da tabela cai
+  no `form.submitting` ("Salvando…" / "Saving…" / "Guardando…"). A tabela é uma lista `"verbo|sinônimo=Gerúndio…"`, na
+  mesma ordem nos três YAML; verbo novo entra nos três.
+  - `f.ss_submit "Gerar"` → `data-turbo-submits-with="Gerando…"` (o `data: { turbo_submits_with: }` explícito ganha);
+  - `Ss::FormActionsComponent(submit: "Enviar")` → "Enviando…" (`submitting: "…"` explícito ganha; `false` tira);
+  - `Ss::ButtonComponent(label: "Gerar", type: :submit, submitting: true)` → "Gerando…" no `data-turbo-submits-with`;
+    `busy: true` (antes não trocava o texto) → `data-ss-busy-label-value="Gerando…"`. Texto explícito continua valendo.
+- **Aviso de erro de rede** (`ss_net_controller.js`): ouvinte de `turbo:fetch-request-error` no documento, ligado pela
+  própria gem ao carregar os controllers (o `eagerLoadControllersFrom` de sempre), **sem passo no produto**. Envio de
+  form ou frame que falha pela rede mostra na pilha `#ss-toasts` o aviso de erro "Sem conexão. Confira a internet."
+  com **"Tentar de novo"** e o ×, um só por vez (não empilha); some na próxima resposta que der certo ou no ×.
+  - "Tentar de novo" reenvia **só no clique** o mesmo form pelo mesmo botão (o `requestSubmit(submitter)`, com os
+    mesmos campos), recarrega o frame ou refaz a visita; nunca sozinho (não duplica um POST que chegou ao servidor).
+  - O botão que enviou volta ao normal: o Turbo devolve o texto do `data-turbo-submits-with` e o `disabled`; o
+    `ss-busy` agora também se desfaz no erro de rede (sai `aria-busy`, `aria-disabled`, `disabled` e o texto de
+    espera), e o `form[aria-busy]` sai.
+  - Evento já tratado no lugar não mostra nada: o `ss-logbook` e o `ss-roster` marcam `event.ssNetHandled = true`
+    (o produto faz o mesmo no seu tratamento local, ou cancela o evento). A busca antecipada (prefetch) é ignorada.
+  - Visita de página (link fora de frame) que falha: o próprio Turbo recarrega a URL fora dele e o navegador mostra a
+    página de sem conexão dele; o aviso é para envio de form e frame.
+  - Textos `componentes_ui.net.offline`/`net.retry` em pt/en/es, num `<template data-ss-net-toast>` que o
+    `Ss::ToastStackComponent` põe (`net: false` tira); sem a pilha na página, o JS monta a pilha e o aviso com os
+    textos de reserva pelo `lang` da página.
+- `Ss::ToastComponent(action_label:, action_data:)`: botão de ação sem URL no aviso (o "Tentar de novo" acima).
+
+**Padrões que mudaram.**
+
+- **O "Salvando…" padrão passou a seguir o verbo** do `f.ss_submit`, do `Ss::FormActionsComponent` e do
+  `Ss::ButtonComponent(submitting: true / busy: true)`. Muda o texto de espera nos produtos ao subir a tag: spec que
+  procurava `data-turbo-submits-with="Salvando…"` num botão "Enviar", "Gerar", "Criar"… passa a ver o gerúndio do verbo
+  ("Salvar" continua "Salvando…").
+- Erro de rede no Turbo deixa de ser mudo em todo produto que sobe a tag (o aviso aparece sozinho). Quem trata
+  `turbo:fetch-request-error` no próprio elemento marca `event.ssNetHandled = true` para o aviso global não repetir.
+
+Teste `rails/sample/test/components/v1_40_0_web_test.rb` (verbo nos três idiomas, verbo desconhecido, os três
+componentes, explícito e `false`, modelo do aviso) e `rails/sample/test/js/ss_net_check.mjs` (Chromium com o Turbo e
+o Stimulus de verdade e o fetch rejeitado: um aviso só, botão de volta ao normal, × só fecha, evento tratado, resposta
+boa tira, "Tentar de novo" reenvia pelo mesmo botão); catálogo `ss-submit-wait` (botões enviando e o aviso de rede).
+
 ## v1.39.0: aviso de alteração não salva nos cadastros e no modal
 
 Pedido de minhasuite/issues#197 (rodada 2 de paridade UI/UX). O aviso de "alterações não salvas" só existia onde havia o
@@ -3838,6 +3886,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.40.0` (09/12/2026): seção "v1.40.0". Texto de espera pelo verbo do botão (`ss_submitting_text`, tabela `submitting_verbs` em pt/en/es) no `f.ss_submit`, `Ss::FormActionsComponent` e `Ss::ButtonComponent(submitting: true / busy: true)`; aviso de erro de rede no Turbo (`ss_net_controller.js`, "Sem conexão" com "Tentar de novo", ligado sozinho) e `Ss::ToastComponent(action_label:)`. Só web; **muda o texto padrão de espera** ("Salvando…" passa a seguir o verbo) e o erro de rede deixa de ser mudo.
 - `v1.39.0` (09/12/2026): seção "v1.39.0". `ss_form_with(dirty: true)` (aviso de alteração não salva no form, sem a barra; sujo calculado na hora, inicial depois dos scripts, 422 nasce sujo), Cancelar do `Ss::FormActionsComponent` descarta sem perguntar e `Ss::DialogComponent` pergunta "Descartar alterações?" antes de fechar com o form sujo. Só web; opt-in; API igual.
 - `v1.38.0` (09/12/2026): seção "v1.38.0". `f.ss_file_field` vira a área de arrastar do `Ss::FileDropComponent` dentro do `.ss-field` (rótulo, ajuda, erro e aria como nos outros), `compact: true` para listas, tipo fora do `accept:` recusado com aviso (também no componente) e tipos em texto de gente. Só web; API igual; **muda o desenho** (todo produto que subir a tag recebe a área de arrastar no lugar do input nativo).
 - `v1.37.0` (09/12/2026): seção "v1.37.0". `f.ss_money_field` (dinheiro no `FormBuilder`, par do `SsMoneyField`: R$ e centavos menores no campo, à direita, rótulo com `*`, erro do model; coluna decimal por padrão ou `cents: true`; `signed:`, `min:`/`max:` em reais) e o `ss-money` com `unit`/`zero`/`min`/`max` opt-in. Só web; acréscimo; **muda o visual padrão**: o `f.ss_number_field` com `step` decimal ou `"any"` passa a alinhar à direita (API igual; `align: :start` desliga).

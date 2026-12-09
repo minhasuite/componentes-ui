@@ -36,6 +36,10 @@ module Ss
   # do busy:) e o form inteiro trava (aria-busy), também fora do Turbo (form com data-turbo="false"). Com o Turbo,
   # o submitting: (data-turbo-submits-with) continua valendo; os dois juntos não brigam.
   #   render Ss::ButtonComponent.new(label: "Sugerir com IA", type: :submit, name: "ai_suggest", value: "1", busy: "Pedindo à IA…")
+  # v1.38.0: submitting: true e busy: true tiram o texto de espera do verbo do label: (ss_submitting_text: "Gerar" →
+  # "Gerando…", "Ler arquivo e conferir" → "Lendo…"; verbo fora da tabela → "Salvando…"). Texto explícito continua
+  # valendo; submitting: false/nil não põe espera. Erro de rede no Turbo devolve o botão do busy: ao normal.
+  #   render Ss::ButtonComponent.new(label: "Gerar", type: :submit, busy: true)                 (Gerando…)
   class ButtonComponent < BaseComponent
     VARIANTS = { primary: "ss-btn ss-btn-primary", outline: "ss-btn ss-btn-outline", ghost: "ss-btn ss-btn-ghost",
                  danger: "ss-btn ss-btn-danger", on_grad: "ss-btn is-on-grad", chip: "ss-chip", item: "ss-item",
@@ -88,13 +92,13 @@ module Ss
       { turbo_confirm: @confirm, turbo_confirm_tone: @confirm_tone&.to_s, turbo_confirm_button: @confirm_button }.compact
     end
 
-    def submitting_data = (@submitting ? { turbo_submits_with: @submitting } : {})
+    def submitting_data = (@submitting ? { turbo_submits_with: (@submitting == true ? ss_submitting_text(@label) : @submitting) } : {})
 
     # Só no <button type=submit> (o ss-busy olha o envio do form dele).
     def busy_data
       return {} unless @busy && @type == "submit"
 
-      { controller: [ @attrs.dig(:data, :controller), "ss-busy" ].compact.join(" "), ss_busy_label_value: (@busy unless @busy == true) }.compact
+      { controller: [ @attrs.dig(:data, :controller), "ss-busy" ].compact.join(" "), ss_busy_label_value: (@busy == true ? (ss_submitting_text(@label) unless @label.nil?) : @busy) }.compact
     end
 
     # button_to: o confirm vai no <form> (o Turbo lê dele), o resto no <button>.
