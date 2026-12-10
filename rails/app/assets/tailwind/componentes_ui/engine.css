@@ -131,6 +131,8 @@
 @import "./v1370_dinheiro_web.css";
 /* v1.39.0: blocos de painel por frame (esqueleto :chart/:kpis, falha com "Tentar de novo", .ss-frame-busy). */
 @import "./v1410_frames_web.css";
+/* v1.42.0: card apagado por token, sem opacidade (.ss-card.is-dimmed; o .ss-photo.is-dimmed fica como está). */
+@import "./v1420_card_apagado_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
