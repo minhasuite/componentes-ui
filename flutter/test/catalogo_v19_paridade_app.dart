@@ -464,6 +464,7 @@ final _novos = <Componente>[
       'Celular com detalhe: o detalhe vira a tela, com Voltar no topo; o voltar do sistema chama onBack.',
       'A troca do detalhe sobe suave (dê uma key ao detalhe); com "reduzir movimento", troca direto.',
       'Com SsAdaptiveScaffold: no celular SsNavScaffold com a barra embaixo; acima de 840 o SsSideRail à esquerda.',
+      'v1.43.0 · com sideMenu, o trilho é igual em todo app: no topo o botão "Abrir o menu" (selo em menuBadge, chave do passeio em menuButtonKey) e logo abaixo a ação principal opcional (railAction); o pé fica vazio. railHeader/railFooter são obsoletos.',
     ],
     estados: [
       Estado('largo', 'tela larga, nada escolhido', (_) => _split(), tamanho: const Size(900, 360)),
@@ -479,6 +480,31 @@ final _novos = <Componente>[
         'casca-larga',
         'SsAdaptiveScaffold acima de 840: o trilho lateral',
         (_) => SsAdaptiveScaffold(items: _abas, currentIndex: 1, onTap: (_) {}, body: _split()),
+        tamanho: const Size(1000, 480),
+        aguarde: 800,
+      ),
+      Estado(
+        'casca-larga-menu',
+        'v1.43.0: trilho com o menu no topo (selo) e a ação principal logo abaixo',
+        (_) => SsAdaptiveScaffold(
+          items: _abas,
+          currentIndex: 1,
+          onTap: (_) {},
+          body: _split(),
+          sideMenu: const SsSideMenu(
+            title: 'Minhas Vendas',
+            sections: [
+              SsSideMenuSection([SsSideMenuItem(Icons.sync_outlined, 'Sincronização', badge: 2)]),
+            ],
+          ),
+          menuBadge: '2',
+          railAction: SsIconButton(
+            icon: Icons.add_rounded,
+            tooltip: 'Novo pedido',
+            color: AppColors.onDark,
+            onPressed: () {},
+          ),
+        ),
         tamanho: const Size(1000, 480),
         aguarde: 800,
       ),

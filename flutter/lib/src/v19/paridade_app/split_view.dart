@@ -10,8 +10,9 @@ import '../../motion.dart';
 import '../../ss_nav_bar.dart';
 import '../../ss_strings.dart';
 import '../../v09/a_nav.dart' show SsSideRail;
+import '../../v10/tela_barra.dart' show SsIconButton;
 import '../../v1140/shared_axis.dart' show SsSharedAxis;
-import '../../v27/side_menu.dart' show SsNavScaffold, SsSideMenu;
+import '../../v27/side_menu.dart' show SsNavScaffold, SsSideMenu, SsSideMenuHost;
 
 /// Largura a partir da qual a tela é "larga" (o `expanded` do Material).
 const ssWideBreakpoint = 840.0;
@@ -178,6 +179,18 @@ class SsSplitView extends StatelessWidget {
 /// aba. Use com [SsSplitView] no corpo para lista + detalhe no tablet.
 ///
 /// `SsAdaptiveScaffold(items: abas, currentIndex: i, onTap: (v) => setState(() => i = v), body: telas[i])`
+///
+/// v1.43.0 · **trilho igual em todo app**: com [sideMenu], o modo largo também tem o menu lateral (o
+/// pacote monta o [SsSideMenuHost]) e o topo do trilho é sempre o mesmo: o botão "Abrir o menu"
+/// ([SsStrings.sideMenuOpen], com [menuBadge] e [menuButtonKey]) e, logo abaixo, a ação principal
+/// opcional [railAction]. O pé fica vazio (a conta está no fim do menu). Nesse caso [railHeader] e
+/// [railFooter] são ignorados: o [sideMenu] vale. Sem [sideMenu], o trilho é o de antes.
+///
+/// ```dart
+/// SsAdaptiveScaffold(items: abas, currentIndex: i, onTap: ir, body: corpo, sideMenu: menu,
+///   menuBadge: recusados > 0 ? '$recusados' : null, menuButtonKey: passeioMenu,
+///   railAction: SsIconButton(icon: Icons.add_rounded, tooltip: 'Novo pedido', color: AppColors.onDark, onPressed: novo))
+/// ```
 class SsAdaptiveScaffold extends StatelessWidget {
   const SsAdaptiveScaffold({
     super.key,
@@ -187,8 +200,11 @@ class SsAdaptiveScaffold extends StatelessWidget {
     required this.body,
     this.sideMenu,
     this.floatingActionButton,
-    this.railHeader,
-    this.railFooter,
+    @Deprecated('v1.43.0: passe sideMenu (o botão do menu vem do pacote) e railAction') this.railHeader,
+    @Deprecated('v1.43.0: passe sideMenu (a conta fica no fim do menu)') this.railFooter,
+    this.menuBadge,
+    this.menuButtonKey,
+    this.railAction,
     this.breakpoint = ssWideBreakpoint,
     this.backToFirstTab = true,
     this.tabTransition = SsSharedAxis.fadeThrough,
@@ -203,13 +219,28 @@ class SsAdaptiveScaffold extends StatelessWidget {
   final ValueChanged<int> onTap;
   final Widget body;
 
-  /// Só no celular (no trilho, use [railHeader] para o botão do menu).
+  /// O menu lateral, nas duas larguras: no celular abre pela alça e pelo arraste da borda; no modo largo
+  /// (v1.43.0) também pelo botão "Abrir o menu" no topo do trilho. Ctrl+K abre a busca dele nos dois.
   final SsSideMenu? sideMenu;
   final Widget? floatingActionButton;
 
-  /// Topo e rodapé do trilho (logo, menu, conta).
+  /// Topo e rodapé do trilho montados à mão (logo, menu, conta). Obsoletos desde a v1.43.0: com
+  /// [sideMenu] eles são ignorados; sem ele continuam valendo, como antes.
+  @Deprecated('v1.43.0: passe sideMenu (o botão do menu vem do pacote) e railAction')
   final Widget? railHeader;
+  @Deprecated('v1.43.0: passe sideMenu (a conta fica no fim do menu)')
   final Widget? railFooter;
+
+  /// v1.43.0: selo do botão do menu no trilho (ex. `'3'` recusados; `''` só o ponto). Só com [sideMenu].
+  final String? menuBadge;
+
+  /// v1.43.0: chave posta no botão do menu do trilho, o alvo do passo "o menu fica aqui" do [SsTour] no
+  /// modo largo (no celular o alvo é a alça: `SsNavScaffold(handleKey:)`). Só com [sideMenu].
+  final GlobalKey? menuButtonKey;
+
+  /// v1.43.0: a ação principal do app, logo abaixo do botão do menu no trilho (ex. um [SsIconButton]
+  /// "Novo pedido" com `color: AppColors.onDark`). Nula: só o botão do menu. Só com [sideMenu].
+  final Widget? railAction;
   final double breakpoint;
   final bool backToFirstTab;
 
@@ -227,7 +258,15 @@ class SsAdaptiveScaffold extends StatelessWidget {
       );
     }
     final primeira = !backToFirstTab || currentIndex == 0;
-    return PopScope(
+    final menu = sideMenu;
+    // v1.43.0: com o menu, o topo do trilho é o botão dele e a ação principal logo abaixo; o pé fica vazio.
+    // ignore: deprecated_member_use_from_same_package
+    final Widget? header = menu == null
+        ? railHeader
+        : _RailMenu(badge: menuBadge, buttonKey: menuButtonKey, action: railAction);
+    // ignore: deprecated_member_use_from_same_package
+    final Widget? footer = menu == null ? railFooter : null;
+    final Widget casca = PopScope(
       canPop: primeira,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && !primeira) onTap(0);
@@ -242,8 +281,8 @@ class SsAdaptiveScaffold extends StatelessWidget {
               items: items,
               currentIndex: currentIndex,
               onTap: onTap,
-              header: railHeader,
-              footer: railFooter,
+              header: header,
+              footer: footer,
               edgeToEdge: true,
             ),
             Expanded(child: body),
@@ -251,5 +290,31 @@ class SsAdaptiveScaffold extends StatelessWidget {
         ),
       ),
     );
+    return menu == null ? casca : SsSideMenuHost(menu: menu, child: casca);
+  }
+}
+
+/// v1.43.0: o topo do trilho com o menu: o botão "Abrir o menu" (48 de toque, selo opcional) e a ação
+/// principal logo abaixo. O botão abre o [SsSideMenuHost] que o [SsAdaptiveScaffold] monta em volta.
+class _RailMenu extends StatelessWidget {
+  const _RailMenu({this.badge, this.buttonKey, this.action});
+
+  final String? badge;
+  final GlobalKey? buttonKey;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final botao = SsIconButton(
+      key: buttonKey,
+      icon: Icons.menu_rounded,
+      tooltip: SsStrings.of(context).sideMenuOpen,
+      color: AppColors.onDark,
+      badge: badge,
+      onPressed: () => SsSideMenuHost.maybeOf(context)?.open(),
+    );
+    final acao = action;
+    if (acao == null) return botao;
+    return Column(mainAxisSize: MainAxisSize.min, children: [botao, const SizedBox(height: 8), acao]);
   }
 }

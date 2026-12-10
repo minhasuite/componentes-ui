@@ -122,7 +122,9 @@ void main() {
       items: _abas,
       currentIndex: i,
       onTap: onTap ?? (_) {},
+      // ignore: deprecated_member_use_from_same_package
       railHeader: IconButton(onPressed: () {}, icon: const Icon(Icons.search), tooltip: 'Buscar'),
+      // ignore: deprecated_member_use_from_same_package
       railFooter: IconButton(onPressed: () {}, icon: const Icon(Icons.person), tooltip: 'Conta'),
       body: const Center(child: Text('Corpo')),
     );

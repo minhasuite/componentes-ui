@@ -85,6 +85,7 @@ final Map<String, (List<String>, List<Estado>)> _v193 = {
             currentIndex: 2,
             onTap: (_) {},
             breakpoint: 600,
+            // ignore: deprecated_member_use_from_same_package
             railHeader: IconButton(onPressed: _nada, icon: const Icon(Icons.search), tooltip: 'Buscar'),
             body: const Center(child: Text('Assistente')),
           ),
