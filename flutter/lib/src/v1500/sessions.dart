@@ -200,9 +200,9 @@ class _SsSessionsViewState extends State<SsSessionsView> {
                 if (x.lastUsedAt != null) s.sessionsLastUsed(dateTime(x.lastUsedAt!.toLocal(), s)),
                 if (x.createdAt != null) s.sessionsSince(date(x.createdAt!.toLocal(), s)),
               ].join('\n'),
-              // Nome em até 2 linhas e as datas sem corte: com texto 1,6× nada some atrás de "…".
-              maxLines: 2,
-              subtitleMaxLines: 4,
+              // Com texto 1,6× o nome e as datas quebram em vez de sumir atrás de "…" (o selo do atual aperta a coluna).
+              maxLines: 3,
+              subtitleMaxLines: 6,
               trailing: x.current
                   // Respiro à direita: o botão dos outros cards já tem a área de toque de 44 px.
                   ? Padding(
