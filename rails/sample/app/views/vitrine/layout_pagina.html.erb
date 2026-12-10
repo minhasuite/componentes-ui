@@ -86,6 +86,17 @@
   </div>
 <% end %>
 
+<%= demo "Ss::PageComponent (v1.50.0: grid: true)", "O corpo vira uma grade de uma coluna com 1 rem entre os blocos (.ss-page-body.is-grid): cards e tabelas um embaixo do outro, sem a classe de contorno no css:.",
+         uso: 'render Ss::PageComponent.new(title: "Contas", grid: true) { …cards… }' do %>
+  <div class="ss-card ss-card-pad">
+    <%= render Ss::PageComponent.new(title: "Contas", subtitle: "Corpo em grade: um bloco embaixo do outro", grid: true) do %>
+      <div class="ss-card ss-card-pad">Conta corrente</div>
+      <div class="ss-card ss-card-pad">Poupança</div>
+      <div class="ss-card ss-card-pad">Carteira</div>
+    <% end %>
+  </div>
+<% end %>
+
 <%= demo ".ss-menu (v0.10.1: botão de texto e button_to)", "summary.ss-menu-btn faz do gatilho um botão com texto (a lista abre para a direita; .ss-menu.is-end abre para a esquerda). Itens que são form > button (o que o button_to gera) ficam iguais aos links.",
          uso: '<details class="ss-menu"><summary class="ss-menu-btn">Ações <svg…/></summary><div><a href="…">Editar</a> button_to("Arquivar", arquivar_path) <hr> button_to("Excluir", item_path, method: :delete, class: "is-danger")</div></details>' do %>
   <div class="ss-card ss-card-pad" style="display:flex;gap:16px;align-items:flex-start;min-height:220px">

@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.49.0
+      ref: v1.50.0
 ```
 
 ```dart
@@ -653,6 +653,19 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.50.0: corpo da página em grade (Ss::PageComponent(grid: true))
+
+Pedido de minhasuite/meu-financeiro#105: o meu-financeiro repetia em 18 telas a classe de contorno
+`css: "[&>.ss-page-body]:grid [&>.ss-page-body]:grid-cols-[minmax(0,1fr)] [&>.ss-page-body]:gap-4"` para pôr o corpo do
+`Ss::PageComponent` em grade. **Só web; acréscimo, API igual.**
+
+- **`grid: true`** no `Ss::PageComponent`: o `.ss-page-body` ganha `.is-grid` (`display: grid`,
+  `grid-template-columns: minmax(0, 1fr)`, `gap: 1rem`), o mesmo resultado da classe de contorno.
+  `render Ss::PageComponent.new(title: "Contas", grid: true) { ... }`.
+- Sem a opção, o HTML é o de antes. Com `grid: true` e sem bloco (só cabeçalho), continua sem `.ss-page-body`.
+- CSS em `v1500_page_grid_web.css`; demo na vitrine (Layout e página) e estado "grade" no catálogo (`ss-page`).
+- **Paridade:** sem par novo; no app o corpo da tela já é coluna (`SsScreenHeader` + lista).
 
 ## v1.49.0: data e hora em pt-BR (f.ss_date_br_field, f.ss_time_br_field)
 
@@ -4257,6 +4270,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.50.0` (10/12/2026): seção "v1.50.0". `grid: true` no `Ss::PageComponent` (corpo em grade de uma coluna com 1 rem entre os blocos, `.ss-page-body.is-grid`), no lugar da classe de contorno que os produtos repetiam. Só web; acréscimo; API igual.
 - `v1.49.0` (10/12/2026): seção "v1.49.0". `f.ss_date_br_field` e `f.ss_time_br_field` (data dd/mm/aaaa e hora 24h em qualquer idioma do navegador: texto com máscara, hidden com o ISO, calendário da gem em pt-BR; Stimulus `ss-date-field`/`ss-time-field`) e o `Ss::DateRangeComponent` no campo novo (mesmos `from_name`/`to_name`, agora nos hidden). O `f.ss_date_field`/`f.ss_time_field` nativos continuam iguais. Só web; acréscimo; API igual.
 - `v1.48.0` (10/12/2026): seção "v1.48.0". Peças de conta: `showSsChangePasswordSheet`/`SsChangePasswordForm` (trocar ou criar senha, mínimo 8, confirmação, erro do servidor no campo por callback), `ssConfirmLogout` (sai direto sem pendências; confirma só com itens sem enviar) e `showSsDeleteAccount` (sempre pede `deleteAccountWord`: EXCLUIR/DELETE/ELIMINAR). Só Flutter; peças e textos novos; API igual.
 - `v1.47.0` (10/12/2026): seção "v1.47.0". `SsFirstRun.run` (primeira abertura única dos apps: modal de novidades do portal → folha "O que mudou" → passeio, uma etapa de cada vez, `canShow:` antes de cada uma, marca-visto uma vez só) e `SsFirstRunFeed`. Só Flutter; acréscimo; API igual.

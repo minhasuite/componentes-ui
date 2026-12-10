@@ -139,6 +139,8 @@
 @import "./v1460_periodo_web.css";
 /* v1.49.0: data e hora em pt-BR (f.ss_date_br_field, f.ss_time_br_field, o DateRange) e o calendário da gem (.ss-cal). */
 @import "./v1490_data_hora_web.css";
+/* v1.50.0: corpo da página em grade (Ss::PageComponent(grid: true)). */
+@import "./v1500_page_grid_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
