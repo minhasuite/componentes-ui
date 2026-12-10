@@ -1,0 +1,46 @@
+<%= tag.fieldset(**root_attrs(class: classes("ss-period-picker", ("is-days" if days_param)),
+      data: { controller: "ss-period-picker", ss_period_picker_months_value: months_json, ss_period_picker_custom_value: custom_label,
+              ss_period_picker_today_value: today.iso8601 })) do %>
+  <legend class="ss-label"><%= legend %></legend>
+  <div class="ss-period-picker-bar">
+    <% if show_month? %>
+      <%= tag.nav(class: "ss-month-switcher ss-period-picker-month", "aria-label": month_label,
+            data: { controller: "ss-month-switcher", action: "keydown->ss-month-switcher#key" }) do %>
+        <%= link_to month_href(prev_month), class: "ss-month-switcher-arrow", rel: "prev", "aria-label": "#{prev_label}: #{title_of(prev_month)}", title: prev_label,
+              data: { ss_month_dir: "prev", action: "ss-month-switcher#go", ss_month_switcher_target: "prev" } do %><%= chevron("m15 6-6 6 6 6") %><% end %>
+        <%= tag.span(month ? title_of(month) : custom_label, class: ["ss-month-switcher-title", ("is-neutral" unless month)],
+              "aria-live": "polite", data: { ss_period_picker_target: "title" }) %>
+        <%= link_to month_href(next_month), class: "ss-month-switcher-arrow", rel: "next", "aria-label": "#{next_label}: #{title_of(next_month)}", title: next_label,
+              data: { ss_month_dir: "next", action: "ss-month-switcher#go", ss_month_switcher_target: "next" } do %><%= chevron("m9 6 6 6-6 6") %><% end %>
+      <% end %>
+    <% end %>
+    <% if shortcuts.any? %>
+      <div class="ss-date-chips ss-period-picker-shortcuts" role="group" aria-label="<%= shortcuts_label %>"
+           data-controller="ss-indicator" data-ss-indicator-kind-value="ring" data-ss-indicator-selector-value="a">
+        <% shortcuts.each do |k| %>
+          <% a, b = range_of(k) unless days_param %>
+          <%= link_to shortcut_label(k), shortcut_href(k), "aria-current": (shortcut_active?(k) ? "true" : nil),
+                data: (days_param ? {} : { ss_period_picker_target: "shortcut", action: "ss-period-picker#pick", turbo_prefetch: "false", from: a.iso8601, to: b.iso8601,
+                                           alt_to: (today.iso8601 if k == "month") }.compact) %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <% if show_range? %>
+    <div class="ss-date-range-fields ss-period-picker-fields">
+      <div class="ss-field">
+        <label for="<%= id %>-de"><%= from_label %></label>
+        <input type="date" id="<%= id %>-de" name="<%= from_name %>" value="<%= from&.iso8601 %>" class="ss-input num"
+               data-ss-period-picker-target="from" data-action="change->ss-period-picker#sync">
+      </div>
+      <span class="ss-date-range-sep" aria-hidden="true">→</span>
+      <div class="ss-field<%= " is-invalid" if inverted? %>" data-ss-period-picker-target="toField">
+        <label for="<%= id %>-ate"><%= to_label %></label>
+        <input type="date" id="<%= id %>-ate" name="<%= to_name %>" value="<%= to&.iso8601 %>" class="ss-input num"
+               <%= tag.attributes(min: from&.iso8601, "aria-invalid": ("true" if inverted?), "aria-describedby": ("#{id}-erro" if inverted?)) %>
+               data-ss-period-picker-target="to" data-action="change->ss-period-picker#sync">
+        <small class="ss-field-error" id="<%= id %>-erro" data-ss-period-picker-target="error"><%= invalid_text %></small>
+      </div>
+    </div>
+  <% end %>
+<% end %>

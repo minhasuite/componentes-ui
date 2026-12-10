@@ -776,6 +776,18 @@ en:
       invalid: 'Invalid amount or sum'
       min: 'The minimum is %{value}'
       max: 'The maximum is %{value}'
+    period_picker:
+      legend: 'Period'
+      custom: 'Custom period'
+      shortcuts_label: 'Period shortcuts'
+      from: 'From'
+      to: 'To'
+      invalid: 'The end date must be on or after the start date.'
+      days: '%{count} days'
+      shortcuts:
+        today: 'Today'
+        month: 'This month'
+        last_month: 'Last month'
     month_switcher:
       current: 'Back to this month'
       label: 'Month'

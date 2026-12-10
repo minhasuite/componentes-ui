@@ -776,6 +776,18 @@ es:
       invalid: 'Cuenta o valor inválido'
       min: 'El valor mínimo es %{value}'
       max: 'El valor máximo es %{value}'
+    period_picker:
+      legend: 'Período'
+      custom: 'Período personalizado'
+      shortcuts_label: 'Atajos de período'
+      from: 'Desde'
+      to: 'Hasta'
+      invalid: 'La fecha final debe ser igual o posterior a la inicial.'
+      days: '%{count} días'
+      shortcuts:
+        today: 'Hoy'
+        month: 'Este mes'
+        last_month: 'Mes pasado'
     month_switcher:
       current: 'Volver al mes actual'
       label: 'Mes'
