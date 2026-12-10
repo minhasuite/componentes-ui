@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.50.0
+      ref: v1.51.0
 ```
 
 ```dart
@@ -654,6 +654,46 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.51.0: tela de Sessões (SsSession, SsSessionsView)
+
+Pedido de minhasuite/issues#243 (parte 2 da #213): o Vendas e o Gestor tinham cada um a sua `SessionsScreen`, quase
+iguais (o card do aparelho atual já divergia), e o Financeiro não tinha a tela. **Só Flutter; peças novas; API igual.**
+O pacote não conhece a API: a lista e as ações vêm do app, por callback, como nas peças de conta da v1.48.0.
+
+- **`SsSession`**: `id` (String), `deviceName`, `createdAt`, `lastUsedAt` (anuláveis) e `current`. É uma linha do
+  `GET /api/v1/me/sessions` (`{id, device_name, created_at, last_used_at, current}`, o mesmo contrato no Vendas, no
+  Gestor e no Financeiro); o app converte o modelo dele.
+- **`SsSessionsView(value:, onRevoke:, onRevokeOthers:, onRetry:, onRefresh:, isOffline:, errorMessage:)`**: corpo
+  comum, para ficar sob o `SsTopBar` (puxar para atualizar pelo `onRefresh`). **`SsSessionsView.sliver(...)`**: o mesmo
+  nos `slivers` do `SsScreenHeader` (o puxar é o `onRefresh` do cabeçalho). Cada app mantém o cabeçalho que já usa.
+- Conteúdo: o texto de ajuda; um card por aparelho com ícone, nome (ou "Aparelho sem nome"), "último uso …" e
+  "desde …" (`dateTime`/`date` do `format.dart` no idioma); o atual com `SsCard(active:)`, selo "este aparelho" e sem
+  botão; nos outros, o `SsIconButton` de perigo "Encerrar" abre `showSsConfirm(danger:)` e só então chama
+  `onRevoke(sessão)`. "Encerrar as outras sessões" (ghost) só aparece com 2 ou mais outras e também confirma.
+- Estados: carregando, erro com "Tentar de novo", sem conexão e vazio pelo `SsAsyncBody`/`SsAsyncSliver` ("Tentar de novo" depois
+  de um erro mostra o carregando, não o erro antigo). Enquanto o
+  callback roda, aparece o fio de progresso no topo e os botões ficam desligados; se ele lançar, sai o aviso com o
+  `errorMessage` (ou o `genericError`; o `offlineError` quando `isOffline` diz que é rede). Depois do callback o app
+  recarrega a lista (`ref.invalidate(sessionsProvider)`).
+- Textos `sessions*` no `SsStrings` (pt/en/es). Teste `flutter/test/v1510_test.dart`; catálogo `ss-sessions`
+  (`catalogo_v1510.dart`). `paridade.yml`: `SsSessionsView` em `so_app` (o `SsSession` é só o modelo), porque o web ainda não lista as
+  sessões do app (card à parte).
+
+```dart
+Scaffold(
+  appBar: const SsTopBar(title: 'Sessões'),
+  body: SsSessionsView(
+    value: ref.watch(sessionsProvider).whenData((l) => [for (final s in l) s.toSs()]),
+    onRetry: () => ref.invalidate(sessionsProvider),
+    onRefresh: () => ref.refresh(sessionsProvider.future),
+    onRevoke: (s) async { await repo.revokeSession(s.id); ref.invalidate(sessionsProvider); },
+    onRevokeOthers: () async { await repo.revokeOtherSessions(); ref.invalidate(sessionsProvider); },
+  ),
+)
+```
+
+Subiram nesta entrega o meu-financeiro-app (tela nova em Mais), o minhas-vendas-app e o meu-gestor-app (a
+`SessionsScreen` de cada um virou só a casca com o cabeçalho e a peça).
 ## v1.50.0: esqueci a senha e escolher empresa
 
 Pedido de minhasuite/issues#244 (parte 3 da #213): o Vendas e o Gestor tinham cópias quase iguais de "Esqueci a
@@ -4317,6 +4357,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.51.0` (10/12/2026): seção "v1.51.0". Tela de Sessões: `SsSession` e `SsSessionsView` (corpo comum ou `.sliver`; aparelho atual destacado e sem botão, encerrar um ou as outras com confirmação de perigo, carregando/erro/sem conexão/vazio e puxar para atualizar; dados e ações do app por callback). Só Flutter; peças e textos novos; API igual.
 - `v1.50.0` (10/12/2026): seção "v1.50.0". "Esqueci a senha" (`showSsForgotPassword`, `SsForgotPasswordScreen`, `SsResetPasswordScreen`, `ssResetToken`; validade do link opcional) e escolher/entrar em empresa (`SsCompanyChooseScreen`, `showSsJoinCompanyCode`, `showSsCreateCompany`, modelo `SsCompanyOption`/`SsCompanyInvite`), com as ações por callback no contrato de erro da v1.48. Só Flutter; peças e textos novos; API igual.
 - `v1.49.0` (10/12/2026): seção "v1.49.0". `f.ss_date_br_field` e `f.ss_time_br_field` (data dd/mm/aaaa e hora 24h em qualquer idioma do navegador: texto com máscara, hidden com o ISO, calendário da gem em pt-BR; Stimulus `ss-date-field`/`ss-time-field`) e o `Ss::DateRangeComponent` no campo novo (mesmos `from_name`/`to_name`, agora nos hidden). O `f.ss_date_field`/`f.ss_time_field` nativos continuam iguais. Só web; acréscimo; API igual.
 - `v1.48.0` (10/12/2026): seção "v1.48.0". Peças de conta: `showSsChangePasswordSheet`/`SsChangePasswordForm` (trocar ou criar senha, mínimo 8, confirmação, erro do servidor no campo por callback), `ssConfirmLogout` (sai direto sem pendências; confirma só com itens sem enviar) e `showSsDeleteAccount` (sempre pede `deleteAccountWord`: EXCLUIR/DELETE/ELIMINAR). Só Flutter; peças e textos novos; API igual.

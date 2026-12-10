@@ -618,6 +618,20 @@ class SsStrings {
     this.companyDeclined = _v1500CompanyDeclinedPt,
     this.companyNoneMessage = _v1500CompanyNoneMessagePt,
     this.companyNoneNext = _v1500CompanyNoneNextPt,
+    // v1.51.0: sessões do app (SsSessionsView).
+    this.sessionsHelp = 'Aparelhos com a sua conta aberta. Se não reconhece algum, encerre e troque a senha.',
+    this.sessionsUnnamed = 'Aparelho sem nome',
+    this.sessionsCurrent = 'este aparelho',
+    this.sessionsRevoke = 'Encerrar',
+    this.sessionsRevokeTitle = 'Encerrar esta sessão?',
+    this.sessionsRevokeOthers = 'Encerrar as outras sessões',
+    this.sessionsRevokeOthersTitle = 'Encerrar as outras sessões?',
+    this.sessionsRevokeOthersMessage = 'Todos os outros aparelhos vão precisar entrar de novo. Este continua.',
+    this.sessionsEmpty = 'Nenhuma sessão aberta',
+    this.sessionsEmptyHint = 'Os aparelhos em que você entrar aparecem aqui.',
+    this.sessionsLastUsed = _v1510SessionsLastUsedPt,
+    this.sessionsSince = _v1510SessionsSincePt,
+    this.sessionsRevokeMessage = _v1510SessionsRevokeMessagePt,
   });
 
   /// Idioma destes textos (também o do calendário do [SsDateField]).
@@ -1511,6 +1525,22 @@ class SsStrings {
   final String Function(bool canCreate) companyNoneMessage;
   final String Function(bool canCreate) companyNoneNext;
 
+  /// v1.51.0: sessões do app ([SsSessionsView]): ajuda, aparelho sem nome, "último uso …", "desde …", o selo do
+  /// atual, encerrar uma (botão, título e texto) e encerrar as outras, e o vazio.
+  final String sessionsHelp;
+  final String sessionsUnnamed;
+  final String Function(String when) sessionsLastUsed;
+  final String Function(String when) sessionsSince;
+  final String sessionsCurrent;
+  final String sessionsRevoke;
+  final String sessionsRevokeTitle;
+  final String Function(String device) sessionsRevokeMessage;
+  final String sessionsRevokeOthers;
+  final String sessionsRevokeOthersTitle;
+  final String sessionsRevokeOthersMessage;
+  final String sessionsEmpty;
+  final String sessionsEmptyHint;
+
   /// "Outubro 2026".
   String monthTitle(DateTime d) => '${months[d.month - 1]} ${d.year}';
 
@@ -2132,6 +2162,20 @@ class SsStrings {
     companyDeclined: _v1500CompanyDeclinedPt,
     companyNoneMessage: _v1500CompanyNoneMessagePt,
     companyNoneNext: _v1500CompanyNoneNextPt,
+    // v1.51.0: sessões do app (SsSessionsView).
+    sessionsHelp: 'Aparelhos com a sua conta aberta. Se não reconhece algum, encerre e troque a senha.',
+    sessionsUnnamed: 'Aparelho sem nome',
+    sessionsCurrent: 'este aparelho',
+    sessionsRevoke: 'Encerrar',
+    sessionsRevokeTitle: 'Encerrar esta sessão?',
+    sessionsRevokeOthers: 'Encerrar as outras sessões',
+    sessionsRevokeOthersTitle: 'Encerrar as outras sessões?',
+    sessionsRevokeOthersMessage: 'Todos os outros aparelhos vão precisar entrar de novo. Este continua.',
+    sessionsEmpty: 'Nenhuma sessão aberta',
+    sessionsEmptyHint: 'Os aparelhos em que você entrar aparecem aqui.',
+    sessionsLastUsed: _v1510SessionsLastUsedPt,
+    sessionsSince: _v1510SessionsSincePt,
+    sessionsRevokeMessage: _v1510SessionsRevokeMessagePt,
   );
 
   /// Inglês.
@@ -2749,6 +2793,21 @@ class SsStrings {
         : "You're not in any company yet. Accept an invitation or join with the code your team manager sent you.",
     companyNoneNext: (c) =>
         c ? 'Create a company, accept an invitation or join with a code.' : 'Accept an invitation or join with a code.',
+    // v1.51.0: sessões do app (SsSessionsView).
+    sessionsHelp:
+        'Devices signed in to your account. If you do not recognize one, sign it out and change your password.',
+    sessionsUnnamed: 'Unnamed device',
+    sessionsCurrent: 'this device',
+    sessionsRevoke: 'Sign out',
+    sessionsRevokeTitle: 'Sign out this session?',
+    sessionsRevokeOthers: 'Sign out the other sessions',
+    sessionsRevokeOthersTitle: 'Sign out the other sessions?',
+    sessionsRevokeOthersMessage: 'All other devices will need to sign in again. This one stays.',
+    sessionsEmpty: 'No open sessions',
+    sessionsEmptyHint: 'Devices you sign in on show up here.',
+    sessionsLastUsed: (w) => 'last used $w',
+    sessionsSince: (w) => 'since $w',
+    sessionsRevokeMessage: (d) => '$d will need to sign in again.',
   );
 
   /// Espanhol.
@@ -3367,6 +3426,20 @@ class SsStrings {
     companyNoneNext: (c) => c
         ? 'Crea una empresa, acepta una invitación o entra con un código.'
         : 'Acepta una invitación o entra con un código.',
+    // v1.51.0: sessões do app (SsSessionsView).
+    sessionsHelp: 'Dispositivos con tu cuenta abierta. Si no reconoces alguno, ciérralo y cambia la contraseña.',
+    sessionsUnnamed: 'Dispositivo sin nombre',
+    sessionsCurrent: 'este dispositivo',
+    sessionsRevoke: 'Cerrar',
+    sessionsRevokeTitle: '¿Cerrar esta sesión?',
+    sessionsRevokeOthers: 'Cerrar las otras sesiones',
+    sessionsRevokeOthersTitle: '¿Cerrar las otras sesiones?',
+    sessionsRevokeOthersMessage: 'Todos los otros dispositivos tendrán que entrar de nuevo. Este sigue.',
+    sessionsEmpty: 'No hay sesiones abiertas',
+    sessionsEmptyHint: 'Los dispositivos en los que entres aparecen aquí.',
+    sessionsLastUsed: (w) => 'último uso $w',
+    sessionsSince: (w) => 'desde $w',
+    sessionsRevokeMessage: (d) => '$d tendrá que entrar de nuevo.',
   );
 
   /// Todos os textos (as funções com argumentos de exemplo), para teste.
@@ -3961,6 +4034,19 @@ class SsStrings {
     'companyDeclined': companyDeclined('Loja'),
     'companyNoneMessage': companyNoneMessage(true),
     'companyNoneNext': companyNoneNext(true),
+    'sessionsHelp': sessionsHelp,
+    'sessionsUnnamed': sessionsUnnamed,
+    'sessionsCurrent': sessionsCurrent,
+    'sessionsRevoke': sessionsRevoke,
+    'sessionsRevokeTitle': sessionsRevokeTitle,
+    'sessionsRevokeOthers': sessionsRevokeOthers,
+    'sessionsRevokeOthersTitle': sessionsRevokeOthersTitle,
+    'sessionsRevokeOthersMessage': sessionsRevokeOthersMessage,
+    'sessionsEmpty': sessionsEmpty,
+    'sessionsEmptyHint': sessionsEmptyHint,
+    'sessionsLastUsed': sessionsLastUsed('06/10/2026 14:05'),
+    'sessionsSince': sessionsSince('06/10/2026'),
+    'sessionsRevokeMessage': sessionsRevokeMessage('Moto G'),
   };
 
   /// Os idiomas prontos.
@@ -5296,3 +5382,8 @@ String _v1500CompanyNoneMessagePt(bool c) => c
           'a equipe.';
 String _v1500CompanyNoneNextPt(bool c) =>
     c ? 'Crie uma empresa, aceite um convite ou entre com um código.' : 'Aceite um convite ou entre com um código.';
+String _v1510SessionsLastUsedPt(String w) => 'último uso $w';
+
+String _v1510SessionsSincePt(String w) => 'desde $w';
+
+String _v1510SessionsRevokeMessagePt(String d) => '$d vai precisar entrar de novo.';
