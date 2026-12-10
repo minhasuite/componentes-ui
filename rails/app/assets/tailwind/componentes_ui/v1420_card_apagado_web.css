@@ -1,0 +1,20 @@
+/* v1.42.0: card apagado (.ss-card.is-dimmed): item inativo, concluído ou arquivado. Apaga só pelas cores
+   de token, sem opacity nem filter no card inteiro, para o texto seguir legível no claro, no escuro e no OLED:
+   o card perde a superfície e afunda na página (fundo --page, borda --line, sem sombra; no escuro o --field
+   seria mais claro que o card normal e pareceria destaque), texto principal em --ink-2 e o secundário em
+   --muted (≥ 4,5:1 contra o --page nas três: claro 9,8/5,7; escuro 11,5/6,8; OLED 12,5/7,4).
+   O texto principal troca o --ink e o --color-ink do Tailwind dentro do card, então .text-ink, títulos e
+   valores acompanham; tons de estado (sucesso, erro, aviso) ficam como estão. Ponha um selo de estado junto
+   ("Inativo", "Quitada", "Concluída"): a cor sozinha não diz o motivo.
+   Fica de fora o card de foto (.ss-photo.is-dimmed, v13_web.css: imagem cinza e escura) e as linhas
+   (.ss-item, [data-ss-row], tr.is-dimmed, v20_web.css), que seguem com opacidade .5.
+   Par no app: SsCard(dimmed: true). */
+@layer components {
+  .ss-card.is-dimmed:not(.ss-photo) {
+    --ink: var(--ink-2); --color-ink: var(--ink-2);
+    --ss-card-bg: var(--page); --ss-card-border: var(--line);
+    background: var(--page); border-color: var(--line); box-shadow: none; color: var(--ink-2);
+  }
+  /* O selo neutro (.ss-badge-muted, fundo --field) ganha o contorno para não sumir no fundo da página. */
+  .ss-card.is-dimmed:not(.ss-photo) .ss-badge-muted { box-shadow: inset 0 0 0 1px var(--line); }
+}

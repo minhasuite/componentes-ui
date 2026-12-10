@@ -24,10 +24,11 @@
 </section>
 
 <section data-comp="ss-card" data-nome=".ss-card" data-descricao="Superfície padrão: raio 20, sombra em duas camadas no claro, borda e brilho no escuro."
-  data-comportamentos='["a.ss-card (ou .ss-card-link) sobe 2 px e ganha o glow da marca no hover.", ".ss-card-grad: borda em gradiente para o que pede decisão.", "a.ss-card (ou .ss-card-link) apertado encolhe para 0,98 em 80 ms e volta com a mola."]'>
+  data-comportamentos='["a.ss-card (ou .ss-card-link) sobe 2 px e ganha o glow da marca no hover.", ".ss-card-grad: borda em gradiente para o que pede decisão.", "a.ss-card (ou .ss-card-link) apertado encolhe para 0,98 em 80 ms e volta com a mola.", "v1.42.0 · .ss-card.is-dimmed: card apagado (inativo, concluído, arquivado) só por token, sem opacidade: afunda na página (fundo --page, borda --line, sem sombra), texto em --ink-2 e o secundário em --muted (≥ 4,5:1 no claro, escuro e OLED). Ponha um selo de estado junto (Inativo, Quitada, Concluída). Par: SsCard(dimmed: true)."]'>
   <div data-estado="normal" data-titulo="ss-card ss-card-pad"><div class="ss-card ss-card-pad"><p class="ss-kicker">Pedido 1042</p><p class="ss-stat num">R$ 1.250,00</p></div></div>
   <div data-estado="hover" data-titulo="a.ss-card (hover)" data-acao="hover"><a data-alvo href="#" class="ss-card ss-card-pad" style="display:block"><p class="ss-kicker">Pedido 1042</p><p class="ss-stat num">R$ 1.250,00</p></a></div>
   <div data-estado="grad" data-titulo="ss-card-grad"><div class="ss-card ss-card-grad ss-card-pad">3 compras esperando aprovação</div></div>
+  <div data-estado="apagado" data-titulo="normal · is-dimmed (inativo)"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:520px"><div class="ss-card ss-card-pad"><p class="ss-kicker">Centro de custo</p><p style="margin:.25rem 0 0;font-weight:800;color:var(--ink)">Casa</p><p style="margin:.25rem 0 0;font-size:.8rem;color:var(--muted)">12 lançamentos</p></div><div class="ss-card ss-card-pad is-dimmed"><p class="ss-kicker">Centro de custo</p><p style="margin:.25rem 0 0;font-weight:800;color:var(--ink)">Viagem 2025 <span class="ss-badge ss-badge-muted">Inativo</span></p><p style="margin:.25rem 0 0;font-size:.8rem;color:var(--muted)">3 lançamentos</p></div></div></div>
 </section>
 
 <section data-comp="ss-badge" data-nome=".ss-badge" data-descricao="Selo em pílula. Sem variante, é neutro com contorno."

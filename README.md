@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.41.0
+      ref: v1.42.0
 ```
 
 ```dart
@@ -653,6 +653,40 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.42.0: card apagado por token, sem opacidade (.ss-card.is-dimmed ↔ SsCard(dimmed:))
+
+Pedido de minhasuite/issues#211 (rodada 2 de paridade UI/UX no Meu Financeiro e no Meu Gestor): os cards inativos
+ficavam apagados com `opacity-60` e o contraste caía no escuro; o `.is-dimmed` da gem só cobria as linhas. **Acréscimo;
+API igual.**
+
+- **Web: `.ss-card.is-dimmed`** (`v1420_card_apagado_web.css`). Apaga só pelas cores de token, sem `opacity` nem
+  `filter` no card: o card perde a superfície e afunda na página (fundo `--page`, borda `--line`, sem sombra; no escuro o
+  `--field` é mais claro que o card normal e pareceria destaque), texto principal em `--ink-2` (o card troca o `--ink` e
+  o `--color-ink` do Tailwind por dentro, então `.text-ink`, títulos e valores acompanham) e o secundário segue em
+  `--muted`. Contraste contra o `--page`: claro 9,8:1 / 5,7:1, escuro 11,5:1 / 6,8:1, OLED 12,5:1 / 7,4:1 (`--ink-2` /
+  `--muted`). Tons de estado (sucesso, erro, aviso) ficam como estão. O `.ss-badge-muted` dentro dele ganha contorno,
+  para o selo não sumir no fundo.
+- **Não muda:** o card de foto (`.ss-photo.is-dimmed`, imagem cinza e escura, v1.13) e as linhas apagadas
+  (`.ss-item`, `[data-ss-row]`, `tr.is-dimmed` etc., v0.20), que seguem com opacidade .5.
+- **App: `SsCard(dimmed: true)`**, o mesmo tratamento: fundo `page`, borda `line`, sem sombra, texto padrão em `ink2`
+  e ícone em `muted`, sem `Opacity`. Nenhum app adota nesta versão.
+- **Quando usar:** item inativo, concluído, quitado ou arquivado que continua na lista. **Ponha um selo de estado junto**
+  ("Inativo", "Quitada", "Concluída"): a cor sozinha não diz o motivo.
+
+```erb
+<div class="ss-card ss-card-pad <%= "is-dimmed" unless centro.active %>">
+  <p class="font-semibold text-ink"><%= centro.name %>
+    <% unless centro.active %><span class="ss-badge ss-badge-muted">Inativo</span><% end %></p>
+</div>
+```
+
+```dart
+SsCard(dimmed: !centro.ativo, child: Row(children: [Expanded(child: Text(centro.nome)), if (!centro.ativo) const SsBadge('Inativo', variant: SsBadgeVariant.ghost)]))
+```
+
+- Teste `rails/sample/test/components/v1_42_0_web_test.rb` e `flutter/test/v1420_test.dart`; catálogo `ss-card`
+  (estado "apagado") nos dois lados. Subiram nesta entrega o meu-financeiro e o meu-gestor.
 
 ## v1.41.0: blocos de painel por frame com esqueleto e "Tentar de novo"
 
@@ -3934,6 +3968,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.42.0` (10/12/2026): seção "v1.42.0". Card apagado por token, sem opacidade: `.ss-card.is-dimmed` (fora o `.ss-photo`) e o par `SsCard(dimmed:)`. Acréscimo; API igual; linhas apagadas não mudam.
 - `v1.41.0` (09/12/2026): seção "v1.41.0". `Ss::SkeletonComponent(frame:)` com `target:`/`class:`/`data:`/`loading: nil`, falha do frame com a nota e "Tentar de novo" no `ss-skeleton`, esqueletos `:chart` e `:kpis` e o carregando `.ss-frame-busy`. Só web; acréscimo.
 - `v1.40.0` (09/12/2026): seção "v1.40.0". Texto de espera pelo verbo do botão (`ss_submitting_text`, tabela `submitting_verbs` em pt/en/es) no `f.ss_submit`, `Ss::FormActionsComponent` e `Ss::ButtonComponent(submitting: true / busy: true)`; aviso de erro de rede no Turbo (`ss_net_controller.js`, "Sem conexão" com "Tentar de novo", ligado sozinho), `Ss::ToastComponent(action_label:)`, `ssToast` por JS e o `confirm:` do `Ss::ButtonComponent` em form fora do Turbo (`ss-submit-confirm`). Só web; **muda o texto padrão de espera** ("Salvando…" passa a seguir o verbo) e o erro de rede deixa de ser mudo.
 - `v1.39.0` (09/12/2026): seção "v1.39.0". `ss_form_with(dirty: true)` (aviso de alteração não salva no form, sem a barra; sujo calculado na hora, inicial depois dos scripts, 422 nasce sujo), Cancelar do `Ss::FormActionsComponent` descarta sem perguntar e `Ss::DialogComponent` pergunta "Descartar alterações?" antes de fechar com o form sujo. Só web; opt-in; API igual.

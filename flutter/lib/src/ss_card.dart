@@ -20,6 +20,7 @@ class SsCard extends StatelessWidget {
     this.soft = false,
     this.stripe,
     this.outline,
+    this.dimmed = false,
   });
 
   final Widget child;
@@ -49,6 +50,14 @@ class SsCard extends StatelessWidget {
   /// `--ss-card-outline`.
   final Color? outline;
 
+  /// v1.42.0: card apagado (inativo, concluído, arquivado), sem [Opacity]: o card
+  /// afunda na página (fundo [SsColors.page], borda [SsColors.line], sem sombra),
+  /// texto padrão em [SsColors.ink2] e ícone em [SsColors.muted] (≥ 4,5:1 sobre a
+  /// página no claro, no escuro e no OLED). Texto com cor própria (tom de estado) fica como está.
+  /// Ponha um selo de estado junto ("Inativo", "Concluída"): a cor sozinha não
+  /// diz o motivo. O web é o `.ss-card.is-dimmed`.
+  final bool dimmed;
+
   /// Largura da faixa do [stripe].
   static const stripeWidth = 5.0;
 
@@ -62,7 +71,19 @@ class SsCard extends StatelessWidget {
     // e não por baixo da decoração (o que esconderia o splash).
     Widget inner = Material(
       type: MaterialType.transparency,
-      child: Opacity(opacity: done ? 0.7 : 1, child: child),
+      // O Material põe o DefaultTextStyle dele: o texto do apagado vem por dentro.
+      child: Opacity(
+        opacity: done ? 0.7 : 1,
+        child: dimmed
+            ? DefaultTextStyle.merge(
+                style: TextStyle(color: c.ink2),
+                child: IconTheme.merge(
+                  data: IconThemeData(color: c.muted),
+                  child: child,
+                ),
+              )
+            : child,
+      ),
     );
     if (stripe != null) {
       inner = Stack(
@@ -83,7 +104,7 @@ class SsCard extends StatelessWidget {
     }
     final border = active
         ? Border.all(color: c.accentBright, width: 2)
-        : (outline != null ? Border.all(color: outline!, width: 2) : null);
+        : (outline != null ? Border.all(color: outline!, width: 2) : (dimmed ? Border.all(color: c.line) : null));
     final content = AnimatedContainer(
       duration: SsMotion.short,
       curve: Curves.easeOut,
@@ -91,10 +112,12 @@ class SsCard extends StatelessWidget {
       // A faixa fica por dentro do raio: recorta o conteúdo (a sombra fica de fora).
       clipBehavior: stripe != null ? Clip.antiAlias : Clip.none,
       decoration: BoxDecoration(
-        color: soft ? c.field : (tint == null ? c.surface : Color.alphaBlend(tint!.withValues(alpha: .08), c.surface)),
+        color: dimmed
+            ? c.page
+            : (soft ? c.field : (tint == null ? c.surface : Color.alphaBlend(tint!.withValues(alpha: .08), c.surface))),
         borderRadius: radius,
         border: border,
-        boxShadow: active ? c.activeShadow : (soft ? null : AppShadows.card),
+        boxShadow: active ? c.activeShadow : (soft || dimmed ? null : AppShadows.card),
       ),
       child: inner,
     );
