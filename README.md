@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.42.0
+      ref: v1.45.0
 ```
 
 ```dart
@@ -653,6 +653,36 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.45.0: ações do cabeçalho no canto direito e `single_label` no botão com menu
+
+Pedido de paridade da suíte (minhasuite/issues#177): o botão de criar no mesmo lugar e com o mesmo nome em todas as
+listas web. **Só web.**
+
+- **`.ss-page-head`:** as ações (`.ss-page-actions`) ficam no canto direito mesmo com subtítulo longo. O bloco do título
+  encolhe a partir de `min(100%, 24rem)` (`flex: 1 1`), e o subtítulo quebra dentro dele em vez de empurrar as ações
+  para baixo; as ações têm `margin-inline-start: auto` e `justify-content: flex-end`, então, quando descem para a linha
+  de baixo (abaixo de ~640px), descem alinhadas à direita. O alinhamento vertical (`align-items`), o `.is-compact` e o
+  `.is-shrink` não mudam.
+- **`Ss::MenuButtonComponent`:** chave opcional `single_label:` no item. Com um item só, o botão comum usa o
+  `single_label` ("Novo cliente") no lugar do rótulo do item ("Cliente"); sem ela, o rótulo do item como antes (menus
+  que não são de criar, como "Mais"). Com 2 ou mais itens a chave é ignorada e o gatilho mostra o `label:`.
+
+```erb
+<%= render(Ss::MenuButtonComponent.new(label: "Novo", icon: "plus", align: :end, items: [
+  { label: "Cliente", single_label: "Novo cliente", href: new_person_path, icon: "user" },
+  ({ label: "Fornecedor", single_label: "Novo fornecedor", href: new_person_path(role: "supplier"), icon: "truck" } if pode)
+])) %>
+```
+
+- **Padrão do cabeçalho de lista:** secundárias (ghost/outline: "Ver quadro", "Exportar CSV", menu "Mais") primeiro e o
+  primário de criar por último; menu "Novo" só quando há tipos diferentes a criar (senão o botão "Novo X"); menu de
+  criar no cabeçalho com `align: :end`.
+- Catálogo: estado `subtitulo-longo` do `ss-page` e `um-item` do `ss-menu-button` com o rótulo de criar. Teste
+  `rails/sample/test/components/v1_45_0_web_test.rb`. O Flutter não muda (no app, criar é o botão flutuante).
+
+**Padrões que mudaram.** Cabeçalho com subtítulo longo: antes as ações desciam para uma linha própria à esquerda; agora
+ficam à direita. Quem tinha só o título e as ações não vê diferença.
 
 ## v1.44.0: combobox com vários escolhidos (chips)
 
@@ -4047,6 +4077,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.45.0` (10/12/2026): seção "v1.45.0". `.ss-page-actions` no canto direito do `.ss-page-head` mesmo com subtítulo longo (título encolhe a partir de 24rem; abaixo de ~640px as ações descem alinhadas à direita) e `single_label:` no item do `Ss::MenuButtonComponent` (com um item só, o botão mostra "Novo cliente"). Só web; API igual (opt-in); muda o cabeçalho com subtítulo longo.
 - `v1.44.0` (10/12/2026): seção "v1.44.0". `Ss::ComboboxComponent(multiple: true)`: vários escolhidos como chips com × e hidden `name[]` (mais um hidden vazio, como o `include_hidden`), a escolhida some da lista, Backspace no campo vazio tira o último; só `options:` locais. A lista do combobox não é mais cortada dentro do `Ss::CollapsibleComponent` (só CSS). Só web; parâmetro novo, opt-in; API igual.
 - `v1.43.0` (10/12/2026): seção "v1.43.0". `SsAdaptiveScaffold(sideMenu:)` também no modo largo: o pacote monta o `SsSideMenuHost` e o topo do trilho é o botão "Abrir o menu" (`menuBadge:`, `menuButtonKey:`) com a ação principal opcional logo abaixo (`railAction:`); pé vazio. `railHeader`/`railFooter` `@Deprecated` (seguem funcionando sem `sideMenu`; com ele, vale o `sideMenu`). Só Flutter; parâmetros novos, opt-in; API igual.
 - `v1.42.0` (10/12/2026): seção "v1.42.0". Card apagado por token, sem opacidade: `.ss-card.is-dimmed` (fora o `.ss-photo`) e o par `SsCard(dimmed:)`. Acréscimo; API igual; linhas apagadas não mudam.
