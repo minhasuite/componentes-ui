@@ -23,8 +23,10 @@ class AFormComponentsTest < ComponentTest
 
   test "período com atalhos" do
     render_inline Ss::DateRangeComponent.new(from_name: "de", to_name: "ate", from: "2026-11-01")
-    assert_selector "fieldset.ss-date-range input[type=date][name=de][value='2026-11-01']"
-    assert_selector "input[type=date][name=ate]"
+    # v1.49.0: o campo pt-BR da gem (dd/mm/aaaa no visível, ISO no hidden com o name).
+    assert_selector "fieldset.ss-date-range input[type=hidden][name=de][value='2026-11-01']", visible: :all
+    assert_selector "fieldset.ss-date-range input[type=text][value='01/11/2026']:not([name])"
+    assert_selector "input[type=hidden][name=ate]", visible: :all
     assert_selector ".ss-date-chips button[data-ss-date-range-range-param]", count: 4
   end
 

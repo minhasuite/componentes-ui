@@ -310,6 +310,50 @@ en:
       - Thu
       - Fri
       - Sat
+    date_field:
+      placeholder: 'dd/mm/yyyy'
+      time_placeholder: 'hh:mm'
+      open: 'Open calendar'
+      calendar: 'Calendar'
+      prev: 'Previous month'
+      next: 'Next month'
+      incomplete: 'Complete the date (dd/mm/yyyy)'
+      invalid: 'Invalid date'
+      min: 'The earliest date is %{date}'
+      max: 'The latest date is %{date}'
+      time_incomplete: 'Complete the time (hh:mm)'
+      time_invalid: 'Invalid time: use 00:00 to 23:59'
+      month_year: '%{month} %{year}'
+      day_label: '%{month} %{day}, %{year}'
+      months:
+        - 'January'
+        - 'February'
+        - 'March'
+        - 'April'
+        - 'May'
+        - 'June'
+        - 'July'
+        - 'August'
+        - 'September'
+        - 'October'
+        - 'November'
+        - 'December'
+      weekdays:
+        - 'Sunday'
+        - 'Monday'
+        - 'Tuesday'
+        - 'Wednesday'
+        - 'Thursday'
+        - 'Friday'
+        - 'Saturday'
+      weekdays_short:
+        - 'Sun'
+        - 'Mon'
+        - 'Tue'
+        - 'Wed'
+        - 'Thu'
+        - 'Fri'
+        - 'Sat'
     date_range:
       from: From
       legend: Period
@@ -318,6 +362,7 @@ en:
         last_month: Last month
         month: This month
         today: Today
+      order: 'The end date must be on or after the start date.'
       shortcuts_label: Period shortcuts
       to: To
     density_picker:

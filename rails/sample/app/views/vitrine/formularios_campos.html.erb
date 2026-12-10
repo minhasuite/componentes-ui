@@ -62,3 +62,59 @@
     <% end %>
   </div>
 <% end %>
+
+<%
+  # v1.49.0: data e hora em pt-BR (f.ss_date_br_field, f.ss_time_br_field e o Ss::DateRangeComponent).
+  turno_class = Class.new do
+    include ActiveModel::Model
+    include ActiveModel::Attributes
+    include ActiveModel::Validations
+    def self.model_name = ActiveModel::Name.new(self, nil, "Turno")
+    def self.human_attribute_name(attr, _opts = {}) = { "dia" => "Dia", "entrada" => "Entrada", "saida" => "Saída", "inicio" => "A partir de" }[attr.to_s] || attr.to_s.humanize
+    attribute :dia, :date
+    attribute :entrada, :string
+    attribute :saida, :string
+    attribute :inicio, :date
+    validates :dia, :entrada, presence: true
+  end
+  turno_enviado = request.post? && params[:turno].present?
+  turno = turno_class.new(turno_enviado ? params.require(:turno).permit(:dia, :entrada, :saida, :inicio).to_h : { dia: Date.current, entrada: "08:00:00", saida: "16:20" })
+  turno.valid? if turno_enviado
+  turno_erro = turno_class.new(dia: nil, entrada: "", saida: "16:20").tap(&:valid?)
+%>
+
+<%= demo "f.ss_date_br_field e f.ss_time_br_field (v1.49.0)", "Data dd/mm/aaaa e hora 24h em qualquer idioma do navegador. Digite só os números (25122026 vira 25/12/2026, 0830 vira 08:30); o hidden manda o ISO (2026-12-25, 08:30). O botão abre o calendário da gem em pt-BR (setas movem o dia, Esc fecha). Data que não existe, incompleta ou fora de min/max fica inválida com o aviso embaixo. Envie para ver o que chega.",
+      uso: 'f.ss_date_br_field :dia, min: Date.current, max: Date.current + 60; f.ss_time_br_field :entrada' do %>
+  <div class="ss-card ss-card-pad" style="max-width:680px">
+    <% if turno_enviado %><p class="text-sm text-muted mb-3">Chegou: <code class="num"><%= params[:turno].permit!.to_h.to_json %></code></p><% end %>
+    <%= ss_form_with model: turno, url: vitrine_path("formularios_campos"), method: :post do |f| %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem">
+        <%= f.ss_date_br_field :dia, min: Date.current, max: Date.current + 60, help: "Até 60 dias para a frente." %>
+        <%= f.ss_date_br_field :inicio, help: "Opcional." %>
+        <%= f.ss_time_br_field :entrada %>
+        <%= f.ss_time_br_field :saida %>
+      </div>
+      <div class="mt-4"><%= f.ss_submit "Salvar turno" %></div>
+    <% end %>
+  </div>
+  <div class="ss-card ss-card-pad mt-4" style="max-width:680px">
+    <%= ss_form_with model: turno_erro, url: vitrine_path("formularios_campos"), method: :post, scope: :turno_erro do |f| %>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem">
+        <%= f.ss_date_br_field :dia, id: "vt-dia-erro" %>
+        <%= f.ss_time_br_field :entrada, id: "vt-entrada-erro" %>
+        <%= f.ss_date_br_field :inicio, value: "2026-12-25", disabled: true, id: "vt-inicio-off", label: "Desligado" %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<%= demo "Ss::DateRangeComponent (v1.49.0: campos pt-BR)", "De e Até no campo de data pt-BR da gem: os atalhos preenchem dd/mm/aaaa e o form manda from/to em ISO. De depois de Até deixa o Até inválido.",
+      uso: 'render Ss::DateRangeComponent.new(from_name: "from", to_name: "to", from: params[:from], to: params[:to])' do %>
+  <div class="ss-card ss-card-pad" style="max-width:680px">
+    <form method="get" action="<%= vitrine_path("formularios_campos") %>">
+      <%= render Ss::DateRangeComponent.new(from_name: "from", to_name: "to", from: params[:from] || Date.current.beginning_of_month, to: params[:to] || Date.current.end_of_month, id: "vt-periodo") %>
+      <% if params[:from] %><p class="text-sm text-muted mt-3">Chegou: <code class="num">from=<%= params[:from] %> to=<%= params[:to] %></code></p><% end %>
+      <button type="submit" class="ss-btn ss-btn-outline mt-3">Ver</button>
+    </form>
+  </div>
+<% end %>

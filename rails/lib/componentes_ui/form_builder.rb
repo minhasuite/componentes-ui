@@ -29,6 +29,9 @@ module ComponentesUi
   #   ss-file-drop) dentro do .ss-field: rótulo com *, ajuda, erro e aria como nos outros; o input fica na zona com
   #   .ss-sr (focável, nunca display:none), então o texto do navegador ("Choose File") não aparece. compact: true
   #   deixa a zona da altura de um campo (lista). Arquivo fora do accept é recusado com aviso.
+  # - v1.49.0: f.ss_date_br_field e f.ss_time_br_field: data dd/mm/aaaa e hora 24h em qualquer idioma do navegador
+  #   (texto com máscara + hidden com o ISO, calendário da gem em pt-BR; Stimulus ss-date-field/ss-time-field). O
+  #   f.ss_date_field e o f.ss_time_field nativos (type=date/time) continuam iguais. Ver o método.
   # - v1.14.1: align: :end (ou :center) em todo f.ss_* de texto alinha o que se digita (número à direita, como a
   #   coluna da tabela); par do SsTextField(textAlign: TextAlign.end). Põe .ss-input-end/.ss-input-center no input.
   class FormBuilder < ActionView::Helpers::FormBuilder
@@ -281,6 +284,27 @@ module ComponentesUi
       end
     end
 
+    # ── v1.49.0: data e hora em pt-BR (dd/mm/aaaa e 24h em qualquer idioma do navegador; par do SsDateField e do
+    # SsTimeField). O f.ss_date_field e o f.ss_time_field (type=date/time nativos, que seguem o idioma do navegador)
+    # continuam iguais; estes são o caminho para adotar aos poucos.
+    #   <%= f.ss_date_br_field :vence_em, min: Date.current %>          # o hidden manda "2026-12-25"
+    #   <%= f.ss_time_br_field :entrada, value: "08:00" %>             # o hidden manda "08:00"
+    # Como o f.ss_money_field: o input visível é texto (type=text, inputmode=numeric, sem name) e o hidden leva o
+    # field_name com o ISO; vazio manda vazio e só data/hora que vale chega ao hidden. O label aponta para o visível.
+    # Assinatura dos f.ss_*: label:, help:, hide_label:, wrapper_class:, required: (* pelo validates presence), id:,
+    # value: (sobrepõe o model; Date, Time ou "aaaa-mm-dd" / "08:00", "08:00:00", Time), disabled:, data: (vai no
+    # visível; o change dele chega quando o ISO muda, já com o hidden preenchido). min:/max: (Date ou ISO, só na data)
+    # ficam nos data-* do controller ss-date-field. Fora da faixa, data que não existe ou incompleta: setCustomValidity
+    # com o texto da gem (componentes_ui.date_field.*), que o ss-validate mostra embaixo. A data tem o botão de
+    # calendário da gem ao lado (44px, "Abrir calendário"); a hora não tem seletor.
+    def ss_date_br_field(method, min: nil, max: nil, **opts)
+      ss_datetime_br_field(method, :date, opts.merge(min:, max:))
+    end
+
+    def ss_time_br_field(method, **opts)
+      ss_datetime_br_field(method, :time, opts)
+    end
+
     # Botão de enviar; o texto padrão é "Salvar" (componentes_ui.form.submit).
     # variant: :primary (padrão), :outline, :ghost ou :danger (v0.13); small: true = .ss-btn-sm.
     # Máscaras do f.ss_text_field(mask:) → tamanho já formatado (v0.20).
@@ -315,6 +339,87 @@ module ComponentesUi
                                               action: [opts.dig(:data, :action), "input->#{controller}#check", "blur->#{controller}#leave"].compact.join(" "))
       after = @template.tag.small("", class: "ss-br-feedback", hidden: true, "aria-live": "polite", data: { :"#{key}_target" => "out" })
       ss_field(method, opts.merge(ss_wrapper_data: data, ss_after: after)) { |io| text_field(method, io) }
+    end
+
+    # v1.49.0: o campo de data/hora pt-BR (ss_date_br_field e ss_time_br_field).
+    def ss_datetime_br_field(method, kind, opts)
+      label = opts.delete(:label)
+      help = opts.delete(:help)
+      hide_label = opts.delete(:hide_label)
+      wrapper_class = opts.delete(:wrapper_class)
+      required = opts.delete(:required)
+      id = opts.delete(:id)
+      value = opts.key?(:value) ? opts.delete(:value) : NO_CHECKED
+      min = opts.delete(:min)
+      max = opts.delete(:max)
+      disabled = opts[:disabled] ? true : nil
+      date = kind == :date
+      ss_no_wrap do
+        errs = ss_errors(method)
+        raw = value.equal?(NO_CHECKED) ? (object.public_send(method) if object.respond_to?(method)) : value
+        iso = date ? ComponentesUi::FormBuilder.date_iso(raw) : ComponentesUi::FormBuilder.time_hm(raw)
+        text = date && iso ? Date.iso8601(iso).strftime("%d/%m/%Y") : iso.to_s
+        input_id = id || field_id(method)
+        required = ss_required?(method) if required.nil?
+        ctrl = date ? "ss-date-field" : "ss-time-field"
+        key = ctrl.tr("-", "_")
+        data = (opts.delete(:data) || {}).dup
+        actions = ["input->#{ctrl}#format", "keydown->#{ctrl}#key"]
+        io = opts.merge(ss_aria(method, errs, help))
+        io = io.merge(type: "text", id: input_id, value: text, inputmode: "numeric", autocomplete: "off", maxlength: date ? 10 : 5,
+                      placeholder: opts.fetch(:placeholder) { date ? ss_t("date_field.placeholder", default: "dd/mm/aaaa") : ss_t("date_field.time_placeholder", default: "hh:mm") },
+                      class: ["ss-input", "num", "ss-datetime-input", opts[:class]].compact.join(" "), required: (true if required),
+                      data: data.merge(:"#{key}_target" => "input", action: [data[:action], *actions].compact.join(" ")))
+        input = @template.tag.input(**io.compact)
+        btn = if date
+                @template.tag.button(@template.ss_icon("calendar"), type: "button", class: "ss-date-btn", disabled:,
+                                                                     "aria-label": ss_t("date_field.open", default: "Abrir calendário"),
+                                                                     "aria-haspopup": "dialog", "aria-expanded": "false",
+                                                                     data: { action: "#{ctrl}#toggle", "#{key}_target": "button" })
+              end
+        box = @template.tag.div(@template.safe_join([input, btn].compact), class: date ? "ss-date-box" : "ss-time-box")
+        lbl = @template.tag.label(for: input_id, class: ("ss-sr" if hide_label)) { @template.safe_join([label || ss_human(method), ss_req(method)]) }
+        hidden = @template.tag.input(type: "hidden", name: field_name(method), value: iso.to_s, disabled:, data: { "#{key}_target": "hidden" })
+        wrapper_data = { controller: ctrl, "#{key}_texts_value": ComponentesUi::FormBuilder.datetime_texts(date).to_json }
+        wrapper_data[:"#{key}_min_value"] = ComponentesUi::FormBuilder.date_iso(min) if date && min
+        wrapper_data[:"#{key}_max_value"] = ComponentesUi::FormBuilder.date_iso(max) if date && max
+        @template.tag.div(class: ["ss-field", date ? "ss-date-br" : "ss-time-br", "is-sized", ("is-invalid" if errs.any?), wrapper_class],
+                          data: wrapper_data.compact) do
+          @template.safe_join([lbl, box, ss_help(method, help), ss_error(method, errs), hidden].compact)
+        end
+      end
+    end
+
+    # Textos do ss-date-field (data-*-texts-value): erros, calendário, meses e dias da semana. Público: o
+    # Ss::DateRangeComponent usa os mesmos.
+    def self.datetime_texts(date)
+      t = ->(k, **o) { I18n.t("componentes_ui.date_field.#{k}", **o) }
+      return { time_incomplete: t.(:time_incomplete), time_invalid: t.(:time_invalid) } unless date
+
+      { incomplete: t.(:incomplete), invalid: t.(:invalid), min: t.(:min, date: "%{date}"), max: t.(:max, date: "%{date}"),
+        calendar: t.(:calendar), prev: t.(:prev), next: t.(:next), month_year: t.(:month_year, month: "%{month}", year: "%{year}"),
+        day_label: t.(:day_label, day: "%{day}", month: "%{month}", year: "%{year}"),
+        months: t.(:months), weekdays: t.(:weekdays), weekdays_short: t.(:weekdays_short) }
+    end
+
+    # Date, Time, DateTime ou "aaaa-mm-dd…" → "aaaa-mm-dd" (nil se vazio ou inválido). Público para o
+    # Ss::DateRangeComponent usar a mesma conta.
+    def self.date_iso(raw)
+      return nil if raw.nil? || raw.to_s.strip.empty?
+      return raw.to_date.iso8601 if raw.respond_to?(:to_date) && !raw.is_a?(String)
+
+      Date.iso8601(raw.to_s.strip[0, 10]).iso8601
+    rescue ArgumentError, Date::Error
+      nil
+    end
+
+    # Time ou "8:00" / "08:00:00" → "08:00" (nil se vazio ou fora de 00:00–23:59).
+    def self.time_hm(raw)
+      return nil if raw.nil? || raw.to_s.strip.empty?
+      return raw.strftime("%H:%M") if raw.respond_to?(:strftime)
+
+      m = /\A(\d{1,2}):(\d{2})/.match(raw.to_s.strip)
+      m && m[1].to_i <= 23 && m[2].to_i <= 59 ? format("%02d:%s", m[1].to_i, m[2]) : nil
     end
 
     # v1.37.0: o valor do model (ou de value:) em centavos inteiros; cents: true = já está em centavos.
