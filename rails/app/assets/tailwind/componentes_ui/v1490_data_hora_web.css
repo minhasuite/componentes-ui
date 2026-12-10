@@ -18,13 +18,21 @@
   /* No período (DateRange) e no "+ Filtro" os dois campos ficam do tamanho da data, não da linha. */
   .ss-date-range-fields > .ss-field.ss-date-br { flex: 0 1 11.75rem; min-width: 0; }
   .ss-fb-fields > .ss-fb-period .ss-date-range-fields > .ss-field.ss-date-br .ss-date-box { max-width: none; }
+  /* Celular: De e Até lado a lado (como no "+ Filtro"), sem a seta. */
+  @media (max-width: 40rem) {
+    .ss-date-range-fields:has(> .ss-date-br) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; }
+    .ss-date-range-fields:has(> .ss-date-br) > .ss-date-range-sep { display: none; }
+    .ss-date-range-fields > .ss-field.ss-date-br .ss-date-box { max-width: none; }
+    .ss-date-range-fields > .ss-field.ss-date-br .ss-input { padding-left: .6rem; }
+  }
 
   .ss-cal { position: fixed; inset: auto; margin: 0; z-index: 80; width: 18.5rem; max-width: calc(100vw - 16px); padding: .75rem;
             border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); color: var(--ink);
             box-shadow: var(--shadow-hover); }
   .ss-cal[hidden], .ss-cal[popover]:not(:popover-open) { display: none; }
   .ss-cal-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .35rem; }
-  .ss-cal-title { font-weight: 800; font-size: .95rem; text-transform: capitalize; }
+  .ss-cal-title { display: inline-block; font-weight: 800; font-size: .95rem; }
+  .ss-cal-title::first-letter { text-transform: uppercase; }
   .ss-cal-nav { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 999px; background: none;
                 color: var(--ink-2); font-size: 1.35rem; line-height: 1; cursor: pointer; }
   .ss-cal-nav:hover:not(:disabled) { background: var(--field); color: var(--accent); }
