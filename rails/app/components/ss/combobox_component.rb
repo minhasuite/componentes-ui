@@ -14,13 +14,25 @@ module Ss
   #
   # v0.20: with_action { … } põe botões ao lado do campo (ler código de barras, cadastrar novo); par do
   # showSsPicker(actions:). O botão é do app (Ss::IconButtonComponent com o data-action dele).
+  #
+  # v1.44: multiple: true escolhe vários (opt-in; sem ele o HTML e o comportamento são os de antes). Cada escolhido
+  # vira um chip com × ("Remover <nome>") e um <input type=hidden name="x[]">; sempre sai também um hidden vazio com
+  # o mesmo name (como o include_hidden do Rails), para tirar todos os chips mandar a lista vazia. name: ganha o []
+  # se faltar; value: é a lista de ids (os chips saem na ordem dela, com o label das options:). Só options: locais
+  # (url:, create: e o ícone no campo ficam fora do modo múltiplo). A escolhida some da lista; depois de escolher o
+  # texto volta vazio e o foco fica no campo; Backspace com o campo vazio tira o último chip.
+  #   render Ss::ComboboxComponent.new(name: "target[user_ids]", label: "Pessoas", multiple: true,
+  #     options: @members.map { { id: _1.id, label: _1.name } }, value: @target.user_ids)
   class ComboboxComponent < BaseComponent
     renders_many :actions
-    attr_reader :name, :label, :placeholder, :url, :options, :create, :create_name, :value, :text, :help, :id
+    attr_reader :name, :label, :placeholder, :url, :options, :create, :create_name, :value, :text, :help, :id, :multiple
 
     def initialize(name:, label:, url: nil, options: nil, value: nil, text: nil, placeholder: nil,
-                   create: false, create_name: nil, help: nil, debounce: 250, min_chars: 1, id: nil, input: {}, **rest)
+                   create: false, create_name: nil, help: nil, debounce: 250, min_chars: 1, id: nil, input: {},
+                   multiple: false, **rest)
       super(**rest)
+      @multiple = multiple ? true : false
+      name = "#{name}[]" if @multiple && !name.to_s.end_with?("[]")
       @input = input.to_h.transform_keys(&:to_sym)
       options = options&.map { |o| decorate_option(o) }
       @name, @label, @url, @options, @value, @text, @placeholder = name, label, url, options, value, text, placeholder
@@ -33,11 +45,20 @@ module Ss
     def input_extra = @input.except(:data, :aria, :class, :id, :value, :type, :role)
     def input_data = { ss_combobox_target: "input", action: ["input->ss-combobox#search keydown->ss-combobox#key focus->ss-combobox#search blur->ss-combobox#close", @input.dig(:data, :action)].compact.join(" ") }.merge(@input[:data].to_h.except(:action).transform_keys(&:to_sym))
     def input_aria = @input[:aria].to_h
-    def input_class = ["ss-input", @input[:class]].compact.join(" ")
+    def input_class = [("ss-input" unless @multiple), @input[:class]].compact.join(" ").presence
+
+    # Modo múltiplo: as opções escolhidas, na ordem do value: (id sem opção some).
+    def selected_options
+      ids = Array(@value).map(&:to_s).reject(&:blank?).uniq
+      ids.filter_map { |v| @options.to_a.find { |o| o[:id].to_s == v } }
+    end
+
+    def remove_label(o) = ss_t("combobox.remove", default: "Remover %{label}", label: o[:label])
+    def chosen_label = ss_t("combobox.chosen", default: "%{label}: escolhidos", label: label)
 
     # A opção escolhida (para o ícone/imagem no campo).
     def selected_option
-      return if @options.blank? || @value.blank?
+      return if @multiple || @options.blank? || @value.blank?
 
       @options.find { |o| (o[:id] || o["id"]).to_s == @value.to_s }
     end
@@ -65,6 +86,10 @@ module Ss
       d[:ss_combobox_url_value] = url if url
       d[:ss_combobox_options_value] = options.to_json if options
       d[:ss_combobox_create_value] = true if create
+      if @multiple
+        d[:ss_combobox_multiple_value] = true
+        d[:ss_combobox_remove_label_value] = ss_t("combobox.remove", default: "Remover %{label}")
+      end
       d
     end
 

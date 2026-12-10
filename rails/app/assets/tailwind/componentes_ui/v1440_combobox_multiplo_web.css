@@ -1,0 +1,16 @@
+/* v1.44.0: Ss::ComboboxComponent(multiple: true). Os escolhidos são chips (.ss-tag, os mesmos do Ss::TagInputComponent)
+   dentro da caixa (.ss-tags-box), antes do campo de busca; quebram linha no celular e o nome longo ganha "…"
+   (regras da v0.16 no .ss-tag).
+   A lista de opções continua a do combobox, presa embaixo da caixa. Só tokens (--accent, --accent-soft, --line,
+   --ring): claro e escuro iguais aos das etiquetas. */
+@layer components {
+  .ss-combobox.is-multiple .ss-combobox-box.ss-tags-box { position: relative; }
+  .ss-combobox.is-multiple .ss-tag button { flex: none; }
+  .ss-combobox.is-multiple .ss-tag button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ss-combobox.is-multiple .ss-tags-box > input[role="combobox"] { min-width: min(8rem, 100%); }
+
+  /* Combobox (de um item ou múltiplo) dentro do Ss::CollapsibleComponent ou da lista de blocos: o ::details-content
+     corta o que passa da borda (overflow: clip, para a mola de abrir). Com a lista aberta, ela passa por cima do
+     que vem embaixo; fechada, o corte volta. */
+  :is(.ss-collapse, .ss-blk-d)[open]:has(.ss-combobox-list:not([hidden]))::details-content { overflow: visible; }
+}

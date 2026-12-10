@@ -146,10 +146,12 @@ pt-BR:
       submit: Confirmar
       success: Pronto
     combobox:
+      chosen: "%{label}: escolhidos"
       create: Criar “%{q}”
       empty: Nada encontrado
       hint: Digite para buscar
       placeholder: Digite para buscar…
+      remove: "Remover %{label}"
     command_palette:
       anywhere: de qualquer tela
       close: fechar

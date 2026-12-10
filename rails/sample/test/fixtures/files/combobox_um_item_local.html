@@ -1,0 +1,13 @@
+<div class="ss-field ss-combobox" data-controller="ss-combobox" data-ss-combobox-debounce-value="250" data-ss-combobox-min-value="1" data-ss-combobox-create-label-value="Criar “%{q}”" data-ss-combobox-empty-label-value="Nada encontrado" data-ss-combobox-hint-label-value="Digite para buscar" data-ss-combobox-options-value="[{&quot;id&quot;:1,&quot;label&quot;:&quot;Ana&quot;,&quot;hint&quot;:&quot;SP&quot;}]" data-ss-combobox-create-value="true">
+  <label for="cb">Cliente</label>
+  
+  <div class="ss-combobox-box">
+    <span class="ss-combobox-lead" aria-hidden="true" data-ss-combobox-target="lead"></span>
+    <input id="cb" type="text" class="ss-input" role="combobox" autocomplete="off" spellcheck="false" placeholder="Digite para buscar…" value="Ana" aria-autocomplete="list" aria-expanded="false" aria-controls="cb-list" aria-describedby="cb-help" data-ss-combobox-target="input" data-action="input-&gt;ss-combobox#search keydown-&gt;ss-combobox#key focus-&gt;ss-combobox#search blur-&gt;ss-combobox#close">
+    <ul id="cb-list" role="listbox" class="ss-combobox-list" aria-label="Cliente" hidden="" data-ss-combobox-target="list" data-action="mousedown-&gt;ss-combobox#hold click-&gt;ss-combobox#pick"></ul>
+  </div>
+  
+  <small class="ss-field-help" id="cb-help">Ajuda</small>
+  <input type="hidden" name="p[cliente_id]" value="1" data-ss-combobox-target="hidden">
+  <input type="hidden" name="p[novo]" value="" data-ss-combobox-target="created">
+</div>

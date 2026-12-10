@@ -133,6 +133,8 @@
 @import "./v1410_frames_web.css";
 /* v1.42.0: card apagado por token, sem opacidade (.ss-card.is-dimmed; o .ss-photo.is-dimmed fica como está). */
 @import "./v1420_card_apagado_web.css";
+/* v1.44.0: combobox com vários escolhidos (Ss::ComboboxComponent multiple: true, chips .ss-tag na caixa). */
+@import "./v1440_combobox_multiplo_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

@@ -144,10 +144,12 @@ en:
       submit: Confirm
       success: Done
     combobox:
+      chosen: "%{label}: selected"
       create: Create “%{q}”
       empty: Nothing found
       hint: Type to search
       placeholder: Type to search…
+      remove: "Remove %{label}"
     command_palette:
       anywhere: from any screen
       close: close

@@ -20,8 +20,8 @@ class V1180WebTest < ComponentTest
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.18.0"
     assert_includes readme, "- `v1.18.0` ("
-    assert_equal "1.43.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.43.0"
+    assert_equal "1.44.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.44.0"
   end
 
   test "o CSS novo entra pelo engine.css" do
