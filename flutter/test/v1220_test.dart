@@ -31,9 +31,9 @@ Widget _app(Widget child, {double width = 800}) => MaterialApp(
 );
 
 void main() {
-  test('versão 1.49.0', () {
-    expect(ssComponentesUiVersion, '1.49.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.49.0'));
+  test('versão 1.50.0', () {
+    expect(ssComponentesUiVersion, '1.50.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.50.0'));
   });
 
   testWidgets('grade: célula lida por extenso e o toque diz pessoa e dia', (t) async {

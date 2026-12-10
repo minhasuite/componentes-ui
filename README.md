@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.49.0
+      ref: v1.50.0
 ```
 
 ```dart
@@ -653,6 +653,66 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.50.0: esqueci a senha e escolher empresa
+
+Pedido de minhasuite/issues#244 (parte 3 da #213): o Vendas e o Gestor tinham cópias quase iguais de "Esqueci a
+senha"/"Senha nova" (com "o link vale 30 minutos" fixo no texto) e telas diferentes para escolher e entrar em empresa
+(no Vendas os convites abriam num seletor; no Gestor, Aceitar e Recusar na linha); o Financeiro abria o site para
+recuperar a senha. **Só Flutter; peças e textos novos; API igual** (o Rails não muda: no web cada produto tem as
+páginas próprias de senha e de empresa).
+
+O pacote não conhece a API nem os modelos dos apps. As ações são callbacks no contrato de erro da folha de senha da
+v1.48: `null` = deu certo; mapa campo → mensagem (o erro fica no campo); outra chave (ex. `base`) vira aviso; exceção
+vira `SsStrings.genericError`.
+
+- **`showSsForgotPassword(context, onRequest:, onReset:, email:, linkValidity:, minLength: 8)`** → `Future<bool>`.
+  Abre `SsForgotPasswordScreen`: passo 1, o e-mail (pré-preenchido por `email:`) e "Enviar link" → "Confira seu e-mail"
+  com "Colar o link aqui no app" e "Reenviar"; passo 2, `SsResetPasswordScreen` com o link (ou só o token), a senha nova
+  e a confirmação (mínimo `ssPasswordMinLength` e confirmação igual, no aparelho). E-mail vazio ou sem @ é erro embaixo
+  do campo, sem chamar o app. `onRequest(email)` aceita a chave `email`; `onReset(token, password)` aceita `token`,
+  `password` e `password_confirmation` (`SsPasswordResetFields`). A frase da validade **só aparece com
+  `linkValidity:`** ("Ele vale por 30 minutos." / "6 horas"). Depois do reset as duas telas fecham, sai "Senha
+  alterada. Entre com a senha nova." e a função devolve `true`: o app está de volta ao login.
+- **`showSsResetPassword(context, onReset:, token:)`**: abre direto a senha nova (o app abriu pelo link do e-mail).
+- **`ssResetToken(input)`**: o token de um link colado (`…/redefinir-senha?token=abc`) ou o próprio token.
+- **`SsCompanyChooseScreen(companies:, invites:, onEnter:, onAccept:, onDecline:, onJoin:, onCreate:, onLogout:,
+  notice:, footnote:, loading:, searchFrom: 8)`**: convites acima de tudo com Aceitar e Recusar visíveis na linha; a
+  última usada (`lastUsedAt`) no topo e destacada; busca por nome ou CNPJ a partir de 8 empresas; embaixo "Entrar com
+  código" e "Criar outra empresa" (só com `onCreate`; sem empresa, "Criar empresa" vira a ação principal, e sem
+  `onCreate` é o "Entrar com código"). `notice:` é o aviso de acesso perdido (a frase do app; a peça completa com o que
+  fazer); `loading:` sem dados mostra o esqueleto. Aceitar chama `onAccept` e, se deu certo, entra pelo `onEnter`.
+  Modelo próprio: `SsCompanyOption(id:, name:, tradeName:, document:, detail:, lastUsedAt:)` (o rótulo `label` é a fantasia, senão o nome) e
+  `SsCompanyInvite(id:, company:, title:, detail:)`; o app converte os dele.
+- **`showSsJoinCompanyCode(context, onJoin:, code:)`** e **`showSsCreateCompany(context, onCreate:)`** → `Future<bool>`:
+  o diálogo de um campo (`SsCompanyPromptDialog`) que envia com o carregando no botão e mostra o erro do servidor
+  embaixo do campo, aberto. Com `code:` (link de convite) o campo vem preenchido e o texto avisa que a empresa entra na
+  conta conectada.
+- Textos novos no `SsStrings` (pt/en/es, opcionais no construtor): `forgot*`, `reset*`, `emailRequired`,
+  `emailInvalid` e `company*`.
+
+```dart
+await showSsForgotPassword(
+  context,
+  email: _email.text,
+  linkValidity: const Duration(minutes: 30),
+  onRequest: (email) => _erros(() => repo.forgotPassword(email)),
+  onReset: (token, password) => _erros(() => repo.resetPassword(token: token, password: password)),
+);
+SsCompanyChooseScreen(
+  companies: [for (final c in list.companies) SsCompanyOption(id: c.id, name: c.name, tradeName: c.tradeName, …)],
+  invites: …,
+  onEnter: (c) => _erros(() => controller.switchTo(c.id)),
+  onJoin: (code) => _erros(() => controller.join(code)),
+  onCreate: (name) => _erros(() => controller.create(name)), // sem ele, nada de "Criar"
+);
+```
+
+- **Migração:** troque `ForgotPasswordScreen`/`ResetPasswordScreen`/`resetToken` locais pelas peças, a tela de escolher
+  empresa (`CompanyChooseScreen`, `NoCompanyScreen`) pelo `SsCompanyChooseScreen` e o `askJoinCode` pelo
+  `showSsJoinCompanyCode`. Subiram nesta entrega o meu-financeiro-app, o minhas-vendas-app e o meu-gestor-app.
+- Teste `flutter/test/v1500_test.dart`; catálogo `ss-forgot-password`, `ss-reset-password`, `ss-company-choose` e
+  `ss-company-prompt`.
 
 ## v1.49.0: data e hora em pt-BR (f.ss_date_br_field, f.ss_time_br_field)
 
@@ -4257,6 +4317,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.50.0` (10/12/2026): seção "v1.50.0". "Esqueci a senha" (`showSsForgotPassword`, `SsForgotPasswordScreen`, `SsResetPasswordScreen`, `ssResetToken`; validade do link opcional) e escolher/entrar em empresa (`SsCompanyChooseScreen`, `showSsJoinCompanyCode`, `showSsCreateCompany`, modelo `SsCompanyOption`/`SsCompanyInvite`), com as ações por callback no contrato de erro da v1.48. Só Flutter; peças e textos novos; API igual.
 - `v1.49.0` (10/12/2026): seção "v1.49.0". `f.ss_date_br_field` e `f.ss_time_br_field` (data dd/mm/aaaa e hora 24h em qualquer idioma do navegador: texto com máscara, hidden com o ISO, calendário da gem em pt-BR; Stimulus `ss-date-field`/`ss-time-field`) e o `Ss::DateRangeComponent` no campo novo (mesmos `from_name`/`to_name`, agora nos hidden). O `f.ss_date_field`/`f.ss_time_field` nativos continuam iguais. Só web; acréscimo; API igual.
 - `v1.48.0` (10/12/2026): seção "v1.48.0". Peças de conta: `showSsChangePasswordSheet`/`SsChangePasswordForm` (trocar ou criar senha, mínimo 8, confirmação, erro do servidor no campo por callback), `ssConfirmLogout` (sai direto sem pendências; confirma só com itens sem enviar) e `showSsDeleteAccount` (sempre pede `deleteAccountWord`: EXCLUIR/DELETE/ELIMINAR). Só Flutter; peças e textos novos; API igual.
 - `v1.47.0` (10/12/2026): seção "v1.47.0". `SsFirstRun.run` (primeira abertura única dos apps: modal de novidades do portal → folha "O que mudou" → passeio, uma etapa de cada vez, `canShow:` antes de cada uma, marca-visto uma vez só) e `SsFirstRunFeed`. Só Flutter; acréscimo; API igual.
