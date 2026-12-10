@@ -129,6 +129,8 @@
 @import "./v1340_erro_web.css";
 /* v1.37.0: o f.ss_money_field do tamanho do valor (.ss-money-input.is-sized). */
 @import "./v1370_dinheiro_web.css";
+/* v1.39.0: blocos de painel por frame (esqueleto :chart/:kpis, falha com "Tentar de novo", .ss-frame-busy). */
+@import "./v1410_frames_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

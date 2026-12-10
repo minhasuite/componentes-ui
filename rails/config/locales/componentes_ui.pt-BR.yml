@@ -167,6 +167,7 @@ pt-BR:
       close: Fechar
       copied: Copiado!
       copy: Copiar
+      load_failed: "Não deu para carregar este bloco."
       loading: Carregando…
       more_actions: Mais ações
       retry: Tentar de novo

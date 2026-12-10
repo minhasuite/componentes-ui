@@ -16,8 +16,8 @@ class V1330WebTest < ComponentTest
 
   def query_of(href) = Rack::Utils.parse_nested_query(href.split("?", 2)[1].to_s)
 
-  test "versão 1.40.0; seção no README com a regra das abas, linha em Versões, catálogo, vitrine e paridade" do
-    assert_equal "1.40.0", ComponentesUi::VERSION
+  test "versão 1.41.0; seção no README com a regra das abas, linha em Versões, catálogo, vitrine e paridade" do
+    assert_equal "1.41.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.33.0: período e visões por um parâmetro na barra de filtros"
     assert_includes readme, "- `v1.33.0` ("

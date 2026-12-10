@@ -7,8 +7,8 @@ class V1360WebTest < ComponentTest
 
   include ComponentesUi::Helpers
 
-  test "versão 1.40.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.40.0", ComponentesUi::VERSION
+  test "versão 1.41.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.41.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.36.0: porcentagem no formato do idioma (ss_percent)"
     assert_includes readme, "- `v1.36.0` ("

@@ -165,6 +165,7 @@ es:
       close: Cerrar
       copied: "¡Copiado!"
       copy: Copiar
+      load_failed: "No se pudo cargar este bloque."
       loading: Cargando…
       more_actions: Más acciones
       retry: Reintentar
