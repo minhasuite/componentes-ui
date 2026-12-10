@@ -16,8 +16,8 @@ class V1330WebTest < ComponentTest
 
   def query_of(href) = Rack::Utils.parse_nested_query(href.split("?", 2)[1].to_s)
 
-  test "versão 1.48.0; seção no README com a regra das abas, linha em Versões, catálogo, vitrine e paridade" do
-    assert_equal "1.48.0", ComponentesUi::VERSION
+  test "versão 1.49.0; seção no README com a regra das abas, linha em Versões, catálogo, vitrine e paridade" do
+    assert_equal "1.49.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.33.0: período e visões por um parâmetro na barra de filtros"
     assert_includes readme, "- `v1.33.0` ("
@@ -49,11 +49,13 @@ class V1330WebTest < ComponentTest
     assert_equal "Tirar o filtro Período: 01/12/2026–07/12/2026", x[:"aria-label"]
 
     form = page.find("details.ss-fb-add form.ss-fb-fields[method=get][action='/pedidos']", visible: :all)
-    hidden = form.all("input[type=hidden]", visible: :all).to_h { [_1[:name], _1[:value]] }
+    # v1.49.0: from/to só nos hidden do campo de data do DateRange (o ISO), não nos escondidos do form.
+    hidden = form.all("input[type=hidden]", visible: :all).reject { _1[:"data-ss-date-field-target"] }.to_h { [_1[:name], _1[:value]] }
     assert_equal({ "q" => "ana", "status" => "open" }, hidden)
     range = form.find("fieldset.ss-date-range.ss-fb-period[data-controller='ss-date-range']", visible: :all)
-    assert range.has_css?("input[type=date][name=from][value='2026-12-01']", visible: :all)
-    assert range.has_css?("input[type=date][name=to][value='2026-12-07']", visible: :all)
+    assert range.has_css?("input[type=hidden][name=from][value='2026-12-01']", visible: :all)
+    assert range.has_css?("input[type=hidden][name=to][value='2026-12-07']", visible: :all)
+    assert range.has_css?("input[type=text][value='01/12/2026']", visible: :all)
     assert_equal ["Hoje", "7 dias", "Este mês", "Mês passado"], range.all(".ss-date-chips button", visible: :all).map { _1.text(:all).strip }
     assert form.has_css?("button[type=submit]", text: "Aplicar", visible: :all)
     # Só o período: a legenda do DateRange é o título (sem o "Período e valor").

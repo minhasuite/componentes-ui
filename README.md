@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.48.0
+      ref: v1.49.0
 ```
 
 ```dart
@@ -653,6 +653,64 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.49.0: data e hora em pt-BR (f.ss_date_br_field, f.ss_time_br_field)
+
+Pedido de minhasuite/issues#235: o `f.ss_date_field` e o `f.ss_time_field` usam o `type=date`/`type=time` nativo, que
+segue o idioma do navegador (num Chrome em inglês aparece mm/dd/yyyy e AM/PM), e o `Ss::DateRangeComponent` também.
+**Só web; acréscimo, API igual:** o `f.ss_date_field` e o `f.ss_time_field` nativos **continuam como estão** (estão em
+dezenas de telas; trocar todos seria quebra silenciosa). Os campos novos são o caminho para adotar aos poucos; virar o
+padrão fica para uma major.
+
+- **`f.ss_date_br_field :campo`**: sempre dd/mm/aaaa, em qualquer idioma do navegador. No modelo do `f.ss_money_field`:
+  o input visível é `type=text` sem `name` (`inputmode=numeric`, `autocomplete=off`, `maxlength=10`, placeholder
+  dd/mm/aaaa) e um hidden com o `field_name` leva o ISO (`aaaa-mm-dd`); vazio manda vazio e só data válida chega ao
+  hidden. O label aponta para o visível. Assinatura dos `f.ss_*`: `label:`, `help:`, `hide_label:`, `wrapper_class:`,
+  `required:` (\* pelo `validates presence`), `id:`, `value:` (sobrepõe o model; `Date`, `Time` ou `"aaaa-mm-dd"`),
+  `disabled:` (desliga o botão e o hidden), `data:` (no visível), `min:`/`max:` (`Date` ou ISO, nos
+  `data-ss-date-field-min-value`/`max-value`). Erro do model embaixo com `.is-invalid`, `aria-invalid` e
+  `aria-describedby`.
+- **Máscara (`ss-date-field`, conta em `ss_datetime_br.js`):** digitar 25122026 vira 25/12/2026; apagar a barra apaga o
+  número de antes e o cursor fica no lugar; "/" depois de um dígito completa o zero (5/ → 05/); colar 25/12/2026 ou
+  2026-12-25 funciona. Data que não existe (31/02/2026), incompleta ou fora de min/max: `setCustomValidity` com o texto
+  da gem ("Data inválida", "A data mínima é 01/12/2026"), que o `ss-validate` do `ss_form_with` mostra embaixo.
+- **Calendário da gem em pt-BR**, não o seletor do navegador (`showPicker` sai no idioma dele): o botão ao lado
+  ("Abrir calendário", alvo de 44 px; Alt+↓ no campo também abre) abre um popover com o mês por extenso, domingo a
+  sábado, hoje marcado e os dias fora de min/max desligados. Setas movem o dia, Home/End a semana, PageUp/PageDown o
+  mês (com Shift, o ano), Enter escolhe, Esc fecha e devolve o foco ao botão; clicar fora fecha.
+- **`change`:** o `change` do texto não passa; o campo dispara `change` no input visível quando o ISO muda (data completa e
+  válida enquanto digita; vazio ou inválido só ao sair), com o hidden já preenchido. Quem ouve o `change` (auto-envio do
+  `form.ss-filters`, `data: { action: "change->x#y" }`) lê o valor no hidden (`.ss-field input[type=hidden]`) ou no
+  `FormData`.
+- **`f.ss_time_br_field :campo`**: hora 24h (hh:mm), sem AM/PM. Mesmo modelo (`maxlength=5`, placeholder hh:mm, hidden
+  `HH:MM`), sem calendário nem seletor. 0830 vira 08:30; vale de 00:00 a 23:59; 24:00, 12:60 ou incompleto ao sair
+  ficam inválidos e o hidden fica vazio. `value:` aceita `"08:00"`, `"08:00:00"` ou `Time` (mostra `%H:%M`).
+- **Fuso:** a conta é por partes (ano, mês, dia), sem `new Date("aaaa-mm-dd")` (meia-noite UTC, que no Brasil vira o
+  dia anterior). O `rails/sample/test/js/ss_datetime_check.mjs` roda em America/Sao_Paulo e em UTC: 05/03/2026 vira
+  2026-03-05, 29/02/2027 é inválido e 29/02/2028 vale.
+- **`Ss::DateRangeComponent`** usa o mesmo campo: De e Até em dd/mm/aaaa, o `from_name`/`to_name` nos hidden (ISO). Os
+  atalhos (Hoje, 7 dias, Este mês, Mês passado) preenchem dd/mm/aaaa e marcam `aria-pressed` comparando pelos ISO; De
+  depois de Até deixa o Até inválido ("A data final precisa ser igual ou depois da inicial."). O
+  `Ss::FilterBarComponent(period:)` fica igual por fora (mesmos params e o resumo do chip).
+- Largura pelo valor (ui-design §2): a data com o botão em 11,75rem e a hora em 6,5rem; ajuda e erro na largura da
+  coluna.
+
+```erb
+<%= ss_form_with model: @turno do |f| %>
+  <%= f.ss_date_br_field :dia, min: Date.current, max: Date.current + 60 %>  <%# turno[dia]=2026-12-25 %>
+  <%= f.ss_time_br_field :entrada %>                                       <%# turno[entrada]=08:30 %>
+<% end %>
+<%= render Ss::DateRangeComponent.new(from_name: "from", to_name: "to", from: params[:from], to: params[:to]) %>
+```
+
+- **Par no app:** `SsDateField`, `SsTimeField` e `SsDateRangeField` (`ss_fields.dart`, `v19/paridade_app/date_range.dart`)
+  já usam os seletores com localização pt-BR; o pacote Flutter não muda. `paridade.yml`: `SsDateField` e `SsTimeField`
+  apontam também para o `form:ss_date_br_field`/`form:ss_time_br_field`.
+- Textos `componentes_ui.date_field.*` (e `date_range.order`) em pt/en/es; o formato fica dd/mm/aaaa e 24h em todos.
+  CSS em `v1490_data_hora_web.css`. Teste `rails/sample/test/components/v1_49_0_web_test.rb` e o
+  `rails/sample/test/js/ss_datetime_check.mjs`; catálogo `ss-date-br-field`, `ss-time-br-field` e `ss-date-range`
+  (`sample/script/catalogo_v1490.rb`); vitrine "Campos (ss_form_with)". Subiram nesta entrega o minhas-vendas (filtros
+  de data) e o meu-gestor (escala, checklist e tarefas).
 
 ## v1.48.0: peças de conta (trocar senha, sair com itens sem enviar, excluir conta)
 
@@ -4199,6 +4257,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.49.0` (10/12/2026): seção "v1.49.0". `f.ss_date_br_field` e `f.ss_time_br_field` (data dd/mm/aaaa e hora 24h em qualquer idioma do navegador: texto com máscara, hidden com o ISO, calendário da gem em pt-BR; Stimulus `ss-date-field`/`ss-time-field`) e o `Ss::DateRangeComponent` no campo novo (mesmos `from_name`/`to_name`, agora nos hidden). O `f.ss_date_field`/`f.ss_time_field` nativos continuam iguais. Só web; acréscimo; API igual.
 - `v1.48.0` (10/12/2026): seção "v1.48.0". Peças de conta: `showSsChangePasswordSheet`/`SsChangePasswordForm` (trocar ou criar senha, mínimo 8, confirmação, erro do servidor no campo por callback), `ssConfirmLogout` (sai direto sem pendências; confirma só com itens sem enviar) e `showSsDeleteAccount` (sempre pede `deleteAccountWord`: EXCLUIR/DELETE/ELIMINAR). Só Flutter; peças e textos novos; API igual.
 - `v1.47.0` (10/12/2026): seção "v1.47.0". `SsFirstRun.run` (primeira abertura única dos apps: modal de novidades do portal → folha "O que mudou" → passeio, uma etapa de cada vez, `canShow:` antes de cada uma, marca-visto uma vez só) e `SsFirstRunFeed`. Só Flutter; acréscimo; API igual.
 - `v1.46.0` (10/12/2026): seção "v1.46.0". `Ss::PeriodPickerComponent` (mês com setas, atalhos e De/Até, sem JS por links GET, atalho marcado no servidor, modo só atalhos `days_param:`) e o `ss-period-picker` (atalho com um só `change`).

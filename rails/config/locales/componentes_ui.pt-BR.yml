@@ -312,6 +312,50 @@ pt-BR:
       - qui
       - sex
       - sáb
+    date_field:
+      placeholder: 'dd/mm/aaaa'
+      time_placeholder: 'hh:mm'
+      open: 'Abrir calendário'
+      calendar: 'Calendário'
+      prev: 'Mês anterior'
+      next: 'Próximo mês'
+      incomplete: 'Complete a data (dd/mm/aaaa)'
+      invalid: 'Data inválida'
+      min: 'A data mínima é %{date}'
+      max: 'A data máxima é %{date}'
+      time_incomplete: 'Complete a hora (hh:mm)'
+      time_invalid: 'Hora inválida: use de 00:00 a 23:59'
+      month_year: '%{month} de %{year}'
+      day_label: '%{day} de %{month} de %{year}'
+      months:
+        - 'janeiro'
+        - 'fevereiro'
+        - 'março'
+        - 'abril'
+        - 'maio'
+        - 'junho'
+        - 'julho'
+        - 'agosto'
+        - 'setembro'
+        - 'outubro'
+        - 'novembro'
+        - 'dezembro'
+      weekdays:
+        - 'domingo'
+        - 'segunda-feira'
+        - 'terça-feira'
+        - 'quarta-feira'
+        - 'quinta-feira'
+        - 'sexta-feira'
+        - 'sábado'
+      weekdays_short:
+        - 'dom'
+        - 'seg'
+        - 'ter'
+        - 'qua'
+        - 'qui'
+        - 'sex'
+        - 'sáb'
     date_range:
       from: De
       legend: Período
@@ -320,6 +364,7 @@ pt-BR:
         last_month: Mês passado
         month: Este mês
         today: Hoje
+      order: 'A data final precisa ser igual ou depois da inicial.'
       shortcuts_label: Atalhos de período
       to: Até
     density_picker:
