@@ -1,0 +1,26 @@
+/* v1.46.0: seletor de período dos relatórios (Ss::PeriodPickerComponent). Mês com setas + atalhos numa linha
+   que quebra (no celular os atalhos descem para baixo do mês), De/Até embaixo. Atalho é link (funciona sem JS):
+   marcado por aria-current, igual ao aria-pressed do DateRange. Claro e escuro pelos tokens. */
+@layer components {
+  .ss-period-picker { display: grid; gap: calc(var(--ss-gap) * .8); border: 0; padding: 0; margin: 0; min-width: 0; }
+  .ss-period-picker-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; min-width: 0; }
+  .ss-period-picker-month { flex: 0 0 auto; width: 18.5rem; max-width: 100%; }
+  .ss-period-picker-month .ss-month-switcher-title.is-neutral { font-weight: 600; font-size: calc(.9rem * var(--ss-font-scale)); color: var(--muted); }
+  /* Na barra de filtros (.ss-filters vira grade de 2 colunas no celular) o seletor ocupa a linha inteira. */
+  .ss-filters > .ss-period-picker { grid-column: 1 / -1; }
+  .ss-period-picker-shortcuts { flex: 1 1 auto; min-width: 0; }
+  .ss-period-picker-shortcuts > a { text-decoration: none; white-space: nowrap; }
+  .ss-period-picker-shortcuts > a:hover { border-color: color-mix(in oklab, var(--accent) 40%, var(--line)); color: var(--accent); }
+  .ss-period-picker-shortcuts > a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ss-date-chips > [aria-current="true"] {
+    background: color-mix(in oklab, var(--accent) 12%, var(--surface)); border-color: color-mix(in oklab, var(--accent) 40%, transparent); color: var(--accent); }
+  .ss-date-chips[data-ss-ind] > [aria-current="true"] { background: var(--surface); border-color: transparent; }
+  .ss-period-picker-fields > .ss-field { flex: 0 1 11rem; min-width: 0; }
+  .ss-period-picker-fields .ss-input { width: 100%; min-width: 0; }
+  /* Celular: o mês ocupa a linha e os atalhos quebram embaixo; De e Até lado a lado. */
+  @media (max-width: 40rem) {
+    .ss-period-picker-month { flex: 1 1 100%; width: auto; }
+    .ss-period-picker-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; }
+    .ss-period-picker-fields > .ss-date-range-sep { display: none; }
+  }
+}

@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.45.0
+      ref: v1.46.0
 ```
 
 ```dart
@@ -653,6 +653,46 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.46.0: seletor de período único nos relatórios
+
+Pedido de minhasuite/issues#209 (rodada 2 de paridade UI/UX): o Financeiro escolhia o período com o
+`Ss::DateRangeComponent`, o Vendas com dois campos de data soltos e o botão "Ver", e o Gestor com botões "N dias"
+montados à mão. **Só web; só acréscimo; API igual** (o `DateRangeComponent` e o `MonthSwitcherComponent` não mudam).
+
+- **`Ss::PeriodPickerComponent`**: o mês com setas (‹ Outubro 2026 ›), os atalhos e os campos De/Até numa peça só,
+  dentro do form GET do relatório. Parâmetros: `from:`/`to:` (Date ou "AAAA-MM-DD"), `from_name:`/`to_name:` (padrão
+  `from`/`to`), `shortcuts:` (chaves `today`, `7d`, `30d`, `90d`, `180d` ou qualquer `Nd`, `month`, `last_month`;
+  padrão `today 7d 30d month last_month`), `show_month:` e `show_range:` (padrão `true`), `days_param:` + `days:` (modo
+  só atalhos), `legend:`, `today:` (teste) e `id:`.
+- **Sem JS funciona:** as setas e os atalhos são links GET para a URL atual com `from`/`to` trocados (o mês vai do 1º
+  ao último dia; "N dias" = hoje−(N−1) até hoje, igual ao "7 dias" do DateRange), mantendo os outros parâmetros da
+  query (`group`, `by`, `seller_id`…) e tirando o `page`.
+- **Marcado no servidor:** o atalho que bate com o período sai com `aria-current="true"` (o "Este mês" vale também
+  para o 1º do mês até hoje). O título mostra o mês quando o intervalo é um mês inteiro (ou o mês corrente até hoje);
+  senão fica "Período personalizado" em tom apagado e as setas partem do mês do `from`.
+- **De depois de Até:** o campo Até sai com `min=` = De, `aria-invalid` e o aviso "A data final precisa ser igual ou
+  depois da inicial." embaixo; trocar ou recusar as datas continua com o controller do produto.
+- **Com JS (`ss-period-picker`):** dentro de um `<form>`, o atalho preenche De/Até (datas do servidor, em `data-from`/
+  `data-to`) e dispara **um** `change` (no Até, que sobe até o form): o auto-envio do `form.ss-filters` envia uma vez
+  só (o `ss-date-range` dispara dois). Form com botão espera o envio. Ao mudar as datas o atalho marcado, o título do
+  mês e o aviso se refazem. As setas e o ← → com o foco no mês são do `ss-month-switcher` (composição).
+- **Modo só atalhos:** `days_param: :days, days: @days, shortcuts: %w[30d 90d 180d], show_month: false, show_range:
+  false` gera links `?days=N`; marcado é o que bate com `days:` (um `?days=45` não marca nenhum).
+- No celular (até 40rem) o mês ocupa a linha, os atalhos quebram embaixo e De/Até ficam lado a lado.
+
+```erb
+<%= ss_form_with url: relatorio_path, method: :get do |f| %>
+  <%= render Ss::PeriodPickerComponent.new(from: @from, to: @to, shortcuts: %w[today 7d 30d 90d month last_month]) %>
+  <%= f.ss_submit "Gerar" %>
+<% end %>
+<%= render Ss::PeriodPickerComponent.new(days_param: :days, days: @days, shortcuts: %w[30d 90d 180d], show_month: false, show_range: false) %>
+```
+
+- Textos `componentes_ui.period_picker.*` em pt/en/es. CSS em `v1460_periodo_web.css`. Teste
+  `rails/sample/test/components/v1_46_0_web_test.rb`; catálogo `ss-period-picker`. `paridade.yml`: `so_web` por ora (nenhum
+  app tem relatório de período; o `SsPeriodPicker` do Flutter vira card próprio quando tiver). Subiram nesta entrega o
+  meu-financeiro, o minhas-vendas e o meu-gestor.
 
 ## v1.45.0: ações do cabeçalho no canto direito e `single_label` no botão com menu
 
@@ -4077,6 +4117,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.46.0` (10/12/2026): seção "v1.46.0". `Ss::PeriodPickerComponent` (mês com setas, atalhos e De/Até, sem JS por links GET, atalho marcado no servidor, modo só atalhos `days_param:`) e o `ss-period-picker` (atalho com um só `change`).
 - `v1.45.0` (10/12/2026): seção "v1.45.0". `.ss-page-actions` no canto direito do `.ss-page-head` mesmo com subtítulo longo (título encolhe a partir de 24rem; abaixo de ~640px as ações descem alinhadas à direita) e `single_label:` no item do `Ss::MenuButtonComponent` (com um item só, o botão mostra "Novo cliente"). Só web; API igual (opt-in); muda o cabeçalho com subtítulo longo.
 - `v1.44.0` (10/12/2026): seção "v1.44.0". `Ss::ComboboxComponent(multiple: true)`: vários escolhidos como chips com × e hidden `name[]` (mais um hidden vazio, como o `include_hidden`), a escolhida some da lista, Backspace no campo vazio tira o último; só `options:` locais. A lista do combobox não é mais cortada dentro do `Ss::CollapsibleComponent` (só CSS). Só web; parâmetro novo, opt-in; API igual.
 - `v1.43.0` (10/12/2026): seção "v1.43.0". `SsAdaptiveScaffold(sideMenu:)` também no modo largo: o pacote monta o `SsSideMenuHost` e o topo do trilho é o botão "Abrir o menu" (`menuBadge:`, `menuButtonKey:`) com a ação principal opcional logo abaixo (`railAction:`); pé vazio. `railHeader`/`railFooter` `@Deprecated` (seguem funcionando sem `sideMenu`; com ele, vale o `sideMenu`). Só Flutter; parâmetros novos, opt-in; API igual.
