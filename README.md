@@ -654,6 +654,41 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.43.0: trilho do tablet igual em todo app (menu no topo, ação principal logo abaixo)
+
+Pedido de minhasuite/issues#212 (rodada 2 de paridade UI/UX dos apps): no tablet (≥ 840) cada app montava o trilho do
+`SsAdaptiveScaffold` à mão, com coisas diferentes no topo e no pé, e o Meu Financeiro nem tinha o menu lateral. **Só
+Flutter; parâmetros novos, opt-in; API igual** (o Rails não muda).
+
+- **`SsAdaptiveScaffold(sideMenu:)` vale também no modo largo.** Com `sideMenu`, o pacote envolve a casca num
+  `SsSideMenuHost` (o mesmo menu do celular, com a busca e o Ctrl+K) e desenha no topo do `SsSideRail` o botão
+  **"Abrir o menu"** (`Icons.menu_rounded`, tooltip `SsStrings.sideMenuOpen`, alvo de 48). O pé fica vazio: a conta
+  está no fim do menu.
+- Parâmetros novos, só com `sideMenu`:
+  - `menuBadge` (`String?`): selo no botão do menu (ex. `'3'` pedidos recusados; `''` só o ponto);
+  - `menuButtonKey` (`GlobalKey?`): chave no botão, o alvo do passo "o menu fica aqui" do `SsTour` no tablet (no celular
+    o alvo continua a alça, `SsNavScaffold(handleKey:)`);
+  - `railAction` (`Widget?`): a ação principal do app logo abaixo do botão do menu (8 de respiro), ex.
+    `SsIconButton(icon: Icons.add_rounded, tooltip: 'Novo pedido', color: AppColors.onDark, onPressed: novo)`.
+- **Sem `sideMenu`** o trilho é o de antes. `railHeader`/`railFooter` ficam **`@Deprecated`** e continuam funcionando
+  (cultivo, personal, compras, viagens e automação ainda usam). **Com `sideMenu` e `railHeader`/`railFooter` juntos,
+  vale o `sideMenu`**: o topo é o botão do menu (+ `railAction`) e os dois antigos são ignorados.
+
+```dart
+SsAdaptiveScaffold(
+  items: abas, currentIndex: i, onTap: ir, body: corpo,
+  sideMenu: menu,                                   // o mesmo SsSideMenu do celular
+  menuBadge: recusados > 0 ? '$recusados' : null,
+  menuButtonKey: passeioMenu,                       // alvo do SsTour no tablet
+  railAction: SsIconButton(icon: Icons.add_rounded, tooltip: 'Novo pedido', color: AppColors.onDark, onPressed: novo),
+)
+```
+
+- **Migração:** tire o `SsSideMenuHost` montado em volta da casca larga e o botão do menu do `railHeader`/`railFooter`;
+  passe `sideMenu`, `menuBadge`, `menuButtonKey` e `railAction`. Subiram nesta entrega o meu-financeiro-app (que ganhou o
+  menu no tablet), o minhas-vendas-app ("Novo pedido" logo abaixo do menu) e o meu-gestor-app.
+- Teste `flutter/test/v1430_test.dart`; catálogo `ss-split` (estado "casca-larga-menu"); `docs/v19/paridade_app.md`.
+
 ## v1.42.0: card apagado por token, sem opacidade (.ss-card.is-dimmed ↔ SsCard(dimmed:))
 
 Pedido de minhasuite/issues#211 (rodada 2 de paridade UI/UX no Meu Financeiro e no Meu Gestor): os cards inativos
@@ -3968,6 +4003,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.43.0` (10/12/2026): seção "v1.43.0". `SsAdaptiveScaffold(sideMenu:)` também no modo largo: o pacote monta o `SsSideMenuHost` e o topo do trilho é o botão "Abrir o menu" (`menuBadge:`, `menuButtonKey:`) com a ação principal opcional logo abaixo (`railAction:`); pé vazio. `railHeader`/`railFooter` `@Deprecated` (seguem funcionando sem `sideMenu`; com ele, vale o `sideMenu`). Só Flutter; parâmetros novos, opt-in; API igual.
 - `v1.42.0` (10/12/2026): seção "v1.42.0". Card apagado por token, sem opacidade: `.ss-card.is-dimmed` (fora o `.ss-photo`) e o par `SsCard(dimmed:)`. Acréscimo; API igual; linhas apagadas não mudam.
 - `v1.41.0` (09/12/2026): seção "v1.41.0". `Ss::SkeletonComponent(frame:)` com `target:`/`class:`/`data:`/`loading: nil`, falha do frame com a nota e "Tentar de novo" no `ss-skeleton`, esqueletos `:chart` e `:kpis` e o carregando `.ss-frame-busy`. Só web; acréscimo.
 - `v1.40.0` (09/12/2026): seção "v1.40.0". Texto de espera pelo verbo do botão (`ss_submitting_text`, tabela `submitting_verbs` em pt/en/es) no `f.ss_submit`, `Ss::FormActionsComponent` e `Ss::ButtonComponent(submitting: true / busy: true)`; aviso de erro de rede no Turbo (`ss_net_controller.js`, "Sem conexão" com "Tentar de novo", ligado sozinho), `Ss::ToastComponent(action_label:)`, `ssToast` por JS e o `confirm:` do `Ss::ButtonComponent` em form fora do Turbo (`ss-submit-confirm`). Só web; **muda o texto padrão de espera** ("Salvando…" passa a seguir o verbo) e o erro de rede deixa de ser mudo.

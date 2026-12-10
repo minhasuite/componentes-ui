@@ -90,6 +90,8 @@ SsWhatsNew(id: 'financeiro', store: prefs, items: novidades, autoShow: true); //
 SsSkeleton(shape: SsSkeletonShape.table, rows: 5, cols: 4);
 
 SsAdaptiveScaffold(items: abas, currentIndex: i, onTap: (v) => setState(() => i = v),
+  sideMenu: menu, menuBadge: recusados > 0 ? '$recusados' : null, menuButtonKey: passeioMenu,
+  railAction: SsIconButton(icon: Icons.add_rounded, tooltip: 'Novo pedido', color: AppColors.onDark, onPressed: novo),
   body: SsSplitView(list: lista, detail: atual == null ? null : Detalhe(atual!, key: ValueKey(atual!.id)),
                     onBack: () => setState(() => atual = null)));
 ```
@@ -119,6 +121,11 @@ SsAdaptiveScaffold(items: abas, currentIndex: i, onTap: (v) => setState(() => i 
 - **Lista + detalhe:** lado a lado a partir de 840 (o web quebra em 1024, pelo CSS); no celular o
   detalhe vira a tela com Voltar, e o voltar do sistema chama `onBack`. `SsAdaptiveScaffold` troca
   a `SsNavBar` pelo `SsSideRail` a partir de 840 (voltar do sistema leva à 1ª aba nos dois).
+- **Trilho com o menu (v1.43.0):** com `sideMenu`, o modo largo também tem o menu lateral (o pacote monta o
+  `SsSideMenuHost`) e o trilho é igual em todo app: no topo o botão "Abrir o menu" (`menuBadge:` para o selo,
+  `menuButtonKey:` para o passeio) e, logo abaixo, a ação principal opcional (`railAction:`); o pé fica vazio (a conta
+  está no fim do menu). `railHeader`/`railFooter` são obsoletos: sem `sideMenu` valem como antes; com ele, vale o
+  `sideMenu`.
 
 ## O que mudou no web
 
