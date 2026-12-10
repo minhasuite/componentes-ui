@@ -202,7 +202,11 @@ class _SsSessionsViewState extends State<SsSessionsView> {
               ].join(' · '),
               subtitleMaxLines: 2,
               trailing: x.current
-                  ? SsBadge(s.sessionsCurrent, variant: SsBadgeVariant.success, micro: true)
+                  // Respiro à direita: o botão dos outros cards já tem a área de toque de 44 px.
+                  ? Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: SsBadge(s.sessionsCurrent, variant: SsBadgeVariant.success, micro: true),
+                    )
                   : SsIconButton(
                       tooltip: s.sessionsRevoke,
                       icon: Icons.logout,
