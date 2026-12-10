@@ -185,3 +185,5 @@ export 'src/v1480/account.dart';
 // v1.50.0: "Esqueci a senha" (pedir link + senha nova) e escolher/entrar em empresa, iguais nos apps.
 export 'src/v1500/company_chooser.dart';
 export 'src/v1500/password_reset.dart';
+// v1.50.0: tela de Sessões (SsSession + SsSessionsView, corpo comum ou sliver; a API é do app, por callback).
+export 'src/v1500/sessions.dart';
