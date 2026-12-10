@@ -101,7 +101,7 @@ void main() {
       await _monta(t, AsyncData([_s('1', current: true)]), sliver: sliver);
       expect(find.text('ESTE APARELHO'), findsOneWidget);
       expect(_encerrarUma, findsNothing);
-      expect(find.text('último uso 10/12/2026 14:05 · desde 02/11/2026'), findsOneWidget);
+      expect(find.text('último uso 10/12/2026 14:05\ndesde 02/11/2026'), findsOneWidget);
       expect(find.textContaining('Aparelhos com a sua conta aberta'), findsOneWidget);
     });
 
