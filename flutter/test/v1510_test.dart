@@ -123,6 +123,14 @@ void main() {
       expect(c.retry, 1);
     });
 
+    testWidgets('tentar de novo depois do erro mostra o carregando, não o erro de antes $modo', (t) async {
+      final erro = AsyncError<List<SsSession>>(Exception('x'), StackTrace.empty);
+      final recarregando = const AsyncLoading<List<SsSession>>().copyWithPrevious(erro);
+      expect(recarregando.hasError, isTrue);
+      await _monta(t, recarregando, sliver: sliver);
+      expect(find.text('Tentar de novo'), findsNothing);
+    });
+
     testWidgets('vazio mostra o estado vazio $modo', (t) async {
       await _monta(t, const AsyncData([]), sliver: sliver);
       expect(find.text('Nenhuma sessão aberta'), findsOneWidget);

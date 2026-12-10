@@ -234,6 +234,13 @@ class _SsSessionsViewState extends State<SsSessionsView> {
     return SsEmptyState(icon: Icons.devices_other, title: s.sessionsEmpty, subtitle: s.sessionsEmptyHint);
   }
 
+  /// "Tentar de novo" depois de um erro: o Riverpod recarrega guardando o erro anterior, e o [SsAsyncBody] seguiria
+  /// mostrando o erro sem retorno nenhum até a resposta. Sem dado na tela, recarregar mostra o carregando.
+  AsyncValue<List<SsSession>> get _value {
+    final v = widget.value;
+    return v.isLoading && v.hasError && !v.hasValue ? const AsyncLoading() : v;
+  }
+
   @override
   Widget build(BuildContext context) {
     final padding = widget.padding ?? safeListPadding(context, top: widget.sliver ? 4 : 16, bottom: 24);
@@ -242,7 +249,7 @@ class _SsSessionsViewState extends State<SsSessionsView> {
         slivers: [
           if (_busy) const SliverToBoxAdapter(child: _Busy()),
           SsAsyncSliver<List<SsSession>>(
-            value: widget.value,
+            value: _value,
             onRetry: widget.onRetry,
             isOffline: widget.isOffline,
             errorMessage: widget.errorMessage,
@@ -255,7 +262,7 @@ class _SsSessionsViewState extends State<SsSessionsView> {
       );
     }
     return SsAsyncBody<List<SsSession>>(
-      value: widget.value,
+      value: _value,
       onRetry: widget.onRetry,
       isOffline: widget.isOffline,
       errorMessage: widget.errorMessage,

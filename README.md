@@ -670,7 +670,8 @@ O pacote não conhece a API: a lista e as ações vêm do app, por callback, com
   "desde …" (`dateTime`/`date` do `format.dart` no idioma); o atual com `SsCard(active:)`, selo "este aparelho" e sem
   botão; nos outros, o `SsIconButton` de perigo "Encerrar" abre `showSsConfirm(danger:)` e só então chama
   `onRevoke(sessão)`. "Encerrar as outras sessões" (ghost) só aparece com 2 ou mais outras e também confirma.
-- Estados: carregando, erro com "Tentar de novo", sem conexão e vazio pelo `SsAsyncBody`/`SsAsyncSliver`. Enquanto o
+- Estados: carregando, erro com "Tentar de novo", sem conexão e vazio pelo `SsAsyncBody`/`SsAsyncSliver` ("Tentar de novo" depois
+  de um erro mostra o carregando, não o erro antigo). Enquanto o
   callback roda, aparece o fio de progresso no topo e os botões ficam desligados; se ele lançar, sai o aviso com o
   `errorMessage` (ou o `genericError`; o `offlineError` quando `isOffline` diz que é rede). Depois do callback o app
   recarrega a lista (`ref.invalidate(sessionsProvider)`).
