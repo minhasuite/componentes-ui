@@ -162,7 +162,7 @@ class SsCompanyChooseScreen extends StatefulWidget {
 class _SsCompanyChooseScreenState extends State<SsCompanyChooseScreen> {
   String _query = '';
 
-  void _avisa(String message) => showSsToast(context, message, icon: Icons.error_outline);
+  void _avisa(String message) => showSsToast(context, message, icon: Icons.error_outline, tone: AppColors.danger);
 
   /// Roda a ação com a tela bloqueada; devolve true se deu certo (o erro já virou aviso).
   Future<bool> _run(Future<Map<String, String>?> Function() task, {String? label}) async {
