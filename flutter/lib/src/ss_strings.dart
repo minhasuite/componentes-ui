@@ -1524,6 +1524,7 @@ class SsStrings {
   final String Function(String company) companyDeclined;
   final String Function(bool canCreate) companyNoneMessage;
   final String Function(bool canCreate) companyNoneNext;
+
   /// v1.51.0: sessões do app ([SsSessionsView]): ajuda, aparelho sem nome, "último uso …", "desde …", o selo do
   /// atual, encerrar uma (botão, título e texto) e encerrar as outras, e o vazio.
   final String sessionsHelp;
