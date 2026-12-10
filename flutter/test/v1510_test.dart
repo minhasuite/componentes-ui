@@ -1,4 +1,4 @@
-// v1.50.0: tela de Sessões (minhasuite/issues#243). Aparelho atual sem botão, "Encerrar as outras" só com 2 ou mais
+// v1.51.0: tela de Sessões (minhasuite/issues#243). Aparelho atual sem botão, "Encerrar as outras" só com 2 ou mais
 // outras, confirmar antes de chamar o app, aparelho sem nome, erro com "Tentar de novo" e o aviso quando o app falha.
 import 'dart:async';
 import 'dart:io';
@@ -75,12 +75,12 @@ final _encerrarUma = find.byTooltip('Encerrar');
 final _encerrarOutras = find.text('Encerrar as outras sessões');
 
 void main() {
-  test('versão 1.50.0; seção no README, linha em Versões e o paridade.yml', () {
-    expect(ssComponentesUiVersion, '1.50.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.50.0'));
+  test('versão 1.51.0; seção no README, linha em Versões e o paridade.yml', () {
+    expect(ssComponentesUiVersion, '1.51.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.51.0'));
     final readme = File('../README.md').readAsStringSync();
-    expect(readme, contains('## v1.50.0: tela de Sessões'));
-    expect(readme, contains('- `v1.50.0` ('));
+    expect(readme, contains('## v1.51.0: tela de Sessões'));
+    expect(readme, contains('- `v1.51.0` ('));
     final par = File('../paridade.yml').readAsStringSync();
     expect(par, contains('SsSessionsView:'));
   });

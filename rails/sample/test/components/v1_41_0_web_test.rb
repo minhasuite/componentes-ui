@@ -7,8 +7,8 @@ class V1410WebTest < ComponentTest
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
 
-  test "versão 1.50.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.50.0", ComponentesUi::VERSION
+  test "versão 1.51.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.51.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.41.0: blocos de painel por frame com esqueleto e \"Tentar de novo\""
     assert_includes readme, "- `v1.41.0` ("

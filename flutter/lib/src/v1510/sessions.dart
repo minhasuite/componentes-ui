@@ -1,4 +1,4 @@
-// v1.50.0: tela de Sessões igual em todo app (minhasuite/issues#243). O Vendas e o Gestor tinham cada um a sua
+// v1.51.0: tela de Sessões igual em todo app (minhasuite/issues#243). O Vendas e o Gestor tinham cada um a sua
 // SessionsScreen, quase iguais (o card do aparelho atual já divergia), e o Financeiro não tinha. O pacote não conhece
 // a API: a lista e as ações vêm do app, por callback, como nas peças de conta da v1.48.0.
 import 'dart:async';
