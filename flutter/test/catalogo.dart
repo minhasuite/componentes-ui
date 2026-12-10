@@ -78,6 +78,8 @@ import 'catalogo_v125.dart';
 import 'catalogo_v1300.dart';
 // v1.47.0 primeira abertura única (comV1470).
 import 'catalogo_v1470.dart';
+// v1.48.0 peças de conta (comV1480).
+import 'catalogo_v1480.dart';
 
 class Estado {
   const Estado(
@@ -161,7 +163,9 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1470(
+final catalogo = comV1480(_ateV1470);
+
+final _ateV1470 = comV1470(
   comV1300(
     comV125(
       comV1220(

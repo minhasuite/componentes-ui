@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.47.0
+      ref: v1.48.0
 ```
 
 ```dart
@@ -653,6 +653,50 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.48.0: peças de conta (trocar senha, sair com itens sem enviar, excluir conta)
+
+Pedido de minhasuite/issues#213 (rodada 2 de paridade UI/UX dos apps): a folha de trocar senha, o "Sair" e o "Excluir
+conta" eram cópias no Vendas, no Gestor e no Financeiro e já divergiam (senha mínima 6 no Financeiro e 8 no servidor,
+sair que confirmava de três jeitos, excluir sem a palavra). **Só Flutter; peças novas; API igual** (o Rails não muda:
+no web a troca de senha é a página do Devise de cada produto).
+
+- **`showSsChangePasswordSheet(context, onSubmit:, hasPassword: true, minLength: 8, title:)`** → `Future<bool>`. Folha
+  "Trocar senha" com senha atual, nova e confirmar; com `hasPassword: false` (conta só Google) a senha atual some, o
+  título vira "Criar senha" e entra a dica. Valida no aparelho (nova com 8 ou mais, confirmação igual). O envio é do
+  app: `onSubmit(SsPasswordChange)` devolve `null` (salvou: fecha, aviso "Senha salva.", volta `true`) ou o mapa
+  campo → mensagem com as chaves da API (`SsPasswordFields.current` = `current_password`, `.password`,
+  `.confirmation`) para o erro aparecer embaixo do campo certo; outra chave (ex. `base`) vira aviso acima do botão.
+  Exceção no callback mostra o **`SsStrings.genericError`** ("Algo deu errado. Tente de novo."): o app traduz só o erro
+  da API dele. O miolo é o widget público `SsChangePasswordForm` (catálogo `ss-change-password`).
+- **`ssConfirmLogout(context, pending:, onLogout:, message:)`** → `Future<bool>`. Com `pending` 0 chama `onLogout`
+  direto, sem diálogo; com 1 ou mais, `showSsConfirm(danger: true)` com "Sair com 1 item/N itens sem enviar?", o
+  `message` do produto (padrão `logoutPendingMessage`) e "Sair mesmo assim". É a regra que o Vendas já usava.
+- **`showSsDeleteAccount(context, title:, message:, confirmLabel:)`** → `Future<bool>`. O `showSsConfirmIrreversible`
+  com a palavra de conta **`SsStrings.deleteAccountWord`** (pt EXCLUIR, en DELETE, es ELIMINAR) e o botão "Excluir
+  conta". O `irreversibleWord` (APAGAR) não muda: continua o padrão das outras ações irreversíveis.
+- Textos novos no `SsStrings` (pt/en/es, opcionais no construtor): `passwordChangeTitle`, `passwordCreateTitle`,
+  `passwordCreateHint`, `passwordCurrent`, `passwordNew`, `passwordConfirm`, `passwordCurrentRequired`,
+  `passwordMismatch`, `passwordSave`, `passwordSaved`, `passwordMinLength(n)`, `logoutPendingTitle(n)`,
+  `logoutPendingMessage`, `logoutAnyway`, `deleteAccountWord`, `deleteAccountConfirm`.
+
+```dart
+await showSsChangePasswordSheet(context, hasPassword: me.hasPassword, onSubmit: (c) async {
+  try {
+    await repo.updateMe(currentPassword: c.currentPassword, password: c.password);
+    return null;
+  } on ApiException catch (e) {
+    return e.code == 'invalid_password' ? {SsPasswordFields.current: e.message} : {'base': e.message};
+  }
+});
+await ssConfirmLogout(context, pending: outbox.length, onLogout: session.logout);
+if (await showSsDeleteAccount(context, title: 'Excluir sua conta?', message: 'O que se perde…')) await apagar();
+```
+
+- **Migração:** troque a `_PasswordSheet` local pela folha do pacote, o `showSsConfirm` do sair pelo
+  `ssConfirmLogout` e o `showSsConfirmIrreversible(word: 'EXCLUIR')` pelo `showSsDeleteAccount`. Subiram nesta entrega
+  o meu-financeiro-app (que passa a exigir 8 caracteres, como o servidor), o minhas-vendas-app e o meu-gestor-app.
+- Teste `flutter/test/v1480_test.dart`; catálogo `ss-change-password`, `ss-confirm-logout` e `ss-delete-account`.
 
 ## v1.47.0: primeira abertura única nos apps (SsFirstRun)
 
@@ -4155,6 +4199,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.48.0` (10/12/2026): seção "v1.48.0". Peças de conta: `showSsChangePasswordSheet`/`SsChangePasswordForm` (trocar ou criar senha, mínimo 8, confirmação, erro do servidor no campo por callback), `ssConfirmLogout` (sai direto sem pendências; confirma só com itens sem enviar) e `showSsDeleteAccount` (sempre pede `deleteAccountWord`: EXCLUIR/DELETE/ELIMINAR). Só Flutter; peças e textos novos; API igual.
 - `v1.47.0` (10/12/2026): seção "v1.47.0". `SsFirstRun.run` (primeira abertura única dos apps: modal de novidades do portal → folha "O que mudou" → passeio, uma etapa de cada vez, `canShow:` antes de cada uma, marca-visto uma vez só) e `SsFirstRunFeed`. Só Flutter; acréscimo; API igual.
 - `v1.46.0` (10/12/2026): seção "v1.46.0". `Ss::PeriodPickerComponent` (mês com setas, atalhos e De/Até, sem JS por links GET, atalho marcado no servidor, modo só atalhos `days_param:`) e o `ss-period-picker` (atalho com um só `change`).
 - `v1.45.0` (10/12/2026): seção "v1.45.0". `.ss-page-actions` no canto direito do `.ss-page-head` mesmo com subtítulo longo (título encolhe a partir de 24rem; abaixo de ~640px as ações descem alinhadas à direita) e `single_label:` no item do `Ss::MenuButtonComponent` (com um item só, o botão mostra "Novo cliente"). Só web; API igual (opt-in); muda o cabeçalho com subtítulo longo.

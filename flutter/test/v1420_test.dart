@@ -21,9 +21,9 @@ double _razao(Color a, Color b) {
 }
 
 void main() {
-  test('versão 1.47.0; seção no README e par no paridade.yml', () {
-    expect(ssComponentesUiVersion, '1.47.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.47.0'));
+  test('versão 1.48.0; seção no README e par no paridade.yml', () {
+    expect(ssComponentesUiVersion, '1.48.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.48.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.42.0: card apagado por token, sem opacidade'));
     expect(File('../paridade.yml').readAsStringSync(), contains('SsCard: "css:.ss-card"'));
