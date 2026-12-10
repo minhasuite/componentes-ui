@@ -50,10 +50,10 @@ class SsCard extends StatelessWidget {
   /// `--ss-card-outline`.
   final Color? outline;
 
-  /// v1.42.0: card apagado (inativo, concluído, arquivado), sem [Opacity]: fundo
-  /// [SsColors.field], borda [SsColors.line], sem sombra, texto padrão em
-  /// [SsColors.ink2] e ícone em [SsColors.muted] (≥ 4,5:1 sobre o campo no claro,
-  /// no escuro e no OLED). Texto com cor própria (tom de estado) fica como está.
+  /// v1.42.0: card apagado (inativo, concluído, arquivado), sem [Opacity]: o card
+  /// afunda na página (fundo [SsColors.page], borda [SsColors.line], sem sombra),
+  /// texto padrão em [SsColors.ink2] e ícone em [SsColors.muted] (≥ 4,5:1 sobre a
+  /// página no claro, no escuro e no OLED). Texto com cor própria (tom de estado) fica como está.
   /// Ponha um selo de estado junto ("Inativo", "Concluída"): a cor sozinha não
   /// diz o motivo. O web é o `.ss-card.is-dimmed`.
   final bool dimmed;
@@ -112,9 +112,9 @@ class SsCard extends StatelessWidget {
       // A faixa fica por dentro do raio: recorta o conteúdo (a sombra fica de fora).
       clipBehavior: stripe != null ? Clip.antiAlias : Clip.none,
       decoration: BoxDecoration(
-        color: soft || dimmed
-            ? c.field
-            : (tint == null ? c.surface : Color.alphaBlend(tint!.withValues(alpha: .08), c.surface)),
+        color: dimmed
+            ? c.page
+            : (soft ? c.field : (tint == null ? c.surface : Color.alphaBlend(tint!.withValues(alpha: .08), c.surface))),
         borderRadius: radius,
         border: border,
         boxShadow: active ? c.activeShadow : (soft || dimmed ? null : AppShadows.card),

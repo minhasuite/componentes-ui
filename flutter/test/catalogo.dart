@@ -286,7 +286,7 @@ final _catalogo = comV08(<Componente>[
     comportamentos: [
       'active: borda de 2 px na cor da marca, raio 22 e glow; a troca anima em 180 ms.',
       'done: conteúdo com opacidade 70% (item concluído).',
-      'v1.42.0 · dimmed: card apagado (inativo, concluído, arquivado) sem opacidade: fundo field, borda line, sem sombra, texto em ink2 e ícone em muted; ponha um selo de estado junto. Par: .ss-card.is-dimmed.',
+      'v1.42.0 · dimmed: card apagado (inativo, concluído, arquivado) sem opacidade: afunda na página (fundo page, borda line, sem sombra), texto em ink2 e ícone em muted; ponha um selo de estado junto. Par: .ss-card.is-dimmed.',
       'Com onTap vira tocável, com ripple dentro do raio.',
     ],
     estados: [

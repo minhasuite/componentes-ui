@@ -1,7 +1,8 @@
 /* v1.42.0: card apagado (.ss-card.is-dimmed): item inativo, concluído ou arquivado. Apaga só pelas cores
    de token, sem opacity nem filter no card inteiro, para o texto seguir legível no claro, no escuro e no OLED:
-   fundo --field (no lugar de --surface), borda --line sem sombra, texto principal em --ink-2 e o secundário
-   em --muted (≥ 4,5:1 contra o --field nas três: claro 9,8/5,7; escuro 10,0/5,9; OLED 11,3/6,7).
+   o card perde a superfície e afunda na página (fundo --page, borda --line, sem sombra; no escuro o --field
+   seria mais claro que o card normal e pareceria destaque), texto principal em --ink-2 e o secundário em
+   --muted (≥ 4,5:1 contra o --page nas três: claro 9,8/5,7; escuro 11,5/6,8; OLED 12,5/7,4).
    O texto principal troca o --ink e o --color-ink do Tailwind dentro do card, então .text-ink, títulos e
    valores acompanham; tons de estado (sucesso, erro, aviso) ficam como estão. Ponha um selo de estado junto
    ("Inativo", "Quitada", "Concluída"): a cor sozinha não diz o motivo.
@@ -11,9 +12,9 @@
 @layer components {
   .ss-card.is-dimmed:not(.ss-photo) {
     --ink: var(--ink-2); --color-ink: var(--ink-2);
-    --ss-card-bg: var(--field); --ss-card-border: var(--line);
-    background: var(--field); border-color: var(--line); box-shadow: none; color: var(--ink-2);
+    --ss-card-bg: var(--page); --ss-card-border: var(--line);
+    background: var(--page); border-color: var(--line); box-shadow: none; color: var(--ink-2);
   }
-  /* O selo neutro (.ss-badge-muted) é --field como o card apagado: sobe para --surface para não sumir. */
-  .ss-card.is-dimmed:not(.ss-photo) .ss-badge-muted { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  /* O selo neutro (.ss-badge-muted, fundo --field) ganha o contorno para não sumir no fundo da página. */
+  .ss-card.is-dimmed:not(.ss-photo) .ss-badge-muted { box-shadow: inset 0 0 0 1px var(--line); }
 }

@@ -661,14 +661,15 @@ ficavam apagados com `opacity-60` e o contraste caía no escuro; o `.is-dimmed` 
 API igual.**
 
 - **Web: `.ss-card.is-dimmed`** (`v1420_card_apagado_web.css`). Apaga só pelas cores de token, sem `opacity` nem
-  `filter` no card: fundo `--field`, borda `--line`, sem sombra, texto principal em `--ink-2` (o card troca o `--ink` e o
-  `--color-ink` do Tailwind por dentro, então `.text-ink`, títulos e valores acompanham) e o secundário segue em
-  `--muted`. Contraste contra o `--field`: claro 9,8:1 / 5,7:1, escuro 10,0:1 / 5,9:1, OLED 11,3:1 / 6,7:1 (`--ink-2` /
-  `--muted`). Tons de estado (sucesso, erro, aviso) ficam como estão. O `.ss-badge-muted` dentro dele sobe para
-  `--surface` com contorno, para o selo não sumir no fundo do campo.
+  `filter` no card: o card perde a superfície e afunda na página (fundo `--page`, borda `--line`, sem sombra; no escuro o
+  `--field` é mais claro que o card normal e pareceria destaque), texto principal em `--ink-2` (o card troca o `--ink` e
+  o `--color-ink` do Tailwind por dentro, então `.text-ink`, títulos e valores acompanham) e o secundário segue em
+  `--muted`. Contraste contra o `--page`: claro 9,8:1 / 5,7:1, escuro 11,5:1 / 6,8:1, OLED 12,5:1 / 7,4:1 (`--ink-2` /
+  `--muted`). Tons de estado (sucesso, erro, aviso) ficam como estão. O `.ss-badge-muted` dentro dele ganha contorno,
+  para o selo não sumir no fundo.
 - **Não muda:** o card de foto (`.ss-photo.is-dimmed`, imagem cinza e escura, v1.13) e as linhas apagadas
   (`.ss-item`, `[data-ss-row]`, `tr.is-dimmed` etc., v0.20), que seguem com opacidade .5.
-- **App: `SsCard(dimmed: true)`**, o mesmo tratamento: fundo `field`, borda `line`, sem sombra, texto padrão em `ink2`
+- **App: `SsCard(dimmed: true)`**, o mesmo tratamento: fundo `page`, borda `line`, sem sombra, texto padrão em `ink2`
   e ícone em `muted`, sem `Opacity`. Nenhum app adota nesta versão.
 - **Quando usar:** item inativo, concluído, quitado ou arquivado que continua na lista. **Ponha um selo de estado junto**
   ("Inativo", "Quitada", "Concluída"): a cor sozinha não diz o motivo.

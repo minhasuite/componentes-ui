@@ -24,7 +24,7 @@ class V1420WebTest < ComponentTest
     css = CSS.join("v1420_card_apagado_web.css").read
     corpo = regra(css, ".ss-card.is-dimmed:not(.ss-photo)")
     assert corpo, "regra .ss-card.is-dimmed:not(.ss-photo)"
-    ["background: var(--field)", "border-color: var(--line)", "box-shadow: none", "color: var(--ink-2)",
+    ["background: var(--page)", "border-color: var(--line)", "box-shadow: none", "color: var(--ink-2)",
      "--ink: var(--ink-2)", "--color-ink: var(--ink-2)"].each { |k| assert_includes corpo, k }
     codigo = css.gsub(%r{/\*.*?\*/}m, "")
     refute_match(/opacity|filter/, codigo, "o card apagado não usa opacity nem filter")
@@ -40,16 +40,19 @@ class V1420WebTest < ComponentTest
     refute_match(/\.ss-card\.is-dimmed/, v20)
   end
 
-  test "texto do card apagado ≥ 4,5:1 contra o --field no claro, escuro e OLED" do
+  test "texto do card apagado ≥ 4,5:1 contra o --page no claro, escuro e OLED" do
     engine = CSS.join("engine.css").read
     claro = engine[/^:root \{.*?\n\}/m] || engine
-    tok = ->(bloco, nome) { bloco[/#{Regexp.escape(nome)}:\s*(#[0-9a-f]{6})/i, 1] }
+    tok = lambda do |bloco, nome|
+      hex = bloco[/#{Regexp.escape(nome)}:\s*#(\h{6}|\h{3})\b/, 1]
+      hex && "#" + (hex.size == 3 ? hex.chars.map { |c| c * 2 }.join : hex)
+    end
     escuro = engine[/^\[data-theme="dark"\] \{.*?\n\}/m]
     oled = CSS.join("v09_fundacao.css").read[/:root\[data-theme="dark"\]\[data-oled\] \{.*?\}/m]
     temas = {
-      "claro" => [tok.(claro, "--field"), tok.(claro, "--ink-2"), tok.(claro, "--muted")],
-      "escuro" => [tok.(escuro, "--field"), tok.(escuro, "--ink-2"), tok.(escuro, "--muted")],
-      "oled" => [tok.(oled, "--field"), tok.(escuro, "--ink-2"), tok.(escuro, "--muted")]
+      "claro" => [tok.(claro, "--page"), tok.(claro, "--ink-2"), tok.(claro, "--muted")],
+      "escuro" => [tok.(escuro, "--page"), tok.(escuro, "--ink-2"), tok.(escuro, "--muted")],
+      "oled" => [tok.(oled, "--page"), tok.(escuro, "--ink-2"), tok.(escuro, "--muted")]
     }
     lum = lambda do |hex|
       r, g, b = hex.delete("#").scan(/../).map { |c| c.to_i(16) / 255.0 }.map { |c| c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055)**2.4 }
@@ -58,8 +61,8 @@ class V1420WebTest < ComponentTest
     razao = ->(a, b) { (([lum.(a), lum.(b)].max + 0.05) / ([lum.(a), lum.(b)].min + 0.05)) }
     temas.each do |nome, (fundo, ink2, muted)|
       assert fundo && ink2 && muted, "tokens do tema #{nome}"
-      assert_operator razao.(fundo, ink2), :>=, 4.5, "#{nome}: --ink-2 sobre --field"
-      assert_operator razao.(fundo, muted), :>=, 4.5, "#{nome}: --muted sobre --field"
+      assert_operator razao.(fundo, ink2), :>=, 4.5, "#{nome}: --ink-2 sobre --page"
+      assert_operator razao.(fundo, muted), :>=, 4.5, "#{nome}: --muted sobre --page"
     end
   end
 end

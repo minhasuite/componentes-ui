@@ -1,5 +1,5 @@
 // v1.42.0: SsCard(dimmed:), par do .ss-card.is-dimmed do web: card apagado sem Opacity, pelas cores do tema
-// (fundo field, borda line, sem sombra, texto em ink2, ícone em muted). Origem: minhasuite/issues#211.
+// (fundo page, borda line, sem sombra, texto em ink2, ícone em muted). Origem: minhasuite/issues#211.
 import 'dart:io';
 
 import 'package:componentes_ui/componentes_ui.dart';
@@ -29,7 +29,7 @@ void main() {
     expect(File('../paridade.yml').readAsStringSync(), contains('SsCard: "css:.ss-card"'));
   });
 
-  testWidgets('dimmed: fundo field, borda line, sem sombra e sem Opacity; texto em ink2', (t) async {
+  testWidgets('dimmed: fundo page, borda line, sem sombra e sem Opacity; texto em ink2', (t) async {
     late SsColors c;
     await t.pumpWidget(
       _app(
@@ -43,7 +43,7 @@ void main() {
       ),
     );
     final d = _decoracao(t);
-    expect(d.color, c.field);
+    expect(d.color, c.page);
     expect((d.border! as Border).top.color, c.line);
     expect(d.boxShadow, isNull);
     final opacidades = t.widgetList<Opacity>(
@@ -77,7 +77,7 @@ void main() {
     ('escuro', AppTheme.dark),
     ('OLED', AppTheme.build(Brightness.dark, oled: true)),
   ]) {
-    testWidgets('$nome: ink2 e muted ≥ 4,5:1 sobre o field', (t) async {
+    testWidgets('$nome: ink2 e muted ≥ 4,5:1 sobre a página', (t) async {
       late SsColors c;
       await t.pumpWidget(
         _app(
@@ -90,9 +90,9 @@ void main() {
           ),
         ),
       );
-      expect(_decoracao(t).color, c.field);
-      expect(_razao(c.ink2, c.field), greaterThanOrEqualTo(4.5));
-      expect(_razao(c.muted, c.field), greaterThanOrEqualTo(4.5));
+      expect(_decoracao(t).color, c.page);
+      expect(_razao(c.ink2, c.page), greaterThanOrEqualTo(4.5));
+      expect(_razao(c.muted, c.page), greaterThanOrEqualTo(4.5));
     });
   }
 }
