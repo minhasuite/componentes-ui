@@ -80,6 +80,8 @@ import 'catalogo_v1300.dart';
 import 'catalogo_v1470.dart';
 // v1.48.0 peças de conta (comV1480).
 import 'catalogo_v1480.dart';
+// v1.50.0 esqueci a senha e escolher empresa (comV1500).
+import 'catalogo_v1500.dart';
 
 class Estado {
   const Estado(
@@ -163,7 +165,7 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1480(_ateV1470);
+final catalogo = comV1500(comV1480(_ateV1470));
 
 final _ateV1470 = comV1470(
   comV1300(
