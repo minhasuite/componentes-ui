@@ -99,6 +99,9 @@ Se um segundo produto precisar, sobe para cá.
   `textTheme` do tema (foi o bug do `SsTopBar` na v0.10.3).
 - **`AppTheme.number`**, nunca `fontFamily: 'DM Mono'` (com as fontes empacotadas não existe).
 - **Utilitário Tailwind dinâmico** (largura, cor calculada) vai inline ou no `safelist`.
+- **Primeira abertura do app** (v1.47.0): use `SsFirstRun.run` (modal de novidades do portal → folha "O que mudou" →
+  passeio), com as guardas do produto em `canShow:` e o feed só depois do login de verdade. Não encadeie
+  `showSsNewsDialog`, folha e `SsTour` à mão no `MainShell`: a ordem e o "visto" ficam iguais em todo app.
 
 ## 6. Conferir antes de dar por pronto
 

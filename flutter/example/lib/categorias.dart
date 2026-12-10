@@ -233,7 +233,7 @@ final _porSlug = <String, Categoria>{
   for (final s in [
     'ss-chat', 'ss-chat-action-card', 'ss-chat-divider', 'ss-ai-insight-card', 'ss-assistant', 'ss-mic-button', //
     'ss-pulse-avatar', 'ss-quote', 'ss-notice-card', 'ss-callout', 'ss-tip', 'ss-tooltip',
-    'ss-notification-bell', 'ss-bell-dot', 'ss-notification-center', 'ss-whats-new', 'ss-tour',
+    'ss-notification-bell', 'ss-bell-dot', 'ss-notification-center', 'ss-whats-new', 'ss-tour', 'ss-first-run',
     'ss-checklist-card', 'ss-help-menu',
     'ss-explain', 'ss-ai-action-preview', // v1.13
   ])

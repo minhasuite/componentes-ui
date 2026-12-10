@@ -178,3 +178,5 @@ export 'src/v1160/news_dialog.dart';
 export 'src/v1220/roster_grid.dart';
 // v1.30.0: fichas de ordenação para lista que não é tabela (SsSortChips + SsSortArrow; o SsDataTable usa as mesmas).
 export 'src/v1300/sort_chips.dart';
+// v1.47.0: a primeira abertura única dos apps (modal de novidades → "O que mudou" → passeio).
+export 'src/v1470/first_run.dart';

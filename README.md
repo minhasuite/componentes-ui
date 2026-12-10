@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.46.0
+      ref: v1.47.0
 ```
 
 ```dart
@@ -653,6 +653,44 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.47.0: primeira abertura única nos apps (SsFirstRun)
+
+Pedido de minhasuite/issues#216 (rodada 2 de paridade dos apps): cada app abria a primeira vez numa ordem própria (o
+Financeiro e o Vendas com as novidades e depois o passeio, o Gestor ao contrário, e o modal do portal em lugares
+diferentes). **Só Flutter; só acréscimo; API igual** (`showSsNewsDialog`, `SsWhatsNew` e `SsTour` não mudam).
+
+- **`SsFirstRun.run(context, store:, …)`**: uma etapa de cada vez, nesta ordem, cada uma pulada em silêncio quando
+  não tem o que mostrar: **1)** o modal de novidades do portal (`showSsNewsDialog`), só com `news:` (um
+  `Future<SsFirstRunFeed>` que o app passa só logo depois de entrar; nulo = abriu com a sessão salva), com
+  tempo-limite de 4 s (`newsTimeout:`); erro, sem rede ou lista vazia pulam; **2)** a folha "O que mudou"
+  (`showSsSheet` + `SsWhatsNewList`) com os `whatsNew:` fora de `ss-whats-new:<whatsNewId>`, gravando todos os ids
+  antes de abrir; **3)** o passeio, se `ss-tour:<tourId>` não é `"1"`: espera o quadro assentar (`settle:`, 600 ms)
+  e abre pela `tour:` (`GlobalKey<SsTourState>`) ou pelos `tourSteps:`, e grava `"1"` ao concluir ou pular.
+- **Marcar como visto:** `markNewsSeen:` (o `POST /news/seen` do app) roda **uma vez só**, no primeiro "Ver vídeo" ou
+  "Ver todas as novidades" ou ao fechar; depois vem `onNewsSeen:` (a Ajuda do menu atualiza o selo). Falha é
+  silenciosa.
+- **`canShow:`** é conferido antes de cada etapa: falso pula a etapa sem marcar nada como visto. É onde o app põe as
+  guardas dele (só na tela inicial, sem rota por cima, sem a tela larga…).
+- **`SsFirstRunFeed(items:, more:, onSeeAll:)`**: o feed do modal já convertido (`SsFirstRunFeed.empty` = nada).
+
+```dart
+SsFirstRun.run(
+  context,
+  store: seenStore,
+  news: acabouDeEntrar ? repo.unseen().then(toFeed) : null,
+  markNewsSeen: repo.markSeen,
+  onNewsSeen: () => ref.invalidate(portalProvider),
+  whatsNew: whatsNewItems,
+  whatsNewId: 'meu-financeiro',
+  tourId: 'meu-financeiro-casca-v19',
+  tourSteps: () => passos,
+  canShow: () => mounted,
+);
+```
+
+Teste `v1470_test` (ordem, cada etapa pulada, marca-visto uma vez, segunda execução sem nada); catálogo
+`ss-first-run` (`catalogo_v1470.dart`); `apis:` no paridade.yml (par dos três componentes web que a página monta).
 
 ## v1.46.0: seletor de período único nos relatórios
 
@@ -4117,6 +4155,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.47.0` (10/12/2026): seção "v1.47.0". `SsFirstRun.run` (primeira abertura única dos apps: modal de novidades do portal → folha "O que mudou" → passeio, uma etapa de cada vez, `canShow:` antes de cada uma, marca-visto uma vez só) e `SsFirstRunFeed`. Só Flutter; acréscimo; API igual.
 - `v1.46.0` (10/12/2026): seção "v1.46.0". `Ss::PeriodPickerComponent` (mês com setas, atalhos e De/Até, sem JS por links GET, atalho marcado no servidor, modo só atalhos `days_param:`) e o `ss-period-picker` (atalho com um só `change`).
 - `v1.45.0` (10/12/2026): seção "v1.45.0". `.ss-page-actions` no canto direito do `.ss-page-head` mesmo com subtítulo longo (título encolhe a partir de 24rem; abaixo de ~640px as ações descem alinhadas à direita) e `single_label:` no item do `Ss::MenuButtonComponent` (com um item só, o botão mostra "Novo cliente"). Só web; API igual (opt-in); muda o cabeçalho com subtítulo longo.
 - `v1.44.0` (10/12/2026): seção "v1.44.0". `Ss::ComboboxComponent(multiple: true)`: vários escolhidos como chips com × e hidden `name[]` (mais um hidden vazio, como o `include_hidden`), a escolhida some da lista, Backspace no campo vazio tira o último; só `options:` locais. A lista do combobox não é mais cortada dentro do `Ss::CollapsibleComponent` (só CSS). Só web; parâmetro novo, opt-in; API igual.
