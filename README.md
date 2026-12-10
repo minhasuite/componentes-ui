@@ -654,6 +654,50 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.44.0: combobox com vários escolhidos (chips)
+
+Pedido de minhasuite/issues#205 (selects longos no Meu Gestor e no Meu Financeiro). O "Pessoas específicas" do checklist
+pedia Ctrl+clique num select múltiplo nativo, sem busca. **Só web; parâmetro novo, opt-in; API igual.**
+
+- **`Ss::ComboboxComponent(multiple: true)`** (padrão `false`; sem ele o HTML e o comportamento são os de antes:
+  limpar o texto zera o hidden e dispara `change`, e `create:`, `url:`, `with_action` e o ícone no campo seguem
+  iguais). Com ele:
+  - `name:` termina em `[]` (o componente põe se faltar: `target[user_ids]` vira `target[user_ids][]`);
+  - `value:` é a lista de ids; cada um que existe nas `options:` vira um chip (`.ss-tag`, o mesmo das etiquetas)
+    com × (`aria-label` "Remover <nome>", `componentes_ui.combobox.remove`) e um `<input type="hidden" name="x[]">`;
+  - sempre sai também um hidden com o mesmo `name` e valor vazio (como o `include_hidden` do Rails): tirar todos os
+    chips manda a lista vazia (`[""]`), e o controller trata como "nenhum";
+  - a opção já escolhida some da lista e não duplica; depois de escolher, o campo volta vazio com o foco nele e a
+    lista mostra o que falta;
+  - teclado: ↑ ↓, Enter escolhe, Esc fecha, **Backspace com o campo vazio tira o último chip**; clicar no espaço
+    livre da caixa leva ao campo;
+  - leitor de tela: `role="combobox"`/`listbox` como antes e os chips numa lista com nome
+    ("<rótulo>: escolhidos", `componentes_ui.combobox.chosen`);
+  - evento `ss-combobox:change` com `detail.values` (a lista de ids) e `change` no hidden, a cada chip que entra ou sai.
+- **Só `options:` locais.** `url:`, `create:` e o ícone/imagem no campo ficam fora do modo múltiplo (o ícone ainda
+  aparece na lista).
+- **Combobox dentro do `Ss::CollapsibleComponent`** (um item ou vários; ex. filtros recolhíveis): a lista aberta
+  passava cortada pelo `::details-content` (`overflow: clip` da mola de abrir). Com a lista aberta o corte sai e ela
+  fica por cima do que vem embaixo. Só CSS; vale para todo produto que subir a tag.
+- CSS novo `v1440_combobox_multiplo_web.css` (já no `engine.css`) e o mesmo `ss_combobox_controller.js`: nada a
+  mudar no produto além de subir a tag. Só tokens (`--accent`, `--accent-soft`, `--line`, `--ring`), claro e escuro.
+
+```erb
+<%= render Ss::ComboboxComponent.new(name: "target[user_ids]", label: "Ou pessoas específicas", multiple: true,
+      options: @members.map { |m| { id: m.id, label: m.name } }, value: @target.user_ids,
+      placeholder: "Buscar pessoa…") %>
+```
+
+```ruby
+# no controller: o hidden vazio vem junto; tire os brancos
+ids = Array(params.dig(:target, :user_ids)).compact_blank
+```
+
+- Teste `rails/sample/test/components/v1_44_0_web_test.rb` (o HTML do modo de um item travado contra
+  `test/fixtures/files/combobox_um_item_*.html`, chips, hidden `[]` e o hidden vazio); catálogo `ss-combobox-multiple`
+  (0, 1 e vários escolhidos, lista aberta). Sem par novo no Flutter: o app escolhe vários com `SsFilterChip`/`showSsPicker`.
+  Subiu nesta entrega o meu-gestor (checklist e teste de preço).
+
 ## v1.43.0: trilho do tablet igual em todo app (menu no topo, ação principal logo abaixo)
 
 Pedido de minhasuite/issues#212 (rodada 2 de paridade UI/UX dos apps): no tablet (≥ 840) cada app montava o trilho do
@@ -4003,6 +4047,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.44.0` (10/12/2026): seção "v1.44.0". `Ss::ComboboxComponent(multiple: true)`: vários escolhidos como chips com × e hidden `name[]` (mais um hidden vazio, como o `include_hidden`), a escolhida some da lista, Backspace no campo vazio tira o último; só `options:` locais. A lista do combobox não é mais cortada dentro do `Ss::CollapsibleComponent` (só CSS). Só web; parâmetro novo, opt-in; API igual.
 - `v1.43.0` (10/12/2026): seção "v1.43.0". `SsAdaptiveScaffold(sideMenu:)` também no modo largo: o pacote monta o `SsSideMenuHost` e o topo do trilho é o botão "Abrir o menu" (`menuBadge:`, `menuButtonKey:`) com a ação principal opcional logo abaixo (`railAction:`); pé vazio. `railHeader`/`railFooter` `@Deprecated` (seguem funcionando sem `sideMenu`; com ele, vale o `sideMenu`). Só Flutter; parâmetros novos, opt-in; API igual.
 - `v1.42.0` (10/12/2026): seção "v1.42.0". Card apagado por token, sem opacidade: `.ss-card.is-dimmed` (fora o `.ss-photo`) e o par `SsCard(dimmed:)`. Acréscimo; API igual; linhas apagadas não mudam.
 - `v1.41.0` (09/12/2026): seção "v1.41.0". `Ss::SkeletonComponent(frame:)` com `target:`/`class:`/`data:`/`loading: nil`, falha do frame com a nota e "Tentar de novo" no `ss-skeleton`, esqueletos `:chart` e `:kpis` e o carregando `.ss-frame-busy`. Só web; acréscimo.

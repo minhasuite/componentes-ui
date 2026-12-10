@@ -9,8 +9,8 @@ class V1400WebTest < ComponentTest
 
   def view = vc_test_controller.view_context
 
-  test "versão 1.43.0; seção no README, linha em Versões, catálogo, script do catálogo e paridade" do
-    assert_equal "1.43.0", ComponentesUi::VERSION
+  test "versão 1.44.0; seção no README, linha em Versões, catálogo, script do catálogo e paridade" do
+    assert_equal "1.44.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.40.0: espera pelo verbo do botão e aviso de erro de rede no Turbo"
     assert_includes readme, "- `v1.40.0` ("

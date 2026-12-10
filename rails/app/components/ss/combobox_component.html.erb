@@ -1,5 +1,22 @@
-<%= tag.div(class: classes("ss-field", "ss-combobox", ("has-media" if media?)), **root_attrs(data: data_attrs)) do %>
+<%= tag.div(class: classes("ss-field", "ss-combobox", ("has-media" if media?), ("is-multiple" if multiple)), **root_attrs(data: data_attrs)) do %>
   <label for="<%= id %>"><%= label %></label>
+  <% if multiple %>
+  <input type="hidden" name="<%= name %>" value="" data-ss-combobox-target="hidden">
+  <div class="ss-combobox-box ss-tags-box" data-action="click->ss-combobox#focus">
+    <ul class="ss-tags-list" aria-label="<%= chosen_label %>" data-ss-combobox-target="chips">
+      <% selected_options.each do |o| %>
+        <li class="ss-tag" data-value="<%= o[:id] %>"><span><%= o[:label] %></span><button type="button" aria-label="<%= remove_label(o) %>" data-action="ss-combobox#remove">×</button><input type="hidden" name="<%= name %>" value="<%= o[:id] %>"></li>
+      <% end %>
+    </ul>
+    <%= tag.input(id: id, type: "text", class: input_class, role: "combobox", autocomplete: "off", spellcheck: "false",
+                  placeholder: placeholder, **input_extra,
+                  aria: { autocomplete: "list", expanded: "false", controls: "#{id}-list", describedby: ("#{id}-help" if help) }.compact.merge(input_aria),
+                  data: input_data) %>
+    <ul id="<%= id %>-list" role="listbox" class="ss-combobox-list" aria-label="<%= label %>" hidden data-ss-combobox-target="list"
+        data-action="mousedown->ss-combobox#hold click->ss-combobox#pick"></ul>
+  </div>
+  <% if help %><small class="ss-field-help" id="<%= id %>-help"><%= help %></small><% end %>
+  <% else %>
   <% if actions? %><div class="ss-combobox-row"><% end %>
   <div class="ss-combobox-box<%= " has-lead" if lead? %>">
     <span class="ss-combobox-lead" aria-hidden="true" data-ss-combobox-target="lead"><%= lead_html(selected_option) %></span>
@@ -14,4 +31,5 @@
   <% if help %><small class="ss-field-help" id="<%= id %>-help"><%= help %></small><% end %>
   <input type="hidden" name="<%= name %>" value="<%= value %>" data-ss-combobox-target="hidden">
   <% if create_name %><input type="hidden" name="<%= create_name %>" value="" data-ss-combobox-target="created"><% end %>
+  <% end %>
 <% end %>

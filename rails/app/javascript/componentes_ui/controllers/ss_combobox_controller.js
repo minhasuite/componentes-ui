@@ -3,9 +3,12 @@ import { ssFormat, ssLang } from "componentes_ui/controllers/ss_intl"
 
 // Combobox: busca no servidor (url, GET ?q=, JSON ou HTML) ou local (options = JSON [{id,label,hint}]).
 // Teclado: ↑ ↓ movem, Enter escolhe, Esc fecha. aria-activedescendant aponta a opção ativa.
+// v1.44: multiple (data-ss-combobox-multiple-value): cada escolhido vira um chip (.ss-tag) com hidden name="x[]";
+// a escolhida some da lista, o campo volta vazio com o foco nele e Backspace no campo vazio tira o último chip.
 export default class extends Controller {
-  static targets = ["input", "list", "hidden", "created", "lead"]
+  static targets = ["input", "list", "hidden", "created", "lead", "chips"]
   static values = { url: String, options: Array, create: Boolean, debounce: { type: Number, default: 250 }, min: { type: Number, default: 1 },
+                    multiple: Boolean, removeLabel: { type: String, default: "Remover %{label}" },
                     // Textos vindos do componente (I18n do Rails); %{q} = o que foi digitado.
                     createLabel: { type: String, default: "Criar “%{q}”" }, emptyLabel: { type: String, default: "Nada encontrado" },
                     hintLabel: { type: String, default: "Digite para buscar" } }
@@ -25,7 +28,8 @@ export default class extends Controller {
   localMatch(q) {
     const f = (s) => (s || "").toString().normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
     const n = f(q)
-    return this.optionsValue.filter((o) => f(o.label).includes(n) || f(o.hint).includes(n)).slice(0, 50)
+    const taken = this.chosenIds
+    return this.optionsValue.filter((o) => !taken.has(String(o.id ?? o.value ?? "")) && (f(o.label).includes(n) || f(o.hint).includes(n))).slice(0, 50)
   }
 
   async remote(q) {
@@ -82,6 +86,7 @@ export default class extends Controller {
   decorate(q) {
     const base = this.inputTarget.id
     let opts = [...this.listTarget.querySelectorAll('[role="option"]')]
+    if (this.multipleValue) { const taken = this.chosenIds; opts = opts.filter((o) => (taken.has(o.dataset.value) ? (o.remove(), false) : true)) }
     if (this.createValue && q && !opts.some((o) => (o.dataset.label || "").toLocaleLowerCase(ssLang()) === q.toLocaleLowerCase(ssLang()))) {
       const li = document.createElement("li")
       li.setAttribute("role", "option"); li.dataset.create = q; li.className = "is-create"
@@ -118,6 +123,10 @@ export default class extends Controller {
     else if (e.key === "ArrowUp") { e.preventDefault(); this.move(Math.max(this.active - 1, 0)) }
     else if (e.key === "Enter" && !this.listTarget.hidden && opts[this.active]) { e.preventDefault(); this.choose(opts[this.active]) }
     else if (e.key === "Escape" && !this.listTarget.hidden) { e.preventDefault(); this.close() }
+    else if (e.key === "Backspace" && this.multipleValue && !this.inputTarget.value) {
+      const last = this.chips.at(-1)
+      if (last) { e.preventDefault(); this.drop(last) }
+    }
   }
 
   move(i) {
@@ -133,6 +142,7 @@ export default class extends Controller {
   pick(e) { const li = e.target.closest('[role="option"]'); if (li) this.choose(li) }
 
   choose(li) {
+    if (this.multipleValue) return this.add(li.dataset.value, li.dataset.label || li.textContent.trim())
     if (li.dataset.create !== undefined) {
       const text = li.dataset.create
       this.setValue("", text)
@@ -162,6 +172,55 @@ export default class extends Controller {
     this.leadTarget.replaceChildren(...(m ? [m] : []))
     this.leadTarget.parentElement.classList.toggle("has-lead", !!m)
   }
+
+  // ── Modo múltiplo ──
+  get chips() { return this.hasChipsTarget ? [...this.chipsTarget.querySelectorAll(".ss-tag")] : [] }
+  get chosenIds() { return new Set(this.chips.map((c) => c.dataset.value)) }
+  get values() { return this.chips.map((c) => c.dataset.value) }
+
+  add(value, label) {
+    if (value === undefined || value === "" || !this.hasChipsTarget) return
+    if (!this.chosenIds.has(value)) {
+      const li = document.createElement("li")
+      li.className = "ss-tag"; li.dataset.value = value
+      const span = document.createElement("span"); span.textContent = label
+      const btn = document.createElement("button")
+      btn.type = "button"; btn.textContent = "×"; btn.dataset.action = "ss-combobox#remove"
+      btn.setAttribute("aria-label", ssFormat(this.removeLabelValue, { label }))
+      const hidden = document.createElement("input")
+      hidden.type = "hidden"; hidden.name = this.hiddenTarget.name; hidden.value = value
+      li.append(span, btn, hidden)
+      this.chipsTarget.append(li)
+      this.changed()
+    }
+    this.inputTarget.value = ""
+    this.inputTarget.focus()
+    this.search()
+  }
+
+  remove(e) {
+    e.preventDefault(); e.stopPropagation()
+    const li = e.target.closest(".ss-tag")
+    if (li) this.drop(li)
+  }
+
+  // Tirar um chip devolve o foco ao campo sem abrir a lista (o focus do campo abriria); aberta, ela se atualiza.
+  drop(li) {
+    const open = !this.listTarget.hidden
+    li.remove()
+    this.changed()
+    this.inputTarget.focus()
+    if (open) this.search()
+    else this.close()
+  }
+
+  changed() {
+    this.dispatch("change", { detail: { values: this.values } })
+    this.hiddenTarget.dispatchEvent(new Event("change", { bubbles: true }))
+  }
+
+  // Clique no espaço livre da caixa (fora dos chips) leva ao campo.
+  focus(e) { if (e.target === e.currentTarget) this.inputTarget.focus() }
 
   open() { this.listTarget.hidden = false; this.inputTarget.setAttribute("aria-expanded", "true") }
   close() {

@@ -144,10 +144,12 @@ es:
       submit: Confirmar
       success: Listo
     combobox:
+      chosen: "%{label}: elegidos"
       create: Crear “%{q}”
       empty: No se encontró nada
       hint: Escribe para buscar
       placeholder: Escribe para buscar…
+      remove: "Quitar %{label}"
     command_palette:
       anywhere: desde cualquier pantalla
       close: cerrar
