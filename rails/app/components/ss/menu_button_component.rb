@@ -6,13 +6,15 @@ module Ss
   # dentro da tela.
   #
   #   render Ss::MenuButtonComponent.new(label: "Novo", icon: "plus", align: :end, items: [
-  #     { label: "Cliente", href: new_person_path, icon: "user" },
-  #     ({ label: "Fornecedor", href: new_person_path(role: "supplier"), icon: "truck" } if pode)
+  #     { label: "Cliente", single_label: "Novo cliente", href: new_person_path, icon: "user" },
+  #     ({ label: "Fornecedor", single_label: "Novo fornecedor", href: new_person_path(role: "supplier"), icon: "truck" } if pode)
   #   ])
   #
-  # items: [{ label:, href:, icon: }]; os nil saem, então a condição de acesso fica na própria lista. Com 2 ou mais, o
-  # gatilho; com 1, um Ss::ButtonComponent comum com o rótulo do item (e o icon: do gatilho; sem ele, o do item); sem
-  # nenhum, nada. icon: nome do ss_icon ou SVG já seguro. variant: :primary (padrão) ou :secondary (o .ss-menu-btn de
+  # items: [{ label:, href:, icon:, single_label: }]; os nil saem, então a condição de acesso fica na própria lista. Com 2
+  # ou mais, o gatilho com o label: (single_label é ignorada); com 1, um Ss::ButtonComponent comum com o single_label do
+  # item (v1.45.0: o rótulo de criar, "Novo cliente") ou, sem ela, o label do item (menus que não são de criar, como
+  # "Mais"), e o icon: do gatilho (sem ele, o do item); sem nenhum, nada. No cabeçalho da página, o menu de criar vai
+  # por último nas ações e com align: :end. icon: nome do ss_icon ou SVG já seguro. variant: :primary (padrão) ou :secondary (o .ss-menu-btn de
   # borda; com um item só, o botão :outline). align: :start (padrão, abre para a direita) ou :end (.is-end).
   class MenuButtonComponent < BaseComponent
     VARIANTS = { primary: :primary, secondary: :outline }.freeze
@@ -40,7 +42,7 @@ module Ss
 
     def single
       it = @items.first
-      render(Ss::ButtonComponent.new(label: it[:label], href: it[:href], icon: @icon.presence || it[:icon], variant: VARIANTS[@variant],
+      render(Ss::ButtonComponent.new(label: it[:single_label].presence || it[:label], href: it[:href], icon: @icon.presence || it[:icon], variant: VARIANTS[@variant],
                                      css: @css, **@attrs))
     end
 
