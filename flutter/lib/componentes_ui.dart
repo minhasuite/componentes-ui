@@ -180,3 +180,5 @@ export 'src/v1220/roster_grid.dart';
 export 'src/v1300/sort_chips.dart';
 // v1.47.0: a primeira abertura única dos apps (modal de novidades → "O que mudou" → passeio).
 export 'src/v1470/first_run.dart';
+// v1.48.0: peças de conta (folha de trocar/criar senha, sair com itens sem enviar, excluir conta com EXCLUIR).
+export 'src/v1480/account.dart';

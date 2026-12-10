@@ -217,6 +217,7 @@ final _porSlug = <String, Categoria>{
     'ss-linear-loader', 'ss-highlight', 'ss-sync', 'ss-async-sliver', 'ss-spinner', 'ss-skeleton-switch',
     'ss-job-progress', 'ss-popover', // v1.10
     'ss-confirm-ios', 'ss-sheet-ios', // v1.11
+    'ss-change-password', 'ss-confirm-logout', 'ss-delete-account', // v1.48
     'ss-since-last-visit', 'ss-conflict-resolver', 'ss-privacy-auto', // v1.13
     'ss-detent-sheet', 'ss-skeleton-of', 'ss-success-check', // v1.14
     'ss-undoable-removal', 'ss-illustration', 'ss-skeleton', 'ss-badge', 'ss-status-badge', 'ss-dot',

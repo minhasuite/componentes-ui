@@ -552,6 +552,24 @@ class SsStrings {
     // v1.11.0: entrar com a Apple (SsAppleButton).
     this.appleContinue = 'Continuar com a Apple',
     this.appleSignIn = 'Entrar com a Apple',
+    // v1.48.0: peças de conta.
+    this.passwordChangeTitle = 'Trocar senha',
+    this.passwordCreateTitle = 'Criar senha',
+    this.passwordCreateHint = 'Sua conta entra pelo Google. Crie uma senha para entrar também com o e-mail.',
+    this.passwordCurrent = 'Senha atual',
+    this.passwordNew = 'Nova senha',
+    this.passwordConfirm = 'Confirme a nova senha',
+    this.passwordCurrentRequired = 'Digite a senha atual',
+    this.passwordMismatch = 'As senhas não conferem',
+    this.passwordSave = 'Salvar senha',
+    this.passwordSaved = 'Senha salva.',
+    this.logoutAnyway = 'Sair mesmo assim',
+    this.logoutPendingMessage =
+        'O que ainda não foi enviado ao servidor se perde. Com internet, sincronize antes de sair.',
+    this.deleteAccountWord = 'EXCLUIR',
+    this.deleteAccountConfirm = 'Excluir conta',
+    this.passwordMinLength = _v1480PasswordMinLengthPt,
+    this.logoutPendingTitle = _v1480LogoutPendingTitlePt,
   });
 
   /// Idioma destes textos (também o do calendário do [SsDateField]).
@@ -1371,6 +1389,31 @@ class SsStrings {
   /// v1.11.0: "Entrar com a Apple" (`SsAppleButtonLabel.signIn`).
   final String appleSignIn;
 
+  /// v1.48.0: folha de trocar/criar senha ([showSsChangePasswordSheet]).
+  final String passwordChangeTitle;
+  final String passwordCreateTitle;
+  final String passwordCreateHint;
+  final String passwordCurrent;
+  final String passwordNew;
+  final String passwordConfirm;
+  final String passwordCurrentRequired;
+  final String passwordMismatch;
+  final String passwordSave;
+  final String passwordSaved;
+
+  /// v1.48.0: "Use pelo menos 8 caracteres" (a nova senha curta).
+  final String Function(int n) passwordMinLength;
+
+  /// v1.48.0: sair com itens sem enviar ([ssConfirmLogout]): título, texto padrão e o botão.
+  final String Function(int n) logoutPendingTitle;
+  final String logoutPendingMessage;
+  final String logoutAnyway;
+
+  /// v1.48.0: excluir conta ([showSsDeleteAccount]): a palavra que libera (EXCLUIR/DELETE/ELIMINAR; o
+  /// [irreversibleWord] continua o padrão das outras ações irreversíveis) e o botão.
+  final String deleteAccountWord;
+  final String deleteAccountConfirm;
+
   /// "Outubro 2026".
   String monthTitle(DateTime d) => '${months[d.month - 1]} ${d.year}';
 
@@ -1927,6 +1970,23 @@ class SsStrings {
     treeCount: _v1100TreeCountPt,
     appleContinue: 'Continuar com a Apple',
     appleSignIn: 'Entrar com a Apple',
+    // v1.48.0: peças de conta (showSsChangePasswordSheet, ssConfirmLogout, showSsDeleteAccount).
+    passwordChangeTitle: 'Trocar senha',
+    passwordCreateTitle: 'Criar senha',
+    passwordCreateHint: 'Sua conta entra pelo Google. Crie uma senha para entrar também com o e-mail.',
+    passwordCurrent: 'Senha atual',
+    passwordNew: 'Nova senha',
+    passwordConfirm: 'Confirme a nova senha',
+    passwordCurrentRequired: 'Digite a senha atual',
+    passwordMismatch: 'As senhas não conferem',
+    passwordSave: 'Salvar senha',
+    passwordSaved: 'Senha salva.',
+    logoutAnyway: 'Sair mesmo assim',
+    logoutPendingMessage: 'O que ainda não foi enviado ao servidor se perde. Com internet, sincronize antes de sair.',
+    deleteAccountWord: 'EXCLUIR',
+    deleteAccountConfirm: 'Excluir conta',
+    passwordMinLength: _v1480PasswordMinLengthPt,
+    logoutPendingTitle: _v1480LogoutPendingTitlePt,
   );
 
   /// Inglês.
@@ -2471,6 +2531,23 @@ class SsStrings {
     treeCount: (n) => n == 1 ? '1 item' : '$n items',
     appleContinue: 'Continue with Apple',
     appleSignIn: 'Sign in with Apple',
+    // v1.48.0: peças de conta (showSsChangePasswordSheet, ssConfirmLogout, showSsDeleteAccount).
+    passwordChangeTitle: 'Change password',
+    passwordCreateTitle: 'Create password',
+    passwordCreateHint: 'Your account signs in with Google. Create a password to sign in with your email too.',
+    passwordCurrent: 'Current password',
+    passwordNew: 'New password',
+    passwordConfirm: 'Confirm the new password',
+    passwordCurrentRequired: 'Enter your current password',
+    passwordMismatch: 'The passwords do not match',
+    passwordSave: 'Save password',
+    passwordSaved: 'Password saved.',
+    logoutAnyway: 'Sign out anyway',
+    logoutPendingMessage: 'Anything not yet sent to the server is lost. If you are online, sync before signing out.',
+    deleteAccountWord: 'DELETE',
+    deleteAccountConfirm: 'Delete account',
+    passwordMinLength: (n) => 'Use at least $n characters',
+    logoutPendingTitle: (n) => n == 1 ? 'Sign out with 1 item not sent?' : 'Sign out with $n items not sent?',
   );
 
   /// Espanhol.
@@ -3015,6 +3092,23 @@ class SsStrings {
     treeCount: (n) => n == 1 ? '1 elemento' : '$n elementos',
     appleContinue: 'Continuar con Apple',
     appleSignIn: 'Iniciar sesión con Apple',
+    // v1.48.0: peças de conta (showSsChangePasswordSheet, ssConfirmLogout, showSsDeleteAccount).
+    passwordChangeTitle: 'Cambiar contraseña',
+    passwordCreateTitle: 'Crear contraseña',
+    passwordCreateHint: 'Tu cuenta entra con Google. Crea una contraseña para entrar también con el correo.',
+    passwordCurrent: 'Contraseña actual',
+    passwordNew: 'Nueva contraseña',
+    passwordConfirm: 'Confirma la nueva contraseña',
+    passwordCurrentRequired: 'Escribe la contraseña actual',
+    passwordMismatch: 'Las contraseñas no coinciden',
+    passwordSave: 'Guardar contraseña',
+    passwordSaved: 'Contraseña guardada.',
+    logoutAnyway: 'Salir de todos modos',
+    logoutPendingMessage: 'Lo que aún no se envió al servidor se pierde. Con internet, sincroniza antes de salir.',
+    deleteAccountWord: 'ELIMINAR',
+    deleteAccountConfirm: 'Eliminar cuenta',
+    passwordMinLength: (n) => 'Usa al menos $n caracteres',
+    logoutPendingTitle: (n) => n == 1 ? '¿Salir con 1 elemento sin enviar?' : '¿Salir con $n elementos sin enviar?',
   );
 
   /// Todos os textos (as funções com argumentos de exemplo), para teste.
@@ -3546,6 +3640,22 @@ class SsStrings {
     'treeCount': treeCount(3),
     'appleContinue': appleContinue,
     'appleSignIn': appleSignIn,
+    'passwordChangeTitle': passwordChangeTitle,
+    'passwordCreateTitle': passwordCreateTitle,
+    'passwordCreateHint': passwordCreateHint,
+    'passwordCurrent': passwordCurrent,
+    'passwordNew': passwordNew,
+    'passwordConfirm': passwordConfirm,
+    'passwordCurrentRequired': passwordCurrentRequired,
+    'passwordMismatch': passwordMismatch,
+    'passwordSave': passwordSave,
+    'passwordSaved': passwordSaved,
+    'logoutAnyway': logoutAnyway,
+    'logoutPendingMessage': logoutPendingMessage,
+    'deleteAccountWord': deleteAccountWord,
+    'deleteAccountConfirm': deleteAccountConfirm,
+    'passwordMinLength': passwordMinLength(8),
+    'logoutPendingTitle': logoutPendingTitle(2),
   };
 
   /// Os idiomas prontos.
@@ -4858,3 +4968,7 @@ String _newsMoreEn(int n) =>
     n == 1 ? 'And 1 more update in See all updates.' : 'And $n more updates in See all updates.';
 String _newsMoreEs(int n) =>
     n == 1 ? 'Y 1 novedad más en Ver todas las novedades.' : 'Y $n novedades más en Ver todas las novedades.';
+
+String _v1480PasswordMinLengthPt(int n) => 'Use pelo menos $n caracteres';
+
+String _v1480LogoutPendingTitlePt(int n) => n == 1 ? 'Sair com 1 item sem enviar?' : 'Sair com $n itens sem enviar?';
