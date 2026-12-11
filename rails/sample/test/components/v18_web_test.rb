@@ -196,11 +196,24 @@ class V18WebTest < ComponentTest
 
   test "PrivacyToggleComponent: olho do ss-privacy com aria-pressed, dica com a tecla P e rótulo" do
     render_inline(Ss::PrivacyToggleComponent.new(css: "lg:hidden"))
-    assert_selector "button.ss-icon-btn.ss-privacy-toggle.lg\\:hidden[type=button][data-action='ss-privacy#toggle'][data-privacy-toggle][aria-pressed=false][aria-label='Ocultar valores'][title='Ocultar valores (P)']"
+    assert_selector "button.ss-icon-btn.ss-privacy-toggle.lg\\:hidden[type=button][data-action='ss-privacy#toggle'][data-privacy-toggle][aria-pressed=false][aria-label='Esconder valores'][title='Esconder valores (P)']"
     assert_selector "button .ss-eye-on svg", visible: :all
     assert_selector "button .ss-eye-off svg", visible: :all
     render_inline(Ss::PrivacyToggleComponent.new(text: true, hint: false))
-    assert_selector "button.ss-btn.ss-btn-ghost.ss-btn-sm[title='Ocultar valores'] > span", text: "Ocultar valores"
+    assert_selector "button.ss-btn.ss-btn-ghost.ss-btn-sm[title='Esconder valores'] > span", text: "Esconder valores"
+  end
+
+  test "PrivacyToggleComponent (v1.52.1): com label: próprio, a dica padrão continua sendo o privacy.hide com a tecla" do
+    render_inline(Ss::PrivacyToggleComponent.new(label: "Valores", text: true))
+    assert_selector "button.ss-privacy-toggle[aria-label='Valores'][title='Esconder valores (P)'] > span", text: "Valores"
+    render_inline(Ss::PrivacyToggleComponent.new(label: "Valores", hint: false))
+    assert_selector "button.ss-privacy-toggle[aria-label='Valores'][title='Valores']"
+    render_inline(Ss::PrivacyToggleComponent.new(label: "Valores", hint: "Outra dica"))
+    assert_selector "button.ss-privacy-toggle[title='Outra dica']"
+    I18n.with_locale(:es) do
+      render_inline(Ss::PrivacyToggleComponent.new(label: "Valores"))
+      assert_selector "button.ss-privacy-toggle[title='Ocultar valores (P)']"
+    end
   end
 
   test "AppShell: barra de cima vazia some no computador; top_mobile não conta; ícone no grupo" do

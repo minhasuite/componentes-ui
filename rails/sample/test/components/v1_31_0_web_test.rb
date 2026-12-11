@@ -6,8 +6,8 @@ class V1310WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   JS = REPO.join("rails/app/javascript/componentes_ui/controllers/ss_reveal_controller.js")
 
-  test "versão 1.52.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.52.0", ComponentesUi::VERSION
+  test "versão 1.52.1; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.52.1", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.31.0: `ss-reveal` com várias fontes e campos escondidos desligados"
     assert_includes readme, "- `v1.31.0` ("

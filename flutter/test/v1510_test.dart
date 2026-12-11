@@ -75,9 +75,9 @@ final _encerrarUma = find.byTooltip('Encerrar');
 final _encerrarOutras = find.text('Encerrar as outras sessões');
 
 void main() {
-  test('versão 1.52.0; seção no README, linha em Versões e o paridade.yml', () {
-    expect(ssComponentesUiVersion, '1.52.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.52.0'));
+  test('versão 1.52.1; seção no README, linha em Versões e o paridade.yml', () {
+    expect(ssComponentesUiVersion, '1.52.1');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.52.1'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.51.0: tela de Sessões'));
     expect(readme, contains('- `v1.51.0` ('));
