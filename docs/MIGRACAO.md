@@ -103,6 +103,10 @@ Se um segundo produto precisar, sobe para cá.
   passeio), com as guardas do produto em `canShow:` e o feed só depois do login de verdade. Não encadeie
   `showSsNewsDialog`, folha e `SsTour` à mão no `MainShell`: a ordem e o "visto" ficam iguais em todo app.
 
+- **Teto da fonte do sistema** (v1.57.0): `builder: (context, child) => SsTextScaleClamp(child: …)` em **todo**
+  `MaterialApp` do app (o `.router` e os simples de splash/login), por fora do resto do `builder`. Não escreva um
+  `MediaQuery.withClampedTextScaling` próprio: o teto (`ssMaxTextScale`, 1,6) é o mesmo valor da `ssA11yAudit`.
+
 ## 6. Conferir antes de dar por pronto
 
 - [ ] CI do produto verde (lint, testes, build da imagem/APK); `bin/rails tailwindcss:build` sem erro.

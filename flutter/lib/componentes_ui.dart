@@ -188,3 +188,5 @@ export 'src/v1500/company_chooser.dart';
 export 'src/v1500/password_reset.dart';
 // v1.51.0: tela de Sessões (SsSession + SsSessionsView, corpo comum ou sliver; a API é do app, por callback).
 export 'src/v1510/sessions.dart';
+// v1.57.0: o teto da fonte do sistema (SsTextScaleClamp, ssMaxTextScale), o mesmo valor da auditoria.
+export 'src/v1570/text_scale.dart';

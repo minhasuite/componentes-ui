@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.56.0
+      ref: v1.57.0
 ```
 
 ```dart
@@ -653,6 +653,31 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.57.0: teto da fonte do sistema nos apps (SsTextScaleClamp)
+
+Pedido de minhasuite/issues#220 (rodada 2 de paridade dos apps): só o Meu Financeiro limitava a fonte do sistema a
+1,6× (um `_scaled` dele no `app.dart`); no Vendas e no Gestor o texto crescia sem limite e as telas densas quebravam.
+**Só Flutter; só acréscimo; API igual.**
+
+- **`ssMaxTextScale`** (`1.6`, no export principal): o maior tamanho de fonte que os apps aceitam do sistema, o
+  "fonte grande" do Android.
+- **`SsTextScaleClamp(child:)`**: `MediaQuery.withClampedTextScaling(maxScaleFactor: ssMaxTextScale)`. Entre 1,0 e 1,6
+  nada muda; acima, o texto fica em 1,6×. Vai no `builder:` de **todo** `MaterialApp` do app (o `.router` e os
+  simples de splash e login), por fora do resto que o app põe ali (privacidade, bloqueio, fila de envio):
+
+```dart
+MaterialApp.router(
+  builder: (context, child) => SsTextScaleClamp(child: child ?? const SizedBox.shrink()),
+);
+```
+
+- **Auditoria com o mesmo valor:** o `ssA11yLargeText` e o padrão `textScale:` da `ssA11yAudit` (só pelo
+  `testing.dart`) passam a vir do `ssMaxTextScale`; o teto e o teste não se afastam.
+
+Teste `v1570_test` (sistema em 3,0 → 1,6; em 1,3 → 1,3; em 1,0 → 1,0; a auditoria com o teto); catálogo
+`ss-text-scale-clamp` (`catalogo_v1570.dart`, categoria Fundação); `so_app:` no paridade.yml (no web vale o zoom do
+navegador).
 
 ## v1.56.0: SsAmount.signed e SsMoneyText (o dinheiro com sinal e no texto corrido)
 
@@ -4553,6 +4578,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.57.0` (12/12/2026): seção "v1.57.0". `SsTextScaleClamp` e `ssMaxTextScale` (teto de 1,6× na fonte do sistema, no `builder:` de todo `MaterialApp`); `ssA11yLargeText` e o padrão da `ssA11yAudit` vêm da mesma constante. Só Flutter; acréscimo; API igual.
 - `v1.56.0` (12/12/2026): seção "v1.56.0". `SsAmount.signed` (centavos com o sinal escrito e a cor do sentido; oculto sem sinal nem cor) com os estáticos `signedText`/`signedColor`, e `SsMoneyText` (texto corrido com cada valor em DM Mono, pelo formato do `SsFormats.of`). Só Flutter; acréscimo; API igual.
 - `v1.55.0` (12/12/2026): seção "v1.55.0". `Ss::PricingTableComponent` com a página de plano do produto: `price_mode: :both`, `current:`, `badge:`, recurso riscado/negrito, `note:`, preço zero com nota e `with_action(key:)`. Só web; opções novas, opt-in; API igual.
 - `v1.54.0` (11/12/2026): seção "v1.54.0". `Ss::ChatComponent(attach:, transport: :event)`: o clipe com `files[]` dentro do `.ss-chat-form` e a linha do anexo escolhido; o envio feito pelo produto pelo evento `ss-chat:submit` (cancelável também no Turbo), para quem responde por SSE; `.ss-thinking[data-label]`; só o vazio no log fica no topo. `Ss::AssistantComponent` repassa os dois e aceita `quota: { exhausted: }`; travado só por `disabled:`, o campo fica com o `placeholder:`. Só web; opt-in; API igual.
