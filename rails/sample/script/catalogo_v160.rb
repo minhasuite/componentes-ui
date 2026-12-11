@@ -19,12 +19,17 @@ def fechado(html) = html.sub(/<div id="[^"]+-panel".*<\/div><\/span>\z/m, "</spa
 
 novas = r(Ss::HelpMenuComponent.new(id: "cat-ajuda", learn_href: "#", news_href: "#", unseen_news: 2))
 visto = r(Ss::HelpMenuComponent.new(id: "cat-ajuda-v", learn_href: "#", news_href: "#"))
+# v1.53.0: sem a página Aprenda (learn_href nil), só as linhas de items: (ex. a ajuda no WhatsApp do produto).
+so_itens = r(Ss::HelpMenuComponent.new(id: "cat-ajuda-w", items: [{ label: "Ajuda no WhatsApp", text: "Fale com o suporte", href: "#",
+                                                                     icon: "chat", external: true }]))
 print section("ss-help", "Ss::HelpMenuComponent", "Ajuda da moldura (v1.6, par do SsHelpMenu): o \"?\" da barra de cima com Aprenda (videoaulas) e Novidades, em outra aba.",
   ["learn_href: e news_href: abrem em outra aba (ícone de saída e \"(abre em outra aba)\" para o leitor de tela).",
    "unseen_news: põe o ponto da marca no botão (nome lido \"Ajuda, 2 novidades não vistas\") e o selo \"2 novas\" na linha Novidades.",
    "Clicar em Novidades apaga ponto e selo na hora (ss-help) e fecha o popover; o produto grava o visto no servidor pelo link.",
-   "news_href: nil esconde Novidades (produto sem novidade publicada); items: soma linhas (ex. atalhos).",
+   "news_href: nil esconde Novidades (produto sem novidade publicada); items: soma linhas (ex. atalhos, ajuda no WhatsApp).",
+   "learn_href: nil (v1.53.0) esconde Aprenda (produto sem a página de videoaulas); sem nenhuma linha o componente não renderiza.",
    "No slot help do Ss::AppShellComponent: barra de cima, antes do sino, no computador e no celular."],
   [["novas", "botão com novidade não vista", box(80, fechado(novas))],
    ["visto", "botão sem novidade", box(80, fechado(visto))],
-   ["aberto", "painel com 2 novas", box(340, aberto(novas))]])
+   ["aberto", "painel com 2 novas", box(340, aberto(novas))],
+   ["so-itens", "painel sem Aprenda, só a ajuda no WhatsApp", box(340, aberto(so_itens))]])
