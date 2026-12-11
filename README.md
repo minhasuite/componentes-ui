@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.52.0
+      ref: v1.53.0
 ```
 
 ```dart
@@ -653,6 +653,34 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.53.0: texto digitado do ConfirmDanger no envio (param:)
+
+Pedido de minhasuite/issues#173 (confirmações de perigo iguais no Financeiro, no Vendas e no Gestor): o campo do
+`Ss::ConfirmDangerComponent` ficava fora do `<form>` do rodapé, então o servidor não recebia o que a pessoa digitou e
+não tinha como conferir de novo. **Só web; acréscimo; API igual** (sem `param:` o HTML é o mesmo de antes).
+
+- **`param:`** (Symbol/String, padrão `nil`): o campo ganha `name="<param>"` e `form="<uid>-f"`, e o form do rodapé
+  ganha o `id` correspondente. O campo continua no mesmo lugar do diálogo (nada muda no layout) e vai no envio:
+  `params[:confirm]`. Sem campos escondidos extras.
+- **Conferir no servidor** do mesmo jeito que o JS libera o botão: sem diferença de maiúsculas e sem os espaços das
+  pontas (`a.to_s.strip.downcase == b.to_s.strip.downcase`). O botão travado já impede o envio no navegador; a
+  conferência do servidor é a segunda barreira.
+- Enter com o nome certo envia (o campo faz parte do form); com o nome errado, continua balançando o campo.
+
+```erb
+<%= render Ss::ConfirmDangerComponent.new(name: company_label(current_tenant), param: :confirm,
+      url: settings_account_path, title: "Excluir sua conta?", text: deletion_summary(current_user),
+      trigger_label: "Excluir conta", confirm_label: "Excluir conta") %>
+```
+
+```ruby
+def nome_confirmado? = params[:confirm].to_s.strip.downcase == company_label(current_tenant).to_s.strip.downcase
+```
+
+- Teste `rails/sample/test/components/v1_53_0_web_test.rb`; catálogo `ss-confirm` (estado `com-param`); vitrine
+  "Retorno e avisos". Par no app: o `showSsConfirmIrreversible`/`showSsDeleteAccount` já confere no próprio diálogo
+  (`paridade.yml`). Subiram nesta entrega o meu-financeiro, o minhas-vendas e o meu-gestor (excluir conta e zerar dados).
 
 ## v1.52.0: foco no erro do servidor e asterisco pelo required:
 
@@ -4394,6 +4422,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.53.0` (11/12/2026): seção "v1.53.0". `Ss::ConfirmDangerComponent(param:)`: o texto digitado vai no envio (`name` + `form=` no campo, `id` no form do rodapé) para o servidor conferir. Só web; acréscimo; API igual.
 - `v1.52.0` (10/12/2026): seção "v1.52.0". FormBuilder: `required: true`/`false` decide o `*` (também sem model); `ss-validate`: foco no 1º campo com erro do servidor (422) ao conectar. Só web; API igual; opt-in.
 - `v1.51.0` (10/12/2026): seção "v1.51.0". Tela de Sessões: `SsSession` e `SsSessionsView` (corpo comum ou `.sliver`; aparelho atual destacado e sem botão, encerrar um ou as outras com confirmação de perigo, carregando/erro/sem conexão/vazio e puxar para atualizar; dados e ações do app por callback). Só Flutter; peças e textos novos; API igual.
 - `v1.50.0` (10/12/2026): seção "v1.50.0". "Esqueci a senha" (`showSsForgotPassword`, `SsForgotPasswordScreen`, `SsResetPasswordScreen`, `ssResetToken`; validade do link opcional) e escolher/entrar em empresa (`SsCompanyChooseScreen`, `showSsJoinCompanyCode`, `showSsCreateCompany`, modelo `SsCompanyOption`/`SsCompanyInvite`), com as ações por callback no contrato de erro da v1.48. Só Flutter; peças e textos novos; API igual.

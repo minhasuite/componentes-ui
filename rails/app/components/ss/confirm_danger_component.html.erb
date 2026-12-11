@@ -7,9 +7,9 @@
       <h2 id="<%= uid %>-t"><%= title %></h2>
       <p><%= text %></p>
       <label class="ss-confirm-label" for="<%= uid %>-i"><%= type_to_confirm %></label>
-      <input id="<%= uid %>-i" class="ss-input" autocomplete="off" spellcheck="false" data-ss-confirm-target="input" data-action="input->ss-confirm#check keydown.enter->ss-confirm#guard">
+      <input id="<%= uid %>-i" class="ss-input"<% if param %> name="<%= param %>" form="<%= form_id %>"<% end %> autocomplete="off" spellcheck="false" data-ss-confirm-target="input" data-action="input->ss-confirm#check keydown.enter->ss-confirm#guard">
     </div>
-    <%= form_with url: url, method: @http_method, class: "ss-dialog-actions" do %>
+    <%= form_with url: url, method: @http_method, class: "ss-dialog-actions", **form_attrs do %>
       <button type="submit" class="ss-btn ss-btn-primary" disabled data-ss-confirm-target="submit"><%= confirm_label %></button>
       <button type="button" class="ss-btn ss-btn-ghost" data-action="ss-confirm#close"><%= cancel_label %></button>
     <% end %>

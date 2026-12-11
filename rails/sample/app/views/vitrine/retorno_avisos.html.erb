@@ -26,6 +26,13 @@
         title: "Excluir o cliente?", text: "Some com os 14 pedidos e 3 títulos dele. Isso não pode ser desfeito.", trigger_label: "Excluir cliente") %>
 <% end %>
 
+<%= demo "Ss::ConfirmDangerComponent (param:)", "v1.53.0: com param: o texto digitado vai no envio (params[:confirm]) para o servidor conferir de novo, sem diferença de maiúsculas e espaços nas pontas.",
+      uso: 'render Ss::ConfirmDangerComponent.new(name: company_label(current_tenant), param: :confirm, url: settings_account_path, trigger_label: "Excluir conta", …)' do %>
+  <%= render Ss::ConfirmDangerComponent.new(name: "Mercado Bom Preço", url: vitrine_path("retorno_avisos"), method: :get, param: :confirm,
+        title: "Excluir sua conta?", text: "Apaga a empresa e todos os dados dela. Isso não pode ser desfeito.",
+        trigger_label: "Excluir conta", confirm_label: "Excluir conta") %>
+<% end %>
+
 <%= demo "Ss::JobProgressComponent", "Job em andamento atualizado por Turbo Stream replace (mesmo id): na fila, rodando n%, concluído com link, falhou com motivo.",
       uso: 'turbo_stream.replace "importacao-42", Ss::JobProgressComponent.new(id: "importacao-42", title:, state: :running, progress: 0.42, steps: [...], current_step: 1)' do %>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem">
