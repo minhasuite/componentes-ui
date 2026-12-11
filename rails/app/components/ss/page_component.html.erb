@@ -15,5 +15,5 @@
   <% end %>
   <% if tabs? %><div class="ss-page-tabs"><%= tabs %></div><% end %>
   <% if filters? %><div class="ss-page-filters"><%= filters %></div><% end %>
-  <% if body? %><div class="ss-page-body"><%= content %></div><% end %>
+  <% if body? %><%= tag.div(content, class: ["ss-page-body", ("is-grid" if @grid)]) %><% end %>
 <% end %>
