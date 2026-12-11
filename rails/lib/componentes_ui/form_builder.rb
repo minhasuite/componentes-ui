@@ -45,6 +45,30 @@ module ComponentesUi
       end
     end
 
+    # v1.53.0: reveal: true põe o botão "Mostrar senha" (olho) no fim do campo de senha: troca o type entre password e
+    # text (Stimulus ss-password), com aria-pressed e o rótulo "Mostrar senha"/"Ocultar senha". Opt-in; sem ele, igual.
+    #   <%= f.ss_password_field :password, label: "Senha", reveal: true, autocomplete: "new-password" %>
+    def ss_password_field(method, reveal: false, **opts)
+      return ss_field(method, opts) { |io| password_field(method, io) } unless reveal
+
+      show = ss_t("form.password_show", default: "Mostrar senha")
+      hide = ss_t("form.password_hide", default: "Ocultar senha")
+      ss_field(method, opts) do |io|
+        io[:data] = (io[:data] || {}).merge(ss_password_target: "input")
+        botao = @template.tag.button(type: "button", class: "ss-password-toggle", title: show,
+                                     aria: { label: show, pressed: "false", controls: io[:id] || field_id(method) },
+                                     data: { action: "ss-password#toggle", ss_password_target: "button" }) do
+          @template.safe_join([@template.tag.span(@template.ss_icon("eye", size: :sm), data: { ss_password_target: "show" }),
+                               @template.tag.span(@template.ss_icon("eye-off", size: :sm), hidden: true,
+                                                                                         data: { ss_password_target: "hide" })])
+        end
+        @template.tag.div(class: "ss-password", data: { controller: "ss-password", ss_password_show_value: show,
+                                                       ss_password_hide_value: hide }) do
+          @template.safe_join([password_field(method, io), botao])
+        end
+      end
+    end
+
     # v1.38.0: arquivo na área de arrastar (a do Ss::FileDropComponent), com prévia, nome, tamanho e remover.
     #   <%= f.ss_file_field :foto, label: "Foto", accept: "image/*", capture: "environment" %>
     #   <%= f.ss_file_field :fotos, label: "Fotos", multiple: true, accept: "image/*", compact: true %>

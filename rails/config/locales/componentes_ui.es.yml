@@ -404,6 +404,8 @@ es:
       submit: Filtrar
       views: Vistas guardadas
     form:
+      password_show: "Mostrar contraseña"
+      password_hide: "Ocultar contraseña"
       required: obligatorio
       required_error: Completa este campo.
       dirty_confirm: 'Hay cambios sin guardar. ¿Salir de todos modos?'
@@ -861,6 +863,26 @@ es:
       or_email: "o con correo"
       email_placeholder: "tu@correo.com"
       password_placeholder: "••••••••"
+    signup:
+      name: "Tu nombre"
+      email: "Correo"
+      email_placeholder: "tu@correo.com"
+      password: "Contraseña"
+      password_help: "Mínimo %{count} caracteres"
+      company: "Nombre de la empresa"
+      company_placeholder: "Ej.: Mercado Buen Precio"
+      has_invite: "¿Tienes un código de invitación?"
+      invite_no: "No, voy a crear mi empresa"
+      invite_yes: "Sí"
+      invite_code: "Código de invitación"
+      invite_placeholder: "Ej.: K7MP4XQ2RD"
+      invite_help: "Quien gestiona el equipo te envía el código. Con él entras directo a la empresa."
+      submit: "Crear cuenta"
+      submitting: "Creando…"
+      have_account: "¿Ya tienes cuenta?"
+      login: "Entrar"
+      or_email: "o con correo"
+      terms: "Al crear la cuenta, aceptas los %{terms} y la %{privacy}."
     google:
       sign_in: Iniciar sesión con Google
     auth:
