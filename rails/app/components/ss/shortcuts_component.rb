@@ -9,7 +9,11 @@ module Ss
   # (Ss::AppShellComponent, ss-shell#slash): na lista ele entra só como texto. Grupo "Em qualquer tela" igual nos
   # produtos: { keys: "Ctrl K", label: "Buscar" }, { keys: "/", label: "Buscar" },
   # { keys: "P", label: "Esconder ou mostrar valores" }, { keys: "?", label: "Esta ajuda" }.
+  # Tecla modificadora (Ctrl, Alt, Shift, Cmd/⌘, Meta) junta com a seguinte numa tecla só: "Ctrl K" sai como
+  # <kbd>Ctrl K</kbd>, como no botão da moldura e no rodapé da paleta (antes saía "Ctrl depois K", como sequência).
   class ShortcutsComponent < BaseComponent
+    MODIFIERS = %w[ctrl control alt option shift cmd command meta ⌘ ⌥ ⇧].freeze
+
     def initialize(groups:, title: nil, **opts)
       super(**opts)
       @groups = groups
@@ -43,9 +47,12 @@ module Ss
       end
     end
 
+    # "g p" = sequência (g, depois p); "Ctrl K" = combinação (uma tecla só, v1.53.0).
     def keys(k)
-      parts = k.to_s.split(" ")
-      safe_join(parts.each_with_index.flat_map { |p, i| [(tag.span(ss_t("shortcuts.then", default: "depois"), class: "ss-sc-then") if i.positive?), tag.kbd(p, class: "ss-kbd")].compact })
+      combos = k.to_s.split(" ").each_with_object([]) do |p, acc|
+        acc.last && MODIFIERS.include?(acc.last.last.downcase) ? acc.last << p : acc << [ p ]
+      end
+      safe_join(combos.each_with_index.flat_map { |c, i| [(tag.span(ss_t("shortcuts.then", default: "depois"), class: "ss-sc-then") if i.positive?), tag.kbd(c.join(" "), class: "ss-kbd")].compact })
     end
   end
 end

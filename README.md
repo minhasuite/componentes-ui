@@ -674,6 +674,9 @@ igual; o "/" muda de dono** (do `ss-filter-bar` para a moldura).
   (`shortcut:`) ou quando é a que a moldura abre (o `search_action:` da moldura desenhada antes na página ou, sem ele,
   a 1ª paleta desenhada depois dela), mesmo com `shortcut: nil`. A paleta de seletor (sem atalho, sem ligação com a
   moldura) fica sem a dica; `anywhere: true`/`false` força. Ctrl+K com a paleta da moldura aberta fecha.
+- **`Ss::ShortcutsComponent`**: tecla modificadora (Ctrl, Alt, Shift, Cmd/⌘, Meta) junta com a seguinte numa tecla
+  só: `keys: "Ctrl K"` sai como uma tecla "Ctrl K" (antes, "Ctrl depois K", como se fosse sequência); "g p" segue
+  sequência.
 - **`hint:` do item da paleta** = a área do menu onde a tela mora ("Vender", "Estoque"); fora das áreas, "Geral"; ação,
   a tecla ou "Ação". O grupo "Em qualquer tela" da lista do "?" é o mesmo nos produtos:
 
@@ -4430,7 +4433,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.53.0` (11/12/2026): seção "v1.53.0". "/" na moldura (`ss-shell#slash`: a busca da tela `[data-ss-search]` ou a paleta), `data-ss-single-keys="off"`, `ss-shortcuts` quieto com qualquer diálogo aberto, "Ctrl K de qualquer tela" na paleta ligada à moldura (`anywhere:`). O `ss-filter-bar` não trata mais o "/". Só web; API igual.
+- `v1.53.0` (11/12/2026): seção "v1.53.0". "/" na moldura (`ss-shell#slash`: a busca da tela `[data-ss-search]` ou a paleta), `data-ss-single-keys="off"`, `ss-shortcuts` quieto com qualquer diálogo aberto, "Ctrl K de qualquer tela" na paleta ligada à moldura (`anywhere:`), "Ctrl K" como uma tecla só na lista do "?". O `ss-filter-bar` não trata mais o "/". Só web; API igual.
 - `v1.52.0` (10/12/2026): seção "v1.52.0". FormBuilder: `required: true`/`false` decide o `*` (também sem model); `ss-validate`: foco no 1º campo com erro do servidor (422) ao conectar. Só web; API igual; opt-in.
 - `v1.51.0` (10/12/2026): seção "v1.51.0". Tela de Sessões: `SsSession` e `SsSessionsView` (corpo comum ou `.sliver`; aparelho atual destacado e sem botão, encerrar um ou as outras com confirmação de perigo, carregando/erro/sem conexão/vazio e puxar para atualizar; dados e ações do app por callback). Só Flutter; peças e textos novos; API igual.
 - `v1.50.0` (10/12/2026): seção "v1.50.0". "Esqueci a senha" (`showSsForgotPassword`, `SsForgotPasswordScreen`, `SsResetPasswordScreen`, `ssResetToken`; validade do link opcional) e escolher/entrar em empresa (`SsCompanyChooseScreen`, `showSsJoinCompanyCode`, `showSsCreateCompany`, modelo `SsCompanyOption`/`SsCompanyInvite`), com as ações por callback no contrato de erro da v1.48. Só Flutter; peças e textos novos; API igual.

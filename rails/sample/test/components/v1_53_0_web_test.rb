@@ -62,6 +62,20 @@ class V1530WebTest < ComponentTest
     assert_operator code.index(%(event.key === "?")), :<, code.index(%([data-ss-single-keys="off"]))
   end
 
+  test "lista do ?: Ctrl K é uma tecla só (combinação); g p segue como sequência" do
+    render_inline(Ss::ShortcutsComponent.new(groups: [
+      { title: "Ir para", items: [{ keys: "g p", label: "Pedidos", url: "/pedidos" }] },
+      { title: "Em qualquer tela", items: [{ keys: "Ctrl K", label: "Buscar" }, { keys: "/", label: "Buscar" },
+                                           { keys: "P", label: "Esconder ou mostrar valores" }, { keys: "?", label: "Esta ajuda" }] }
+    ]))
+    ctrl = page.all(".ss-sc-dialog dl > div", visible: :all).find { _1.find("dt", visible: :all).text(:all) == "Buscar" }
+    assert_equal ["Ctrl K"], ctrl.all("kbd", visible: :all).map { _1.text(:all) }
+    refute ctrl.has_css?(".ss-sc-then", visible: :all)
+    seq = page.all(".ss-sc-dialog dl > div", visible: :all).find { _1.find("dt", visible: :all).text(:all) == "Pedidos" }
+    assert_equal %w[g p], seq.all("kbd", visible: :all).map { _1.text(:all) }
+    assert seq.has_css?(".ss-sc-then", visible: :all)
+  end
+
   test "rodapé com Ctrl K na paleta de atalho próprio" do
     palette
     assert foot.has_css?(".ss-command-foot-k kbd", text: "Ctrl K")
