@@ -625,6 +625,9 @@ en:
       valid_for: Valid for
     aside_layout:
       label: Sidebar
+    legal_layout:
+      updated: "Last updated:"
+      contact: "contact:"
     rank_list:
       label: Ranking
     rating:
