@@ -1,0 +1,13 @@
+/* v1.53.0: miolo das páginas legais (Ss::LegalLayoutComponent): coluna de até 48rem (o max-w-3xl do Tailwind) centrada,
+   marca na cor da paleta, card com o texto longo (.ss-card + .ss-prose) e rodapé apagado com os links e o contato.
+   O respiro soma a área segura do celular (viewport-fit=cover; sem ele o env() vale 0). Claro e escuro pelos tokens. */
+@layer components {
+  .ss-legal {
+    max-width: 48rem; margin-inline: auto;
+    padding: calc(1.5rem + env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px))
+             calc(1.5rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+  }
+  .ss-legal-brand { margin: 0 0 .75rem; font-weight: 700; color: var(--accent); }
+  .ss-legal-updated { font-size: .875rem; line-height: 1.25rem; color: var(--muted); }
+  .ss-legal-footer { margin-top: 1rem; font-size: .875rem; line-height: 1.25rem; color: var(--muted); overflow-wrap: anywhere; }
+}

@@ -627,6 +627,9 @@ pt-BR:
       valid_for: Vale por
     aside_layout:
       label: Coluna lateral
+    legal_layout:
+      updated: "Última atualização:"
+      contact: "contato:"
     rank_list:
       label: Ranking
     rating:

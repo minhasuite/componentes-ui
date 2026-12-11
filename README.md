@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.52.0
+      ref: v1.53.0
 ```
 
 ```dart
@@ -653,6 +653,33 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.53.0: layout das páginas legais (Ss::LegalLayoutComponent)
+
+Pedido de minhasuite/issues#184 (as páginas legais do Meu Financeiro, do Meu Gestor e do Minhas Vendas, cada uma com a
+sua cópia do layout). O miolo do layout legal do minhas-vendas virou peça da gem. **Só web; nada quebra; peça nova.**
+
+- **`Ss::LegalLayoutComponent(product:, title:, contact_email:, updated_on: nil, links: LINKS)`**: monta só o miolo do
+  `<body>` (o `<head>` com tema, paleta, importmap, densidade e favicon continua em cada produto). Coluna de até 48rem
+  (`.ss-legal`), a marca do produto na cor da paleta (`.ss-legal-brand`), o card `main.ss-card.ss-card-pad` com o
+  `Ss::ProseComponent(tag: :article)`: `h1` = `title:`, "Última atualização: dd/mm/aaaa" (`.ss-legal-updated`, só com
+  `updated_on:`) e o conteúdo do bloco. Embaixo, o rodapé apagado (`.ss-legal-footer`): "Privacidade · Termos ·
+  Exclusão de dados · contato: <mailto>". `links:` troca os links (padrão `/privacidade`, `/termos`, `/exclusao`);
+  `contact_email: nil` tira o contato. O respiro soma a área segura do celular (`viewport-fit=cover`).
+- A view da página **não** põe `h1`, data nem `Ss::ProseComponent`: vêm do layout (senão saem duas vezes).
+
+```erb
+<%# app/views/layouts/legal.html.erb: o <head> do produto (ss_theme_head antes do CSS, importmap, ss_density_head) %>
+<body class="ss-base ss-inputs min-h-screen" data-controller="ss-theme">
+  <%= render(Ss::LegalLayoutComponent.new(product: "Meu Produto", title: content_for(:title),
+                                          updated_on: @updated_on, contact_email: "contato@exemplo.com")) do %>
+    <%= yield %>
+  <% end %>
+</body>
+```
+
+- Teste `rails/sample/test/components/v1_53_0_web_test.rb`; catálogo `ss-legal-layout` (com e sem data). Sem par no
+  Flutter (`paridade.yml`, `so_web`): a página legal é servida no navegador e o app só abre a URL.
 
 ## v1.52.0: foco no erro do servidor e asterisco pelo required:
 
@@ -4394,6 +4421,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.53.0` (11/12/2026): seção "v1.53.0". `Ss::LegalLayoutComponent` (miolo das páginas legais: marca, card com título, data e texto, rodapé com os links e o contato) e o CSS `.ss-legal*`. Só web; peça nova; nada quebra.
 - `v1.52.0` (10/12/2026): seção "v1.52.0". FormBuilder: `required: true`/`false` decide o `*` (também sem model); `ss-validate`: foco no 1º campo com erro do servidor (422) ao conectar. Só web; API igual; opt-in.
 - `v1.51.0` (10/12/2026): seção "v1.51.0". Tela de Sessões: `SsSession` e `SsSessionsView` (corpo comum ou `.sliver`; aparelho atual destacado e sem botão, encerrar um ou as outras com confirmação de perigo, carregando/erro/sem conexão/vazio e puxar para atualizar; dados e ações do app por callback). Só Flutter; peças e textos novos; API igual.
 - `v1.50.0` (10/12/2026): seção "v1.50.0". "Esqueci a senha" (`showSsForgotPassword`, `SsForgotPasswordScreen`, `SsResetPasswordScreen`, `ssResetToken`; validade do link opcional) e escolher/entrar em empresa (`SsCompanyChooseScreen`, `showSsJoinCompanyCode`, `showSsCreateCompany`, modelo `SsCompanyOption`/`SsCompanyInvite`), com as ações por callback no contrato de erro da v1.48. Só Flutter; peças e textos novos; API igual.
