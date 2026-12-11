@@ -24,8 +24,8 @@ class V1490WebTest < ComponentTest
     Capybara.string(view.ss_form_with(model:, url: "/turnos", &block))
   end
 
-  test "versão 1.52.0; seção no README, linha em Versões, catálogo, vitrine, CSS e paridade" do
-    assert_equal "1.52.0", ComponentesUi::VERSION
+  test "versão 1.52.1; seção no README, linha em Versões, catálogo, vitrine, CSS e paridade" do
+    assert_equal "1.52.1", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.49.0: data e hora em pt-BR (f.ss_date_br_field, f.ss_time_br_field)"
     assert_includes readme, "- `v1.49.0` ("

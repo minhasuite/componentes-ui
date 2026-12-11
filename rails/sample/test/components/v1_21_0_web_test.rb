@@ -16,7 +16,7 @@ class V1210WebTest < ComponentTest
   end
 
   test "versão 1.21.0, seção no README, CSS da versão no engine e exemplo na vitrine e no catálogo" do
-    assert_equal "1.52.0", ComponentesUi::VERSION
+    assert_equal "1.52.1", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.21.0: vazio da tabela com título e ação"
     assert_includes readme, "- `v1.21.0` ("

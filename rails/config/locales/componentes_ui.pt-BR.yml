@@ -849,7 +849,7 @@ pt-BR:
     form_errors:
       title: Confira os campos
     privacy:
-      hide: Ocultar valores
+      hide: Esconder valores
       hint: '%{label} (P)'
     login:
       email: "E-mail"
