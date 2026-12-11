@@ -40,6 +40,40 @@ class AFormBuilderTest < ComponentTest
     assert_no_selector "input#cliente_email[required]"
   end
 
+  # v1.52.0: o obrigatório efetivo (required: nas opções vence; sem a chave, o presence do model).
+  test "obrigatório efetivo: presence no model, required: true sem model, required: false com presence" do
+    render_form(Cliente.new) { |f| f.ss_text_field(:nome) }
+    assert_selector "label[for=cliente_nome] abbr.ss-req", text: "*"
+
+    view = vc_test_controller.view_context
+    @page = Capybara.string(view.ss_form_with(url: "/conectar") do |f|
+      f.ss_url_field(:url, label: "URL", required: true) + f.ss_text_field(:apelido, label: "Apelido") +
+        f.ss_check_box(:aceite, label: "Aceito", required: true) +
+        f.ss_radio_buttons(:tipo, [["PF", "pf"], ["PJ", "pj"]], label: "Tipo", required: true) +
+        f.ss_select(:plano, [["Mensal", "m"]], label: "Plano", required: true)
+    end)
+    assert_selector "label[for=url] abbr.ss-req", text: "*"
+    assert_selector "input#url[required][aria-describedby=url_error]"
+    assert_selector "small.ss-field-error#url_error", text: "Preencha este campo."
+    assert_no_selector "label[for=apelido] abbr.ss-req"
+    assert_no_selector "#apelido_error"
+    assert_selector "label.ss-check[for=aceite] abbr.ss-req"
+    assert_selector "fieldset legend abbr.ss-req"
+    assert_selector "label[for=plano] abbr.ss-req"
+
+    @page = Capybara.string(view.ss_form_with(url: "/pagar") do |f|
+      f.ss_money_field(:valor, label: "Valor", required: true) + f.ss_date_br_field(:vence, label: "Vence", required: true)
+    end)
+    assert_selector "label[for=valor] abbr.ss-req"
+    assert_selector "input#valor[required][aria-describedby~=valor_error]"
+    assert_selector "label[for=vence] abbr.ss-req"
+
+    render_form(Cliente.new) { |f| f.ss_text_field(:nome, required: false) }
+    assert_no_selector "label[for=cliente_nome] abbr.ss-req"
+    assert_no_selector "input#cliente_nome[required]"
+    assert_no_selector "#cliente_nome_error"
+  end
+
   test "erro do model inline, sem field_with_errors" do
     c = Cliente.new(nome: "")
     c.valid?

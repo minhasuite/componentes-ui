@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.51.0
+      ref: v1.52.0
 ```
 
 ```dart
@@ -653,6 +653,43 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.52.0: foco no erro do servidor e asterisco pelo required:
+
+Pedido de minhasuite/issues#196 (formulários do minhas-vendas e do meu-gestor que perdiam o digitado num redirect com
+toast). A regra da suíte foi para a skill `ux-design` ("1. Formulário"): obrigatório leva o `*` da gem, opcional não
+leva "(opcional)", e erro de validação do servidor re-renderiza a tela com 422, o erro embaixo do campo e o digitado.
+**Só web; API igual; opt-in** (quem não passa `required:` vê o mesmo de antes; o foco só age em form com erro).
+
+- **FormBuilder:** o `*` (e o `required`, a mensagem "Preencha este campo." e o `aria-describedby` do erro) segue o
+  obrigatório **efetivo**: `required:` nas opções vence (`required: true` mostra o `*` também sem model, no
+  `ss_form_with url:`; `required: false` tira o `*` do campo que o model valida); sem a chave, vale o `validates
+  presence` do model como antes. Vale no `ss_text_field` e irmãos, `ss_select`, `ss_check_box` e `ss_radio_buttons`.
+  **Aviso aos produtos:** campo com `required: true` que hoje aparece sem `*` (form sem model) passa a mostrar o `*` ao
+  subir a tag; é o esperado.
+- **ss-validate:** ao conectar, se o form já vem com `.ss-field.is-invalid` ou `[aria-invalid=true]` (o 422 do
+  servidor), o 1º campo errado recebe o foco e rola para o meio da tela (`scrollIntoView({ block: "center" })`,
+  abrindo o `<details>` em volta). Só quando nada tem o foco (`document.activeElement` é o body) e só no 1º form com
+  erro da página (vale também o campo de fora do `<form>` ligado por `form=`, como na linha de uma lista): um frame
+  Turbo que chega depois, ou um 2º form, não rouba o foco. Sem erro, o foco não muda
+  (`autofocus` continua valendo; por isso a tela que volta com erro não deve ter `autofocus` em outro elemento). Os
+  campos marcados pelo servidor contam como tocados: a mensagem some quando a pessoa corrige, por evento dela (o
+  `input` sintético da máscara, que formata o valor ao conectar, não apaga o erro). O rolar se repete depois do Turbo,
+  que leva a página ao topo depois de renderizar a resposta do form.
+
+```erb
+<%# controller: render :index, status: :unprocessable_content (nunca redirect com toast) %>
+<%= ss_form_with model: @loja, url: lojas_path do |f| %>
+  <%= f.ss_text_field :nome, label: "Nome" %>                       <%# * pelo validates presence %>
+<% end %>
+<%= ss_form_with url: conectar_path, scope: :conexao do |f| %>
+  <%= f.ss_url_field :url, label: "Endereço", required: true %>     <%# * sem model %>
+<% end %>
+```
+
+- Teste `rails/sample/test/components/v1_52_0_web_test.rb` (com `rails/sample/test/js/ss_validate_check.mjs` no
+  Chromium do Playwright) e `a_form_builder_test.rb`; catálogo `ss-form-builder` (estados `required-sem-model` e
+  `erro-servidor`). Sem par no Flutter: o app valida no próprio formulário (`paridade.yml`).
 
 ## v1.51.0: tela de Sessões (SsSession, SsSessionsView)
 
@@ -4357,6 +4394,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.52.0` (10/12/2026): seção "v1.52.0". FormBuilder: `required: true`/`false` decide o `*` (também sem model); `ss-validate`: foco no 1º campo com erro do servidor (422) ao conectar. Só web; API igual; opt-in.
 - `v1.51.0` (10/12/2026): seção "v1.51.0". Tela de Sessões: `SsSession` e `SsSessionsView` (corpo comum ou `.sliver`; aparelho atual destacado e sem botão, encerrar um ou as outras com confirmação de perigo, carregando/erro/sem conexão/vazio e puxar para atualizar; dados e ações do app por callback). Só Flutter; peças e textos novos; API igual.
 - `v1.50.0` (10/12/2026): seção "v1.50.0". "Esqueci a senha" (`showSsForgotPassword`, `SsForgotPasswordScreen`, `SsResetPasswordScreen`, `ssResetToken`; validade do link opcional) e escolher/entrar em empresa (`SsCompanyChooseScreen`, `showSsJoinCompanyCode`, `showSsCreateCompany`, modelo `SsCompanyOption`/`SsCompanyInvite`), com as ações por callback no contrato de erro da v1.48. Só Flutter; peças e textos novos; API igual.
 - `v1.49.0` (10/12/2026): seção "v1.49.0". `f.ss_date_br_field` e `f.ss_time_br_field` (data dd/mm/aaaa e hora 24h em qualquer idioma do navegador: texto com máscara, hidden com o ISO, calendário da gem em pt-BR; Stimulus `ss-date-field`/`ss-time-field`) e o `Ss::DateRangeComponent` no campo novo (mesmos `from_name`/`to_name`, agora nos hidden). O `f.ss_date_field`/`f.ss_time_field` nativos continuam iguais. Só web; acréscimo; API igual.
