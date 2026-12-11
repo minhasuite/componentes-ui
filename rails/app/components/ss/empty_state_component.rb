@@ -4,6 +4,7 @@ module Ss
   #   render Ss::EmptyStateComponent.new(variant: :busca, title: "Nada com “xyz”",
   #     text: "Confira a grafia ou tire filtros.", primary: { label: "Limpar busca", url: "?" },
   #     secondary: { label: "Novo cliente", url: new_cliente_path })
+  # v1.53.0: primary:/secondary: aceitam data: (ex. data: { turbo_frame: "modal" }, o "Nova X" que abre no modal).
   # Bloco opcional: ações próprias (forms, botões) no lugar de primary/secondary.
   #
   # v0.10.1: with_art { image_tag "vazio.svg", alt: "" } troca a ilustração pela do app;
@@ -96,8 +97,8 @@ module Ss
 
       tag.div(class: "ss-empty-actions") do
         safe_join([
-          (link_to(@primary[:label], @primary[:url], class: "ss-btn ss-btn-primary") if @primary),
-          (link_to(@secondary[:label], @secondary[:url], class: "ss-btn ss-btn-ghost") if @secondary)
+          (link_to(@primary[:label], @primary[:url], class: "ss-btn ss-btn-primary", data: @primary[:data]) if @primary),
+          (link_to(@secondary[:label], @secondary[:url], class: "ss-btn ss-btn-ghost", data: @secondary[:data]) if @secondary)
         ].compact)
       end
     end

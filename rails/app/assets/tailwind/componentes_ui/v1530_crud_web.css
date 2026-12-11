@@ -1,0 +1,45 @@
+/* v1.53.0: formulário de cadastro em dois modos (Ss::CrudFormComponent) e o modal global de formulário.
+   Fora das camadas, como o .ss-sheet e o .ss-dialog-panel que ele estende. */
+
+/* Modal: o cabeçalho do formulário (título e X) fica preso no alto do corpo que rola; o rodapé (Ss::FormActionsComponent
+   is-sticky) já fica preso no fim. O corpo perde o respiro de cima do diálogo sem cabeçalho, que o cabeçalho traz. */
+.ss-dialog-panel-body:has(> turbo-frame > .ss-crud-form.is-modal) { padding-top: 0; }
+.ss-crud-form.is-modal > .ss-crud-form-head { position: sticky; top: 0; z-index: 3; margin-inline: calc(-1 * var(--ss-card-pad));
+  padding-inline: var(--ss-card-pad); padding-bottom: calc(var(--ss-card-pad) * .75); background: var(--surface); border-bottom: 1px solid var(--line); }
+.ss-crud-form.is-modal > .ss-crud-form-notice { margin-top: var(--ss-card-pad); }
+.ss-crud-form.is-modal > .ss-crud-form-body { padding-top: var(--ss-card-pad); }
+
+/* Carregando: o frame ainda vazio (o link acabou de abrir o modal) mostra o esqueleto do formulário, não um painel em
+   branco. O aria-busy do diálogo é o que o leitor de tela lê. */
+.ss-dialog-panel[aria-busy="true"] .ss-dialog-panel-body > turbo-frame:empty { display: block; min-height: 14rem; }
+.ss-dialog-panel[aria-busy="true"] .ss-dialog-panel-body > turbo-frame:empty::before {
+  content: ""; display: block; height: 14rem; border-radius: var(--r-card);
+  --sk: color-mix(in srgb, var(--line) 75%, var(--field));
+  background:
+    linear-gradient(var(--sk), var(--sk)) 0 .25rem / 45% 1.1rem no-repeat,
+    linear-gradient(var(--sk), var(--sk)) 0 3rem / 30% .8rem no-repeat,
+    linear-gradient(var(--sk), var(--sk)) 0 4.4rem / 100% var(--ss-field-h, 2.5rem) no-repeat,
+    linear-gradient(var(--sk), var(--sk)) 0 8rem / 30% .8rem no-repeat,
+    linear-gradient(var(--sk), var(--sk)) 0 9.4rem / 100% var(--ss-field-h, 2.5rem) no-repeat;
+  animation: ss-crud-wait 1.4s ease-in-out infinite; }
+@keyframes ss-crud-wait { 50% { opacity: .5; } }
+.ss-dialog-panel[aria-busy="true"]:has(.ss-dialog-panel-body > turbo-frame:empty) .ss-dialog-panel-body { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ss-dialog-panel[aria-busy="true"] .ss-dialog-panel-body > turbo-frame:empty::before { animation: none; } }
+
+/* Celular: o modal de formulário ocupa a tela (mobile: :full no Ss::DialogComponent, ou qualquer diálogo com um
+   Ss::CrudFormComponent dentro), com o rodapé dos botões sempre à vista embaixo. */
+@media (max-width: 639px) {
+  dialog.ss-dialog-panel:is(.is-mobile-full, :has(.ss-crud-form.is-modal)) { height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0;
+    margin: 0; padding-bottom: env(safe-area-inset-bottom); }
+  /* Sem a alça da folha (não arrasta) e com o rodapé no pé da tela, mesmo com o formulário curto. */
+  dialog.ss-dialog-panel:is(.is-mobile-full, :has(.ss-crud-form.is-modal))::before { display: none; }
+  .ss-dialog-panel-body > turbo-frame:has(> .ss-crud-form.is-modal) { display: flex; flex-direction: column; min-height: 100%; }
+  .ss-crud-form.is-modal, .ss-crud-form.is-modal > .ss-crud-form-body, .ss-crud-form.is-modal > .ss-crud-form-body > form { display: flex; flex-direction: column; flex: 1 0 auto; }
+  .ss-crud-form.is-modal > .ss-crud-form-body > form > .ss-form-actions.is-sticky { margin-top: auto; }
+}
+
+/* Página: o formulário num card da largura do modal (size: :md 32rem, :lg 44rem), alinhado à esquerda. */
+@layer components {
+  .ss-crud-form.is-page .ss-crud-form-card { max-width: 32rem; }
+  .ss-crud-form.is-page.is-lg .ss-crud-form-card { max-width: 44rem; }
+}

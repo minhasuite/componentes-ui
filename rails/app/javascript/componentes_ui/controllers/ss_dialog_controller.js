@@ -24,6 +24,9 @@ import { Controller } from "@hotwired/stimulus"
 // deixa de ser cancelável no segundo Esc sem interação, e fecharia sujo sem perguntar). O keydown é ouvido no
 // documento, para valer também com o foco fora do <dialog> (no body); a tecla dentro de outro <dialog> aberto (a
 // própria caixa da pergunta) fica com ele.
+// v1.53.0 (modal de formulário): o foco volta ao botão/link que abriu ao fechar (o <dialog> só devolve ao que estava
+// focado no showModal, e o Safari não foca link clicado); ao carregar, o foco vai ao 1º campo com erro (senão ao 1º
+// campo); sem cabeçalho, o nome do diálogo acompanha o 1º h1/h2 da resposta.
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export default class extends Controller {
@@ -36,6 +39,8 @@ export default class extends Controller {
 
   connect() {
     this.onClick = (e) => {
+      const trigger = this.hasFrameTarget && e.target.closest?.(`[data-turbo-frame="${this.frameTarget.id}"]`)
+      if (trigger && !this.element.contains(trigger)) this.pendingOpener = trigger
       const opener = e.target.closest?.(`[data-ss-dialog-open="${this.element.id}"]`)
       if (opener) { e.preventDefault(); this.open() }
     }
@@ -82,6 +87,9 @@ export default class extends Controller {
     clearTimeout(this.closeTimer)
     this.element.classList.remove("is-closing")
     if (this.element.open) return
+    const active = document.activeElement
+    this.opener = this.pendingOpener?.isConnected ? this.pendingOpener : (active && active !== document.body && !this.element.contains(active) ? active : null)
+    this.pendingOpener = null
     if (quiet) this.quiet()
     this.element.showModal()
   }
@@ -157,6 +165,9 @@ export default class extends Controller {
       this.frameTarget.removeAttribute("src")
       this.clearing = false
     }
+    const back = this.opener
+    this.opener = null
+    if (!refresh && back?.isConnected) back.focus({ preventScroll: true })
     this.dispatch("closed", { prefix: "ss-dialog", detail: { refresh } })
     if (refresh) window.Turbo ? window.Turbo.visit(window.location.href, { action: "replace" }) : window.location.reload()
   }
@@ -206,11 +217,12 @@ export default class extends Controller {
     const sub = f.querySelector("[data-dialog-subtitle]") || (f.dataset.dialogSubtitle !== undefined ? f : null)
     if (sub && this.hasSubtitleTarget) { this.subtitleTarget.textContent = sub.dataset.dialogSubtitle; this.subtitleTarget.hidden = !sub.dataset.dialogSubtitle }
     if (f.querySelector("[data-ss-dialog-close]")) return this.shut()
-    if (!this.hasTitleTarget && !this.element.getAttribute("aria-label")) {
+    if (!this.hasTitleTarget) {
       const h = f.querySelector("h1, h2")
       if (h) this.element.setAttribute("aria-label", h.textContent.trim())
     }
-    f.querySelector("[autofocus], input:not([type=hidden]), select, textarea")?.focus()
+    const field = "input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])"
+    ;(f.querySelector(`[aria-invalid="true"]:is(${field})`) || f.querySelector(`[autofocus], ${field}`))?.focus()
   }
 
   submitted(event) {

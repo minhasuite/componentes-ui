@@ -38,6 +38,10 @@ module Ss
   # [data-ss-dialog-dismiss] e o close perguntam "Descartar alterações?" (Ss::ConfirmDialogComponent do layout,
   # window.confirm de reserva). O Cancelar do Ss::FormActionsComponent descarta sem perguntar; o envio que deu certo
   # fecha sem perguntar. Textos em componentes_ui.form.discard_title/discard_message/discard_ok.
+  # v1.53.0 (o modal de formulário, Ss::CrudFormComponent): mobile: :full ocupa a tela inteira no celular (< 640 px)
+  # em vez da folha de baixo, com o rodapé dos botões sempre à vista; o frame vazio carregando mostra o esqueleto;
+  # ao fechar, o foco volta ao botão ou link que abriu; ao carregar, o foco vai ao 1º campo com erro (senão ao 1º
+  # campo); sem cabeçalho, o nome do diálogo é o 1º h1/h2 de cada resposta.
   class DialogComponent < BaseComponent
     SIZES = %i[sm md lg].freeze
     renders_one :footer
@@ -46,7 +50,7 @@ module Ss
 
     def initialize(id:, title: nil, subtitle: nil, icon: nil, frame_id: nil, open: false, size: :md, close_on_submit: true,
                    close_label: nil, global: false, header: true, clear_on_close: nil, refresh_on_close: false,
-                   follow_missing: true, **rest)
+                   follow_missing: true, mobile: nil, **rest)
       super(**rest)
       @global = global
       frame_id ||= "modal" if global
@@ -57,6 +61,7 @@ module Ss
       @header = header
       @clear_on_close = clear_on_close.nil? ? global : clear_on_close
       @refresh_on_close, @follow_missing = refresh_on_close, follow_missing
+      @mobile_full = mobile.to_s == "full"
     end
 
     def header? = @header != false
@@ -67,7 +72,7 @@ module Ss
     def close_label = @close_label || ss_t("common.close", default: "Fechar")
 
     def dialog_attrs
-      root_attrs(id:, class: classes("ss-sheet", "ss-dialog-panel", "is-#{@size}", ("is-headless" unless header?)),
+      root_attrs(id:, class: classes("ss-sheet", "ss-dialog-panel", "is-#{@size}", ("is-headless" unless header?), ("is-mobile-full" if @mobile_full)),
                  "aria-labelledby": (header? ? "#{id}-title" : nil), "aria-label": (header? ? nil : title),
                  "aria-describedby": (header? && subtitle ? "#{id}-sub" : nil),
                  data: { controller: "ss-dialog", ss_dialog_open_value: @open, ss_dialog_close_on_submit_value: @close_on_submit,
