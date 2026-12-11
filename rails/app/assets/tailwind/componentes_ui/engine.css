@@ -161,6 +161,8 @@
 @import "./v1720_ai_inbox_footer_web.css";
 /* v1.74.0: miolo das páginas legais (Ss::LegalLayoutComponent: marca, card com o texto e rodapé com os links). */
 @import "./v1740_legal_web.css";
+/* v1.75.0: criar conta do web (Ss::SignupFormComponent), o par do formulário de entrar. */
+@import "./v1750_signup_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
