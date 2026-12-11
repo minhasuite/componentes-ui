@@ -139,6 +139,10 @@
 @import "./v1460_periodo_web.css";
 /* v1.49.0: data e hora em pt-BR (f.ss_date_br_field, f.ss_time_br_field, o DateRange) e o calendário da gem (.ss-cal). */
 @import "./v1490_data_hora_web.css";
+/* v1.53.0: botão flutuante encaixado (Ss::FabComponent(dock: true)): barras fixas de baixo acima dele no celular;
+   o clipe do f.ss_file_field(icon:). */
+@import "./v1530_fab_dock_web.css";
+@import "./v1530_file_btn_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
