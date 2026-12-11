@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.76.0
+      ref: v1.77.0
 ```
 
 ```dart
@@ -654,6 +654,25 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.77.0: Aprenda opcional no HelpMenuComponent
+
+Pedido de minhasuite/issues#210 (ajuda no WhatsApp no "?" do Financeiro, do Vendas e do Gestor). **Só web; compatível**
+(quem passa `learn_href:` vê o mesmo de antes).
+
+- **`Ss::HelpMenuComponent`**: `learn_href:` passa a ser opcional (`nil` esconde a linha "Aprenda", como o `news_href:`
+  já fazia com "Novidades"). Serve ao produto que ainda não tem a página de videoaulas no ar e quer o "?" só com as
+  linhas de `items:` (ex. a ajuda no WhatsApp). Sem nenhuma linha (sem `learn_href`, `news_href` e `items`), o
+  componente não renderiza nada e o "?" some da barra.
+
+```erb
+<%= render Ss::HelpMenuComponent.new(learn_href: nil,
+      items: [{ label: "Ajuda no WhatsApp", text: "Fale com o suporte", href: "https://wa.me/55...", icon: "chat", external: true }]) %>
+```
+
+- Teste `rails/sample/test/components/v1_77_0_web_test.rb`; catálogo `ss-help` (estado `so-itens`, por
+  `sample/script/catalogo_v160.rb`); vitrine "v1.6 · Ajuda". O `SsHelpMenu` do Flutter fica para o card dos apps
+  (`paridade.yml`). (Era a v1.53.0; renumerada sobre a v1.76.0.)
 
 ## v1.76.0: criar conta igual nos produtos (Ss::SignupFormComponent)
 
@@ -5277,6 +5296,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.77.0` (15/12/2026): seção "v1.77.0". `Ss::HelpMenuComponent`: `learn_href:` opcional (nil esconde "Aprenda"; sem nenhuma linha não renderiza). Só web; compatível.
 - `v1.76.0` (15/12/2026): seção "v1.76.0". `Ss::SignupFormComponent`: criar conta do web igual nos produtos (nome, e-mail, senha com ajuda e mostrar senha, empresa e convite como opção, termos por último) e `f.ss_password_field(reveal: true)`. Só web; peça e opção novas; API igual.
 - `v1.75.1` (15/12/2026): seção "v1.75.1". Ctrl+K/Cmd+K da moldura (`ss-shell#search`) ignora `keydown` sem tecla (a escolha de sugestão de `<datalist>` no Chrome não abre mais a busca) e o `:prevent` saiu da ação para dentro do `search`, só na tecla de verdade. Só web; correção; API igual.
 - `v1.75.0` (15/12/2026): seção "v1.75.0". `SsLockGate` (bloqueio por biometria/PIN na área logada do app: abertura a frio, volta depois do tempo de graça, capa nos recentes, sem recriar o app), `SsLockResult`, `ssConfirmLockToggle` (ligar a chave só com autenticação) e `SsLockStrings`. Sem plugin nativo: o app autentica por callback. Só app; peça nova; nada quebra.
