@@ -1,5 +1,5 @@
 module Ss
-  # v1.6 · Ajuda da moldura (par do SsHelpMenu): o botão "?" da barra de cima e o popover com "Aprenda" (as videoaulas)
+  # v1.6 (learn_href opcional na v1.53.0) · Ajuda da moldura (par do SsHelpMenu): o botão "?" da barra de cima e o popover com "Aprenda" (as videoaulas)
   # e "Novidades" (o que mudou), os dois abrindo em outra aba. Quando há novidade que a pessoa ainda não viu, o botão
   # ganha um ponto e a linha "Novidades" o selo "2 novas"; clicar nela apaga os dois na hora (controller ss-help) e o
   # produto marca como visto no servidor (o news_href costuma ser uma rota do produto que grava e redireciona ao portal).
@@ -10,10 +10,15 @@ module Ss
   #                                      news_href: novidades_path, unseen_news: 2)
   #   end
   #
-  # news_href: nil esconde "Novidades" (produto que ainda não publicou nenhuma). items: [{ label:, text:, href:, icon:,
-  # external: }] entra depois das duas (ex. atalhos do teclado). Textos do I18n (componentes_ui.help.*).
+  # news_href: nil esconde "Novidades" (produto que ainda não publicou nenhuma) e learn_href: nil (v1.53.0) esconde
+  # "Aprenda" (produto sem a página de videoaulas no ar). items: [{ label:, text:, href:, icon:, external: }] entra
+  # depois das duas (ex. atalhos do teclado, a ajuda no WhatsApp). Sem nenhuma linha (sem learn, news e items), o
+  # componente não renderiza nada e o "?" some. Textos do I18n (componentes_ui.help.*).
+  #
+  #   render Ss::HelpMenuComponent.new(learn_href: nil, items: [{ label: "Ajuda no WhatsApp", text: "Fale com o suporte",
+  #                                                                href: "https://wa.me/55...", icon: "chat", external: true }])
   class HelpMenuComponent < BaseComponent
-    def initialize(learn_href:, news_href: nil, unseen_news: 0, items: [], id: "ss-help", label: nil, **rest)
+    def initialize(learn_href: nil, news_href: nil, unseen_news: 0, items: [], id: "ss-help", label: nil, **rest)
       super(**rest)
       @learn_href = learn_href
       @news_href = news_href
@@ -22,6 +27,8 @@ module Ss
       @id = id.to_s
       @label = label || ss_t("help.title", default: "Ajuda")
     end
+
+    def render? = rows.any?
 
     def call
       tag.span(**root_attrs(class: classes("ss-help", "ss-popover-host"), data: { controller: "ss-popover ss-help", ss_help_label_value: @label })) do
@@ -42,14 +49,17 @@ module Ss
       end
     end
 
-    def panel
-      rows = [
-        { label: ss_t("help.learn", default: "Aprenda"), text: ss_t("help.learn_note", default: "Videoaulas de cada tela"), href: @learn_href,
-          icon: "academic-cap", external: true },
+    def rows
+      @rows ||= [
+        ({ label: ss_t("help.learn", default: "Aprenda"), text: ss_t("help.learn_note", default: "Videoaulas de cada tela"), href: @learn_href,
+           icon: "academic-cap", external: true } if @learn_href),
         ({ label: ss_t("help.news", default: "Novidades"), text: ss_t("help.news_note", default: "O que mudou no sistema"), href: @news_href,
            icon: "sparkles", external: true, news: true } if @news_href),
         *@items
       ].compact
+    end
+
+    def panel
       tag.div(id: pid, popover: "auto", class: "ss-popover ss-help-panel", role: "dialog", "aria-label": @label, style: "position-anchor:--#{pid}",
               data: { placement: "bottom-end", ss_popover_target: "panel", ss_help_target: "panel", action: "toggle->ss-popover#place" }) do
         safe_join([tag.p(@label, class: "ss-popover-title"), tag.ul(safe_join(rows.map { row(_1) }), class: "ss-help-list")])

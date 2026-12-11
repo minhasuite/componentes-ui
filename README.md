@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.52.0
+      ref: v1.53.0
 ```
 
 ```dart
@@ -653,6 +653,25 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.53.0: Aprenda opcional no HelpMenuComponent
+
+Pedido de minhasuite/issues#210 (ajuda no WhatsApp no "?" do Financeiro, do Vendas e do Gestor). **Só web; compatível**
+(quem passa `learn_href:` vê o mesmo de antes).
+
+- **`Ss::HelpMenuComponent`**: `learn_href:` passa a ser opcional (`nil` esconde a linha "Aprenda", como o `news_href:`
+  já fazia com "Novidades"). Serve ao produto que ainda não tem a página de videoaulas no ar e quer o "?" só com as
+  linhas de `items:` (ex. a ajuda no WhatsApp). Sem nenhuma linha (sem `learn_href`, `news_href` e `items`), o
+  componente não renderiza nada e o "?" some da barra.
+
+```erb
+<%= render Ss::HelpMenuComponent.new(learn_href: nil,
+      items: [{ label: "Ajuda no WhatsApp", text: "Fale com o suporte", href: "https://wa.me/55...", icon: "chat", external: true }]) %>
+```
+
+- Teste `rails/sample/test/components/v1_53_0_web_test.rb`; catálogo `ss-help` (estado `so-itens`, por
+  `sample/script/catalogo_v160.rb`); vitrine "v1.6 · Ajuda". O `SsHelpMenu` do Flutter fica para o card dos apps
+  (`paridade.yml`).
 
 ## v1.52.0: foco no erro do servidor e asterisco pelo required:
 
@@ -4394,6 +4413,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.53.0` (11/12/2026): seção "v1.53.0". `Ss::HelpMenuComponent`: `learn_href:` opcional (nil esconde "Aprenda"; sem nenhuma linha não renderiza). Só web; compatível.
 - `v1.52.0` (10/12/2026): seção "v1.52.0". FormBuilder: `required: true`/`false` decide o `*` (também sem model); `ss-validate`: foco no 1º campo com erro do servidor (422) ao conectar. Só web; API igual; opt-in.
 - `v1.51.0` (10/12/2026): seção "v1.51.0". Tela de Sessões: `SsSession` e `SsSessionsView` (corpo comum ou `.sliver`; aparelho atual destacado e sem botão, encerrar um ou as outras com confirmação de perigo, carregando/erro/sem conexão/vazio e puxar para atualizar; dados e ações do app por callback). Só Flutter; peças e textos novos; API igual.
 - `v1.50.0` (10/12/2026): seção "v1.50.0". "Esqueci a senha" (`showSsForgotPassword`, `SsForgotPasswordScreen`, `SsResetPasswordScreen`, `ssResetToken`; validade do link opcional) e escolher/entrar em empresa (`SsCompanyChooseScreen`, `showSsJoinCompanyCode`, `showSsCreateCompany`, modelo `SsCompanyOption`/`SsCompanyInvite`), com as ações por callback no contrato de erro da v1.48. Só Flutter; peças e textos novos; API igual.
