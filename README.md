@@ -675,6 +675,9 @@ igual; o "/" muda de dono** (do `ss-filter-bar` para a moldura).
   (`shortcut:`) ou quando é a que a moldura abre (o `search_action:` da moldura desenhada antes na página ou, sem ele,
   a 1ª paleta desenhada depois dela), mesmo com `shortcut: nil`. A paleta de seletor (sem atalho, sem ligação com a
   moldura) fica sem a dica; `anywhere: true`/`false` força. Ctrl+K com a paleta da moldura aberta fecha.
+- **`Ss::ShortcutsComponent`**: tecla modificadora (Ctrl, Alt, Shift, Cmd/⌘, Meta) junta com a seguinte numa tecla
+  só: `keys: "Ctrl K"` sai como uma tecla "Ctrl K" (antes, "Ctrl depois K", como se fosse sequência); "g p" segue
+  sequência.
 - **`hint:` do item da paleta** = a área do menu onde a tela mora ("Vender", "Estoque"); fora das áreas, "Geral"; ação,
   a tecla ou "Ação". O grupo "Em qualquer tela" da lista do "?" é o mesmo nos produtos:
 
@@ -5136,7 +5139,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.73.0` (15/12/2026): seção "v1.73.0". "/" na moldura (`ss-shell#slash`: a busca da tela `[data-ss-search]` ou a paleta), `data-ss-single-keys="off"`, `ss-shortcuts` quieto com qualquer diálogo aberto, "Ctrl K de qualquer tela" na paleta ligada à moldura (`anywhere:`). O `ss-filter-bar` não trata mais o "/". Só web; API igual.
+- `v1.73.0` (15/12/2026): seção "v1.73.0". "/" na moldura (`ss-shell#slash`: a busca da tela `[data-ss-search]` ou a paleta), `data-ss-single-keys="off"`, `ss-shortcuts` quieto com qualquer diálogo aberto, "Ctrl K de qualquer tela" na paleta ligada à moldura (`anywhere:`), "Ctrl K" como uma tecla só na lista do "?". O `ss-filter-bar` não trata mais o "/". Só web; API igual.
 - `v1.72.1` (15/12/2026): seção "v1.72.1". `privacy.hide` pt-BR "Esconder valores" e a dica padrão do `Ss::PrivacyToggleComponent` sempre o `privacy.hide` com a tecla (P), mesmo com `label:` próprio. Só web; só texto; API igual.
 - `v1.72.0` (15/12/2026): seção "v1.72.0". `SsAiInboxItem(footer:)` ↔ `footer:` do item do `Ss::AiInboxComponent`: o que vai embaixo da linha da caixa da IA, fora do link e do toque (o voto Útil / Não útil da olhada da Eva, meu-financeiro#172). Acréscimo.
 - `v1.71.0` (14/12/2026): seção "v1.71.0". `Ss::PeriodPickerComponent`: De/Até no campo de data pt-BR da gem (dd/mm/aaaa no visível, ISO no hidden com os mesmos `from_name`/`to_name`, calendário da gem); o `min` do Até segue o De no navegador (também no `Ss::DateRangeComponent`). Só web; params e API iguais.
