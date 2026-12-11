@@ -1,3 +1,3 @@
 module ComponentesUi
-  VERSION = "1.72.1"
+  VERSION = "1.73.0"
 end
