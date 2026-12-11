@@ -556,10 +556,14 @@ pt-BR:
     page:
       back: Voltar
     pagination:
+      count:
+        one: "%{count} registro"
+        other: "%{count} registros"
       label: Paginação
       next: Próxima página
       page: Página %{page}
       previous: Página anterior
+      range: "%{from}–%{to} de %{count} registros"
       total:
         one: "%{count} item"
         other: "%{count} itens"

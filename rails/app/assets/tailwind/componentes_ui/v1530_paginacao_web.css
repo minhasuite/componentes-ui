@@ -1,0 +1,15 @@
+/* v1.53.0: rodapé padrão das listas paginadas (Ss::PaginationComponent com pagy:). O contador ("21–40 de 230
+   registros") é o .ss-dt-total que já existia (.78rem, muted, tabular) e fica à esquerda, os botões à direita; abaixo
+   de 640px os dois empilham centrados. .is-inset é o rodapé dentro de card: sem margem, borda em cima e respiro
+   interno. Cor só por token. */
+@layer components {
+  .ss-pagination.is-counted { justify-content: flex-end; row-gap: .5rem; }
+  .ss-pagination.is-counted > .ss-dt-total { padding: 0; white-space: nowrap; }
+  .ss-pagination.is-inset { margin-top: 0; border-top: 1px solid var(--line); padding: .75rem 1.25rem; }
+
+  @media (max-width: 639.98px) {
+    .ss-pagination.is-counted { justify-content: center; }
+    .ss-pagination.is-counted > .ss-dt-total { flex-basis: 100%; margin-right: 0; text-align: center; }
+    .ss-pagination.is-inset { padding: .75rem 1rem; }
+  }
+}

@@ -51,6 +51,27 @@
   </div>
 <% end %>
 
+<%# v1.53.0: o rodapé padrão das listas, com o contador do pagy: (qualquer objeto com page, pages, from, to e count). %>
+<% fake_pagy = Struct.new(:page, :pages, :from, :to, :count)
+   pagy_de = ->(page, count, per = 20) { fake_pagy.new(page, [(count / per.to_f).ceil, 1].max, ((page - 1) * per) + 1, [page * per, count].min, count) } %>
+<%= demo "Ss::PaginationComponent (v1.53.0: pagy:, contador)", "O rodapé padrão das listas paginadas: contador à esquerda (“21–40 de 230 registros”) e botões à direita; no celular os dois empilham centrados. Com uma página só aparece “N registros”; com zero, nada. inset: true é o rodapé dentro de card (borda em cima e respiro interno).",
+         uso: 'render Ss::PaginationComponent.new(pagy: @pagy, params: request.query_parameters)  # inset: true dentro de card' do %>
+  <div style="display:grid;gap:16px">
+    <div class="ss-card ss-card-pad">
+      <p style="color:var(--muted)">Abaixo da lista (várias páginas)</p>
+      <%= render Ss::PaginationComponent.new(pagy: pagy_de.(pagina.clamp(1, 12), 230), url: ->(n) { vitrine_path("casa_estrutura_web", p: n) }) %>
+    </div>
+    <div class="ss-card ss-card-pad">
+      <p style="color:var(--muted)">Uma página</p>
+      <%= render Ss::PaginationComponent.new(pagy: pagy_de.(1, 7), params: {}) %>
+    </div>
+    <div class="ss-card" style="padding:0">
+      <p style="color:var(--muted);padding:1rem 1.25rem;margin:0">Dentro do card (inset: true)</p>
+      <%= render Ss::PaginationComponent.new(pagy: pagy_de.(pagina.clamp(1, 62), 1230), inset: true, url: ->(n) { vitrine_path("casa_estrutura_web", p: n) }) %>
+    </div>
+  </div>
+<% end %>
+
 <%= demo "Ss::CommandPaletteComponent", "Ctrl+K (⌘K) abre esta paleta (com duas de mesmo atalho, abre a 1ª da página; a busca do topo abre a da vitrine). Ignora acento (\"iluminacao\" acha \"Iluminação\"), destaca com <mark>, ↑/↓ e Enter navegam, Esc fecha. src: traz resultados do servidor.",
          uso: 'render Ss::CommandPaletteComponent.new(id: "busca", placeholder: "Buscar…", groups: [{ title: "Cômodos", items: [{ label: "Sala", url: sala_path, icon: svg, hint: "6 dispositivos" }] }], shortcut: "k", src: busca_path)' do %>
   <p style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
