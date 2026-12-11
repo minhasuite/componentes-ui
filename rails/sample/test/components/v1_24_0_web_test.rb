@@ -15,7 +15,7 @@ class V1240WebTest < ComponentTest
   end
 
   test "versão 1.27.0, seção no README, catálogo, vitrine e paridade" do
-    assert_equal "1.52.0", ComponentesUi::VERSION
+    assert_equal "1.53.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.24.0: campos livres e busca ao vivo no \"+ Filtro\""
     assert_includes readme, "- `v1.24.0` ("
@@ -87,7 +87,8 @@ class V1240WebTest < ComponentTest
     assert_equal "ss-filter-bar", root[:"data-controller"]
     assert_includes root[:"data-action"], "click->ss-filter-bar#follow"
     assert_includes root[:"data-action"], "submit->ss-filter-bar#sync"
-    assert_includes root[:"data-action"], "keydown@window->ss-filter-bar#key"
+    # v1.53.0: o "/" é da moldura (ss-shell#slash); a barra só marca a busca com data-ss-search.
+    refute_includes root[:"data-action"], "keydown@window->ss-filter-bar#key"
     assert_equal "barra", root[:"data-testid"]
     form = page.find("form.ss-fb-search")
     assert_equal "trx-list", form[:"data-turbo-frame"]
@@ -98,6 +99,7 @@ class V1240WebTest < ComponentTest
     input = form.find("input[type=search][name=search]")
     assert_equal "/", input[:"aria-keyshortcuts"]
     assert_equal "search", input[:"data-ss-filter-bar-target"]
+    assert input.native.has_attribute?("data-ss-search")
     assert_equal "Buscar pela descrição  ( / )", input[:placeholder]
     assert_selector "form.ss-fb-search noscript", visible: :all
     assert_includes rendered_content, "Filtrar"
@@ -113,9 +115,10 @@ class V1240WebTest < ComponentTest
     assert_equal "y ss-filter-bar", page.find("div.ss-filterbar")[:"data-controller"]
   end
 
-  test "o controller ss-filter-bar existe, com follow, sync e key" do
+  test "o controller ss-filter-bar existe, com follow e sync (o key saiu na v1.53.0)" do
     js = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers/ss_filter_bar_controller.js").read
-    %w[follow(event) sync(event) key(event)].each { assert_includes js, _1 }
+    %w[follow(event) sync(event)].each { assert_includes js, _1 }
+    refute_includes js, "key(event)"
     assert_includes Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui/engine.css").read, "v1240_filtros_web.css"
   end
 end

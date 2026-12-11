@@ -28,6 +28,8 @@ module Ss
   #   turbo_action: = data-turbo-action, autosubmit: liga o ss-autosubmit (Integer = delay em ms; true = o padrão).
   #   O resto vira atributo do <form>. Com autosubmit: na busca entra um <noscript> "Filtrar".
   # - shortcut: "/" põe aria-keyshortcuts na busca e "/" (fora de campo e sem diálogo aberto) foca nela.
+  #   v1.53.0: a busca com shortcut: ganha data-ss-search, e quem trata o "/" é a moldura (Ss::AppShellComponent,
+  #   ss-shell#slash); o ss-filter-bar não escuta mais o teclado. Sem a moldura na página, o "/" não faz nada.
   # Com a busca num turbo-frame, a barra não é redesenhada a cada letra: o ss-filter-bar leva o texto da busca para
   # os links (chips, opções) e para o form dos campos na hora do clique.
   #
@@ -170,7 +172,7 @@ module Ss
 
       app = (@attrs[:data] || {}).to_h
       { data: { controller: [app[:controller], "ss-filter-bar"].compact.join(" "),
-                action: [app[:action], "click->ss-filter-bar#follow submit->ss-filter-bar#sync keydown@window->ss-filter-bar#key"].compact.join(" ") } }
+                action: [app[:action], "click->ss-filter-bar#follow submit->ss-filter-bar#sync"].compact.join(" ") } }
     end
 
     # Atributos do <form> da busca e do dos campos (frame:, turbo_action:, autosubmit:, resto em HTML).

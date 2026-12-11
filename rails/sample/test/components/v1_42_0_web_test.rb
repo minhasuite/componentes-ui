@@ -10,7 +10,7 @@ class V1420WebTest < ComponentTest
   end
 
   test "versão 1.52.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.52.0", ComponentesUi::VERSION
+    assert_equal "1.53.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.42.0: card apagado por token, sem opacidade"
     assert_includes readme, "- `v1.42.0` ("

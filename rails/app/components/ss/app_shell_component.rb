@@ -93,11 +93,25 @@ module Ss
   #   (aria-current) e o tenant_footer: no pé, e Esc fecha devolvendo o foco ao resumo (como no menu com 2+). Serve ao
   #   produto que usa o card como atalho de conta/espaço (ações no pé). Valor desconhecido cai no :auto. Sem o
   #   parâmetro, o HTML é o de antes (o single_tenant: false só vale no :auto).
+  #
+  # v1.53.0 (minhasuite/issues#182, atalhos iguais no Financeiro, Vendas e Gestor):
+  # - "/" fora de campo (ss-shell#slash, keydown@window): vai para a busca da tela, o 1º campo marcado com
+  #   data-ss-search (no <input> ou num elemento em volta dele; o Ss::FilterBarComponent com shortcut: "/" já marca),
+  #   abrindo o <details> recolhido em volta, com foco e o texto selecionado. Sem busca na tela, abre a mesma paleta
+  #   do Ctrl+K (search_action: ou o 1º dialog.ss-command), também com search: false. Não responde com o foco num campo
+  #   de texto ou contenteditable, com qualquer dialog[open], com Ctrl/Alt/⌘ ou com o evento já tratado.
+  # - data-ss-single-keys="off" em qualquer elemento da página desliga as teclas soltas: o "/" daqui e as do
+  #   Ss::ShortcutsComponent (N, C, "g p"). O "?", o Ctrl+K e o P seguem valendo. Ex.: a tela do caixa.
+  # - Ctrl+K com a paleta da moldura já aberta fecha (abre e fecha uma paleta só, como a de atalho próprio).
+  # - A paleta que a busca abre mostra "Ctrl K de qualquer tela" no rodapé (Ss::CommandPaletteComponent).
   class AppShellComponent < BaseComponent
     COOKIE = "ss_shell_collapsed".freeze
     SEARCH_STYLES = %i[compact field].freeze
     SEARCH_KEYS = "Control+K Meta+K".freeze
     TENANT_MENUS = %i[auto always].freeze
+    # v1.53.0: a paleta que a busca abre fica no request, para o rodapé dela mostrar "Ctrl K de qualquer tela".
+    SEARCH_ENV = "componentes_ui.shell_search".freeze
+    SEARCH_CLAIMED_ENV = "componentes_ui.shell_search_claimed".freeze
 
     renders_one :logo
     renders_one :mark
@@ -136,6 +150,12 @@ module Ss
       @search_label = search_label
       @side_label = side_label
       @search_action = search_action
+    end
+
+    # v1.53.0: avisa a Ss::CommandPaletteComponent desenhada depois (rodapé "Ctrl K de qualquer tela").
+    def before_render
+      env = (request&.env rescue nil)
+      env[SEARCH_ENV] = @search_action.presence || :first if env
     end
 
     # Textos: o parâmetro do app ou o do idioma (pt-BR no default:).
@@ -207,7 +227,7 @@ module Ss
       { controller: "ss-shell", ss_shell_search_action_value: @search_action, ss_shell_collapse_label_value: collapse_label,
         ss_shell_expand_label_value: expand_label,
         collapsed: (collapsed? ? "" : nil),
-        action: "keydown.esc@window->ss-shell#close keydown.ctrl+k@window->ss-shell#search:prevent keydown.meta+k@window->ss-shell#search:prevent" }.compact
+        action: "keydown.esc@window->ss-shell#close keydown.ctrl+k@window->ss-shell#search:prevent keydown.meta+k@window->ss-shell#search:prevent keydown@window->ss-shell#slash" }.compact
     end
 
     def current_tenant = @tenants.find { _1[:current] } || @tenants.first

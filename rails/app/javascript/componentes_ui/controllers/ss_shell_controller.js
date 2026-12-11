@@ -4,6 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // gaveta (celular), fecha com Esc/fundo e abre a busca (.ss-command) com Ctrl+K.
 // Os textos de recolher/expandir vêm do componente (I18n), não daqui.
 // searchAction: id do <dialog> que a busca abre (sem ele, o 1º dialog.ss-command).
+// v1.53.0: "/" (slash) vai para a busca da tela ([data-ss-search]) ou, sem ela, abre a mesma paleta.
 //
 // v0.10.1: o recolhido fica também no <html> (data-ss-shell-collapsed), que o Turbo não troca
 // (nem no morph), e num cookie (ss_shell_collapsed=1/0) que o servidor lê para já desenhar
@@ -25,6 +26,23 @@ function save(on) {
   const v = on ? "1" : "0"
   try { localStorage.setItem(KEY, v) } catch (_) {}
   document.cookie = `${COOKIE}=${v}; path=/; max-age=31536000; samesite=lax`
+}
+
+const OWN_SHORTCUT = '[data-controller~="ss-command"][data-ss-command-shortcut-value]:not([data-ss-command-shortcut-value=""])'
+
+// v1.53.0: foco num campo de texto (a tecla é do texto, não atalho).
+const typing = (t) => !!(t?.isContentEditable || t?.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true']"))
+
+// v1.53.0: [data-ss-single-keys="off"] em qualquer lugar da página desliga as teclas soltas ("/", N, C, "g p").
+const singleKeysOff = () => !!document.querySelector('[data-ss-single-keys="off"]')
+
+// v1.53.0: a busca da tela. [data-ss-search] no campo (ou num elemento em volta dele); fora de <dialog> e habilitado.
+function searchField() {
+  for (const el of document.querySelectorAll("[data-ss-search]")) {
+    const field = el.matches("input, textarea") ? el : el.querySelector("input, textarea")
+    if (field && !field.disabled && !field.closest("dialog")) return field
+  }
+  return null
 }
 
 // Texto para comparar na busca: sem acento e em minúsculas.
@@ -126,11 +144,40 @@ export default class extends Controller {
 
   search(event) {
     // Ctrl+K com uma paleta ss-command de atalho na página: ela mesma abre (não abre duas vezes).
-    if (event?.type === "keydown" && document.querySelector('[data-controller~="ss-command"][data-ss-command-shortcut-value]:not([data-ss-command-shortcut-value=""])')) return
+    if (event?.type === "keydown" && document.querySelector(OWN_SHORTCUT)) return
+    // v1.53.0: Ctrl+K de novo com a paleta da moldura aberta fecha (como a paleta de atalho próprio).
+    const open = event?.type === "keydown" && this.searchDialog
+    if (open?.open) { open.close(); return }
+    this.openSearch()
+  }
+
+  // v1.53.0: "/" fora de campo vai para a busca da tela ([data-ss-search]: abre o <details> recolhido em volta, foco e
+  // seleciona o texto); sem busca na tela, abre a mesma paleta do Ctrl+K. Nada com Ctrl/Alt/⌘, com o foco num campo de
+  // texto, com um <dialog> aberto, com o evento já tratado ou com as teclas soltas desligadas ([data-ss-single-keys=off]).
+  slash(event) {
+    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return
+    if (typing(event.target) || document.querySelector("dialog[open]") || singleKeysOff()) return
+    const field = searchField()
+    if (field) {
+      event.preventDefault()
+      for (let d = field.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true
+      field.focus()
+      field.select?.()
+      return
+    }
+    if (this.searchDialog) { event.preventDefault(); this.openSearch() }
+  }
+
+  // A paleta que a busca abre: a do search_action ou o 1º dialog.ss-command.
+  get searchDialog() {
+    return this.searchActionValue ? document.getElementById(this.searchActionValue) : document.querySelector("dialog.ss-command")
+  }
+
+  openSearch() {
     // O app pode tratar a busca do jeito dele (preventDefault no "ss-shell:search").
     const ev = this.dispatch("search", { cancelable: true, detail: { action: this.searchActionValue } })
     if (ev.defaultPrevented) return
-    const dialog = this.searchActionValue ? document.getElementById(this.searchActionValue) : document.querySelector("dialog.ss-command")
+    const dialog = this.searchDialog
     if (!dialog) return
     this.close()
     if (dialog.matches('[data-controller~="ss-command"]')) return dialog.dispatchEvent(new CustomEvent("ss-command:open"))

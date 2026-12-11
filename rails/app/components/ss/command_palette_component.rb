@@ -28,13 +28,23 @@ module Ss
   #   render(Ss::CommandPaletteComponent.new(id: "produto", …)) do |p|
   #     p.with_action { render Ss::IconButtonComponent.new(icon: "qrcode", label: "Ler código", data: { action: "scanner#open" }) }
   #   end
+  #
+  # v1.53.0 (minhasuite/issues#182, atalhos iguais no Financeiro, Vendas e Gestor):
+  # - hint: do item = a área do menu onde a tela mora ("Vender", "Estoque", "Relatórios"); item fora das áreas do
+  #   menu usa "Geral"; ação usa a tecla dela ("N") ou "Ação". Nada de "Tela" em todos os itens.
+  # - O rodapé mostra "Ctrl K de qualquer tela" sempre que a paleta abre por Ctrl+K: com atalho próprio (shortcut:) ou
+  #   quando é a paleta que a moldura abre (search_action: da Ss::AppShellComponent desenhada antes na mesma página ou,
+  #   sem search_action, a 1ª paleta desenhada depois dela), mesmo com shortcut: nil. Paleta de seletor (sem atalho e
+  #   sem ligação com a moldura) fica sem a dica. anywhere: true/false força (nil = automático).
+  # - Ctrl+K e ⌘K abrem e fecham uma paleta só: a de atalho próprio (a moldura cede a ela) ou a da moldura.
   class CommandPaletteComponent < BaseComponent
     attr_reader :id, :groups
 
     renders_many :actions
 
-    def initialize(id:, placeholder: nil, groups: [], shortcut: "k", src: nil, label: nil, empty: nil, **opts)
+    def initialize(id:, placeholder: nil, groups: [], shortcut: "k", src: nil, label: nil, empty: nil, anywhere: nil, **opts)
       super(**opts)
+      @anywhere = anywhere
       @id = id
       @placeholder = placeholder
       @groups = groups.map { |g| g.to_h.transform_keys(&:to_sym) }
@@ -75,6 +85,31 @@ module Ss
 
     def icon(svg) = (svg if svg.respond_to?(:html_safe?) && svg.html_safe?)
 
-    def shortcut_hint = @shortcut && "Ctrl #{@shortcut.upcase}"
+    # v1.53.0: decide uma vez (antes do HTML) se esta é a paleta que a moldura abre.
+    def before_render
+      @shell_linked = shell_linked?
+    end
+
+    def shortcut_hint
+      return "Ctrl #{@shortcut.upcase}" if @shortcut && @anywhere != false
+      return "Ctrl K" if @anywhere || (@anywhere.nil? && @shell_linked)
+
+      nil
+    end
+
+    private
+
+    # A moldura (Ss::AppShellComponent#before_render) deixa no request o search_action (ou :first, sem ele).
+    def shell_linked?
+      env = (request&.env rescue nil)
+      return false unless env
+
+      target = env[Ss::AppShellComponent::SEARCH_ENV]
+      return false if target.nil?
+      return target.to_s == id.to_s unless target == :first
+      return false if env[Ss::AppShellComponent::SEARCH_CLAIMED_ENV]
+
+      env[Ss::AppShellComponent::SEARCH_CLAIMED_ENV] = true
+    end
   end
 end

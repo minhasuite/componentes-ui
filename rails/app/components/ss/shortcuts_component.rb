@@ -3,6 +3,12 @@ module Ss
   # url viram atalho de verdade (sequência "g p" ou tecla única), fora de campos de texto.
   #   render Ss::ShortcutsComponent.new(groups: [{ title: "Ir para", items: [{ keys: "g p", label: "Pedidos", url: pedidos_path }] },
   #                                              { title: "Nesta tela", items: [{ keys: "/", label: "Buscar" }] }])
+  #
+  # v1.53.0 (minhasuite/issues#182): as teclas soltas (N, C, "g p") ficam quietas com qualquer <dialog> aberto na página
+  # e com data-ss-single-keys="off" em qualquer elemento (ex. o caixa); o "?" segue abrindo a lista. O "/" é da moldura
+  # (Ss::AppShellComponent, ss-shell#slash): na lista ele entra só como texto. Grupo "Em qualquer tela" igual nos
+  # produtos: { keys: "Ctrl K", label: "Buscar" }, { keys: "/", label: "Buscar" },
+  # { keys: "P", label: "Esconder ou mostrar valores" }, { keys: "?", label: "Esta ajuda" }.
   class ShortcutsComponent < BaseComponent
     def initialize(groups:, title: nil, **opts)
       super(**opts)
