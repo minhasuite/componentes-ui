@@ -2,6 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 
 // Atalhos (Ss::ShortcutsComponent): "?" abre a lista; sequências tipo "g p" (até 1 s
 // entre as teclas) ou tecla única navegam (Turbo, se tiver). Ignora campos de texto.
+// v1.53.0: as teclas soltas (não o "?") ficam quietas com qualquer <dialog> aberto na página (não só o desta lista) e
+// com [data-ss-single-keys="off"] em qualquer elemento (ex. o caixa, onde uma tecla não tira o operador da venda).
 export default class extends Controller {
   static targets = ["dialog"]
   static values = { bindings: Array }
@@ -15,7 +17,8 @@ export default class extends Controller {
       this.dialogTarget.open ? this.dialogTarget.close() : this.dialogTarget.showModal()
       return
     }
-    if (this.dialogTarget.open) return
+    if (this.dialogTarget.open || document.querySelector("dialog[open]")) return
+    if (document.querySelector('[data-ss-single-keys="off"]')) return
     const k = event.key.length === 1 ? event.key.toLowerCase() : null
     if (!k) return
     const seq = Date.now() - (this.lastAt || 0) < 1000 && this.last ? `${this.last} ${k}` : k

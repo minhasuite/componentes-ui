@@ -4,7 +4,8 @@ import { Controller } from "@hotwired/stimulus"
 // só a lista, então os links da barra (chips, opções do "+ Filtro") e o form dos campos livres ainda têm a busca de
 // quando a página veio. Na hora do clique/envio, eles levam o texto atual da busca (e perdem a página).
 // O envio da busca que ainda está na fila é cancelado no clique (a página nova já leva o texto).
-// "/" (shortcut:) foca a busca quando o foco não está num campo e não há diálogo aberto.
+// v1.53.0: o "/" (shortcut:) saiu daqui. A busca com shortcut: leva data-ss-search, e quem trata o "/" é a moldura
+// (ss-shell#slash), que foca o 1º [data-ss-search] da tela ou abre a busca rápida. Uma escuta só.
 export default class extends Controller {
   static targets = ["search"]
 
@@ -33,17 +34,6 @@ export default class extends Controller {
       form.prepend(input)
     }
     input.value = value
-  }
-
-  key(event) {
-    if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return
-    if (!this.hasSearchTarget || !this.searchTarget.hasAttribute("aria-keyshortcuts")) return
-    const t = event.target
-    if (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return
-    if (document.querySelector("dialog[open]")) return
-    event.preventDefault()
-    this.searchTarget.focus()
-    this.searchTarget.select()
   }
 
   // Envio da busca ainda na fila (ss-autosubmit, 350 ms): sairia depois do clique e cancelaria a visita da página.
