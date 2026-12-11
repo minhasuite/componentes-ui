@@ -161,4 +161,37 @@ class HelpersTest < Minitest::Test
     assert_includes c, 'aria-label="S"'
     assert_includes ss_monogram("<b>"), "&lt;b&gt;"
   end
+
+  def test_favicon_padrao_e_o_icon_svg
+    assert_equal '<link rel="icon" href="/icon.svg" type="image/svg+xml">', ss_favicon_tag
+    assert_equal '<link rel="icon" href="/icon.svg" type="image/svg+xml">', ss_favicon_tag("  ")
+    assert_predicate ss_favicon_tag, :html_safe?
+  end
+
+  def test_favicon_png_proprio_deduz_o_type
+    assert_equal '<link rel="icon" href="/marca.png" type="image/png">', ss_favicon_tag("/marca.png")
+    assert_equal '<link rel="icon" href="/favicon.ICO" type="image/x-icon">', ss_favicon_tag("/favicon.ICO")
+  end
+
+  def test_favicon_type_explicito_vale
+    assert_equal '<link rel="icon" href="/rails/active_storage/representations/x/logo" type="image/png">',
+                 ss_favicon_tag("/rails/active_storage/representations/x/logo", type: "image/png")
+    assert_equal '<link rel="icon" href="/a.svg" type="image/png">', ss_favicon_tag("/a.svg", type: "image/png")
+  end
+
+  def test_favicon_extensao_desconhecida_sai_sem_type
+    assert_equal '<link rel="icon" href="/rails/active_storage/blobs/abc/logo">', ss_favicon_tag("/rails/active_storage/blobs/abc/logo")
+    assert_equal '<link rel="icon" href="/logo.webp">', ss_favicon_tag("/logo.webp")
+  end
+
+  def test_favicon_query_string_fica_fora_da_deducao
+    assert_equal '<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">', ss_favicon_tag("/icon.svg?v=2")
+    assert_equal '<link rel="icon" href="/logo?f=a.png">', ss_favicon_tag("/logo?f=a.png")
+  end
+
+  def test_favicon_escapa_href_e_type
+    tag = ss_favicon_tag(%(/a"><script>.png), type: %(image/png"<x>))
+    assert_equal '<link rel="icon" href="/a&quot;&gt;&lt;script&gt;.png" type="image/png&quot;&lt;x&gt;">', tag
+    refute_includes tag, "<script>"
+  end
 end

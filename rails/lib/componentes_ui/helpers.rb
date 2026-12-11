@@ -292,6 +292,23 @@ module ComponentesUi
       tags.join("\n").html_safe
     end
 
+    # Ícone da aba do navegador (v1.53): um único <link rel="icon">, para o produto não escrever a tag à
+    # mão em cada layout. Sem href, o /icon.svg do public/ do produto. type: explícito vale; sem ele, a
+    # extensão do caminho (sem a query) diz o tipo; extensão desconhecida (ex. a representação do Active
+    # Storage) sai sem type, e o navegador fareja o arquivo.
+    #   <%= ss_favicon_tag %>
+    #   <%= ss_favicon_tag(tenant.logo_path, type: "image/png") %>
+    FAVICON_TYPES = { ".svg" => "image/svg+xml", ".png" => "image/png", ".ico" => "image/x-icon" }.freeze
+
+    def ss_favicon_tag(href = nil, type: nil)
+      href = href.to_s.strip
+      href = "/icon.svg" if href.empty?
+      type = type.to_s.strip
+      type = FAVICON_TYPES[File.extname(href.split(/[?#]/, 2).first.to_s).downcase].to_s if type.empty?
+      attr_type = type.empty? ? "" : %( type="#{ERB::Util.html_escape(type)}")
+      %(<link rel="icon" href="#{ERB::Util.html_escape(href)}"#{attr_type}>).html_safe
+    end
+
     # Nome da paleta e da família no idioma da página (paletas.rb tem o pt-BR, gerado).
     def ss_palette_name(slug)
       pt = ComponentesUi::PALETAS[slug.to_s] if defined?(ComponentesUi::PALETAS)
