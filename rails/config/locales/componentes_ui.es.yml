@@ -554,10 +554,14 @@ es:
     page:
       back: Volver
     pagination:
+      count:
+        one: "%{count} registro"
+        other: "%{count} registros"
       label: Paginación
       next: Página siguiente
       page: Página %{page}
       previous: Página anterior
+      range: "%{from}–%{to} de %{count} registros"
       total:
         one: "%{count} elemento"
         other: "%{count} elementos"

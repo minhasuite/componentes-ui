@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.52.0
+      ref: v1.53.0
 ```
 
 ```dart
@@ -653,6 +653,34 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.53.0: contador no rodapé da paginação (pagy:)
+
+Pedido de minhasuite/issues#180: o Meu Financeiro, o Minhas Vendas e o Meu Gestor mostravam a paginação de três jeitos
+(texto, tamanho de letra e o que fazer com uma página), com o contador num partial de cada produto. Agora o rodapé
+inteiro é do `Ss::PaginationComponent`. **Só web; acréscimo; API igual** (quem não passa `pagy:` vê o mesmo de antes,
+inclusive o `total:` "N itens" e o sumiço com uma página).
+
+- **`pagy:`**: qualquer objeto com `page`, `pages`, `from`, `to` e `count` (duck typing; não depende da gem pagy).
+  O `page`/`pages` saem dele e o contador aparece à esquerda dos botões, no `.ss-dt-total num` (.78rem, muted,
+  tabular): "21–40 de 230 registros"; com **uma página**, só "7 registros" (ou "1 registro"), sem anterior, números
+  nem próxima; com **zero registros**, não renderiza nada. Os números saem com o separador de milhar do idioma
+  ("1.230", "1,230"). Textos em `componentes_ui.pagination.range` e `componentes_ui.pagination.count.one/other`
+  (pt-BR, en, es).
+- **Layout** (`v1530_paginacao_web.css`): contador à esquerda e botões à direita; abaixo de 640px os dois empilham
+  centrados. Por padrão o rodapé tem a margem em cima do `.ss-pagination`; **`inset: true`** é o rodapé dentro de card
+  (sem margem, borda em cima `var(--line)` e respiro interno), para o produto não precisar de wrapper.
+
+```erb
+<%# abaixo da lista %>
+<%= render Ss::PaginationComponent.new(pagy: @pagy, params: request.query_parameters) %>
+<%# dentro do card, com a url do pagy %>
+<%= render Ss::PaginationComponent.new(pagy: @pagy, url: ->(n) { pagy_url_for(@pagy, n) }, inset: true) %>
+```
+
+- Teste `rails/sample/test/components/v1_53_0_web_test.rb`; catálogo `ss-pagination` (estados `v1530-contador`,
+  `v1530-uma-pagina` e `v1530-inset`) e a vitrine "Página, confirmação, paginação e paleta de comandos". Sem par no
+  Flutter: o app lista com rolagem infinita (`paridade.yml`).
 
 ## v1.52.0: foco no erro do servidor e asterisco pelo required:
 
@@ -4394,6 +4422,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.53.0` (11/12/2026): seção "v1.53.0". `Ss::PaginationComponent(pagy:)`: contador "21–40 de 230 registros" à esquerda dos botões (uma página: só "N registros"; zero: nada), empilhado e centrado no celular, e `inset: true` para o rodapé dentro de card. Só web; acréscimo; API igual.
 - `v1.52.0` (10/12/2026): seção "v1.52.0". FormBuilder: `required: true`/`false` decide o `*` (também sem model); `ss-validate`: foco no 1º campo com erro do servidor (422) ao conectar. Só web; API igual; opt-in.
 - `v1.51.0` (10/12/2026): seção "v1.51.0". Tela de Sessões: `SsSession` e `SsSessionsView` (corpo comum ou `.sliver`; aparelho atual destacado e sem botão, encerrar um ou as outras com confirmação de perigo, carregando/erro/sem conexão/vazio e puxar para atualizar; dados e ações do app por callback). Só Flutter; peças e textos novos; API igual.
 - `v1.50.0` (10/12/2026): seção "v1.50.0". "Esqueci a senha" (`showSsForgotPassword`, `SsForgotPasswordScreen`, `SsResetPasswordScreen`, `ssResetToken`; validade do link opcional) e escolher/entrar em empresa (`SsCompanyChooseScreen`, `showSsJoinCompanyCode`, `showSsCreateCompany`, modelo `SsCompanyOption`/`SsCompanyInvite`), com as ações por callback no contrato de erro da v1.48. Só Flutter; peças e textos novos; API igual.

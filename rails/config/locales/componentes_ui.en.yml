@@ -554,10 +554,14 @@ en:
     page:
       back: Back
     pagination:
+      count:
+        one: "%{count} record"
+        other: "%{count} records"
       label: Pagination
       next: Next page
       page: Page %{page}
       previous: Previous page
+      range: "%{from}–%{to} of %{count} records"
       total:
         one: "%{count} item"
         other: "%{count} items"
