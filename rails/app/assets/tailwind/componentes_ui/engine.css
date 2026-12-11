@@ -139,6 +139,8 @@
 @import "./v1460_periodo_web.css";
 /* v1.49.0: data e hora em pt-BR (f.ss_date_br_field, f.ss_time_br_field, o DateRange) e o calendário da gem (.ss-cal). */
 @import "./v1490_data_hora_web.css";
+/* v1.53.0: criar conta do web (Ss::SignupFormComponent), o par do formulário de entrar. */
+@import "./v1530_signup_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

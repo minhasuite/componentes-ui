@@ -1,0 +1,40 @@
+<%= tag.div(**root_attrs(class: classes("ss-signup"))) do %>
+  <% if google? %>
+    <div class="ss-login-google"><%= google %></div>
+    <div class="ss-divider"><%= text(:or_email) %></div>
+  <% end %>
+  <%= ss_form_with(**form_options) do |f| %>
+    <%= f.ss_text_field :name, label: text(:name), required: true, autocomplete: "name", autofocus: autofocus?(:name),
+                               **value_for(:name) %>
+    <%= f.ss_email_field :email, label: text(:email), required: true, autocomplete: "email", autofocus: autofocus?(:email),
+                                 placeholder: text(:email_placeholder), **value_for(:email) %>
+    <%= f.ss_password_field :password, label: text(:password), required: true, minlength: password_min, reveal: true,
+                                       autocomplete: "new-password", autofocus: autofocus?(:password),
+                                       help: password_help, **value_for(:password) %>
+    <% if invite? %>
+      <div class="ss-signup-company" data-controller="ss-reveal">
+        <%= f.ss_radio_buttons :with_invite, [[text(:invite_no), "nao"], [text(:invite_yes), "sim"]],
+                               label: text(:has_invite), checked: invite_checked? ? "sim" : "nao", inline: false,
+                               data: { ss_reveal_target: "source", action: "change->ss-reveal#update" } %>
+        <%= tag.div(data: { ss_reveal_for: "nao" }, hidden: invite_checked?) do %>
+          <%= f.ss_text_field :company_name, label: text(:company), autocomplete: "organization",
+                                             placeholder: text(:company_placeholder), autofocus: autofocus?(:company_name),
+                                             **value_for(:company_name) %>
+        <% end %>
+        <%= tag.div(data: { ss_reveal_for: "sim" }, hidden: !invite_checked?) do %>
+          <%= f.ss_text_field :invite_code, label: text(:invite_code), autocomplete: "off", autocapitalize: "characters",
+                                            spellcheck: false, maxlength: 24, placeholder: text(:invite_placeholder),
+                                            autofocus: autofocus?(:invite_code), help: invite_help,
+                                            **value_for(:invite_code) %>
+        <% end %>
+      </div>
+    <% elsif company? %>
+      <%= f.ss_text_field :company_name, label: text(:company), autocomplete: "organization",
+                                         placeholder: text(:company_placeholder), autofocus: autofocus?(:company_name),
+                                         **value_for(:company_name) %>
+    <% end %>
+    <%= f.ss_submit text(:submit), css: "ss-signup-submit", data: { turbo_submits_with: text(:submitting) } %>
+  <% end %>
+  <p class="ss-signup-foot"><%= text(:have_account) %> <%= link_to text(:login), login_url, class: "ss-link" %></p>
+  <%= render Ss::TermsNoticeComponent.new(terms_url:, privacy_url:, text: text(:terms), css: "ss-signup-terms") %>
+<% end %>

@@ -1,0 +1,26 @@
+/* v1.53.0 · Formulário de criar conta (Ss::SignupFormComponent): o par do Ss::LoginFormComponent, igual no
+   meu-financeiro, no minhas-vendas e no meu-gestor. Campos em grade de 16 px, o bloco da empresa (com o convite no
+   ss-reveal), o Criar conta de largura inteira (48 px), o pé "Já tem conta? Entrar" e o aviso de termos por último.
+   O Google usa o .ss-login-google da v1.20.0. Cor só por token. */
+@layer components {
+  .ss-signup { display: block; }
+  .ss-signup-form { display: grid; gap: 1rem; }
+  .ss-signup-company { display: grid; gap: 1rem; }
+  .ss-signup-company > [hidden] { display: none; }
+  .ss-signup-submit { width: 100%; min-height: 3rem; }
+  .ss-signup-submit:disabled { cursor: progress; }
+  .ss-signup-foot { margin: 1.5rem 0 0; text-align: center; font-size: calc(.875rem * var(--ss-font-scale)); color: var(--muted); }
+  .ss-signup-terms { margin-top: .5rem; }
+}
+
+/* v1.53.0 · "Mostrar senha" do f.ss_password_field(reveal: true): o olho no fim do campo, alvo de 44 px. */
+@layer components {
+  .ss-password { position: relative; display: block; }
+  .ss-password > .ss-input { width: 100%; padding-right: 2.75rem; }
+  .ss-password-toggle { position: absolute; top: 50%; right: .125rem; transform: translateY(-50%); display: grid;
+                        place-items: center; width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--muted);
+                        border-radius: var(--r-field); cursor: pointer; }
+  .ss-password-toggle:hover { color: var(--ink); }
+  .ss-password-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; color: var(--ink); }
+  .ss-password-toggle [hidden] { display: none; }
+}

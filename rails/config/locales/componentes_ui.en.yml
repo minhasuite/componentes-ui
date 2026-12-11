@@ -404,6 +404,8 @@ en:
       submit: Filter
       views: Saved views
     form:
+      password_show: "Show password"
+      password_hide: "Hide password"
       required: required
       required_error: Please fill in this field.
       dirty_confirm: 'You have unsaved changes. Leave anyway?'
@@ -861,6 +863,26 @@ en:
       or_email: "or with email"
       email_placeholder: "you@email.com"
       password_placeholder: "••••••••"
+    signup:
+      name: "Your name"
+      email: "Email"
+      email_placeholder: "you@email.com"
+      password: "Password"
+      password_help: "At least %{count} characters"
+      company: "Company name"
+      company_placeholder: "E.g.: Corner Market"
+      has_invite: "Do you have an invite code?"
+      invite_no: "No, I'll create my own company"
+      invite_yes: "Yes"
+      invite_code: "Invite code"
+      invite_placeholder: "E.g.: K7MP4XQ2RD"
+      invite_help: "Your team manager sends the code. With it you join the company right away."
+      submit: "Create account"
+      submitting: "Creating…"
+      have_account: "Already have an account?"
+      login: "Sign in"
+      or_email: "or with email"
+      terms: "By creating the account, you agree to the %{terms} and the %{privacy}."
     google:
       sign_in: Sign in with Google
     auth:
