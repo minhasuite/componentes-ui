@@ -570,6 +570,68 @@ class SsStrings {
     this.deleteAccountConfirm = 'Excluir conta',
     this.passwordMinLength = _v1480PasswordMinLengthPt,
     this.logoutPendingTitle = _v1480LogoutPendingTitlePt,
+    // v1.50.0: "Esqueci a senha" e escolher empresa.
+    this.forgotTitle = 'Esqueci a senha',
+    this.forgotIntro = 'Mandamos um link para o seu e-mail.',
+    this.forgotEmail = 'E-mail',
+    this.emailRequired = 'Informe o e-mail',
+    this.emailInvalid = 'Confira o e-mail: falta o @ ou o domínio',
+    this.forgotSend = 'Enviar link',
+    this.forgotSentTitle = 'Confira seu e-mail',
+    this.forgotPasteLink = 'Colar o link aqui no app',
+    this.forgotResend = 'Reenviar',
+    this.forgotResent = 'Link reenviado.',
+    this.resetTitle = 'Senha nova',
+    this.resetLink = 'Link do e-mail',
+    this.resetLinkHelp = 'Copie o link "Redefinir minha senha" e cole aqui.',
+    this.resetLinkRequired = 'Cole o link do e-mail',
+    this.resetDone = 'Senha alterada. Entre com a senha nova.',
+    this.companyChooseTitle = 'Escolha a empresa',
+    this.companyNoneTitle = 'Nenhuma empresa',
+    this.companyPickOther = 'Escolha outra empresa.',
+    this.companyInvites = 'Convites',
+    this.companyYours = 'Suas empresas',
+    this.companyLastUsed = 'Última usada',
+    this.companySearch = 'Buscar por nome ou CNPJ',
+    this.companySearchEmpty = 'Nenhuma empresa com esse nome.',
+    this.companyAccept = 'Aceitar',
+    this.companyDecline = 'Recusar',
+    this.companyJoin = 'Entrar com código',
+    this.companyCreate = 'Criar empresa',
+    this.companyCreateOther = 'Criar outra empresa',
+    this.companyLogout = 'Sair da conta',
+    this.companyJoinTitle = 'Entrar em outra empresa',
+    this.companyJoinLinkTitle = 'Convite para entrar numa empresa',
+    this.companyJoinMessage = 'Peça o código a quem gerencia a equipe. Você continua nas empresas em que já está.',
+    this.companyJoinLinkMessage = 'Você abriu um link de convite. A empresa entra na conta em que você está conectado, sem sair das outras. Se o convite é para outra pessoa, toque em Cancelar.',
+    this.companyJoinCode = 'Código do convite',
+    this.companyJoinConfirm = 'Entrar',
+    this.companyJoinRequired = 'Informe o código',
+    this.companyCreateName = 'Nome da empresa',
+    this.companyCreateHint = 'Ex.: Atacado Bom Preço',
+    this.companyCreateMessage = 'Você será o dono. As empresas em que você já está continuam na sua lista.',
+    this.companyCreateConfirm = 'Criar e entrar',
+    this.companyCreateRequired = 'Informe o nome',
+    this.forgotLinkValidity = _v1500ForgotLinkValidityPt,
+    this.forgotSentMessage = _v1500ForgotSentMessagePt,
+    this.companyEntering = _v1500CompanyEnteringPt,
+    this.companyDeclined = _v1500CompanyDeclinedPt,
+    this.companyNoneMessage = _v1500CompanyNoneMessagePt,
+    this.companyNoneNext = _v1500CompanyNoneNextPt,
+    // v1.51.0: sessões do app (SsSessionsView).
+    this.sessionsHelp = 'Aparelhos com a sua conta aberta. Se não reconhece algum, encerre e troque a senha.',
+    this.sessionsUnnamed = 'Aparelho sem nome',
+    this.sessionsCurrent = 'este aparelho',
+    this.sessionsRevoke = 'Encerrar',
+    this.sessionsRevokeTitle = 'Encerrar esta sessão?',
+    this.sessionsRevokeOthers = 'Encerrar as outras sessões',
+    this.sessionsRevokeOthersTitle = 'Encerrar as outras sessões?',
+    this.sessionsRevokeOthersMessage = 'Todos os outros aparelhos vão precisar entrar de novo. Este continua.',
+    this.sessionsEmpty = 'Nenhuma sessão aberta',
+    this.sessionsEmptyHint = 'Os aparelhos em que você entrar aparecem aqui.',
+    this.sessionsLastUsed = _v1510SessionsLastUsedPt,
+    this.sessionsSince = _v1510SessionsSincePt,
+    this.sessionsRevokeMessage = _v1510SessionsRevokeMessagePt,
   });
 
   /// Idioma destes textos (também o do calendário do [SsDateField]).
@@ -1414,6 +1476,71 @@ class SsStrings {
   final String deleteAccountWord;
   final String deleteAccountConfirm;
 
+  /// v1.50.0: "Esqueci a senha" ([showSsForgotPassword]) e escolher empresa ([SsCompanyChooseScreen]).
+  final String forgotTitle;
+  final String forgotIntro;
+  final String forgotEmail;
+  final String emailRequired;
+  final String emailInvalid;
+  final String forgotSend;
+  final String forgotSentTitle;
+  final String forgotPasteLink;
+  final String forgotResend;
+  final String forgotResent;
+  final String resetTitle;
+  final String resetLink;
+  final String resetLinkHelp;
+  final String resetLinkRequired;
+  final String resetDone;
+  final String companyChooseTitle;
+  final String companyNoneTitle;
+  final String companyPickOther;
+  final String companyInvites;
+  final String companyYours;
+  final String companyLastUsed;
+  final String companySearch;
+  final String companySearchEmpty;
+  final String companyAccept;
+  final String companyDecline;
+  final String companyJoin;
+  final String companyCreate;
+  final String companyCreateOther;
+  final String companyLogout;
+  final String companyJoinTitle;
+  final String companyJoinLinkTitle;
+  final String companyJoinMessage;
+  final String companyJoinLinkMessage;
+  final String companyJoinCode;
+  final String companyJoinConfirm;
+  final String companyJoinRequired;
+  final String companyCreateName;
+  final String companyCreateHint;
+  final String companyCreateMessage;
+  final String companyCreateConfirm;
+  final String companyCreateRequired;
+  final String Function(Duration d) forgotLinkValidity;
+  final String Function(String email) forgotSentMessage;
+  final String Function(String company) companyEntering;
+  final String Function(String company) companyDeclined;
+  final String Function(bool canCreate) companyNoneMessage;
+  final String Function(bool canCreate) companyNoneNext;
+
+  /// v1.51.0: sessões do app ([SsSessionsView]): ajuda, aparelho sem nome, "último uso …", "desde …", o selo do
+  /// atual, encerrar uma (botão, título e texto) e encerrar as outras, e o vazio.
+  final String sessionsHelp;
+  final String sessionsUnnamed;
+  final String Function(String when) sessionsLastUsed;
+  final String Function(String when) sessionsSince;
+  final String sessionsCurrent;
+  final String sessionsRevoke;
+  final String sessionsRevokeTitle;
+  final String Function(String device) sessionsRevokeMessage;
+  final String sessionsRevokeOthers;
+  final String sessionsRevokeOthersTitle;
+  final String sessionsRevokeOthersMessage;
+  final String sessionsEmpty;
+  final String sessionsEmptyHint;
+
   /// "Outubro 2026".
   String monthTitle(DateTime d) => '${months[d.month - 1]} ${d.year}';
 
@@ -1987,6 +2114,68 @@ class SsStrings {
     deleteAccountConfirm: 'Excluir conta',
     passwordMinLength: _v1480PasswordMinLengthPt,
     logoutPendingTitle: _v1480LogoutPendingTitlePt,
+    // v1.50.0: "Esqueci a senha" e escolher empresa.
+    forgotTitle: 'Esqueci a senha',
+    forgotIntro: 'Mandamos um link para o seu e-mail.',
+    forgotEmail: 'E-mail',
+    emailRequired: 'Informe o e-mail',
+    emailInvalid: 'Confira o e-mail: falta o @ ou o domínio',
+    forgotSend: 'Enviar link',
+    forgotSentTitle: 'Confira seu e-mail',
+    forgotPasteLink: 'Colar o link aqui no app',
+    forgotResend: 'Reenviar',
+    forgotResent: 'Link reenviado.',
+    resetTitle: 'Senha nova',
+    resetLink: 'Link do e-mail',
+    resetLinkHelp: 'Copie o link "Redefinir minha senha" e cole aqui.',
+    resetLinkRequired: 'Cole o link do e-mail',
+    resetDone: 'Senha alterada. Entre com a senha nova.',
+    companyChooseTitle: 'Escolha a empresa',
+    companyNoneTitle: 'Nenhuma empresa',
+    companyPickOther: 'Escolha outra empresa.',
+    companyInvites: 'Convites',
+    companyYours: 'Suas empresas',
+    companyLastUsed: 'Última usada',
+    companySearch: 'Buscar por nome ou CNPJ',
+    companySearchEmpty: 'Nenhuma empresa com esse nome.',
+    companyAccept: 'Aceitar',
+    companyDecline: 'Recusar',
+    companyJoin: 'Entrar com código',
+    companyCreate: 'Criar empresa',
+    companyCreateOther: 'Criar outra empresa',
+    companyLogout: 'Sair da conta',
+    companyJoinTitle: 'Entrar em outra empresa',
+    companyJoinLinkTitle: 'Convite para entrar numa empresa',
+    companyJoinMessage: 'Peça o código a quem gerencia a equipe. Você continua nas empresas em que já está.',
+    companyJoinLinkMessage: 'Você abriu um link de convite. A empresa entra na conta em que você está conectado, sem sair das outras. Se o convite é para outra pessoa, toque em Cancelar.',
+    companyJoinCode: 'Código do convite',
+    companyJoinConfirm: 'Entrar',
+    companyJoinRequired: 'Informe o código',
+    companyCreateName: 'Nome da empresa',
+    companyCreateHint: 'Ex.: Atacado Bom Preço',
+    companyCreateMessage: 'Você será o dono. As empresas em que você já está continuam na sua lista.',
+    companyCreateConfirm: 'Criar e entrar',
+    companyCreateRequired: 'Informe o nome',
+    forgotLinkValidity: _v1500ForgotLinkValidityPt,
+    forgotSentMessage: _v1500ForgotSentMessagePt,
+    companyEntering: _v1500CompanyEnteringPt,
+    companyDeclined: _v1500CompanyDeclinedPt,
+    companyNoneMessage: _v1500CompanyNoneMessagePt,
+    companyNoneNext: _v1500CompanyNoneNextPt,
+    // v1.51.0: sessões do app (SsSessionsView).
+    sessionsHelp: 'Aparelhos com a sua conta aberta. Se não reconhece algum, encerre e troque a senha.',
+    sessionsUnnamed: 'Aparelho sem nome',
+    sessionsCurrent: 'este aparelho',
+    sessionsRevoke: 'Encerrar',
+    sessionsRevokeTitle: 'Encerrar esta sessão?',
+    sessionsRevokeOthers: 'Encerrar as outras sessões',
+    sessionsRevokeOthersTitle: 'Encerrar as outras sessões?',
+    sessionsRevokeOthersMessage: 'Todos os outros aparelhos vão precisar entrar de novo. Este continua.',
+    sessionsEmpty: 'Nenhuma sessão aberta',
+    sessionsEmptyHint: 'Os aparelhos em que você entrar aparecem aqui.',
+    sessionsLastUsed: _v1510SessionsLastUsedPt,
+    sessionsSince: _v1510SessionsSincePt,
+    sessionsRevokeMessage: _v1510SessionsRevokeMessagePt,
   );
 
   /// Inglês.
@@ -2548,6 +2737,77 @@ class SsStrings {
     deleteAccountConfirm: 'Delete account',
     passwordMinLength: (n) => 'Use at least $n characters',
     logoutPendingTitle: (n) => n == 1 ? 'Sign out with 1 item not sent?' : 'Sign out with $n items not sent?',
+    // v1.50.0: "Esqueci a senha" e escolher empresa.
+    forgotTitle: 'Forgot password',
+    forgotIntro: "We'll email you a link.",
+    forgotEmail: 'Email',
+    emailRequired: 'Enter your email',
+    emailInvalid: 'Check the email: the @ or the domain is missing',
+    forgotSend: 'Send link',
+    forgotSentTitle: 'Check your email',
+    forgotPasteLink: 'Paste the link here in the app',
+    forgotResend: 'Resend',
+    forgotResent: 'Link sent again.',
+    resetTitle: 'New password',
+    resetLink: 'Link from the email',
+    resetLinkHelp: 'Copy the "Reset my password" link and paste it here.',
+    resetLinkRequired: 'Paste the link from the email',
+    resetDone: 'Password changed. Sign in with the new password.',
+    companyChooseTitle: 'Choose the company',
+    companyNoneTitle: 'No company',
+    companyPickOther: 'Choose another company.',
+    companyInvites: 'Invitations',
+    companyYours: 'Your companies',
+    companyLastUsed: 'Last used',
+    companySearch: 'Search by name or tax ID',
+    companySearchEmpty: 'No company with that name.',
+    companyAccept: 'Accept',
+    companyDecline: 'Decline',
+    companyJoin: 'Join with a code',
+    companyCreate: 'Create company',
+    companyCreateOther: 'Create another company',
+    companyLogout: 'Sign out',
+    companyJoinTitle: 'Join another company',
+    companyJoinLinkTitle: 'Invitation to join a company',
+    companyJoinMessage: "Ask your team manager for the code. You stay in the companies you're already in.",
+    companyJoinLinkMessage: "You opened an invitation link. The company is added to the account you're signed in to, without leaving the others. If the invitation is for someone else, tap Cancel.",
+    companyJoinCode: 'Invitation code',
+    companyJoinConfirm: 'Join',
+    companyJoinRequired: 'Enter the code',
+    companyCreateName: 'Company name',
+    companyCreateHint: 'E.g. Good Price Wholesale',
+    companyCreateMessage: "You'll be the owner. The companies you're already in stay on your list.",
+    companyCreateConfirm: 'Create and enter',
+    companyCreateRequired: 'Enter the name',
+    forgotLinkValidity: (d) => d.inMinutes < 60
+        ? 'It is valid for ${d.inMinutes} minutes.'
+        : d.inHours == 1
+        ? 'It is valid for 1 hour.'
+        : 'It is valid for ${d.inHours} hours.',
+    forgotSentMessage: (e) =>
+        "If there's an account for $e, the link to create a new password arrives in a moment (check spam too). Open the link and choose the password; then just sign in here.",
+    companyEntering: (c) => 'Entering $c…',
+    companyDeclined: (c) => 'Invitation from $c declined.',
+    companyNoneMessage: (c) => c
+        ? "You're not in any company yet. Create yours, accept an invitation or join with the code your team manager sent you."
+        : "You're not in any company yet. Accept an invitation or join with the code your team manager sent you.",
+    companyNoneNext: (c) =>
+        c ? 'Create a company, accept an invitation or join with a code.' : 'Accept an invitation or join with a code.',
+    // v1.51.0: sessões do app (SsSessionsView).
+    sessionsHelp:
+        'Devices signed in to your account. If you do not recognize one, sign it out and change your password.',
+    sessionsUnnamed: 'Unnamed device',
+    sessionsCurrent: 'this device',
+    sessionsRevoke: 'Sign out',
+    sessionsRevokeTitle: 'Sign out this session?',
+    sessionsRevokeOthers: 'Sign out the other sessions',
+    sessionsRevokeOthersTitle: 'Sign out the other sessions?',
+    sessionsRevokeOthersMessage: 'All other devices will need to sign in again. This one stays.',
+    sessionsEmpty: 'No open sessions',
+    sessionsEmptyHint: 'Devices you sign in on show up here.',
+    sessionsLastUsed: (w) => 'last used $w',
+    sessionsSince: (w) => 'since $w',
+    sessionsRevokeMessage: (d) => '$d will need to sign in again.',
   );
 
   /// Espanhol.
@@ -3109,6 +3369,77 @@ class SsStrings {
     deleteAccountConfirm: 'Eliminar cuenta',
     passwordMinLength: (n) => 'Usa al menos $n caracteres',
     logoutPendingTitle: (n) => n == 1 ? '¿Salir con 1 elemento sin enviar?' : '¿Salir con $n elementos sin enviar?',
+    // v1.50.0: "Esqueci a senha" e escolher empresa.
+    forgotTitle: 'Olvidé mi contraseña',
+    forgotIntro: 'Te enviamos un enlace por correo.',
+    forgotEmail: 'Correo',
+    emailRequired: 'Ingresa tu correo',
+    emailInvalid: 'Revisa el correo: falta la @ o el dominio',
+    forgotSend: 'Enviar enlace',
+    forgotSentTitle: 'Revisa tu correo',
+    forgotPasteLink: 'Pegar el enlace aquí en la app',
+    forgotResend: 'Reenviar',
+    forgotResent: 'Enlace reenviado.',
+    resetTitle: 'Nueva contraseña',
+    resetLink: 'Enlace del correo',
+    resetLinkHelp: 'Copia el enlace "Restablecer mi contraseña" y pégalo aquí.',
+    resetLinkRequired: 'Pega el enlace del correo',
+    resetDone: 'Contraseña cambiada. Entra con la nueva contraseña.',
+    companyChooseTitle: 'Elige la empresa',
+    companyNoneTitle: 'Ninguna empresa',
+    companyPickOther: 'Elige otra empresa.',
+    companyInvites: 'Invitaciones',
+    companyYours: 'Tus empresas',
+    companyLastUsed: 'Última usada',
+    companySearch: 'Buscar por nombre o documento',
+    companySearchEmpty: 'Ninguna empresa con ese nombre.',
+    companyAccept: 'Aceptar',
+    companyDecline: 'Rechazar',
+    companyJoin: 'Entrar con código',
+    companyCreate: 'Crear empresa',
+    companyCreateOther: 'Crear otra empresa',
+    companyLogout: 'Cerrar sesión',
+    companyJoinTitle: 'Entrar en otra empresa',
+    companyJoinLinkTitle: 'Invitación para entrar en una empresa',
+    companyJoinMessage: 'Pide el código a quien gestiona el equipo. Sigues en las empresas en las que ya estás.',
+    companyJoinLinkMessage: 'Abriste un enlace de invitación. La empresa se suma a la cuenta con la que entraste, sin salir de las otras. Si la invitación es para otra persona, toca Cancelar.',
+    companyJoinCode: 'Código de invitación',
+    companyJoinConfirm: 'Entrar',
+    companyJoinRequired: 'Ingresa el código',
+    companyCreateName: 'Nombre de la empresa',
+    companyCreateHint: 'Ej.: Mayorista Buen Precio',
+    companyCreateMessage: 'Serás el dueño. Las empresas en las que ya estás siguen en tu lista.',
+    companyCreateConfirm: 'Crear y entrar',
+    companyCreateRequired: 'Ingresa el nombre',
+    forgotLinkValidity: (d) => d.inMinutes < 60
+        ? 'Vale por ${d.inMinutes} minutos.'
+        : d.inHours == 1
+        ? 'Vale por 1 hora.'
+        : 'Vale por ${d.inHours} horas.',
+    forgotSentMessage: (e) =>
+        'Si existe una cuenta con $e, el enlace para crear una contraseña nueva llega en un momento (revisa también el spam). Abre el enlace y elige la contraseña; después solo entra aquí.',
+    companyEntering: (c) => 'Entrando en $c…',
+    companyDeclined: (c) => 'Invitación de $c rechazada.',
+    companyNoneMessage: (c) => c
+        ? 'Todavía no estás en ninguna empresa. Crea la tuya, acepta una invitación o entra con el código que te dio quien gestiona el equipo.'
+        : 'Todavía no estás en ninguna empresa. Acepta una invitación o entra con el código que te dio quien gestiona el equipo.',
+    companyNoneNext: (c) => c
+        ? 'Crea una empresa, acepta una invitación o entra con un código.'
+        : 'Acepta una invitación o entra con un código.',
+    // v1.51.0: sessões do app (SsSessionsView).
+    sessionsHelp: 'Dispositivos con tu cuenta abierta. Si no reconoces alguno, ciérralo y cambia la contraseña.',
+    sessionsUnnamed: 'Dispositivo sin nombre',
+    sessionsCurrent: 'este dispositivo',
+    sessionsRevoke: 'Cerrar',
+    sessionsRevokeTitle: '¿Cerrar esta sesión?',
+    sessionsRevokeOthers: 'Cerrar las otras sesiones',
+    sessionsRevokeOthersTitle: '¿Cerrar las otras sesiones?',
+    sessionsRevokeOthersMessage: 'Todos los otros dispositivos tendrán que entrar de nuevo. Este sigue.',
+    sessionsEmpty: 'No hay sesiones abiertas',
+    sessionsEmptyHint: 'Los dispositivos en los que entres aparecen aquí.',
+    sessionsLastUsed: (w) => 'último uso $w',
+    sessionsSince: (w) => 'desde $w',
+    sessionsRevokeMessage: (d) => '$d tendrá que entrar de nuevo.',
   );
 
   /// Todos os textos (as funções com argumentos de exemplo), para teste.
@@ -3656,6 +3987,66 @@ class SsStrings {
     'deleteAccountConfirm': deleteAccountConfirm,
     'passwordMinLength': passwordMinLength(8),
     'logoutPendingTitle': logoutPendingTitle(2),
+    'forgotTitle': forgotTitle,
+    'forgotIntro': forgotIntro,
+    'forgotEmail': forgotEmail,
+    'emailRequired': emailRequired,
+    'emailInvalid': emailInvalid,
+    'forgotSend': forgotSend,
+    'forgotSentTitle': forgotSentTitle,
+    'forgotPasteLink': forgotPasteLink,
+    'forgotResend': forgotResend,
+    'forgotResent': forgotResent,
+    'resetTitle': resetTitle,
+    'resetLink': resetLink,
+    'resetLinkHelp': resetLinkHelp,
+    'resetLinkRequired': resetLinkRequired,
+    'resetDone': resetDone,
+    'companyChooseTitle': companyChooseTitle,
+    'companyNoneTitle': companyNoneTitle,
+    'companyPickOther': companyPickOther,
+    'companyInvites': companyInvites,
+    'companyYours': companyYours,
+    'companyLastUsed': companyLastUsed,
+    'companySearch': companySearch,
+    'companySearchEmpty': companySearchEmpty,
+    'companyAccept': companyAccept,
+    'companyDecline': companyDecline,
+    'companyJoin': companyJoin,
+    'companyCreate': companyCreate,
+    'companyCreateOther': companyCreateOther,
+    'companyLogout': companyLogout,
+    'companyJoinTitle': companyJoinTitle,
+    'companyJoinLinkTitle': companyJoinLinkTitle,
+    'companyJoinMessage': companyJoinMessage,
+    'companyJoinLinkMessage': companyJoinLinkMessage,
+    'companyJoinCode': companyJoinCode,
+    'companyJoinConfirm': companyJoinConfirm,
+    'companyJoinRequired': companyJoinRequired,
+    'companyCreateName': companyCreateName,
+    'companyCreateHint': companyCreateHint,
+    'companyCreateMessage': companyCreateMessage,
+    'companyCreateConfirm': companyCreateConfirm,
+    'companyCreateRequired': companyCreateRequired,
+    'forgotLinkValidity': forgotLinkValidity(const Duration(minutes: 30)),
+    'forgotSentMessage': forgotSentMessage('ana@email.com'),
+    'companyEntering': companyEntering('Loja'),
+    'companyDeclined': companyDeclined('Loja'),
+    'companyNoneMessage': companyNoneMessage(true),
+    'companyNoneNext': companyNoneNext(true),
+    'sessionsHelp': sessionsHelp,
+    'sessionsUnnamed': sessionsUnnamed,
+    'sessionsCurrent': sessionsCurrent,
+    'sessionsRevoke': sessionsRevoke,
+    'sessionsRevokeTitle': sessionsRevokeTitle,
+    'sessionsRevokeOthers': sessionsRevokeOthers,
+    'sessionsRevokeOthersTitle': sessionsRevokeOthersTitle,
+    'sessionsRevokeOthersMessage': sessionsRevokeOthersMessage,
+    'sessionsEmpty': sessionsEmpty,
+    'sessionsEmptyHint': sessionsEmptyHint,
+    'sessionsLastUsed': sessionsLastUsed('06/10/2026 14:05'),
+    'sessionsSince': sessionsSince('06/10/2026'),
+    'sessionsRevokeMessage': sessionsRevokeMessage('Moto G'),
   };
 
   /// Os idiomas prontos.
@@ -4972,3 +5363,27 @@ String _newsMoreEs(int n) =>
 String _v1480PasswordMinLengthPt(int n) => 'Use pelo menos $n caracteres';
 
 String _v1480LogoutPendingTitlePt(int n) => n == 1 ? 'Sair com 1 item sem enviar?' : 'Sair com $n itens sem enviar?';
+
+// v1.50.0: "Esqueci a senha" e escolher empresa (pt).
+String _v1500ForgotLinkValidityPt(Duration d) => d.inMinutes < 60
+    ? 'Ele vale por ${d.inMinutes} minutos.'
+    : d.inHours == 1
+    ? 'Ele vale por 1 hora.'
+    : 'Ele vale por ${d.inHours} horas.';
+String _v1500ForgotSentMessagePt(String e) =>
+    'Se existir uma conta com $e, o link para criar uma senha nova chega em instantes (olhe também o spam). '
+    'Abra o link e escolha a senha; depois é só entrar aqui.';
+String _v1500CompanyEnteringPt(String c) => 'Entrando em $c…';
+String _v1500CompanyDeclinedPt(String c) => 'Convite de $c recusado.';
+String _v1500CompanyNoneMessagePt(bool c) => c
+    ? 'Você ainda não está em nenhuma empresa. Crie a sua, aceite um convite ou entre com o código que recebeu de '
+          'quem gerencia a equipe.'
+    : 'Você ainda não está em nenhuma empresa. Aceite um convite ou entre com o código que recebeu de quem gerencia '
+          'a equipe.';
+String _v1500CompanyNoneNextPt(bool c) =>
+    c ? 'Crie uma empresa, aceite um convite ou entre com um código.' : 'Aceite um convite ou entre com um código.';
+String _v1510SessionsLastUsedPt(String w) => 'último uso $w';
+
+String _v1510SessionsSincePt(String w) => 'desde $w';
+
+String _v1510SessionsRevokeMessagePt(String d) => '$d vai precisar entrar de novo.';

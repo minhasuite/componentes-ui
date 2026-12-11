@@ -28,7 +28,7 @@ module Ss
   # cabeçalho passa de transparente para a superfície (--surface) com sombra ao rolar, e o título grande vira o
   # pequeno. Só CSS (animation-timeline: scroll()); sem suporte, fica na superfície, parado.
   #
-  # v1.50.0: grid: true põe o corpo em grade de uma coluna com 1 rem entre os blocos (.ss-page-body.is-grid:
+  # v1.53.0: grid: true põe o corpo em grade de uma coluna com 1 rem entre os blocos (.ss-page-body.is-grid:
   # display grid, grid-template-columns minmax(0, 1fr), gap 1rem), no lugar da classe de contorno
   # "[&>.ss-page-body]:grid grid-cols-[minmax(0,1fr)] gap-4" que os produtos repetiam no css:. Sem a opção, o HTML é o
   # de antes; sem bloco, continua sem .ss-page-body.

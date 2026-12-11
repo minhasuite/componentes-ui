@@ -9,7 +9,8 @@ module ComponentesUi
   #     <%= f.ss_submit "Salvar" %>
   #   <% end %>
   #
-  # - Rótulo com * quando o model tem validates presence (sem if/unless/on).
+  # - Rótulo com * quando o campo é obrigatório: required: true/false nas opções vence (v1.52.0, vale sem model);
+  #   sem a chave, o validates presence do model (sem if/unless/on).
   # - Erro do model inline (.ss-field-error) e .is-invalid no .ss-field; o input
   #   ganha aria-invalid e aria-describedby (ajuda/erro). Sem erro do servidor, o
   #   campo obrigatório leva "Preencha este campo." para o :user-invalid do navegador.
@@ -91,11 +92,12 @@ module ComponentesUi
     def ss_check_box(method, label: nil, help: nil, checked_value: "1", unchecked_value: "0", wrapper_class: nil, hide_label: false, **opts)
       ss_no_wrap do
         errs = ss_errors(method)
-        box = check_box(method, opts.merge(ss_aria(method, errs, help)), checked_value, unchecked_value)
+        req = ss_required?(method, opts)
+        box = check_box(method, opts.merge(ss_aria(method, errs, help, req)), checked_value, unchecked_value)
         text = label || ss_human(method)
         text = @template.tag.span(text, class: "ss-sr") if hide_label
-        lbl = @template.tag.label(class: "ss-check", for: opts[:id] || field_id(method)) { @template.safe_join([box, " ", text, ss_req(method)]) }
-        ss_wrap(method, errs, help, [lbl], wrapper_class:)
+        lbl = @template.tag.label(class: "ss-check", for: opts[:id] || field_id(method)) { @template.safe_join([box, " ", text, ss_req(req)]) }
+        ss_wrap(method, errs, help, [lbl], wrapper_class:, required: req)
       end
     end
 
@@ -108,17 +110,18 @@ module ComponentesUi
     def ss_radio_buttons(method, choices, label: nil, help: nil, inline: true, wrapper_class: nil, checked: NO_CHECKED, hide_label: false, **opts)
       ss_no_wrap do
         errs = ss_errors(method)
+        req = ss_required?(method, opts)
         items = choices.map do |text, value, extra|
           value = text if value.nil?
-          ropts = opts.merge(ss_aria(method, errs, help)).merge(extra.to_h)
+          ropts = opts.merge(ss_aria(method, errs, help, req)).merge(extra.to_h)
           ropts[:checked] = checked.to_s == value.to_s unless checked.equal?(NO_CHECKED)
           radio = radio_button(method, value, ropts)
           @template.tag.label(class: "ss-check", for: field_id(method, value)) { @template.safe_join([radio, " ", text]) }
         end
-        legend = @template.tag.legend(class: ["ss-label", ("ss-sr" if hide_label)]) { @template.safe_join([label || ss_human(method), ss_req(method)]) }
+        legend = @template.tag.legend(class: ["ss-label", ("ss-sr" if hide_label)]) { @template.safe_join([label || ss_human(method), ss_req(req)]) }
         body = @template.tag.div(class: ["ss-radio-row", ("is-stacked" unless inline)]) { @template.safe_join(items) }
         @template.tag.fieldset(class: ["ss-field", "ss-fieldset", ("is-invalid" if errs.any?), wrapper_class]) do
-          @template.safe_join([legend, body, ss_help(method, help), ss_error(method, errs)].compact)
+          @template.safe_join([legend, body, ss_help(method, help), ss_error(method, errs, req)].compact)
         end
       end
     end
@@ -253,11 +256,11 @@ module ComponentesUi
                  else format("%s%d.%02d", amount.negative? ? "-" : "", amount.abs / 100, amount.abs % 100)
                  end
         input_id = id || field_id(method)
-        required = ss_required?(method) if required.nil?
+        required = ss_required?(method, required.nil? ? {} : { required: })
         data = (opts.delete(:data) || {}).dup
         actions = ["input->ss-money#format", "focus->ss-money#toEnd", "click->ss-money#toEnd", "keydown->ss-money#key",
                    ("blur->ss-money#settle" if expression)]
-        io = opts.merge(ss_aria(method, errs, help))
+        io = opts.merge(ss_aria(method, errs, help, required))
         io[:aria] = (io[:aria] || {}).merge(describedby: [io.dig(:aria, :describedby), ("#{input_id}-result" if expression)].compact.join(" ").presence).compact
         io.delete(:aria) if io[:aria].empty?
         io = io.merge(type: "text", id: input_id, value: text, inputmode: expression ? "decimal" : "numeric", autocomplete: "off",
@@ -268,7 +271,7 @@ module ComponentesUi
         view = @template.tag.span(text.empty? || expression ? "" : @template.ss_amount(text), class: "ss-money-view num", "aria-hidden": "true", data: { ss_money_target: "view" })
         box = @template.tag.div(@template.safe_join([input, view]), class: "ss-money-box")
         result = (@template.tag.small("", class: "ss-money-result num", id: "#{input_id}-result", "aria-live": "polite", data: { ss_money_target: "result" }) if expression)
-        lbl = @template.tag.label(for: input_id, class: ("ss-sr" if hide_label)) { @template.safe_join([label || ss_human(method), ss_req(method)]) }
+        lbl = @template.tag.label(for: input_id, class: ("ss-sr" if hide_label)) { @template.safe_join([label || ss_human(method), ss_req(required)]) }
         hidden_input = @template.tag.input(type: "hidden", name: field_name(method), value: hidden, data: { ss_money_target: "hidden" })
         ctrl = { controller: "ss-money", ss_money_currency_value: currency, ss_money_signed_value: signed ? true : false,
                  ss_money_expression_value: (true if expression), ss_money_unit_value: cents ? "cents" : "decimal",
@@ -279,7 +282,7 @@ module ComponentesUi
                  ss_money_max_text_value: (ss_t("money_input.max", value: "%{value}") unless max.nil?) }.compact
         @template.tag.div(class: ["ss-field", "ss-money-input", "is-sized", ("is-expression" if expression), ("is-invalid" if errs.any?), wrapper_class],
                           data: ctrl) do
-          @template.safe_join([lbl, box, result, ss_help(method, help), ss_error(method, errs), hidden_input].compact)
+          @template.safe_join([lbl, box, result, ss_help(method, help), ss_error(method, errs, required), hidden_input].compact)
         end
       end
     end
@@ -360,12 +363,12 @@ module ComponentesUi
         iso = date ? ComponentesUi::FormBuilder.date_iso(raw) : ComponentesUi::FormBuilder.time_hm(raw)
         text = date && iso ? Date.iso8601(iso).strftime("%d/%m/%Y") : iso.to_s
         input_id = id || field_id(method)
-        required = ss_required?(method) if required.nil?
+        required = ss_required?(method, required.nil? ? {} : { required: })
         ctrl = date ? "ss-date-field" : "ss-time-field"
         key = ctrl.tr("-", "_")
         data = (opts.delete(:data) || {}).dup
         actions = ["input->#{ctrl}#format", "keydown->#{ctrl}#key"]
-        io = opts.merge(ss_aria(method, errs, help))
+        io = opts.merge(ss_aria(method, errs, help, required))
         io = io.merge(type: "text", id: input_id, value: text, inputmode: "numeric", autocomplete: "off", maxlength: date ? 10 : 5,
                       placeholder: opts.fetch(:placeholder) { date ? ss_t("date_field.placeholder", default: "dd/mm/aaaa") : ss_t("date_field.time_placeholder", default: "hh:mm") },
                       class: ["ss-input", "num", "ss-datetime-input", opts[:class]].compact.join(" "), required: (true if required),
@@ -378,14 +381,14 @@ module ComponentesUi
                                                                      data: { action: "#{ctrl}#toggle", "#{key}_target": "button" })
               end
         box = @template.tag.div(@template.safe_join([input, btn].compact), class: date ? "ss-date-box" : "ss-time-box")
-        lbl = @template.tag.label(for: input_id, class: ("ss-sr" if hide_label)) { @template.safe_join([label || ss_human(method), ss_req(method)]) }
+        lbl = @template.tag.label(for: input_id, class: ("ss-sr" if hide_label)) { @template.safe_join([label || ss_human(method), ss_req(required)]) }
         hidden = @template.tag.input(type: "hidden", name: field_name(method), value: iso.to_s, disabled:, data: { "#{key}_target": "hidden" })
         wrapper_data = { controller: ctrl, "#{key}_texts_value": ComponentesUi::FormBuilder.datetime_texts(date).to_json }
         wrapper_data[:"#{key}_min_value"] = ComponentesUi::FormBuilder.date_iso(min) if date && min
         wrapper_data[:"#{key}_max_value"] = ComponentesUi::FormBuilder.date_iso(max) if date && max
         @template.tag.div(class: ["ss-field", date ? "ss-date-br" : "ss-time-br", "is-sized", ("is-invalid" if errs.any?), wrapper_class],
                           data: wrapper_data.compact) do
-          @template.safe_join([lbl, box, ss_help(method, help), ss_error(method, errs), hidden].compact)
+          @template.safe_join([lbl, box, ss_help(method, help), ss_error(method, errs, required), hidden].compact)
         end
       end
     end
@@ -477,9 +480,10 @@ module ComponentesUi
       align = :end if align.nil? && ss_decimal_step?(opts[:step]) # v1.37.0: número decimal à direita sozinho
       ss_no_wrap do
         errs = ss_errors(method)
-        io = opts.merge(ss_aria(method, errs, help))
+        req = ss_required?(method, opts)
+        io = opts.merge(ss_aria(method, errs, help, req))
         io[:class] = [("ss-input" unless bare), ("ss-input-#{align}" if %i[end center].include?(align)), io[:class]].compact.join(" ").presence
-        io[:required] = true if !io.key?(:required) && ss_required?(method)
+        io[:required] = true if !io.key?(:required) && req
         if mask
           kind = mask.to_s
           raise ArgumentError, "mask: #{kind} (use :document, :phone ou :cep)" unless MASKS.key?(kind)
@@ -502,16 +506,16 @@ module ComponentesUi
                                  (@template.tag.span(suffix, class: "ss-affix-suf") if suffix)].compact)
           end
         end
-        lbl = @template.tag.label(for: io[:id] || field_id(method), id: label_id, class: ("ss-sr" if hide_label)) { @template.safe_join([label || ss_human(method), ss_req(method)]) }
+        lbl = @template.tag.label(for: io[:id] || field_id(method), id: label_id, class: ("ss-sr" if hide_label)) { @template.safe_join([label || ss_human(method), ss_req(req)]) }
         count = (@template.tag.small("0/#{counter}", class: "ss-counter num", data: { ss_counter_target: "output" }, "aria-live": "polite") if counter)
-        ss_wrap(method, errs, help, [lbl, input, after, count].compact, counter:, wrapper_class:, data: wrapper_data)
+        ss_wrap(method, errs, help, [lbl, input, after, count].compact, counter:, wrapper_class:, data: wrapper_data, required: req)
       end
     end
 
-    def ss_wrap(method, errs, help, parts, counter: nil, wrapper_class: nil, data: nil)
+    def ss_wrap(method, errs, help, parts, counter: nil, wrapper_class: nil, data: nil, required: false)
       data = (data || {}).merge(counter ? { controller: [data&.dig(:controller), "ss-counter"].compact.join(" ") } : {})
       @template.tag.div(class: ["ss-field", ("is-invalid" if errs.any?), wrapper_class], data:) do
-        @template.safe_join([*parts, ss_help(method, help), ss_error(method, errs)].compact)
+        @template.safe_join([*parts, ss_help(method, help), ss_error(method, errs, required)].compact)
       end
     end
 
@@ -519,15 +523,15 @@ module ComponentesUi
       @template.tag.small(help, class: "ss-field-help", id: "#{field_id(method)}_help") if help
     end
 
-    def ss_error(method, errs)
-      msg = errs.any? ? errs.map { |m| m.to_s.upcase_first }.uniq.to_sentence : (ss_t("form.required_error", default: "Preencha este campo.") if ss_required?(method))
+    def ss_error(method, errs, required)
+      msg = errs.any? ? errs.map { |m| m.to_s.upcase_first }.uniq.to_sentence : (ss_t("form.required_error", default: "Preencha este campo.") if required)
       @template.tag.small(msg, class: "ss-field-error", id: "#{field_id(method)}_error") if msg
     end
 
-    def ss_aria(method, errs, help)
+    def ss_aria(method, errs, help, required)
       ids = []
       ids << "#{field_id(method)}_help" if help
-      ids << "#{field_id(method)}_error" if errs.any? || ss_required?(method)
+      ids << "#{field_id(method)}_error" if errs.any? || required
       aria = {}
       aria[:describedby] = ids.join(" ") if ids.any?
       aria[:invalid] = "true" if errs.any?
@@ -540,7 +544,14 @@ module ComponentesUi
       object.errors[method].to_a
     end
 
-    def ss_required?(method)
+    # v1.52.0: o obrigatório efetivo. required: nas opções vence (true mostra o * mesmo sem model, como no
+    # ss_form_with url:; false tira o * do campo que o model valida); sem a chave, vale o validates presence do
+    # model (sem if/unless/on).
+    def ss_required?(method, opts = {})
+      if opts.key?(:required)
+        req = opts[:required]
+        return ![false, nil, "false"].include?(req)
+      end
       return false unless object&.class.respond_to?(:validators_on)
 
       object.class.validators_on(method).any? do |v|
@@ -548,8 +559,8 @@ module ComponentesUi
       end
     end
 
-    def ss_req(method)
-      @template.tag.abbr("*", class: "ss-req", title: ss_t("form.required", default: "obrigatório")) if ss_required?(method)
+    def ss_req(required)
+      @template.tag.abbr("*", class: "ss-req", title: ss_t("form.required", default: "obrigatório")) if required
     end
 
     # Texto da gem (componentes_ui.*), com o pt-BR de reserva.

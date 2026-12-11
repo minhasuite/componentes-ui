@@ -1,23 +1,23 @@
 require "test_helper"
 
-# v1.50.0 · corpo da página em grade: Ss::PageComponent(grid: true) no lugar da classe de contorno
+# v1.53.0 · corpo da página em grade: Ss::PageComponent(grid: true) no lugar da classe de contorno
 # "[&>.ss-page-body]:grid grid-cols-[minmax(0,1fr)] gap-4". Origem: minhasuite/meu-financeiro#105.
-class V1500WebTest < ComponentTest
+class V1530WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   GEM = Pathname(ComponentesUi::Engine.root)
 
-  test "versão 1.50.0; seção no README, linha em Versões, catálogo, vitrine, CSS e paridade" do
-    assert_equal "1.50.0", ComponentesUi::VERSION
+  test "versão 1.53.0; seção no README, linha em Versões, catálogo, vitrine, CSS e paridade" do
+    assert_equal "1.53.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
-    assert_includes readme, "## v1.50.0: corpo da página em grade (Ss::PageComponent(grid: true))"
-    assert_includes readme, "- `v1.50.0` ("
-    assert_includes REPO.join("paridade.yml").read, "v1.50.0: sem par novo, só o grid: do Ss::PageComponent"
+    assert_includes readme, "## v1.53.0: corpo da página em grade (Ss::PageComponent(grid: true))"
+    assert_includes readme, "- `v1.53.0` ("
+    assert_includes REPO.join("paridade.yml").read, "v1.53.0: sem par novo, só o grid: do Ss::PageComponent"
     assert_includes REPO.join("rails/catalogo/index.html").read, 'data-estado="grade"'
     assert_includes REPO.join("rails/sample/app/views/vitrine/layout_pagina.html.erb").read, "grid: true"
-    css = GEM.join("app/assets/tailwind/componentes_ui/v1500_page_grid_web.css").read
+    css = GEM.join("app/assets/tailwind/componentes_ui/v1530_page_grid_web.css").read
     assert_includes css, ".ss-page-body.is-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }"
-    assert_includes GEM.join("app/assets/tailwind/componentes_ui/engine.css").read, '@import "./v1500_page_grid_web.css";'
-    assert_includes GEM.join("app/components/ss/page_component.rb").read, "# v1.50.0: grid: true"
+    assert_includes GEM.join("app/assets/tailwind/componentes_ui/engine.css").read, '@import "./v1530_page_grid_web.css";'
+    assert_includes GEM.join("app/components/ss/page_component.rb").read, "# v1.53.0: grid: true"
   end
 
   test "grid: true põe a classe de grade no corpo" do

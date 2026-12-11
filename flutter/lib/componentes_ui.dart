@@ -182,3 +182,8 @@ export 'src/v1300/sort_chips.dart';
 export 'src/v1470/first_run.dart';
 // v1.48.0: peças de conta (folha de trocar/criar senha, sair com itens sem enviar, excluir conta com EXCLUIR).
 export 'src/v1480/account.dart';
+// v1.50.0: "Esqueci a senha" (pedir link + senha nova) e escolher/entrar em empresa, iguais nos apps.
+export 'src/v1500/company_chooser.dart';
+export 'src/v1500/password_reset.dart';
+// v1.51.0: tela de Sessões (SsSession + SsSessionsView, corpo comum ou sliver; a API é do app, por callback).
+export 'src/v1510/sessions.dart';

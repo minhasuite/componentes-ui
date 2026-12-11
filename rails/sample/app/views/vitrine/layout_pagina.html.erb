@@ -86,7 +86,7 @@
   </div>
 <% end %>
 
-<%= demo "Ss::PageComponent (v1.50.0: grid: true)", "O corpo vira uma grade de uma coluna com 1 rem entre os blocos (.ss-page-body.is-grid): cards e tabelas um embaixo do outro, sem a classe de contorno no css:.",
+<%= demo "Ss::PageComponent (v1.53.0: grid: true)", "O corpo vira uma grade de uma coluna com 1 rem entre os blocos (.ss-page-body.is-grid): cards e tabelas um embaixo do outro, sem a classe de contorno no css:.",
          uso: 'render Ss::PageComponent.new(title: "Contas", grid: true) { …cards… }' do %>
   <div class="ss-card ss-card-pad">
     <%= render Ss::PageComponent.new(title: "Contas", subtitle: "Corpo em grade: um bloco embaixo do outro", grid: true) do %>

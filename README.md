@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.50.0
+      ref: v1.53.0
 ```
 
 ```dart
@@ -654,7 +654,7 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
-## v1.50.0: corpo da página em grade (Ss::PageComponent(grid: true))
+## v1.53.0: corpo da página em grade (Ss::PageComponent(grid: true))
 
 Pedido de minhasuite/meu-financeiro#105: o meu-financeiro repetia em 18 telas a classe de contorno
 `css: "[&>.ss-page-body]:grid [&>.ss-page-body]:grid-cols-[minmax(0,1fr)] [&>.ss-page-body]:gap-4"` para pôr o corpo do
@@ -664,8 +664,145 @@ Pedido de minhasuite/meu-financeiro#105: o meu-financeiro repetia em 18 telas a 
   `grid-template-columns: minmax(0, 1fr)`, `gap: 1rem`), o mesmo resultado da classe de contorno.
   `render Ss::PageComponent.new(title: "Contas", grid: true) { ... }`.
 - Sem a opção, o HTML é o de antes. Com `grid: true` e sem bloco (só cabeçalho), continua sem `.ss-page-body`.
-- CSS em `v1500_page_grid_web.css`; demo na vitrine (Layout e página) e estado "grade" no catálogo (`ss-page`).
+- CSS em `v1530_page_grid_web.css`; demo na vitrine (Layout e página) e estado "grade" no catálogo (`ss-page`).
 - **Paridade:** sem par novo; no app o corpo da tela já é coluna (`SsScreenHeader` + lista).
+
+## v1.52.0: foco no erro do servidor e asterisco pelo required:
+
+Pedido de minhasuite/issues#196 (formulários do minhas-vendas e do meu-gestor que perdiam o digitado num redirect com
+toast). A regra da suíte foi para a skill `ux-design` ("1. Formulário"): obrigatório leva o `*` da gem, opcional não
+leva "(opcional)", e erro de validação do servidor re-renderiza a tela com 422, o erro embaixo do campo e o digitado.
+**Só web; API igual; opt-in** (quem não passa `required:` vê o mesmo de antes; o foco só age em form com erro).
+
+- **FormBuilder:** o `*` (e o `required`, a mensagem "Preencha este campo." e o `aria-describedby` do erro) segue o
+  obrigatório **efetivo**: `required:` nas opções vence (`required: true` mostra o `*` também sem model, no
+  `ss_form_with url:`; `required: false` tira o `*` do campo que o model valida); sem a chave, vale o `validates
+  presence` do model como antes. Vale no `ss_text_field` e irmãos, `ss_select`, `ss_check_box` e `ss_radio_buttons`.
+  **Aviso aos produtos:** campo com `required: true` que hoje aparece sem `*` (form sem model) passa a mostrar o `*` ao
+  subir a tag; é o esperado.
+- **ss-validate:** ao conectar, se o form já vem com `.ss-field.is-invalid` ou `[aria-invalid=true]` (o 422 do
+  servidor), o 1º campo errado recebe o foco e rola para o meio da tela (`scrollIntoView({ block: "center" })`,
+  abrindo o `<details>` em volta). Só quando nada tem o foco (`document.activeElement` é o body) e só no 1º form com
+  erro da página (vale também o campo de fora do `<form>` ligado por `form=`, como na linha de uma lista): um frame
+  Turbo que chega depois, ou um 2º form, não rouba o foco. Sem erro, o foco não muda
+  (`autofocus` continua valendo; por isso a tela que volta com erro não deve ter `autofocus` em outro elemento). Os
+  campos marcados pelo servidor contam como tocados: a mensagem some quando a pessoa corrige, por evento dela (o
+  `input` sintético da máscara, que formata o valor ao conectar, não apaga o erro). O rolar se repete depois do Turbo,
+  que leva a página ao topo depois de renderizar a resposta do form.
+
+```erb
+<%# controller: render :index, status: :unprocessable_content (nunca redirect com toast) %>
+<%= ss_form_with model: @loja, url: lojas_path do |f| %>
+  <%= f.ss_text_field :nome, label: "Nome" %>                       <%# * pelo validates presence %>
+<% end %>
+<%= ss_form_with url: conectar_path, scope: :conexao do |f| %>
+  <%= f.ss_url_field :url, label: "Endereço", required: true %>     <%# * sem model %>
+<% end %>
+```
+
+- Teste `rails/sample/test/components/v1_52_0_web_test.rb` (com `rails/sample/test/js/ss_validate_check.mjs` no
+  Chromium do Playwright) e `a_form_builder_test.rb`; catálogo `ss-form-builder` (estados `required-sem-model` e
+  `erro-servidor`). Sem par no Flutter: o app valida no próprio formulário (`paridade.yml`).
+
+## v1.51.0: tela de Sessões (SsSession, SsSessionsView)
+
+Pedido de minhasuite/issues#243 (parte 2 da #213): o Vendas e o Gestor tinham cada um a sua `SessionsScreen`, quase
+iguais (o card do aparelho atual já divergia), e o Financeiro não tinha a tela. **Só Flutter; peças novas; API igual.**
+O pacote não conhece a API: a lista e as ações vêm do app, por callback, como nas peças de conta da v1.48.0.
+
+- **`SsSession`**: `id` (String), `deviceName`, `createdAt`, `lastUsedAt` (anuláveis) e `current`. É uma linha do
+  `GET /api/v1/me/sessions` (`{id, device_name, created_at, last_used_at, current}`, o mesmo contrato no Vendas, no
+  Gestor e no Financeiro); o app converte o modelo dele.
+- **`SsSessionsView(value:, onRevoke:, onRevokeOthers:, onRetry:, onRefresh:, isOffline:, errorMessage:)`**: corpo
+  comum, para ficar sob o `SsTopBar` (puxar para atualizar pelo `onRefresh`). **`SsSessionsView.sliver(...)`**: o mesmo
+  nos `slivers` do `SsScreenHeader` (o puxar é o `onRefresh` do cabeçalho). Cada app mantém o cabeçalho que já usa.
+- Conteúdo: o texto de ajuda; um card por aparelho com ícone, nome (ou "Aparelho sem nome"), "último uso …" e
+  "desde …" (`dateTime`/`date` do `format.dart` no idioma); o atual com `SsCard(active:)`, selo "este aparelho" e sem
+  botão; nos outros, o `SsIconButton` de perigo "Encerrar" abre `showSsConfirm(danger:)` e só então chama
+  `onRevoke(sessão)`. "Encerrar as outras sessões" (ghost) só aparece com 2 ou mais outras e também confirma.
+- Estados: carregando, erro com "Tentar de novo", sem conexão e vazio pelo `SsAsyncBody`/`SsAsyncSliver` ("Tentar de novo" depois
+  de um erro mostra o carregando, não o erro antigo). Enquanto o
+  callback roda, aparece o fio de progresso no topo e os botões ficam desligados; se ele lançar, sai o aviso com o
+  `errorMessage` (ou o `genericError`; o `offlineError` quando `isOffline` diz que é rede). Depois do callback o app
+  recarrega a lista (`ref.invalidate(sessionsProvider)`).
+- Textos `sessions*` no `SsStrings` (pt/en/es). Teste `flutter/test/v1510_test.dart`; catálogo `ss-sessions`
+  (`catalogo_v1510.dart`). `paridade.yml`: `SsSessionsView` em `so_app` (o `SsSession` é só o modelo), porque o web ainda não lista as
+  sessões do app (card à parte).
+
+```dart
+Scaffold(
+  appBar: const SsTopBar(title: 'Sessões'),
+  body: SsSessionsView(
+    value: ref.watch(sessionsProvider).whenData((l) => [for (final s in l) s.toSs()]),
+    onRetry: () => ref.invalidate(sessionsProvider),
+    onRefresh: () => ref.refresh(sessionsProvider.future),
+    onRevoke: (s) async { await repo.revokeSession(s.id); ref.invalidate(sessionsProvider); },
+    onRevokeOthers: () async { await repo.revokeOtherSessions(); ref.invalidate(sessionsProvider); },
+  ),
+)
+```
+
+Subiram nesta entrega o meu-financeiro-app (tela nova em Mais), o minhas-vendas-app e o meu-gestor-app (a
+`SessionsScreen` de cada um virou só a casca com o cabeçalho e a peça).
+## v1.50.0: esqueci a senha e escolher empresa
+
+Pedido de minhasuite/issues#244 (parte 3 da #213): o Vendas e o Gestor tinham cópias quase iguais de "Esqueci a
+senha"/"Senha nova" (com "o link vale 30 minutos" fixo no texto) e telas diferentes para escolher e entrar em empresa
+(no Vendas os convites abriam num seletor; no Gestor, Aceitar e Recusar na linha); o Financeiro abria o site para
+recuperar a senha. **Só Flutter; peças e textos novos; API igual** (o Rails não muda: no web cada produto tem as
+páginas próprias de senha e de empresa).
+
+O pacote não conhece a API nem os modelos dos apps. As ações são callbacks no contrato de erro da folha de senha da
+v1.48: `null` = deu certo; mapa campo → mensagem (o erro fica no campo); outra chave (ex. `base`) vira aviso; exceção
+vira `SsStrings.genericError`.
+
+- **`showSsForgotPassword(context, onRequest:, onReset:, email:, linkValidity:, minLength: 8)`** → `Future<bool>`.
+  Abre `SsForgotPasswordScreen`: passo 1, o e-mail (pré-preenchido por `email:`) e "Enviar link" → "Confira seu e-mail"
+  com "Colar o link aqui no app" e "Reenviar"; passo 2, `SsResetPasswordScreen` com o link (ou só o token), a senha nova
+  e a confirmação (mínimo `ssPasswordMinLength` e confirmação igual, no aparelho). E-mail vazio ou sem @ é erro embaixo
+  do campo, sem chamar o app. `onRequest(email)` aceita a chave `email`; `onReset(token, password)` aceita `token`,
+  `password` e `password_confirmation` (`SsPasswordResetFields`). A frase da validade **só aparece com
+  `linkValidity:`** ("Ele vale por 30 minutos." / "6 horas"). Depois do reset as duas telas fecham, sai "Senha
+  alterada. Entre com a senha nova." e a função devolve `true`: o app está de volta ao login.
+- **`showSsResetPassword(context, onReset:, token:)`**: abre direto a senha nova (o app abriu pelo link do e-mail).
+- **`ssResetToken(input)`**: o token de um link colado (`…/redefinir-senha?token=abc`) ou o próprio token.
+- **`SsCompanyChooseScreen(companies:, invites:, onEnter:, onAccept:, onDecline:, onJoin:, onCreate:, onLogout:,
+  notice:, footnote:, loading:, searchFrom: 8)`**: convites acima de tudo com Aceitar e Recusar visíveis na linha; a
+  última usada (`lastUsedAt`) no topo e destacada; busca por nome ou CNPJ a partir de 8 empresas; embaixo "Entrar com
+  código" e "Criar outra empresa" (só com `onCreate`; sem empresa, "Criar empresa" vira a ação principal, e sem
+  `onCreate` é o "Entrar com código"). `notice:` é o aviso de acesso perdido (a frase do app; a peça completa com o que
+  fazer); `loading:` sem dados mostra o esqueleto. Aceitar chama `onAccept` e, se deu certo, entra pelo `onEnter`.
+  Modelo próprio: `SsCompanyOption(id:, name:, tradeName:, document:, detail:, lastUsedAt:)` (o rótulo `label` é a fantasia, senão o nome) e
+  `SsCompanyInvite(id:, company:, title:, detail:)`; o app converte os dele.
+- **`showSsJoinCompanyCode(context, onJoin:, code:)`** e **`showSsCreateCompany(context, onCreate:)`** → `Future<bool>`:
+  o diálogo de um campo (`SsCompanyPromptDialog`) que envia com o carregando no botão e mostra o erro do servidor
+  embaixo do campo, aberto. Com `code:` (link de convite) o campo vem preenchido e o texto avisa que a empresa entra na
+  conta conectada.
+- Textos novos no `SsStrings` (pt/en/es, opcionais no construtor): `forgot*`, `reset*`, `emailRequired`,
+  `emailInvalid` e `company*`.
+
+```dart
+await showSsForgotPassword(
+  context,
+  email: _email.text,
+  linkValidity: const Duration(minutes: 30),
+  onRequest: (email) => _erros(() => repo.forgotPassword(email)),
+  onReset: (token, password) => _erros(() => repo.resetPassword(token: token, password: password)),
+);
+SsCompanyChooseScreen(
+  companies: [for (final c in list.companies) SsCompanyOption(id: c.id, name: c.name, tradeName: c.tradeName, …)],
+  invites: …,
+  onEnter: (c) => _erros(() => controller.switchTo(c.id)),
+  onJoin: (code) => _erros(() => controller.join(code)),
+  onCreate: (name) => _erros(() => controller.create(name)), // sem ele, nada de "Criar"
+);
+```
+
+- **Migração:** troque `ForgotPasswordScreen`/`ResetPasswordScreen`/`resetToken` locais pelas peças, a tela de escolher
+  empresa (`CompanyChooseScreen`, `NoCompanyScreen`) pelo `SsCompanyChooseScreen` e o `askJoinCode` pelo
+  `showSsJoinCompanyCode`. Subiram nesta entrega o meu-financeiro-app, o minhas-vendas-app e o meu-gestor-app.
+- Teste `flutter/test/v1500_test.dart`; catálogo `ss-forgot-password`, `ss-reset-password`, `ss-company-choose` e
+  `ss-company-prompt`.
 
 ## v1.49.0: data e hora em pt-BR (f.ss_date_br_field, f.ss_time_br_field)
 
@@ -4270,7 +4407,10 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.50.0` (10/12/2026): seção "v1.50.0". `grid: true` no `Ss::PageComponent` (corpo em grade de uma coluna com 1 rem entre os blocos, `.ss-page-body.is-grid`), no lugar da classe de contorno que os produtos repetiam. Só web; acréscimo; API igual.
+- `v1.53.0` (10/12/2026): seção "v1.53.0". `grid: true` no `Ss::PageComponent` (corpo em grade de uma coluna com 1 rem entre os blocos, `.ss-page-body.is-grid`), no lugar da classe de contorno que os produtos repetiam. Só web; acréscimo; API igual.
+- `v1.52.0` (10/12/2026): seção "v1.52.0". FormBuilder: `required: true`/`false` decide o `*` (também sem model); `ss-validate`: foco no 1º campo com erro do servidor (422) ao conectar. Só web; API igual; opt-in.
+- `v1.51.0` (10/12/2026): seção "v1.51.0". Tela de Sessões: `SsSession` e `SsSessionsView` (corpo comum ou `.sliver`; aparelho atual destacado e sem botão, encerrar um ou as outras com confirmação de perigo, carregando/erro/sem conexão/vazio e puxar para atualizar; dados e ações do app por callback). Só Flutter; peças e textos novos; API igual.
+- `v1.50.0` (10/12/2026): seção "v1.50.0". "Esqueci a senha" (`showSsForgotPassword`, `SsForgotPasswordScreen`, `SsResetPasswordScreen`, `ssResetToken`; validade do link opcional) e escolher/entrar em empresa (`SsCompanyChooseScreen`, `showSsJoinCompanyCode`, `showSsCreateCompany`, modelo `SsCompanyOption`/`SsCompanyInvite`), com as ações por callback no contrato de erro da v1.48. Só Flutter; peças e textos novos; API igual.
 - `v1.49.0` (10/12/2026): seção "v1.49.0". `f.ss_date_br_field` e `f.ss_time_br_field` (data dd/mm/aaaa e hora 24h em qualquer idioma do navegador: texto com máscara, hidden com o ISO, calendário da gem em pt-BR; Stimulus `ss-date-field`/`ss-time-field`) e o `Ss::DateRangeComponent` no campo novo (mesmos `from_name`/`to_name`, agora nos hidden). O `f.ss_date_field`/`f.ss_time_field` nativos continuam iguais. Só web; acréscimo; API igual.
 - `v1.48.0` (10/12/2026): seção "v1.48.0". Peças de conta: `showSsChangePasswordSheet`/`SsChangePasswordForm` (trocar ou criar senha, mínimo 8, confirmação, erro do servidor no campo por callback), `ssConfirmLogout` (sai direto sem pendências; confirma só com itens sem enviar) e `showSsDeleteAccount` (sempre pede `deleteAccountWord`: EXCLUIR/DELETE/ELIMINAR). Só Flutter; peças e textos novos; API igual.
 - `v1.47.0` (10/12/2026): seção "v1.47.0". `SsFirstRun.run` (primeira abertura única dos apps: modal de novidades do portal → folha "O que mudou" → passeio, uma etapa de cada vez, `canShow:` antes de cada uma, marca-visto uma vez só) e `SsFirstRunFeed`. Só Flutter; acréscimo; API igual.

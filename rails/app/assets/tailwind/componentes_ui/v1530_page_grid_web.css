@@ -1,4 +1,4 @@
-/* v1.50.0: corpo da página em grade (Ss::PageComponent(grid: true)). Uma coluna que não estoura (minmax(0, 1fr)) e
+/* v1.53.0: corpo da página em grade (Ss::PageComponent(grid: true)). Uma coluna que não estoura (minmax(0, 1fr)) e
    1 rem entre os blocos: o mesmo que a classe de contorno "[&>.ss-page-body]:grid grid-cols-[minmax(0,1fr)] gap-4"
    que os produtos repetiam no css: do componente. */
 @layer components {
