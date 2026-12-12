@@ -803,6 +803,7 @@ pt-BR:
     # v0.15
     chat:
       action: 'Ação proposta'
+      attach: 'Anexar arquivo'
       cancel: 'Cancelar'
       cancelled: 'Cancelado'
       confirm: 'Confirmar'
@@ -810,6 +811,7 @@ pt-BR:
       failed: 'Não deu certo'
       label: 'Conversa'
       placeholder: 'Escreva uma mensagem'
+      remove_file: 'Tirar o anexo'
       send: 'Enviar'
       thinking: 'Pensando'
       # v0.26: situação da mensagem (Ss::ChatComponent::Message status:)

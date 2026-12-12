@@ -1,0 +1,17 @@
+/* v1.54.0 · Ss::ChatComponent(attach:, transport: :event) (minhasuite/issues#236, o chat da Eva do Financeiro):
+   .ss-chat-file é a linha do anexo escolhido, acima do campo (clipe, nome com reticências e o × que tira); o clipe do
+   .ss-chat-form é o .ss-file-btn da v1.53.0, apagado quando o campo está travado. .ss-thinking[data-label] mostra o
+   texto que o produto põe ao lado dos três pontos ("Consultando seus dados…"). Cor só por token. */
+@layer components {
+  .ss-chat-file { display: flex; align-items: center; gap: .5rem; min-width: 0; padding: .25rem .25rem .25rem .75rem;
+                  border-radius: var(--r-field); background: var(--field); color: var(--ink);
+                  font-size: calc(.8rem * var(--ss-font-scale)); font-weight: 700; }
+  .ss-chat-file[hidden] { display: none; }
+  .ss-chat-file > svg { flex: none; width: 1rem; height: 1rem; color: var(--accent); }
+  .ss-chat-file > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ss-chat-file > .ss-icon-btn { flex: none; }
+  .ss-chat-form .ss-file-btn:has(input:disabled) { opacity: .5; }
+  .ss-chat-form .ss-file-btn:has(input:disabled) > label { cursor: not-allowed; }
+  .ss-thinking[data-label]::after { content: attr(data-label); margin-inline-start: .35rem; color: var(--muted);
+                                    font-size: calc(.8rem * var(--ss-font-scale)); font-weight: 600; }
+}
