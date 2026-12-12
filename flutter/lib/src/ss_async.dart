@@ -646,7 +646,11 @@ class SsPagedListState<T> extends State<SsPagedList<T>> {
   SsPage<T>? _ultima;
   int _pagina = 0;
   Object? _erro;
+  int? _paginaQueFalhou;
   int _seq = 0;
+
+  /// Por grupo ([SsPagedList.sectionOf]), os itens visíveis dele; refeito a cada build (o total do dia).
+  Map<Object?, List<T>> _porGrupo = const {};
 
   bool get _buscando => widget.fetch != null;
 
@@ -675,7 +679,7 @@ class SsPagedListState<T> extends State<SsPagedList<T>> {
   @override
   void didUpdateWidget(SsPagedList<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_buscando && oldWidget.reloadKey != widget.reloadKey) _carregar(1, forcar: true);
+    if (_buscando && oldWidget.reloadKey != widget.reloadKey) _carregar(1, forcar: true, filtroNovo: true);
   }
 
   /// Recarrega do zero sem perder a rolagem (depois de salvar). Na lista pronta, o [SsPagedList.onRefresh].
@@ -692,7 +696,9 @@ class SsPagedListState<T> extends State<SsPagedList<T>> {
 
   int indexOf(T item) => _itens.indexOf(item);
 
-  Future<void> _carregar(int pagina, {bool forcar = false}) async {
+  /// [filtroNovo]: a recarga veio da troca de [SsPagedList.reloadKey]. Se ela falhar, os itens do filtro
+  /// antigo saem da tela (não ficam sob os chips novos) e o erro ocupa a lista inteira.
+  Future<void> _carregar(int pagina, {bool forcar = false, bool filtroNovo = false}) async {
     if (_carregando && !forcar) return;
     final seq = ++_seq;
     setState(() {
@@ -708,10 +714,21 @@ class SsPagedListState<T> extends State<SsPagedList<T>> {
         _itens.addAll(r.items);
         _ultima = r;
         _pagina = pagina;
+        _paginaQueFalhou = null;
       });
       if (pagina == 1) widget.onFirstPage?.call(r);
     } catch (e) {
-      if (mounted && seq == _seq) setState(() => _erro = e);
+      if (mounted && seq == _seq) {
+        setState(() {
+          _erro = e;
+          _paginaQueFalhou = pagina;
+          if (filtroNovo) {
+            _itens.clear();
+            _ultima = null;
+            _pagina = 0;
+          }
+        });
+      }
     } finally {
       if (mounted && seq == _seq) setState(() => _carregando = false);
     }
@@ -719,6 +736,17 @@ class SsPagedListState<T> extends State<SsPagedList<T>> {
 
   void _proxima() {
     if (_ultima?.hasMore ?? false) _carregar(_pagina + 1);
+  }
+
+  /// O "Tentar de novo" do rodapé: refaz a página que falhou. Se foi a 1ª (puxar para atualizar ou
+  /// [refresh] sem rede com a lista na tela), recarrega do zero; nunca emenda a página seguinte.
+  void _tentarDeNovo() {
+    final p = _paginaQueFalhou;
+    if (p == null || p == 1) {
+      refresh();
+    } else {
+      _carregar(p, forcar: true);
+    }
   }
 
   Future<void> _mais() async {
@@ -786,12 +814,7 @@ class SsPagedListState<T> extends State<SsPagedList<T>> {
     final grupo = w.sectionOf?.call(_visiveis[i]);
     final novo = grupo != null && (i == 0 || w.sectionOf!(_visiveis[i - 1]) != grupo);
     // O total do grupo soma só o que já carregou; um grupo partido entre páginas completa quando a próxima chega.
-    final total = novo && w.sectionTotal != null
-        ? w.sectionTotal!([
-            for (final x in _visiveis)
-              if (w.sectionOf!(x) == grupo) x,
-          ])
-        : null;
+    final total = novo && w.sectionTotal != null ? w.sectionTotal!(_porGrupo[grupo] ?? const []) : null;
     Widget linha = novo
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -855,7 +878,7 @@ class SsPagedListState<T> extends State<SsPagedList<T>> {
             return SsLoadMore(
               hasMore: _ultima!.hasMore,
               loading: _carregando,
-              onLoadMore: _proxima,
+              onLoadMore: _erro == null ? _proxima : _tentarDeNovo,
               error: _erro == null ? null : _mensagem(context, _erro!, w.isOffline, w.errorMessage),
             );
           },
@@ -867,6 +890,13 @@ class SsPagedListState<T> extends State<SsPagedList<T>> {
   Widget _comBusca(BuildContext context) {
     final w = widget;
     _visiveis = _filtrar();
+    final secao = w.sectionOf;
+    _porGrupo = {};
+    if (secao != null && w.sectionTotal != null) {
+      for (final x in _visiveis) {
+        (_porGrupo[secao(x)] ??= []).add(x);
+      }
+    }
     final slivers = _slivers(context);
     final view = w.title == null
         ? SsPullToRefresh(

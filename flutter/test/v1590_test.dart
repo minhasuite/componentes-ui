@@ -311,6 +311,85 @@ void main() {
     expect(find.text(SsStrings.pt.genericError), findsNothing);
   });
 
+  testWidgets('refresh falha com itens na tela: Tentar de novo recarrega a 1ª página, sem emendar a 2ª', (t) async {
+    final pedidas = <int>[];
+    var versao = 1;
+    var falhar = false;
+    final chave = GlobalKey<SsPagedListState<String>>();
+    await t.pumpWidget(
+      _app(
+        SsPagedList<String>.fetch(
+          key: chave,
+          fetch: (p) async {
+            pedidas.add(p);
+            if (falhar) throw StateError('x');
+            return SsPage(['v$versao p$p'], hasMore: p == 1);
+          },
+          emptyTitle: 'Nenhum',
+          itemBuilder: (_, s) => SizedBox(height: 56, child: Text(s)),
+        ),
+      ),
+    );
+    await _assenta(t);
+    expect(find.text('v1 p1'), findsOneWidget);
+
+    // Com hasMore: o retry não pode buscar a página 2 e emendar na lista velha.
+    falhar = true;
+    await chave.currentState!.refresh();
+    await _assenta(t);
+    expect(find.text('v1 p1'), findsOneWidget);
+    expect(find.text(SsStrings.pt.genericError), findsOneWidget);
+    falhar = false;
+    versao = 2;
+    pedidas.clear();
+    await t.tap(find.text(SsStrings.pt.retry));
+    await _assenta(t);
+    expect(pedidas, [1]);
+    expect(chave.currentState!.items, ['v2 p1']);
+    expect(find.text(SsStrings.pt.genericError), findsNothing);
+
+    // Sem hasMore (fim da lista): o retry não fica morto.
+    await t.tap(find.text(SsStrings.pt.loadMore));
+    await _assenta(t);
+    expect(chave.currentState!.items, ['v2 p1', 'v2 p2']);
+    falhar = true;
+    await chave.currentState!.refresh();
+    await _assenta(t);
+    expect(find.text(SsStrings.pt.retry), findsOneWidget);
+    falhar = false;
+    versao = 3;
+    pedidas.clear();
+    await t.tap(find.text(SsStrings.pt.retry));
+    await _assenta(t);
+    expect(pedidas, [1]);
+    expect(chave.currentState!.items, ['v3 p1']);
+  });
+
+  testWidgets('troca de filtro que falha tira os itens do filtro antigo e mostra o erro inteiro', (t) async {
+    var falhar = false;
+    Widget lista(String filtro) => _app(
+      SsPagedList<String>.fetch(
+        reloadKey: filtro,
+        fetch: (p) async => falhar ? throw StateError('x') : SsPage(['de $filtro'], hasMore: false),
+        errorMessage: (_) => 'A API caiu.',
+        emptyTitle: 'Nenhum',
+        itemBuilder: (_, s) => SizedBox(height: 56, child: Text(s)),
+      ),
+    );
+    await t.pumpWidget(lista('a'));
+    await _assenta(t);
+    expect(find.text('de a'), findsOneWidget);
+    falhar = true;
+    await t.pumpWidget(lista('b'));
+    await _assenta(t);
+    expect(find.text('de a'), findsNothing);
+    expect(find.byType(SsErrorView), findsOneWidget);
+    falhar = false;
+    await t.tap(find.text(SsStrings.pt.retry));
+    await _assenta(t);
+    expect(find.text('de b'), findsOneWidget);
+  });
+
   testWidgets('o construtor antigo continua igual (lista pronta, Carregar mais, sem esqueleto)', (t) async {
     var mais = 0;
     await t.pumpWidget(

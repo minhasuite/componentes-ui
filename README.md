@@ -674,9 +674,12 @@ onLoadMore:)` da v1.58.0. O `.fetch` é para quando a própria lista busca as p�
   `errorMessage:`); sem conexão (`isOffline:`), a ilustração de sem rede com "Tentar de novo"; `errorBuilder:` põe uma
   tela do app no lugar do erro quando devolve um widget (o plano exigido). Lista vazia: `SsEmptyState` com
   `emptyTitle:`, `emptySubtitle:`, `emptyIllustration:`/`emptyIcon:` e a ação (`emptyActionLabel:`/`onEmptyAction:`).
-  Erro ao carregar mais deixa o que já veio e o rodapé mostra o erro com "Tentar de novo".
+  Erro ao carregar mais deixa o que já veio e o rodapé mostra o erro com "Tentar de novo", que refaz **a página que
+  falhou**: se foi a 1ª (puxar para atualizar ou `refresh()` sem rede com a lista na tela), recarrega do zero, mesmo
+  no fim da lista; nunca emenda a página seguinte nos itens velhos.
 - **Recarga:** mudou `reloadKey:` (filtro, busca)? Recarrega do zero **sem recriar** o `header`/`headerBottom` (o campo
   de busca não perde o foco a cada letra). A resposta de um filtro antigo que chega depois da do novo é descartada.
+  Se a carga do filtro novo falhar, os itens do filtro antigo saem e o erro ocupa a lista inteira.
   `onFirstPage:` recebe a 1ª página de cada carga (totais do filtro em `meta`).
 - **Grupos:** `sectionOf:` (o dia) põe um `SsGroupHeader` quando o grupo muda; `sectionTotal:` recebe os itens do grupo
   já carregados e o total se completa quando a página seguinte traz mais do mesmo dia.
@@ -708,7 +711,8 @@ SsPagedList<Transaction>.fetch(
 
 Teste `v1590_test` (2ª página ao rolar e fim sem novo pedido, grupos com total entre páginas, `reloadKey` com descarte
 da resposta antiga e o foco do cabeçalho, remoção local e `refresh`, vazio com ação, erro/sem conexão/`errorBuilder`,
-erro no rodapé, construtor antigo, escuro em 1,6×); catálogo `ss-paged-list-fetch` (`catalogo_v1590.dart`).
+erro no rodapé, `refresh` que falha com a lista na tela, filtro novo que falha, construtor antigo, escuro em
+1,6×); catálogo `ss-paged-list-fetch` (`catalogo_v1590.dart`).
 
 ## v1.58.0: paginação em sliver (SsAsyncSliver com hasMore e onLoadMore)
 
