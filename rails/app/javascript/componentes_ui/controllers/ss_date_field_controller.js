@@ -116,10 +116,13 @@ export default class extends Controller {
     try { this.inputTarget.dispatchEvent(new Event("change", { bubbles: true })) } finally { this.emitting = false }
   }
 
-  // Valor posto por fora (atalho do período): ISO ou "".
-  setIso(iso) {
+  // Valor posto por fora (atalho do período): ISO ou "". v1.59.0: silent: true escreve sem disparar change (o
+  // PeriodPicker preenche De e Até e dispara um change só, pelo emit() do Até).
+  setIso(iso, { silent = false } = {}) {
     this.inputTarget.value = ssIsoToBr(iso)
-    this.update()
+    if (!silent) return this.update()
+    this.hiddenTarget.value = this.validate()
+    this.last = this.hiddenTarget.value
   }
 
   // ── calendário ─────────────────────────────────────────────────────────────────────────────────────────────

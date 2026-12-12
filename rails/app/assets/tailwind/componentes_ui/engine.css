@@ -144,6 +144,8 @@
 @import "./v1530_fab_dock_web.css";
 @import "./v1530_file_btn_web.css";
 @import "./v1540_chat_web.css";
+/* v1.59.0: De/Até do Ss::PeriodPickerComponent no campo de data pt-BR. */
+@import "./v1590_periodo_br_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

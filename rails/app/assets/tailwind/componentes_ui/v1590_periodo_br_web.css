@@ -1,0 +1,15 @@
+/* v1.59.0: De/Até do Ss::PeriodPickerComponent no campo de data pt-BR (o mesmo do DateRange e do f.ss_date_br_field).
+   Com o aviso embaixo do Até ("A data final precisa ser…"), os campos alinham pelo topo: o De não desce junto e a
+   barra de filtros não pula. A seta → fica na altura da caixa (rótulo + metade da caixa). */
+@layer components {
+  .ss-date-range-fields:has(> .ss-date-br) { align-items: start; }
+  .ss-date-range-fields:has(> .ss-date-br) > .ss-date-range-sep { align-self: start; padding-bottom: 0; margin-top: var(--ss-date-sep-top, 2.05rem); }
+  .ss-period-picker-fields > .ss-field.ss-date-br .ss-field-error { max-width: 15rem; }
+  /* Celular: De e Até lado a lado dentro da barra de filtros (com o recuo dela) cabem "dd/mm/aaaa" inteiro com o
+     botão um pouco mais estreito; o alvo de toque continua 44 × 44 (o ::before do botão). */
+  @media (max-width: 40rem) {
+    .ss-date-range-fields:has(> .ss-date-br) { column-gap: .5rem; }
+    .ss-date-range-fields > .ss-field.ss-date-br .ss-date-box > .ss-input { padding-left: .5rem; padding-right: 2.25rem; }
+    .ss-date-range-fields > .ss-field.ss-date-br .ss-date-btn { width: 2.25rem; }
+  }
+}

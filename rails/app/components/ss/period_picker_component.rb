@@ -15,6 +15,11 @@ module Ss
   # Com JS (ss-period-picker): clicar num atalho dentro de um <form> preenche De/Até e dispara
   # UM change (no campo Até, que sobe até o form); ← → com o foco no mês trocam o mês (o
   # ss-month-switcher de sempre, por composição).
+  #
+  # v1.59.0 · De/Até usam o campo de data pt-BR da gem (o mesmo markup do f.ss_date_br_field e do
+  # DateRange): o visível é type=text em dd/mm/aaaa (com o id do label), o hidden leva from_name/to_name
+  # em aaaa-mm-dd e o calendário é o da gem. O min do Até segue o De no navegador (dias antes do De
+  # ficam desligados) e Até antes do De sai .is-invalid com aria-invalid no visível. Params iguais.
   class PeriodPickerComponent < BaseComponent
     # Rótulos pt-BR de reserva; o texto sai de componentes_ui.period_picker.shortcuts.<chave>
     # ("Nd" sai de period_picker.days com count).
