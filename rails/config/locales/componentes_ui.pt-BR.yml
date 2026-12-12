@@ -609,8 +609,12 @@ pt-BR:
       item: Item
       sell: Venda
     pricing:
+      current: "Seu plano"
       featured: Mais escolhido
+      free_note: "para começar, sem cartão"
       monthly: Mensal
+      not_included: "Não incluído:"
+      or_yearly: "ou %{price}/ano"
       per_month: "/mês"
       per_year: "/ano"
       period: Período de cobrança

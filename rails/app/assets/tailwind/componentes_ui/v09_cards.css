@@ -118,6 +118,29 @@
   .ss-pricing-cta { margin-top: auto; width: 100%; }
   .ss-pricing:not(:has(input[value="yearly"]:checked)) .is-yearly { display: none; }
   .ss-pricing:has(input[value="yearly"]:checked) .is-monthly { display: none; }
+  /* v1.55.0: página de plano do produto (price_mode: :both), selos, riscado, nota e ação livre. Só acréscimo. */
+  .ss-pricing-plan.is-current { box-shadow: 0 0 0 2px var(--accent); }
+  .ss-pricing-features li { position: relative; }
+  .ss-pricing-features li.is-strong { font-weight: 700; color: var(--ink); }
+  .ss-pricing-features li.is-off { color: var(--muted); text-decoration: line-through; } /* sem opacity: o apagado da v1.42 */
+  .ss-pricing-off { width: 1.05rem; flex: none; text-align: center; }
+  .ss-pricing-plan-note { font-size: .78rem; color: var(--muted); margin: -.5rem 0 1rem; }
+  .ss-pricing-action { display: grid; gap: .5rem; margin-top: auto; }
+  .ss-pricing-cta + .ss-pricing-action, .ss-pricing-cta + .ss-pricing-cta + .ss-pricing-action { margin-top: .5rem; }
+  .ss-pricing.is-both .ss-pricing-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  @media (min-width: 768px) { .ss-pricing.is-both .ss-pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .ss-pricing.is-both .ss-pricing-plan { gap: .75rem; padding: var(--ss-card-pad, 1.25rem); }
+  .ss-pricing.is-both .ss-pricing-plan.is-marked { box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent); }
+  .ss-pricing.is-both .ss-pricing-plan.is-current { box-shadow: 0 0 0 2px var(--accent); }
+  .ss-pricing-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-width: 0; }
+  .ss-pricing.is-both .ss-pricing-plan h3 { font-size: 1.125rem; font-weight: 800; }
+  .ss-pricing.is-both .ss-pricing-desc { min-height: 0; }
+  .ss-pricing-both .ss-pricing-price { margin: 0; }
+  .ss-pricing-amount { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.875rem; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; color: var(--ink); }
+  .ss-pricing-sub { font-size: .76rem; color: var(--muted); }
+  .ss-pricing.is-both .ss-pricing-features { flex: 1; align-content: start; gap: .375rem; margin: 0; }
+  .ss-pricing.is-both .ss-pricing-features svg { color: var(--accent); }
+  .ss-pricing.is-both .ss-pricing-plan-note { margin: 0; }
 
   /* ── Card com aba de situação (Ss::StatusTabCardComponent) ── */
   .ss-tabcard { --tone: var(--accent); --bg: color-mix(in oklab, var(--tone) 20%, var(--surface)); --r: 22px; display: grid; }

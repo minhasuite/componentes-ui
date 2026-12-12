@@ -607,8 +607,12 @@ en:
       item: Item
       sell: Sell
     pricing:
+      current: "Your plan"
       featured: Most popular
+      free_note: "to get started, no card needed"
       monthly: Monthly
+      not_included: "Not included:"
+      or_yearly: "or %{price}/yr"
       per_month: "/mo"
       per_year: "/yr"
       period: Billing period

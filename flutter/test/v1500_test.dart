@@ -26,9 +26,9 @@ Future<void> _espera(WidgetTester t) async {
 Finder _campo(String chave) => find.descendant(of: find.byKey(ValueKey(chave)), matching: find.byType(EditableText));
 
 void main() {
-  test('versão 1.54.0; seção no README, linha em Versões e o paridade.yml', () {
-    expect(ssComponentesUiVersion, '1.54.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.54.0'));
+  test('versão 1.55.0; seção no README, linha em Versões e o paridade.yml', () {
+    expect(ssComponentesUiVersion, '1.55.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.55.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.50.0: esqueci a senha e escolher empresa'));
     expect(readme, contains('- `v1.50.0` ('));
