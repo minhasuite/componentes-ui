@@ -118,3 +118,14 @@
     </form>
   </div>
 <% end %>
+
+<%= demo "Ss::PeriodPickerComponent (v1.59.0: De/Até pt-BR)", "O seletor de período dos relatórios: mês com setas, atalhos e De/Até no campo de data pt-BR da gem (dd/mm/aaaa em qualquer idioma do navegador; o form manda from/to em ISO). O atalho preenche os dois campos e envia uma vez só; o calendário do Até desliga os dias antes do De; Até antes do De fica inválido.",
+      uso: 'render Ss::PeriodPickerComponent.new(from: params[:from], to: params[:to], shortcuts: %w[today 7d 30d 90d month last_month])' do %>
+  <div class="ss-card ss-card-pad" style="max-width:760px">
+    <form method="get" action="<%= vitrine_path("formularios_campos") %>" class="ss-filters" data-controller="ss-autosubmit" data-action="change->ss-autosubmit#now">
+      <%= render Ss::PeriodPickerComponent.new(from: params[:from] || Date.current.beginning_of_month, to: params[:to] || Date.current.end_of_month,
+                                               shortcuts: %w[today 7d 30d 90d month last_month], id: "vt-pp") %>
+    </form>
+    <% if params[:from] %><p class="text-sm text-muted mt-3">Chegou: <code class="num">from=<%= params[:from] %> to=<%= params[:to] %></code></p><% end %>
+  </div>
+<% end %>

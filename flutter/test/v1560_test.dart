@@ -40,9 +40,9 @@ TextSpan? _primeiro(InlineSpan s) {
 SsColors _c(WidgetTester t) => SsColors.of(t.element(find.byType(Scaffold)));
 
 void main() {
-  test('versão 1.58.0; seção no README, linha em Versões e o paridade.yml', () {
-    expect(ssComponentesUiVersion, '1.58.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.58.0'));
+  test('versão 1.59.0; seção no README, linha em Versões e o paridade.yml', () {
+    expect(ssComponentesUiVersion, '1.59.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.59.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.56.0: SsAmount.signed e SsMoneyText'));
     expect(readme, contains('- `v1.56.0` ('));

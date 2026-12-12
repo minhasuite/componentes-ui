@@ -16,8 +16,8 @@ class V1530WebTest < ComponentTest
     css[css.index("@media (max-width: 1279px)")..]
   end
 
-  test "versão 1.58.0; seção no README, linha em Versões, catálogo, vitrine, paridade e import" do
-    assert_equal "1.58.0", ComponentesUi::VERSION
+  test "versão 1.59.0; seção no README, linha em Versões, catálogo, vitrine, paridade e import" do
+    assert_equal "1.59.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.53.0: botão flutuante encaixado (Ss::FabComponent(dock: true))"
     assert_includes readme, "- `v1.53.0` ("

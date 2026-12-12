@@ -55,15 +55,18 @@ class V1460WebTest < ComponentTest
   test "campos De/Até com os nomes e as datas" do
     render_inline picker(from: "2026-12-01", to: "2026-12-10", from_name: :de, to_name: :ate)
     assert_selector "label[for=p-de]", text: "De"
-    assert_selector "input#p-de[type=date][name=de][value='2026-12-01'][data-ss-period-picker-target=from]"
-    assert_selector "input#p-ate[type=date][name=ate][value='2026-12-10'][min='2026-12-01']"
+    # v1.59.0: o campo de data pt-BR (dd/mm/aaaa no visível com o id; o name e o ISO no hidden; min no data-*).
+    assert_selector "input#p-de[type=text][value='01/12/2026']"
+    assert_selector "input[type=hidden][name=de][value='2026-12-01'][data-ss-period-picker-target=from]", visible: :all
+    assert_selector "input[type=hidden][name=ate][value='2026-12-10']", visible: :all
+    assert_selector ".ss-field[data-ss-date-field-min-value='2026-12-01'] input#p-ate[value='10/12/2026']"
     assert_no_selector ".ss-field.is-invalid"
     assert_no_selector "input[aria-invalid]"
   end
 
   test "De depois de Até: aviso no Até, sem quebrar" do
     render_inline picker(from: "2026-12-10", to: "2026-12-01")
-    assert_selector ".ss-field.is-invalid input#p-ate[min='2026-12-10'][aria-invalid=true][aria-describedby=p-erro]"
+    assert_selector ".ss-field.is-invalid[data-ss-date-field-min-value='2026-12-10'] input#p-ate[aria-invalid=true][aria-describedby=p-erro]"
     assert_selector ".ss-field.is-invalid small#p-erro.ss-field-error", text: "A data final precisa ser igual ou depois da inicial."
     assert_selector ".ss-month-switcher-title.is-neutral"
   end
@@ -74,6 +77,7 @@ class V1460WebTest < ComponentTest
     end
     assert_no_selector ".ss-month-switcher"
     assert_no_selector "input[type=date]"
+    assert_no_selector "input", visible: :all
     assert_selector "fieldset.ss-period-picker.is-days a", count: 3
     assert_selector "a[aria-current=true]", count: 1, text: "90 dias"
     assert_equal({ "days" => "180", "q" => "x" }, query_of(page.find("a", text: "180 dias")["href"]))
@@ -85,11 +89,11 @@ class V1460WebTest < ComponentTest
   test "show_month: false e show_range: false separados, chave desconhecida some" do
     render_inline picker(from: "2026-12-01", to: "2026-12-31", show_month: false, shortcuts: %w[today xyz])
     assert_no_selector ".ss-month-switcher"
-    assert_selector "input[type=date]", count: 2
+    assert_selector "input.ss-datetime-input", count: 2
     assert_selector ".ss-period-picker-shortcuts a", count: 1
     render_inline picker(from: "2026-12-01", to: "2026-12-31", show_range: false)
     assert_selector ".ss-month-switcher"
-    assert_no_selector "input[type=date]"
+    assert_no_selector "input", visible: :all
   end
 
   test "idiomas: en e es" do
@@ -112,6 +116,6 @@ class V1460WebTest < ComponentTest
     assert sec, "falta o ss-period-picker no catálogo"
     %w[mes mes-corrente atalho invertido celular so-atalhos].each { assert_includes sec, %(data-estado="#{_1}") }
     assert_includes repo.join("paridade.yml").read, "Ss::PeriodPickerComponent:"
-    assert_equal "1.58.0", ComponentesUi::VERSION
+    assert_equal "1.59.0", ComponentesUi::VERSION
   end
 end

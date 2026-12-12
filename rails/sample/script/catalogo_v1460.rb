@@ -1,5 +1,6 @@
 # Gera a <section data-comp="ss-period-picker"> do catálogo (rails/catalogo/index.html), v1.46.0: o seletor de
 # período dos relatórios (Ss::PeriodPickerComponent: mês com setas, atalhos e De/Até). minhasuite/issues#209.
+# v1.59.0: De/Até no campo de data pt-BR da gem (minhasuite/issues#235).
 #   bin/rails runner script/catalogo_v1460.rb > /tmp/v1460.html
 include ComponentesUi::Helpers
 require "action_dispatch/testing/test_request"
@@ -26,11 +27,12 @@ comps = [
   "Funciona sem JS: setas do mês e atalhos são links GET para a URL atual com from/to trocados, mantendo os outros parâmetros da query (sem page).",
   "O atalho que bate com o período sai marcado do servidor (aria-current); N dias = hoje−(N−1) até hoje; Este mês vale também do 1º até hoje.",
   "O título mostra o mês quando o intervalo é um mês inteiro (ou o mês corrente até hoje); senão Período personalizado, apagado, e as setas partem do mês do De.",
-  "Com JS, o atalho dentro do form preenche De/Até e dispara um único change (o auto-envio do form.ss-filters envia uma vez).",
+  "v1.59.0: De/Até no campo de data pt-BR da gem: dd/mm/aaaa no visível (teclado numérico, sem name) em qualquer idioma do navegador, ISO no hidden com from_name/to_name; calendário da gem no botão ao lado (Esc fecha).",
+  "Com JS, o atalho dentro do form preenche De/Até (ISO no hidden, dd/mm/aaaa no visível) e dispara um único change (o auto-envio do form.ss-filters envia uma vez).",
   "← → com o foco no mês trocam o mês (ss-month-switcher); Tab passa pelas setas, pelos atalhos e pelos campos, com foco visível.",
-  "De depois de Até: min= no Até, aria-invalid e o aviso embaixo do campo; o produto continua decidindo trocar ou recusar.",
+  "De depois de Até: o mínimo do Até é o De (o calendário do Até desliga os dias antes dele, também ao mudar o De no navegador), .is-invalid, aria-invalid no visível e o aviso embaixo; os campos alinham pelo topo.",
   "Modo só atalhos (days_param:): links ?days=N, marcado o que bate com days:; valor fora dos atalhos não marca nenhum."
 ]
-puts %(<section data-comp="ss-period-picker" data-nome="Ss::PeriodPickerComponent · .ss-period-picker" data-descricao="#{esc('v1.46.0: seletor de período dos relatórios: mês com setas, atalhos e De/Até, sem JS por links GET.')}"\n  data-comportamentos='#{esc(comps.to_json)}'>)
+puts %(<section data-comp="ss-period-picker" data-nome="Ss::PeriodPickerComponent · .ss-period-picker" data-descricao="#{esc('v1.46.0: seletor de período dos relatórios: mês com setas, atalhos e De/Até, sem JS por links GET. v1.59.0: De/Até no campo de data pt-BR (dd/mm/aaaa, ISO no hidden, calendário da gem).')}"\n  data-comportamentos='#{esc(comps.to_json)}'>)
 estados.each { |(s, t, html)| puts %(  <div data-estado="#{s}" data-titulo="#{esc(t)}">#{html}</div>) }
 puts "</section>"
