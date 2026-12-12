@@ -106,6 +106,10 @@ Se um segundo produto precisar, sobe para cá.
 - **Teto da fonte do sistema** (v1.57.0): `builder: (context, child) => SsTextScaleClamp(child: …)` em **todo**
   `MaterialApp` do app (o `.router` e os simples de splash/login), por fora do resto do `builder`. Não escreva um
   `MediaQuery.withClampedTextScaling` próprio: o teto (`ssMaxTextScale`, 1,6) é o mesmo valor da `ssA11yAudit`.
+- **Lista paginada da API** (v1.59.0): `SsPagedList.fetch` com a página convertida em `SsPage` (itens, `hasMore`,
+  `meta`). Não mantenha um `PagedList` próprio: estados, grupos com total, `reloadKey`, `refresh()` e a remoção do
+  "Desfazer" (`GlobalKey<SsPagedListState<T>>`) já estão nela. Fica no app só a conversão da paginação e o `errorBuilder`
+  do plano exigido. O vazio nomeia o que falta e traz a ação da tela ("Nova categoria"), nunca "Nada por aqui".
 
 ## 6. Conferir antes de dar por pronto
 

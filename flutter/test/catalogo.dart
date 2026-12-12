@@ -90,6 +90,8 @@ import 'catalogo_v1560.dart';
 import 'catalogo_v1570.dart';
 // v1.58.0 paginação em sliver (comV1580).
 import 'catalogo_v1580.dart';
+// v1.59.0 lista paginada que busca as páginas (comV1590).
+import 'catalogo_v1590.dart';
 
 class Estado {
   const Estado(
@@ -173,7 +175,7 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470))))));
+final catalogo = comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))));
 
 final _ateV1470 = comV1470(
   comV1300(
