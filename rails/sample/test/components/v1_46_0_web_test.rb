@@ -112,6 +112,6 @@ class V1460WebTest < ComponentTest
     assert sec, "falta o ss-period-picker no catálogo"
     %w[mes mes-corrente atalho invertido celular so-atalhos].each { assert_includes sec, %(data-estado="#{_1}") }
     assert_includes repo.join("paridade.yml").read, "Ss::PeriodPickerComponent:"
-    assert_equal "1.57.0", ComponentesUi::VERSION
+    assert_equal "1.58.0", ComponentesUi::VERSION
   end
 end
