@@ -50,7 +50,13 @@ module ComponentesUi
     #   <%= f.ss_file_field :fotos, label: "Fotos", multiple: true, accept: "image/*", compact: true %>
     # Vale toda a assinatura dos f.ss_* (label:, hide_label:, help:, required:, id:, wrapper_class:, data:) e o
     # resto vai no input (accept:, multiple:, capture:, direct_upload:). compact: true = zona baixa, numa linha.
-    def ss_file_field(method, compact: false, **opts)
+    # v1.53.0: icon: "paper-clip" = botão de ícone no lugar da área, para a linha de um chat (o clipe ao lado do campo
+    # de mensagem): o rótulo fica só para o leitor de tela (e de título), o input .ss-sr dentro do .ss-field focável e
+    # o contorno de foco no botão. Sem prévia: quem mostra o arquivo escolhido é o produto (change no input).
+    #   <%= f.ss_file_field :files, label: "Anexar foto ou PDF", icon: "paper-clip", accept: "image/*,application/pdf" %>
+    def ss_file_field(method, compact: false, icon: nil, **opts)
+      return ss_file_button(method, icon, **opts) if icon
+
       id = opts[:id] || field_id(method)
       label_id = "#{id}_label"
       accept = opts[:accept].presence
@@ -71,6 +77,17 @@ module ComponentesUi
                                @template.tag.strong(ss_t("file_drop.hint", default: "Arraste aqui ou clique para escolher")),
                                @template.tag.small(ComponentesUi::FileTypes.text(accept)), file_field(method, io)])
         end
+      end
+    end
+
+    def ss_file_button(method, icon, **opts)
+      text = opts.delete(:label) || ss_human(method)
+      label = @template.safe_join([@template.ss_icon(icon), @template.tag.span(text, class: "ss-sr")])
+      opts = opts.merge(label:, wrapper_class: ["ss-icon-btn ss-file-btn", opts[:wrapper_class]].compact.join(" "), ss_bare: true)
+      ss_field(method, opts) do |io|
+        io[:class] = ["ss-sr", io[:class]].compact_blank.join(" ")
+        io[:title] ||= text
+        file_field(method, io)
       end
     end
 

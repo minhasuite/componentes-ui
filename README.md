@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.52.0
+      ref: v1.53.0
 ```
 
 ```dart
@@ -653,6 +653,53 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.53.0: botão flutuante encaixado (Ss::FabComponent(dock: true))
+
+Pedido de minhasuite/issues#202 (a Eva igual no web do Financeiro, do Vendas e do Gestor, parte 1). Os três web
+copiavam no `AssistantHelper#assistant_bar_classes` as mesmas classes de Tailwind no `<body>` para subir as barras
+fixas acima do botão da Eva, e passavam `lift: "0px"` só para anular a subida da v0.17 acima da `.ss-sticky-bar`.
+**Só web; opt-in; API igual.** Sem `dock:`, o `.ss-fab` e o `.ss-speed-dial` são os de antes (Minha Automação, com
+`lift:` para a barra própria, e meulog não mudam).
+
+- **`Ss::FabComponent(dock: true)`** põe `.is-docked` no botão. Abaixo de 1280 px, só enquanto ele está na tela
+  (`html/body:has(.ss-fab.is-docked:not(.is-static))`, sem classe no `<body>`; `v1530_fab_dock_web.css`):
+  - o botão fica no canto, em `max(1rem, env(safe-area-inset-bottom))`, sem o lift da `.ss-sticky-bar` (v0.17) e
+    sem depender do `lift:` do produto;
+  - `.ss-actions`, `.ss-sticky-bar` e `.ss-selection-bar` sobem para
+    `calc(max(1rem, env(safe-area-inset-bottom)) + var(--ss-control-h) + 1.5rem)`: Salvar, Atribuir e a seleção em
+    massa ficam acima do botão;
+  - o `<html>` recebe `--ss-bar-room: calc(var(--ss-control-h) * 2 + 4rem)`: o campo em foco (Tab, foco ao enviar)
+    para acima da barra que subiu (o `scroll-padding`/`scroll-margin` da v0.24 usam o `--ss-bar-room`);
+  - o `.ss-shell-main` ganha `padding-bottom: calc(max(1rem, área segura) + --ss-control-h + 2rem)`: rolado até o fim,
+    a última linha da lista termina 1rem acima do topo do botão. A folga da v0.17 (`--ss-control-h + 2rem`) não
+    bastava: não contava a área segura, terminava rente ao topo do botão e o ar vinha só do `padding-bottom` do
+    `.ss-shell-content`, que os produtos trocam (`py-6` = 1,5rem no Vendas e no Gestor).
+- De 1280 px em diante nada muda: a `.ss-sticky-bar` e a seleção são centradas e a `.ss-actions` só tem o canto
+  direito vazio embaixo do botão.
+- As regras ficam fora das camadas (a `.ss-actions` do `engine.css` também está), e o `bottom` do botão é escrito
+  direto: um `lift:` inline não o alcança.
+
+```erb
+<%# No layout, fora do <main>: a Eva em todas as telas %>
+<%= render Ss::FabComponent.new(icon: ss_icon("sparkles", size: nil), label: "Eva", extended: true, dock: true, id: "eva-fab",
+                                data: { ss_drawer_open: "eva" }) %>
+```
+
+- **`f.ss_file_field(icon: "paper-clip")`**: botão de ícone no lugar da área de arrastar da v1.38.0, para a linha de
+  um chat (o clipe ao lado do campo de mensagem, como no chat da Eva do Financeiro). O rótulo fica só para o leitor
+  de tela e de título, o input `.ss-sr` vai dentro do `.ss-field.ss-icon-btn.ss-file-btn` e o foco dele acende o
+  contorno do botão (`v1530_file_btn_web.css`). Sem prévia: o produto mostra o arquivo escolhido pelo `change`.
+
+```erb
+<%= f.ss_file_field :files, label: "Anexar foto ou PDF do cupom", icon: "paper-clip", accept: "image/*,application/pdf",
+                            data: { assistant_target: "file", action: "assistant#picked" } %>
+```
+
+Ao subir: troque o `lift: "0px"` por `dock: true` e apague as classes das barras no `<body>`
+(`assistant_bar_classes` nos três web). Teste `rails/sample/test/components/v1_53_0_web_test.rb`; vitrine "Botão
+flutuante e cabeçalho compacto" (`pecas_v017`, demo `dock: true` e `?dock=1` no botão da página); catálogo
+`ss-fab-component`, estado "encaixado"; `ss-file-color`, estado "botão de ícone".
 
 ## v1.52.0: foco no erro do servidor e asterisco pelo required:
 
@@ -4394,6 +4441,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.53.0` (10/12/2026): seção "v1.53.0". `Ss::FabComponent(dock: true)` (`.is-docked`, o botão de todas as telas, como a Eva): abaixo de 1280 px o botão fica no canto, `.ss-actions`/`.ss-sticky-bar`/`.ss-selection-bar` sobem para acima dele, o `<html>` ganha o `--ss-bar-room` maior e o `.ss-shell-main` o respiro com a área segura; só com o botão na tela, sem classe no `<body>`. `f.ss_file_field(icon:)`: botão de ícone no lugar da área de arrastar, para a linha de um chat. Só web; opt-in; API igual (sem `dock:` e sem `icon:` nada muda). Ao subir: `lift: "0px"` → `dock: true` e saem as classes das barras no `<body>`.
 - `v1.52.0` (10/12/2026): seção "v1.52.0". FormBuilder: `required: true`/`false` decide o `*` (também sem model); `ss-validate`: foco no 1º campo com erro do servidor (422) ao conectar. Só web; API igual; opt-in.
 - `v1.51.0` (10/12/2026): seção "v1.51.0". Tela de Sessões: `SsSession` e `SsSessionsView` (corpo comum ou `.sliver`; aparelho atual destacado e sem botão, encerrar um ou as outras com confirmação de perigo, carregando/erro/sem conexão/vazio e puxar para atualizar; dados e ações do app por callback). Só Flutter; peças e textos novos; API igual.
 - `v1.50.0` (10/12/2026): seção "v1.50.0". "Esqueci a senha" (`showSsForgotPassword`, `SsForgotPasswordScreen`, `SsResetPasswordScreen`, `ssResetToken`; validade do link opcional) e escolher/entrar em empresa (`SsCompanyChooseScreen`, `showSsJoinCompanyCode`, `showSsCreateCompany`, modelo `SsCompanyOption`/`SsCompanyInvite`), com as ações por callback no contrato de erro da v1.48. Só Flutter; peças e textos novos; API igual.
