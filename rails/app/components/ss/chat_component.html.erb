@@ -1,12 +1,26 @@
 <%= tag.section(**root_attrs(id: id, class: classes("ss-chat-panel"), "aria-label": label,
-      data: { controller: "ss-chat", ss_chat_echo_value: echo?, ss_chat_thinking_value: thinking? })) do %>
+      data: { controller: "ss-chat", ss_chat_echo_value: echo?, ss_chat_thinking_value: thinking?, ss_chat_transport_value: transport })) do %>
   <div class="ss-chat" id="<%= messages_id %>" role="log" aria-live="polite" aria-relevant="additions" data-ss-chat-target="log">
     <% messages.each do |m| %><%= m %><% end %><%= log_content %><% if show_empty? %><div class="ss-chat-empty" data-ss-chat-target="empty"><%= empty %></div><% end %>
   </div>
   <span class="ss-thinking" role="status" aria-label="<%= thinking_label %>" data-ss-chat-target="thinking"<% unless thinking? %> hidden<% end %>><i></i><i></i><i></i></span>
-  <% if url %>
+  <% if attach? %>
+    <%# v1.54.0: o arquivo escolhido, acima do campo; o × tira. %>
+    <div class="ss-chat-file" data-ss-chat-target="attachment" hidden>
+      <%= ss_icon("paper-clip", size: nil) %><span data-ss-chat-target="fileName"></span>
+      <button type="button" class="ss-icon-btn is-sm" aria-label="<%= remove_file_label %>" title="<%= remove_file_label %>" data-action="ss-chat#unattach"><%= ss_icon("x", size: nil) %></button>
+    </div>
+  <% end %>
+  <% if form? %>
     <%# novalidate (v1.4.1) e sem `required` (v1.8.3): o ss-chat já não envia vazio; com `required`, o Chrome mostra o balão "Preencha este campo." ao parar o mouse no campo vazio mesmo com novalidate. %>
-    <%= form_with url: url, method: http_method, class: "ss-chat-form", html: { novalidate: true }, data: { ss_chat_target: "form", action: "submit->ss-chat#sending turbo:submit-end->ss-chat#sent" } do %>
+    <%= form_with url: url.presence || "#", method: http_method, class: "ss-chat-form", multipart: attach?, html: { novalidate: true }, data: form_data do %>
+      <% if attach? %>
+        <div class="ss-field ss-icon-btn ss-file-btn">
+          <label for="<%= id %>-file"><%= ss_icon("paper-clip", size: nil) %><span class="ss-sr"><%= attach_label %></span></label>
+          <input class="ss-sr" type="file" id="<%= id %>-file" name="files[]" title="<%= attach_label %>"<% if attach[:accept].present? %> accept="<%= attach[:accept] %>"<% end %><% if attach[:multiple] %> multiple<% end %><% if disabled? %> disabled<% end %>
+                 data-ss-chat-target="file" data-action="change->ss-chat#picked">
+        </div>
+      <% end %>
       <label class="ss-sr" for="<%= id %>-input"><%= placeholder %></label>
       <textarea id="<%= id %>-input" name="<%= name %>" rows="1" class="ss-input ss-chat-input" placeholder="<%= placeholder %>" maxlength="<%= max_length %>" aria-required="true"
                 autocomplete="off"<% if disabled? %> disabled<% end %> data-ss-chat-target="input" data-action="keydown->ss-chat#key input->ss-chat#grow"></textarea>

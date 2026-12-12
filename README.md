@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.53.0
+      ref: v1.54.0
 ```
 
 ```dart
@@ -653,6 +653,45 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.54.0: anexo e envio feito pelo produto no chat (Ss::ChatComponent(attach:, transport: :event))
+
+Pedido de minhasuite/issues#236 (a Eva igual no web do Financeiro, do Vendas e do Gestor, parte 2). O chat da Eva do
+Financeiro responde aos poucos por SSE e manda foto ou PDF de cupom; o `Ss::ChatComponent` só desenhava o formulário
+com `url:` e enviava pelo Turbo, e os atalhos do `Ss::AssistantComponent` (`ss-assistant#pick`) precisam do
+`.ss-chat-form`. **Só web; opt-in; API igual.** Sem `attach:` e com `transport: :turbo` (o padrão) o chat é o de antes
+(Vendas e Gestor com `url:` não mudam).
+
+- **`attach: { accept:, label:, multiple: }`**: o clipe (o `.ss-file-btn` da v1.53.0) entra no `.ss-chat-form`, com o
+  input `name="files[]"`. O arquivo escolhido aparece na linha `.ss-chat-file` acima do campo (clipe, nome com
+  reticências e o × "Tirar o anexo"). Dá para enviar só o anexo; o eco da bolha mostra o nome (`.ss-bubble-file`).
+  Campo travado (`disabled:`) trava o clipe junto.
+- **`transport: :event`**: o formulário existe sem `url:` (`data-turbo="false"`) e todo envio (Enter, botão, atalho)
+  dispara o evento **`ss-chat:submit`** com `detail: { text, files, form }`; o produto faz o envio (fetch, SSE). O eco
+  da bolha e o "pensando" entram como no Turbo, e o "pensando" sai quando chega bolha da IA no log (`.ss-bubble` que
+  não é da pessoa, inclusive `.is-failed`). Com `:turbo` o evento também sai, cancelável: `preventDefault()` segura o
+  Turbo.
+- **`.ss-thinking[data-label]`**: o texto ao lado dos três pontos (o produto troca o `data-label`, ex.: "Lendo a
+  fatura…").
+- `Ss::AssistantComponent` repassa `attach:` e `transport:`; `quota: { exhausted: }` troca o "Mensagens do mês
+  esgotadas" do campo travado pela cota. O campo travado só por `disabled:` (IA desligada) fica com o `placeholder:`
+  do produto, e não mais com o texto de cota esgotada.
+
+```erb
+<%= render Ss::AssistantComponent.new(id: "assistente", transport: :event,
+      attach: { accept: "image/jpeg,image/png,image/webp,application/pdf", label: "Anexar foto ou PDF do cupom" },
+      shortcuts: [{ label: "Quanto gastei este mês?" }],
+      quota: { used: 12, limit: 100, label: "Usos de IA este mês", exhausted: "Usos de IA do mês esgotados" }) %>
+```
+
+```js
+// no controller do produto
+element.addEventListener("ss-chat:submit", (e) => enviar(e.detail.text, e.detail.files))
+```
+
+CSS em `v1540_chat_web.css`; textos `componentes_ui.chat.attach` e `chat.remove_file` (pt/en/es). Teste
+`rails/sample/test/components/v1_54_0_web_test.rb` (com `rails/sample/test/js/ss_chat_event_check.mjs` num navegador de
+verdade); catálogo `ss-chat-panel`, estados "anexo e envio pelo produto" e "pensando com rótulo".
 
 ## v1.53.0: botão flutuante encaixado (Ss::FabComponent(dock: true))
 
@@ -4441,6 +4480,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.54.0` (11/12/2026): seção "v1.54.0". `Ss::ChatComponent(attach:, transport: :event)`: o clipe com `files[]` dentro do `.ss-chat-form` e a linha do anexo escolhido; o envio feito pelo produto pelo evento `ss-chat:submit` (cancelável também no Turbo), para quem responde por SSE; `.ss-thinking[data-label]`. `Ss::AssistantComponent` repassa os dois e aceita `quota: { exhausted: }`; travado só por `disabled:`, o campo fica com o `placeholder:`. Só web; opt-in; API igual.
 - `v1.53.0` (10/12/2026): seção "v1.53.0". `Ss::FabComponent(dock: true)` (`.is-docked`, o botão de todas as telas, como a Eva): abaixo de 1280 px o botão fica no canto, `.ss-actions`/`.ss-sticky-bar`/`.ss-selection-bar` sobem para acima dele, o `<html>` ganha o `--ss-bar-room` maior e o `.ss-shell-main` o respiro com a área segura; só com o botão na tela, sem classe no `<body>`. `f.ss_file_field(icon:)`: botão de ícone no lugar da área de arrastar, para a linha de um chat. Só web; opt-in; API igual (sem `dock:` e sem `icon:` nada muda). Ao subir: `lift: "0px"` → `dock: true` e saem as classes das barras no `<body>`.
 - `v1.52.0` (10/12/2026): seção "v1.52.0". FormBuilder: `required: true`/`false` decide o `*` (também sem model); `ss-validate`: foco no 1º campo com erro do servidor (422) ao conectar. Só web; API igual; opt-in.
 - `v1.51.0` (10/12/2026): seção "v1.51.0". Tela de Sessões: `SsSession` e `SsSessionsView` (corpo comum ou `.sliver`; aparelho atual destacado e sem botão, encerrar um ou as outras com confirmação de perigo, carregando/erro/sem conexão/vazio e puxar para atualizar; dados e ações do app por callback). Só Flutter; peças e textos novos; API igual.

@@ -801,6 +801,7 @@ es:
     # v0.15
     chat:
       action: 'Acción propuesta'
+      attach: 'Adjuntar archivo'
       cancel: 'Cancelar'
       cancelled: 'Cancelado'
       confirm: 'Confirmar'
@@ -808,6 +809,7 @@ es:
       failed: 'No funcionó'
       label: 'Conversación'
       placeholder: 'Escribe un mensaje'
+      remove_file: 'Quitar el adjunto'
       send: 'Enviar'
       thinking: 'Pensando'
       # v0.26: situação da mensagem (Ss::ChatComponent::Message status:)

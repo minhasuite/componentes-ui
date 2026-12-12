@@ -40,6 +40,21 @@ module Ss
   #   <%= render Ss::ChatComponent::Message.new(from: :me, time: "09:21", status: :delivered) do %>
   #     <a class="ss-bubble-file" href="..." download><svg aria-hidden="true">...</svg><span>boleto-2904.pdf</span><span class="ss-bubble-file-meta">PDF · 84 KB</span></a>
   #   <% end %>
+  #
+  # v1.54.0, anexo e envio feito pelo produto (minhasuite/issues#236, o chat da Eva do Financeiro, que responde por SSE):
+  # - attach: { accept:, label:, multiple: } põe o clipe (botão de ícone, o mesmo do f.ss_file_field(icon:)) dentro do
+  #   .ss-chat-form, com o input file name="files[]"; o arquivo escolhido aparece numa linha acima do campo
+  #   (.ss-chat-file, com "Tirar o anexo"). Dá para enviar só o anexo, sem texto; o eco mostra o nome do arquivo.
+  # - transport: :event: o formulário existe sem url: e o Turbo não envia; o ss-chat dispara o evento
+  #   "ss-chat:submit" (detail: { text:, files:, form: }) e o produto faz o envio (fetch, SSE). A bolha da pessoa e o
+  #   "pensando" entram como no Turbo, e o "pensando" sai quando chega bolha da IA no log.
+  #   Com transport: :turbo (o padrão, com url:) o evento também sai, cancelável: preventDefault() nele segura o Turbo.
+  #   Os atalhos do Ss::AssistantComponent (requestSubmit do .ss-chat-form) passam pelo mesmo caminho.
+  # - data-label no .ss-thinking (o produto troca) mostra o texto ao lado dos três pontos ("Consultando seus dados…").
+  #
+  #   <%= render Ss::ChatComponent.new(id: "assistente", transport: :event,
+  #         attach: { accept: "image/*,application/pdf", label: "Anexar foto ou PDF do cupom" }) %>
+  #   // no produto: el.addEventListener("ss-chat:submit", (e) => enviar(e.detail.text, e.detail.files))
   class ChatComponent < BaseComponent
     renders_many :messages, "Ss::ChatComponent::Message"
     renders_one :empty
@@ -49,10 +64,26 @@ module Ss
     def self.messages_id(id) = "#{id}-messages"
 
     def initialize(id:, url: nil, name: "message", placeholder: nil, thinking: false, echo: true, disabled: false, max_length: 2000,
-                   label: nil, http_method: :post, **rest)
+                   label: nil, http_method: :post, attach: nil, transport: :turbo, **rest)
       super(**rest)
       @id, @url, @name, @placeholder, @thinking, @echo, @disabled, @max_length, @label, @http_method =
         id, url, name, placeholder, thinking, echo, disabled, max_length, label, http_method
+      @attach = attach&.to_h&.transform_keys(&:to_sym)
+      @transport = transport.to_s == "event" ? :event : :turbo
+    end
+
+    def attach? = @attach.present?
+    def attach = @attach || {}
+    def attach_label = attach[:label].presence || ss_t("chat.attach", default: "Anexar arquivo")
+    def remove_file_label = ss_t("chat.remove_file", default: "Tirar o anexo")
+    def event_transport? = @transport == :event
+    def transport = @transport
+    # O formulário: com url: (Turbo) ou com o envio feito pelo produto (transport: :event).
+    def form? = url.present? || event_transport?
+
+    def form_data
+      { ss_chat_target: "form", turbo: (false if event_transport?),
+        action: ["submit->ss-chat#sending", ("turbo:submit-end->ss-chat#sent" unless event_transport?)].compact.join(" ") }.compact
     end
 
     def messages_id = self.class.messages_id(id)

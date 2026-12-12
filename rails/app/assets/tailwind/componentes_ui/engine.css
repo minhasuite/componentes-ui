@@ -143,6 +143,7 @@
    o clipe do f.ss_file_field(icon:). */
 @import "./v1530_fab_dock_web.css";
 @import "./v1530_file_btn_web.css";
+@import "./v1540_chat_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
