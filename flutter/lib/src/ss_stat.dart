@@ -30,7 +30,53 @@ class SsAmount extends StatelessWidget {
     this.countUp = false,
     this.roll = false,
     this.animate = false,
-  });
+  }) : cents = null,
+       neutral = false,
+       formats = null;
+
+  /// v1.56.0: valor em **centavos** com o sinal escrito e a cor do sentido (o `MoneyText` do Financeiro):
+  /// positivo "+R$ 12,00" em `successText`, negativo "-R$ 12,00" em `dangerText`, zero sem sinal em `muted`.
+  /// [neutral] (saldo, limite): sem "+" e em `ink`, só o negativo em `dangerText`. [color] fixa manda
+  /// (ex.: sobre o [SsAuroraCard]). Sem [formats], o [SsFormats.of] (real, ou o do [SsFormatsScope]).
+  /// No [SsPrivacyScope] escondido: "R$ •••" sem sinal e em `ink` (a cor entregaria entrada ou saída).
+  const SsAmount.signed(
+    int this.cents, {
+    super.key,
+    this.neutral = false,
+    this.formats,
+    this.size = AppType.statNum,
+    this.color,
+    this.weight = FontWeight.w500,
+    this.countUp = false,
+    this.roll = false,
+    this.animate = false,
+  }) : text = '';
+
+  /// v1.56.0: os centavos do [SsAmount.signed]; nulo no [SsAmount] de texto pronto.
+  final int? cents;
+
+  /// v1.56.0: saldo/limite no [SsAmount.signed] (sem "+" e sem o verde).
+  final bool neutral;
+
+  /// v1.56.0: o formato do [SsAmount.signed]; nulo usa o [SsFormats.of].
+  final SsFormats? formats;
+
+  /// v1.56.0: o texto do [SsAmount.signed] (para quem precisa só da string, como o `value:` do [SsListRow]):
+  /// "+R$ 12,00" (positivo), "-R$ 12,00", "R$ 0,00"; com [neutral], sem o "+". Não esconde nada: no modo
+  /// privacidade quem chama troca o texto.
+  static String signedText(int cents, {bool neutral = false, SsFormats formats = SsFormats.brl}) {
+    final s = formats.money(cents);
+    return !neutral && cents > 0 ? '+$s' : s;
+  }
+
+  /// v1.56.0: a cor do sentido no tema atual (a do [SsAmount.signed]): negativo `dangerText`; com [neutral],
+  /// `ink`; positivo `successText`; zero `muted`.
+  static Color signedColor(BuildContext context, num value, {bool neutral = false}) {
+    final c = SsColors.of(context);
+    if (value < 0) return c.dangerText;
+    if (neutral) return c.ink;
+    return value > 0 ? c.successText : c.muted;
+  }
 
   /// v1.14.0: odômetro (dígito a dígito) no lugar do [roll].
   final bool animate;
@@ -78,6 +124,20 @@ class SsAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cents = this.cents;
+    if (cents != null) {
+      final hidden = SsPrivacyScope.hiddenOf(context);
+      return SsAmount(
+        signedText(cents, neutral: neutral, formats: formats ?? SsFormats.of(context)),
+        size: size,
+        weight: weight,
+        // Oculto: sem a cor do sentido (o ssPrivacyMask já tira o sinal).
+        color: color ?? (hidden ? SsColors.of(context).ink : signedColor(context, cents, neutral: neutral)),
+        countUp: countUp,
+        roll: roll,
+        animate: animate,
+      );
+    }
     // v0.15: dentro de um SsPrivacyScope(hidden: true), "R$ •••" (e o leitor diz "valor oculto").
     if (SsPrivacyScope.hiddenOf(context)) {
       return Semantics(
