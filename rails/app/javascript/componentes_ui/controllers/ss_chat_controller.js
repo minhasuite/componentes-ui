@@ -94,6 +94,8 @@ export default class extends Controller {
     this.scroll(true)
   }
 
+  get onlyEmpty() { return !!this.logTarget.querySelector(".ss-chat-empty") && !this.logTarget.querySelector(".ss-bubble, .ss-chat-action") }
+
   think(on) {
     if (!this.hasThinkingTarget) return
     this.thinkingTarget.hidden = !on
@@ -104,6 +106,8 @@ export default class extends Controller {
   scroll(smooth) {
     if (!this.hasLogTarget) return
     const el = this.logTarget
+    // v1.54.0: só o vazio no log (saudação e atalhos, sem mensagem): fica no topo, senão a saudação some no celular.
+    if (this.onlyEmpty) { requestAnimationFrame(() => { el.scrollTop = 0 }); return }
     const behavior = smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto"
     requestAnimationFrame(() => {
       el.scrollTo?.({ top: el.scrollHeight, behavior })

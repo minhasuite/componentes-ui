@@ -93,6 +93,8 @@ class V1540WebTest < ComponentTest
     assert_includes js, 'this.dispatch("submit", { detail: { text, files, form: this.formTarget }, cancelable: true })'
     assert_includes js, 'if (this.transportValue === "event") e.preventDefault()'
     assert_includes js, "if (!text && !files.length) { e.preventDefault(); return }"
+    # só o vazio no log: fica no topo (a saudação não some no celular)
+    assert_includes js, "if (this.onlyEmpty) { requestAnimationFrame(() => { el.scrollTop = 0 }); return }"
     css = DIR.join("v1540_chat_web.css").read
     assert_includes css, ".ss-thinking[data-label]::after { content: attr(data-label);"
     assert_includes css, ".ss-chat-file[hidden] { display: none; }"
