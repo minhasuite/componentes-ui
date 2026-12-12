@@ -215,7 +215,8 @@ final _porSlug = <String, Categoria>{
   for (final s in [
     'ss-empty-state', 'ss-error-view', 'skeleton', 'ss-toast', 'ss-async-body', 'ss-inline-async', //
     'ss-confirm', 'ss-prompt', 'ss-run-blocking', 'ss-sheet', 'ss-sheet-header', 'ss-offline-banner', 'ss-undo',
-    'ss-linear-loader', 'ss-highlight', 'ss-sync', 'ss-async-sliver', 'ss-async-sliver-paginada', 'ss-spinner', 'ss-skeleton-switch',
+    'ss-linear-loader', 'ss-highlight', 'ss-sync', 'ss-async-sliver', 'ss-async-sliver-paginada', 'ss-spinner', //
+    'ss-skeleton-switch',
     'ss-job-progress', 'ss-popover', // v1.10
     'ss-confirm-ios', 'ss-sheet-ios', // v1.11
     'ss-change-password', 'ss-confirm-logout', 'ss-delete-account', // v1.48
