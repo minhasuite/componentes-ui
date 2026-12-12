@@ -121,6 +121,33 @@ void main() {
     expect(find.byType(SsLoadMore), findsNothing);
   });
 
+  for (final (escala, empilha) in [(1.0, false), (1.6, true)]) {
+    testWidgets('SsStickyActionBar com texto $escala×: resumo ${empilha ? 'em cima' : 'ao lado'} dos botões', (
+      t,
+    ) async {
+      t.platformDispatcher.textScaleFactorTestValue = escala;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      t.view.physicalSize = const Size(390, 844) * 3;
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            bottomNavigationBar: SsStickyActionBar(
+              summary: const Text('12 marcados · nunca abaixo do piso'),
+              actions: [SsButton(label: 'Enviar para aprovação', expand: false, onPressed: () {})],
+            ),
+          ),
+        ),
+      );
+      final resumo = t.getRect(find.text('12 marcados · nunca abaixo do piso'));
+      final botao = t.getRect(find.byType(SsButton));
+      expect(resumo.bottom <= botao.top, empilha);
+      if (empilha) expect(botao.right, greaterThan(resumo.center.dx), reason: 'botões à direita, embaixo');
+    });
+  }
+
   test('versão 1.58.0; seção no README, linha em Versões, catálogo', () {
     expect(ssComponentesUiVersion, '1.58.0');
     expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.58.0'));

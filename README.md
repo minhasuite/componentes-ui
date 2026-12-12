@@ -668,6 +668,9 @@ paginação. **Só Flutter; parâmetros novos e opcionais; API igual.** No web o
   para de pedir sozinha e deixa o "Carregar mais" para tentar de novo. O aviso do erro é do app (toast), como no
   `SsPagedList`. Lista vazia e sem mais páginas não tem rodapé. Quando o `value:` volta a carregar (puxar para
   atualizar, filtro novo), ele volta a pedir sozinho. Sem `onLoadMore`, nada muda.
+- **`SsStickyActionBar` com fonte grande:** com a fonte do sistema em 1,3× ou mais, o resumo vai em cima, na largura
+  toda, e os botões embaixo, à direita (ao lado deles o resumo ficava estreito e quebrava a palavra no meio: "3 marc/ados").
+  Até 1,3× nada muda.
 - O sliver ouve a rolagem do `Scrollable` em volta (o do `SsScreenHeader` ou de um `CustomScrollView` com herói em cima);
   a 1ª página e os estados de carregando, erro e vazio são os de sempre do `SsAsyncSliver`.
 
@@ -687,7 +690,8 @@ SsScreenHeader(
 ```
 
 Teste `v1580_test` (rolar pede a 2ª e a 3ª página e mostra "Fim da lista"; falha na página seguinte mantém a lista, não
-insiste sozinha e o "Carregar mais" tenta de novo; vazio sem rodapé; sem `onLoadMore` não pagina); catálogo
+insiste sozinha e o "Carregar mais" tenta de novo; vazio sem rodapé; sem `onLoadMore` não pagina; a barra fixa em 1,0× e
+1,6×); catálogo
 `ss-async-sliver-paginada` (`catalogo_v1580.dart`, categoria Estado e retorno).
 
 ## v1.57.0: teto da fonte do sistema nos apps (SsTextScaleClamp)
@@ -4614,7 +4618,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.58.0` (12/12/2026): seção "v1.58.0". `SsAsyncSliver(hasMore:, onLoadMore:, endLabel:)`: a lista paginada debaixo do `SsScreenHeader`, com o comportamento do `SsPagedList` (pede perto do fim, `SsLoadMore` no rodapé, falha para de pedir sozinha e deixa o "Carregar mais"). Só Flutter; parâmetros opcionais; API igual.
+- `v1.58.0` (12/12/2026): seção "v1.58.0". `SsAsyncSliver(hasMore:, onLoadMore:, endLabel:)`: a lista paginada debaixo do `SsScreenHeader`, com o comportamento do `SsPagedList` (pede perto do fim, `SsLoadMore` no rodapé, falha para de pedir sozinha e deixa o "Carregar mais"); `SsStickyActionBar` com o resumo em cima dos botões com a fonte do sistema em 1,3× ou mais. Só Flutter; parâmetros opcionais; API igual.
 - `v1.57.0` (12/12/2026): seção "v1.57.0". `SsTextScaleClamp` e `ssMaxTextScale` (teto de 1,6× na fonte do sistema, no `builder:` de todo `MaterialApp`); `ssA11yLargeText` e o padrão da `ssA11yAudit` vêm da mesma constante. Só Flutter; acréscimo; API igual.
 - `v1.56.0` (12/12/2026): seção "v1.56.0". `SsAmount.signed` (centavos com o sinal escrito e a cor do sentido; oculto sem sinal nem cor) com os estáticos `signedText`/`signedColor`, e `SsMoneyText` (texto corrido com cada valor em DM Mono, pelo formato do `SsFormats.of`). Só Flutter; acréscimo; API igual.
 - `v1.55.0` (12/12/2026): seção "v1.55.0". `Ss::PricingTableComponent` com a página de plano do produto: `price_mode: :both`, `current:`, `badge:`, recurso riscado/negrito, `note:`, preço zero com nota e `with_action(key:)`. Só web; opções novas, opt-in; API igual.
