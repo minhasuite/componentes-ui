@@ -6,11 +6,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../v1570/text_scale.dart';
+
 /// Confere a tela que já está montada no [tester] e falha com a lista do que achou:
 ///
 /// 1. **alvo de toque** de pelo menos 48 × 48 em tudo que é tocável (o `androidTapTargetGuideline`);
 /// 2. **rótulo** para o leitor de tela em todo botão e ícone tocável (o `labeledTapTargetGuideline`);
-/// 3. **texto grande**: com o texto em [textScale] (1,6, o "fonte grande" do Android) a tela não estoura
+/// 3. **texto grande**: com o texto em [textScale] ([ssMaxTextScale], 1,6, o "fonte grande" do Android e o teto do
+///    `SsTextScaleClamp`) a tela não estoura
 ///    (nenhum "RenderFlex overflowed" ou outro erro de layout).
 ///
 /// ```dart
@@ -33,7 +36,7 @@ Future<void> ssA11yAudit(
   WidgetTester tester, {
   bool tapTargets = true,
   bool labels = true,
-  double? textScale = 1.6,
+  double? textScale = ssMaxTextScale,
   Duration settle = const Duration(milliseconds: 300),
 }) async {
   final problemas = <String>[];
@@ -111,4 +114,5 @@ void _registrarNoTeste(TestFailure falha) {
 }
 
 /// O que a [ssA11yAudit] conta como texto grande (para o app escrever o teste dele com o mesmo valor).
-const ssA11yLargeText = TextScaler.linear(1.6);
+/// v1.57.0: vem do [ssMaxTextScale], o teto que o `SsTextScaleClamp` põe no app.
+const ssA11yLargeText = TextScaler.linear(ssMaxTextScale);

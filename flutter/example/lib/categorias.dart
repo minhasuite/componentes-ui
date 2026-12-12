@@ -143,6 +143,7 @@ final _porSlug = <String, Categoria>{
     'ss-shape-icon', 'ss-locale-picker', 'ss-aurora-background', 'ss-fit', 'ss-fit-title', 'ss-prose',
     'ss-code-block', 'ss-divider', 'ss-link-text', 'ss-monogram', 'ss-field-label-icon',
     'ss-platform', // v1.11
+    'ss-text-scale-clamp', // v1.57
   ])
     s: fundacao,
   // Navegação e moldura

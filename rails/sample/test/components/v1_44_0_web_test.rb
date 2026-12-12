@@ -12,8 +12,8 @@ class V1440WebTest < ComponentTest
 
   def normal(html) = html.to_s.gsub(/>\s+</, "><").strip
 
-  test "versão 1.56.0 (a seção da v1.44.0 continua); seção no README, linha em Versões, catálogo, paridade e CSS importado" do
-    assert_equal "1.56.0", ComponentesUi::VERSION
+  test "versão 1.57.0 (a seção da v1.44.0 continua); seção no README, linha em Versões, catálogo, paridade e CSS importado" do
+    assert_equal "1.57.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.44.0: combobox com vários escolhidos (chips)"
     assert_includes readme, "- `v1.44.0` ("

@@ -9,8 +9,8 @@ class V1540WebTest < ComponentTest
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
   ATTACH = { accept: "image/jpeg,image/png,image/webp,application/pdf", label: "Anexar foto ou PDF do cupom" }.freeze
 
-  test "versão 1.56.0; seção no README, linha em Versões, catálogo, paridade, import e textos" do
-    assert_equal "1.56.0", ComponentesUi::VERSION
+  test "versão 1.57.0; seção no README, linha em Versões, catálogo, paridade, import e textos" do
+    assert_equal "1.57.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.54.0: anexo e envio feito pelo produto no chat (Ss::ChatComponent(attach:, transport: :event))"
     assert_includes readme, "- `v1.54.0` ("
