@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.58.0
+      ref: v1.59.0
 ```
 
 ```dart
@@ -654,6 +654,61 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.59.0: SsPagedList.fetch (a lista paginada que busca as páginas e monta a tela)
+
+Pedido de minhasuite/issues#249 (parte 4 da #217): o app do Meu Financeiro tinha um `PagedList` próprio (paginação da
+API, estados, grupos por dia com total, remoção do "Desfazer" e recarga por chave) e o `SsPagedList` era só um
+`ListView` com rodapé. O que faltava entrou aqui. **Só Flutter; acréscimo; o construtor antigo não muda.**
+
+Quem já tem os itens (o provider) e só quer paginar debaixo do `SsScreenHeader` usa o `SsAsyncSliver(hasMore:,
+onLoadMore:)` da v1.58.0. O `.fetch` é para quando a própria lista busca as páginas na API e cuida dos estados.
+
+- **`SsPagedList.fetch(fetch:, itemBuilder:, emptyTitle:, …)`**: busca as páginas sozinha (`fetch(1)`, `fetch(2)`…),
+  pede a seguinte a 400 px do fim e para quando a página diz que não há mais. A página é a **`SsPage<T>(items,
+  hasMore:, meta:)`**; o app converte a paginação da API dele (`SsPage(p.items, hasMore: p.meta.hasNext, meta: p.meta)`).
+- **Cabeçalho:** com `title:` a lista vai dentro do `SsScreenHeader` (encolhe ao rolar), com `subtitle:`, `actions:`,
+  `headerBottom:` (chips, busca) e `headerBottomHeight:`; sem `title:`, só a lista com o puxar para atualizar.
+  `header:` fica acima dos itens e rola com eles (chips de filtro, totais, dica).
+- **Estados:** a 1ª página carregando mostra o `SkeletonList`; o erro, o `SsErrorView` com "Tentar de novo" (texto por
+  `errorMessage:`); sem conexão (`isOffline:`), a ilustração de sem rede com "Tentar de novo"; `errorBuilder:` põe uma
+  tela do app no lugar do erro quando devolve um widget (o plano exigido). Lista vazia: `SsEmptyState` com
+  `emptyTitle:`, `emptySubtitle:`, `emptyIllustration:`/`emptyIcon:` e a ação (`emptyActionLabel:`/`onEmptyAction:`).
+  Erro ao carregar mais deixa o que já veio e o rodapé mostra o erro com "Tentar de novo".
+- **Recarga:** mudou `reloadKey:` (filtro, busca)? Recarrega do zero **sem recriar** o `header`/`headerBottom` (o campo
+  de busca não perde o foco a cada letra). A resposta de um filtro antigo que chega depois da do novo é descartada.
+  `onFirstPage:` recebe a 1ª página de cada carga (totais do filtro em `meta`).
+- **Grupos:** `sectionOf:` (o dia) põe um `SsGroupHeader` quando o grupo muda; `sectionTotal:` recebe os itens do grupo
+  já carregados e o total se completa quando a página seguinte traz mais do mesmo dia.
+- **`SsPagedListState<T>`** (antes privado), pela `GlobalKey`: `refresh()` (recarrega sem perder a rolagem, depois de
+  salvar), `removeLocal`, `removeWhereLocal`, `insertLocal`, `indexOf` (o "Desfazer" sem ir ao servidor) e `items`.
+- **`hiddenWhere:`** esconde da tela, sem ir ao servidor, o que o app marcou (a exclusão com "Desfazer" que espera o
+  aviso sumir, guardada num provider do app); o vazio, os grupos e os totais contam só o que aparece.
+- **`SsLoadMore(error:)`**: texto do erro e "Tentar de novo" no lugar do "Carregar mais".
+
+```dart
+final _lista = GlobalKey<SsPagedListState<Transaction>>();
+
+SsPagedList<Transaction>.fetch(
+  key: _lista,
+  title: 'Lançamentos',
+  actions: [...],
+  headerBottom: SsSearchField(...),
+  reloadKey: '$filtros',
+  fetch: (p) async { final r = await api.page(p); return SsPage(r.items, hasMore: r.meta.hasNext, meta: r.meta); },
+  errorMessage: errorMessage, isOffline: isOffline,
+  errorBuilder: (context, e) => isPlanRequired(e) ? PlanRequiredView(error: e) : null,
+  emptyTitle: 'Nenhum lançamento neste mês',
+  emptySubtitle: 'As despesas e receitas que você registrar aparecem aqui.',
+  emptyActionLabel: 'Novo lançamento', onEmptyAction: _novo,
+  sectionOf: (t) => dayHeader(t.date), sectionTotal: (l) => money(dayTotal(l)),
+  itemBuilder: (context, t) => TransactionRow(t: t),
+);
+```
+
+Teste `v1590_test` (2ª página ao rolar e fim sem novo pedido, grupos com total entre páginas, `reloadKey` com descarte
+da resposta antiga e o foco do cabeçalho, remoção local e `refresh`, vazio com ação, erro/sem conexão/`errorBuilder`,
+erro no rodapé, construtor antigo, escuro em 1,6×); catálogo `ss-paged-list-fetch` (`catalogo_v1590.dart`).
 
 ## v1.58.0: paginação em sliver (SsAsyncSliver com hasMore e onLoadMore)
 
@@ -4618,6 +4673,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.59.0` (12/12/2026): seção "v1.59.0". `SsPagedList.fetch` (busca as páginas, `SsScreenHeader`, estados, grupos com total, `reloadKey` com descarte da resposta antiga), `SsPage`, `SsPagedListState` público (`refresh`, remoção local do "Desfazer") e `SsLoadMore(error:)`. Só Flutter; acréscimo; API igual.
 - `v1.58.0` (12/12/2026): seção "v1.58.0". `SsAsyncSliver(hasMore:, onLoadMore:, endLabel:)`: a lista paginada debaixo do `SsScreenHeader`, com o comportamento do `SsPagedList` (pede perto do fim, `SsLoadMore` no rodapé, falha para de pedir sozinha e deixa o "Carregar mais"); `SsStickyActionBar` com o resumo em cima dos botões com a fonte do sistema em 1,3× ou mais. Só Flutter; parâmetros opcionais; API igual.
 - `v1.57.0` (12/12/2026): seção "v1.57.0". `SsTextScaleClamp` e `ssMaxTextScale` (teto de 1,6× na fonte do sistema, no `builder:` de todo `MaterialApp`); `ssA11yLargeText` e o padrão da `ssA11yAudit` vêm da mesma constante. Só Flutter; acréscimo; API igual.
 - `v1.56.0` (12/12/2026): seção "v1.56.0". `SsAmount.signed` (centavos com o sinal escrito e a cor do sentido; oculto sem sinal nem cor) com os estáticos `signedText`/`signedColor`, e `SsMoneyText` (texto corrido com cada valor em DM Mono, pelo formato do `SsFormats.of`). Só Flutter; acréscimo; API igual.

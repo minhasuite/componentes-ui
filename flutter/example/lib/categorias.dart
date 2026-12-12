@@ -182,7 +182,8 @@ final _porSlug = <String, Categoria>{
   // Listas e tabelas
   for (final s in [
     'ss-expandable-row', // v1.14
-    'ss-list-item', 'ss-paged-list', 'ss-pull-to-refresh', 'ss-swipe-action', 'ss-value-row', 'ss-value-tile', //
+    'ss-list-item', 'ss-paged-list', 'ss-paged-list-fetch', 'ss-pull-to-refresh', 'ss-swipe-action', //
+    'ss-value-row', 'ss-value-tile',
     'ss-rows',
     'ss-reorderable-list',
     'ss-data-table',
