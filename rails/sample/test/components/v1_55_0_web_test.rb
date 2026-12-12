@@ -19,8 +19,8 @@ class V1550WebTest < ComponentTest
     render_inline(Ss::PricingTableComponent.new(price_mode: :both, plans: plans), &block)
   end
 
-  test "versão 1.57.0; seção e linha em Versões no README" do
-    assert_equal "1.57.0", ComponentesUi::VERSION
+  test "versão 1.58.0; seção e linha em Versões no README" do
+    assert_equal "1.58.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.55.0: página de plano no Ss::PricingTableComponent"
     assert_includes readme, "- `v1.55.0` ("
