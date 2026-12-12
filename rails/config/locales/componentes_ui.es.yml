@@ -607,8 +607,12 @@ es:
       item: Artículo
       sell: Venta
     pricing:
+      current: "Tu plan"
       featured: Más elegido
+      free_note: "para empezar, sin tarjeta"
       monthly: Mensual
+      not_included: "No incluido:"
+      or_yearly: "o %{price}/año"
       per_month: "/mes"
       per_year: "/año"
       period: Período de facturación

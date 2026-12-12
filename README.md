@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.54.0
+      ref: v1.55.0
 ```
 
 ```dart
@@ -653,6 +653,37 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.55.0: página de plano no Ss::PricingTableComponent
+
+Pedido da suíte (minhasuite/issues#169): a página de plano do web do Meu Financeiro, do Minhas Vendas e do Meu Gestor com a
+mesma cara, no modelo do Financeiro. **Só acréscimo** (só web; o Flutter não muda): quem usa o componente sem as opções novas
+vê o mesmo de antes (alternância mensal/anual com rádio + `:has`, `featured` com `.ss-card-grad`, `cta:` com `yearly_url:`).
+
+- **`price_mode: :both`** (padrão `:toggle`): sem alternância; "R$ 6,90/mês" grande (DM Mono, `.ss-pricing-amount`) e
+  embaixo "ou R$ 69,00/ano" (`.ss-pricing-sub`). Preço zero mostra a nota do grátis (`free_note:` do plano ou
+  "para começar, sem cartão"). Cards com o selo dentro, ao lado do nome, e anel em vez de `.ss-card-grad`. Grade de
+  **3 colunas a partir de 768 px** e 1 no celular: com 1 plano o card fica na largura de uma coluna.
+- **Selo (um por card, nos dois modos):** `current: true` ("Seu plano", anel de 2 px em `var(--accent)`, `.is-current`) >
+  `badge: { label:, tone: :accent|:warn }` (selo livre: "Libera o que você pediu", "Cortesia") > `featured` ("Mais
+  escolhido"). No modo `:both` o selo livre e o Mais escolhido dão anel leve (`.is-marked`). `data-seal` diz qual venceu.
+- **`features:`** aceita string (como antes) ou `{ label:, included: false, strong: true }`: não incluído sai riscado e
+  apagado, com "–" no lugar do check (e "Não incluído:" para o leitor de tela); `strong` = negrito. O `label` pode vir
+  `html_safe` (limite com o valor em `<strong>`).
+- **`note:`** texto livre abaixo dos recursos. **`key:`** e **`id:`** do plano vão no `<article>` (`data-plan`, `id`).
+- **Ação livre:** `t.with_action(key: "<key do plano ou índice>") { … }` põe botões, link, formulário ou texto de ajuda
+  no pé do card (`.ss-pricing-action`, grade com respiro, sem estilo imposto).
+- Textos novos nos 3 idiomas (`pricing.current`, `free_note`, `or_yearly`, `not_included`). Vitrine `cards_vitrine`,
+  catálogo (estados `v1550-pagina` e `v1550-um`). Teste: `rails/sample/test/components/v1_55_0_web_test.rb`.
+
+```erb
+<%= render(Ss::PricingTableComponent.new(price_mode: :both, plans: [
+      { key: "free", name: "Grátis", monthly: "R$ 0", features: ["Lançamentos", { label: "IA", included: false }] },
+      { key: "pro", name: "Pro", monthly: "R$ 6,90", yearly: "R$ 69,00", featured: true, current: true,
+        features: [{ label: "Conciliação", strong: true }], note: "Cancele quando quiser." }])) do |t| %>
+  <% t.with_action(key: "pro") do %><%= link_to "Assinar", url, class: "ss-btn ss-btn-primary" %><% end %>
+<% end %>
+```
 
 ## v1.54.0: anexo e envio feito pelo produto no chat (Ss::ChatComponent(attach:, transport: :event))
 
@@ -4482,6 +4513,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.55.0` (12/12/2026): seção "v1.55.0". `Ss::PricingTableComponent` com a página de plano do produto: `price_mode: :both`, `current:`, `badge:`, recurso riscado/negrito, `note:`, preço zero com nota e `with_action(key:)`. Só web; opções novas, opt-in; API igual.
 - `v1.54.0` (11/12/2026): seção "v1.54.0". `Ss::ChatComponent(attach:, transport: :event)`: o clipe com `files[]` dentro do `.ss-chat-form` e a linha do anexo escolhido; o envio feito pelo produto pelo evento `ss-chat:submit` (cancelável também no Turbo), para quem responde por SSE; `.ss-thinking[data-label]`; só o vazio no log fica no topo. `Ss::AssistantComponent` repassa os dois e aceita `quota: { exhausted: }`; travado só por `disabled:`, o campo fica com o `placeholder:`. Só web; opt-in; API igual.
 - `v1.53.0` (10/12/2026): seção "v1.53.0". `Ss::FabComponent(dock: true)` (`.is-docked`, o botão de todas as telas, como a Eva): abaixo de 1280 px o botão fica no canto, `.ss-actions`/`.ss-sticky-bar`/`.ss-selection-bar` sobem para acima dele, o `<html>` ganha o `--ss-bar-room` maior e o `.ss-shell-main` o respiro com a área segura; só com o botão na tela, sem classe no `<body>`. `f.ss_file_field(icon:)`: botão de ícone no lugar da área de arrastar, para a linha de um chat. Só web; opt-in; API igual (sem `dock:` e sem `icon:` nada muda). Ao subir: `lift: "0px"` → `dock: true` e saem as classes das barras no `<body>`.
 - `v1.52.0` (10/12/2026): seção "v1.52.0". FormBuilder: `required: true`/`false` decide o `*` (também sem model); `ss-validate`: foco no 1º campo com erro do servidor (422) ao conectar. Só web; API igual; opt-in.
