@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.55.0
+      ref: v1.56.0
 ```
 
 ```dart
@@ -653,6 +653,46 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.56.0: SsAmount.signed e SsMoneyText (o dinheiro com sinal e no texto corrido)
+
+Pedido de minhasuite/issues#252 (parte 2 da #219): o Financeiro e o Gestor tinham cada um a sua `MoneyText`, com o
+mesmo nome e papéis diferentes. As duas viraram peças do pacote. **Só Flutter; acréscimo; API igual** (o `SsAmount(text)`
+e os estáticos dele não mudam; a gem não muda).
+
+- **`SsAmount.signed(int cents, {neutral, formats, color, size, weight, countUp, roll, animate})`**: valor em
+  **centavos** (como o `SsFormats.money`) com o sinal escrito além da cor do sentido, para não depender só dela.
+  Positivo "+R$ 1.234,56" em `successText`, negativo "-R$ 89,90" em `dangerText`, zero sem sinal em `muted`.
+  `neutral` (saldo, limite): sem "+" e em `ink`, só o negativo em `dangerText`. `color` fixa manda (sobre o
+  `SsAuroraCard`). Sem `formats`, o `SsFormats.of(context)`; outra moeda com `SsFormats.forCurrency('USD')` (e
+  `symbol:` quando o app usa outro símbolo). Os padrões de `size`/`weight` são os do `SsAmount`.
+- **Modo privacidade:** dentro do `SsPrivacyScope(hidden: true)` o `SsAmount.signed` mostra "R$ •••" **sem sinal e em
+  `ink`** (a cor entregaria entrada ou saída, pelo mesmo motivo que o `ssPrivacyMask` tira o sinal); o leitor diz
+  "valor oculto". Com `color` fixa, ela continua valendo.
+- **`SsAmount.signedText(cents, {neutral, formats})`** e **`SsAmount.signedColor(context, value, {neutral})`**: só a
+  string ou só a cor, para o `value:`/`valueColor:` do `SsListRow`. O `signedText` não esconde nada: o `SsListRow`
+  mostra texto puro, então no modo privacidade quem chama troca a string.
+- **`SsMoneyText(text, {style, maxLines, overflow})`**: texto corrido com dinheiro ("Aprovar R$ 1.234,56 do
+  fornecedor"). Cada valor sai em DM Mono (`AppTheme.number`) no tamanho, cor e altura do estilo do texto (peso padrão
+  w500), e o espaço depois do símbolo vira não separável. O valor é reconhecido pelo `SsFormats.of(context)` (símbolo
+  antes ou depois, separadores, "-" antes): com o real casa tudo o que o `-?R\$\s?[\d.]+,\d{2}` casava, com ou sem
+  espaço. No modo privacidade, cada valor vira o `ssPrivacyMask` e o texto em volta fica igual. `SsMoneyText.pattern(f)`
+  dá o padrão de um formato.
+
+```dart
+SsAmount.signed(-8990, size: 15, weight: FontWeight.w600);            // "-R$ 89,90" vermelho
+SsAmount.signed(250000, neutral: true, formats: SsFormats.forCurrency('USD')); // "US$ 2.500,00" em ink
+SsListRow(title: 'Mercado', value: SsAmount.signedText(-8990), valueColor: SsAmount.signedColor(context, -8990));
+SsMoneyText(r'Aprovar R$ 1.234,56 do fornecedor', style: Theme.of(context).textTheme.bodyMedium);
+```
+
+- Teste `flutter/test/v1560_test.dart` (positivo, negativo, zero, neutral, USD/EUR, `color` fixa e oculto; texto sem
+  valor, no meio, vários, negativo, espaço comum e NBSP, outra moeda e privacidade). Catálogo `ss-amount-signed`
+  (estados `sentidos`, `neutral`, `oculto`) e `ss-money-text` (`padrao`, `oculto`) em `catalogo_v1560.dart`.
+  `paridade.yml`: `SsMoneyText` ↔ `helper:ss_money`.
+- Quem usa: meu-financeiro-app (a `MoneyText` local saiu; o widget é o `SsAmount.signed` e a string do `SsListRow` sai
+  do `signedText` dentro de uma função do app que respeita o modo privacidade) e meu-gestor-app (a `MoneyText` local
+  virou `SsMoneyText`).
 
 ## v1.55.0: página de plano no Ss::PricingTableComponent
 
@@ -4513,6 +4553,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.56.0` (12/12/2026): seção "v1.56.0". `SsAmount.signed` (centavos com o sinal escrito e a cor do sentido; oculto sem sinal nem cor) com os estáticos `signedText`/`signedColor`, e `SsMoneyText` (texto corrido com cada valor em DM Mono, pelo formato do `SsFormats.of`). Só Flutter; acréscimo; API igual.
 - `v1.55.0` (12/12/2026): seção "v1.55.0". `Ss::PricingTableComponent` com a página de plano do produto: `price_mode: :both`, `current:`, `badge:`, recurso riscado/negrito, `note:`, preço zero com nota e `with_action(key:)`. Só web; opções novas, opt-in; API igual.
 - `v1.54.0` (11/12/2026): seção "v1.54.0". `Ss::ChatComponent(attach:, transport: :event)`: o clipe com `files[]` dentro do `.ss-chat-form` e a linha do anexo escolhido; o envio feito pelo produto pelo evento `ss-chat:submit` (cancelável também no Turbo), para quem responde por SSE; `.ss-thinking[data-label]`; só o vazio no log fica no topo. `Ss::AssistantComponent` repassa os dois e aceita `quota: { exhausted: }`; travado só por `disabled:`, o campo fica com o `placeholder:`. Só web; opt-in; API igual.
 - `v1.53.0` (10/12/2026): seção "v1.53.0". `Ss::FabComponent(dock: true)` (`.is-docked`, o botão de todas as telas, como a Eva): abaixo de 1280 px o botão fica no canto, `.ss-actions`/`.ss-sticky-bar`/`.ss-selection-bar` sobem para acima dele, o `<html>` ganha o `--ss-bar-room` maior e o `.ss-shell-main` o respiro com a área segura; só com o botão na tela, sem classe no `<body>`. `f.ss_file_field(icon:)`: botão de ícone no lugar da área de arrastar, para a linha de um chat. Só web; opt-in; API igual (sem `dock:` e sem `icon:` nada muda). Ao subir: `lift: "0px"` → `dock: true` e saem as classes das barras no `<body>`.

@@ -52,6 +52,7 @@ export 'src/ss_palette_picker.dart';
 export 'src/ss_picker.dart';
 export 'src/ss_plan.dart';
 export 'src/ss_plans_layout.dart';
+export 'src/ss_money_text.dart';
 export 'src/ss_progress.dart';
 export 'src/ss_rows.dart';
 export 'src/ss_screen_header.dart';

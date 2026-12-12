@@ -10,8 +10,8 @@ class V1290WebTest < ComponentTest
     render_inline(Ss::DataTableComponent.new(rows: [{ id: 1, nome: "A" }], id: "t", caption: "T", **opts)) { |t| t.column :nome, "Nome" }
   end
 
-  test "versão 1.55.0; seção e linha em Versões no README" do
-    assert_equal "1.55.0", ComponentesUi::VERSION
+  test "versão 1.56.0; seção e linha em Versões no README" do
+    assert_equal "1.56.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.29.0: tabela sem a caixa de 70vh por padrão"
     assert_includes readme, "- `v1.29.0` ("
