@@ -213,7 +213,7 @@ class SsApprovalCard extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Flexible(
+                            Expanded(
                               child: Text(
                                 k,
                                 style: TextStyle(fontSize: d.font(AppType.sub), color: c.muted),

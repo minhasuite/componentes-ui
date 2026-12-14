@@ -200,7 +200,8 @@ class V1610WebTest < ComponentTest
   test "cartão enviando: Aprovar carregando e Editar/Recusar travados" do
     render_inline(cartao(state: :sending, expires_at: AGORA + 3.hours, edit_href: "/e", review_dialog: "previa"))
     assert_selector "article.is-sending[aria-busy='true'] .ss-badge", text: "Enviando"
-    assert_selector "button.ss-btn-primary[disabled][aria-busy='true'] .ss-spinner"
+    assert_selector "button.ss-btn-primary[disabled][aria-busy='true']"
+    assert_no_selector "button.ss-btn-primary .ss-spinner"
     assert_selector "button.ss-btn-primary", text: "Aprovando…"
     assert_selector "button.ss-btn-ghost[disabled]", text: "Recusar"
     assert_selector "button.ss-approval-review[disabled]"

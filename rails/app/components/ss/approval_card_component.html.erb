@@ -31,7 +31,7 @@
         <% if approve_url %>
           <%= button_to approve_url, method: http_method, disabled: sending?, class: "ss-btn ss-btn-primary", "aria-busy": (sending? ? "true" : nil),
                 form_class: "ss-approval-form", form: { data: button_form_data }, data: { turbo_submits_with: approving_label } do %>
-            <% if sending? %><span class="ss-spinner" aria-hidden="true"></span><span><%= approving_label %></span><% else %><%= ss_icon("check", size: :xs) %><span><%= approve_label %></span><% end %>
+            <% if sending? %><span><%= approving_label %></span><% else %><%= ss_icon("check", size: :xs) %><span><%= approve_label %></span><% end %>
           <% end %>
         <% end %>
       </div>
