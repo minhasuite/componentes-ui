@@ -16,8 +16,8 @@ Widget _app(Widget child) => MaterialApp(
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  test('versão 1.59.0', () {
-    expect(ssComponentesUiVersion, '1.59.0');
+  test('versão 1.60.0', () {
+    expect(ssComponentesUiVersion, '1.60.0');
   });
 
   testWidgets('sem image: o ícone claro de sempre', (t) async {

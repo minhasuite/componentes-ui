@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.59.0
+      ref: v1.60.0
 ```
 
 ```dart
@@ -654,6 +654,56 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.60.0: formulário de cadastro em dois modos (Ss::CrudFormComponent)
+
+Pedido de minhasuite/issues#203 (onde abrir criar/editar no web). O meu-financeiro abria todo cadastro num modal feito no
+produto (`web/shared/_crud_form_modal` + `CrudFormHelper`); o minhas-vendas e o meu-gestor, em página. A regra agora está
+na skill `ux-design` (na linha, modal ou página) e a peça do modo modal/página veio para a gem. **Só web; só acréscimo.**
+
+- **`Ss::CrudFormComponent.new(title:, back:, subtitle: nil, modal: nil, size: :md)`**: o mesmo `new`/`edit` em dois
+  modos. `modal:` padrão = `turbo_frame_request?` (o link com `data-turbo-frame="modal"` abre no modal global do layout;
+  o link direto para `/new` ou `/edit`, ou o 422 de um envio da página, abre em página).
+  - **Modal:** `<turbo-frame id="modal">` (o frame que pediu; `frame_id:` troca) com o cabeçalho do diálogo
+    (`.ss-dialog-panel-head`: título, subtítulo e o X com `data-ss-dialog-dismiss`), preso no alto enquanto o corpo rola,
+    o aviso de salvo (`notice:`, padrão `flash[:notice]`) e o conteúdo.
+  - **Página:** `Ss::PageComponent` com "Voltar" (`back:`) e o conteúdo num card da largura do modal (`size: :md` 32rem,
+    `:lg` 44rem); `card: false` tira o card. Põe o título da aba (`content_for :title`) se a tela não pôs.
+  - **`c.actions(f, save_and_new: record.new_record?)`**: o `Ss::FormActionsComponent` do modo (no modal, preso no fim e
+    o Cancelar fecha; na página, solto e o Cancelar volta para `back:`). O "Salvar e criar outro" (`name="save_and_new"`,
+    `data-ss-dialog-keep-open`) só aparece no modal e só ao criar; o bloco entra antes do Salvar.
+- **`Ss::DialogComponent(mobile: :full)`**: no celular (< 640 px) o diálogo ocupa a tela em vez da folha de baixo, com o
+  rodapé dos botões à vista (todo diálogo com um `Ss::CrudFormComponent` dentro também). O frame vazio carregando mostra o
+  esqueleto do formulário (antes, um painel em branco).
+- **`ss-dialog`:** ao fechar, o foco volta ao link ou botão que abriu (o `<dialog>` só devolvia ao que estava focado no
+  `showModal`, e o Safari não foca link clicado); ao carregar, o foco vai ao 1º campo com erro (`aria-invalid`), senão ao
+  1º campo; sem cabeçalho, o nome do diálogo acompanha o h1/h2 de cada resposta (antes ficava o `title:` do layout).
+- `Ss::EmptyStateComponent` (e o `empty:` do `Ss::DataTableComponent`): `primary:`/`secondary:` aceitam `data:` (o
+  "Nova tabela" do vazio abre no modal com `data: { turbo_frame: "modal" }`).
+- Controller do produto: `422` com o `new`/`edit` no erro (o frame volta com o erro dentro do modal); no sucesso pelo
+  modal, `turbo_stream.refresh` com o flash (fecha e atualiza a lista); com `save_and_new`, redirect para o `new` com o
+  aviso (o modal fica aberto, limpo); pelo link direto, o redirect de sempre.
+
+```erb
+<%# layout: o modal global %>
+<%= render Ss::DialogComponent.new(id: "modal-dialog", title: "Formulário", global: true, header: false, mobile: :full) %>
+
+<%# new.html.erb e edit.html.erb %>
+<%= render(Ss::CrudFormComponent.new(title: "Nova tabela de preço", back: price_lists_path)) do |c| %>
+  <%= ss_form_with model: @list do |f| %>
+    <%= f.ss_text_field :name, label: "Nome", required: true %>
+    <%= c.actions(f, save_and_new: @list.new_record?) %>
+  <% end %>
+<% end %>
+
+<%# na lista %>
+<%= link_to "Nova tabela", new_price_list_path, class: "ss-btn ss-btn-primary", data: { turbo_frame: "modal" } %>
+```
+
+- Teste `rails/sample/test/components/v1_60_0_web_test.rb` (os dois modos, o padrão pelo frame, o rodapé, o aviso, o
+  `mobile: :full`, o CSS e o controller); catálogo `ss-crud-form` (modal e página); `paridade.yml` em `so_web` (o padrão
+  do app, folha de baixo × tela, fica para card próprio). Produto que subir: nada muda sem usar a peça; o foco ao
+  fechar e o nome do diálogo valem para todo `Ss::DialogComponent`.
 
 ## v1.59.0: SsPagedList.fetch (a lista paginada que busca as páginas e monta a tela)
 
@@ -4677,6 +4727,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.60.0` (13/12/2026): seção "v1.60.0". `Ss::CrudFormComponent` (formulário de cadastro em dois modos: modal global pelo turbo-frame ou página pela URL, com o "Salvar e criar outro" só no modal e só ao criar), `Ss::DialogComponent(mobile: :full)`, esqueleto no frame vazio carregando, foco que volta ao botão que abriu e vai ao 1º campo com erro. Só web; acréscimo.
 - `v1.59.0` (12/12/2026): seção "v1.59.0". `SsPagedList.fetch` (busca as páginas, `SsScreenHeader`, estados, grupos com total, `reloadKey` com descarte da resposta antiga), `SsPage`, `SsPagedListState` público (`refresh`, remoção local do "Desfazer") e `SsLoadMore(error:)`. Só Flutter; acréscimo; API igual.
 - `v1.58.0` (12/12/2026): seção "v1.58.0". `SsAsyncSliver(hasMore:, onLoadMore:, endLabel:)`: a lista paginada debaixo do `SsScreenHeader`, com o comportamento do `SsPagedList` (pede perto do fim, `SsLoadMore` no rodapé, falha para de pedir sozinha e deixa o "Carregar mais"); `SsStickyActionBar` com o resumo em cima dos botões com a fonte do sistema em 1,3× ou mais. Só Flutter; parâmetros opcionais; API igual.
 - `v1.57.0` (12/12/2026): seção "v1.57.0". `SsTextScaleClamp` e `ssMaxTextScale` (teto de 1,6× na fonte do sistema, no `builder:` de todo `MaterialApp`); `ssA11yLargeText` e o padrão da `ssA11yAudit` vêm da mesma constante. Só Flutter; acréscimo; API igual.
