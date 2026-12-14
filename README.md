@@ -666,6 +666,8 @@ v1.61.0. Sem par novo.
 - **Aviso de mudança** (`notice:` ↔ `notice:`, título em `noticeTitle:` ↔ `notice_title:`, padrão "O dado mudou"): bloco de
   alerta acima dos botões, só no pendente/enviando, para "o dado mudou desde que preparei" (a pessoa aprova a versão nova
   de propósito).
+- **Recusar com motivo no web** (`reject_prompt: "id"`): o Recusar vira um botão que abre o `Ss::PromptDialogComponent`
+  desse id (motivo obrigatório). No app é o próprio `onReject` que pergunta (`askText` do produto).
 - Textos novos `stateFailed`, `failedResult`, `noticeTitle` ↔ `componentes_ui.agent.state_failed`, `failed_result`,
   `notice_title` (pt, en, es). Catálogo: estados "falhou" e "aviso de mudança" nos dois lados.
 

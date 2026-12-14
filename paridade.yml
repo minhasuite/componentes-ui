@@ -368,7 +368,7 @@ pares:
   SsAiInbox: "Ss::AiInboxComponent"
   SsApprovalCard: "Ss::ApprovalCardComponent"
   # v1.62.0 (meu-gestor#198): SsApprovalState.failed ↔ state: :failed (failureMessage ↔ failure_message:) e
-  # notice/noticeTitle ↔ notice:/notice_title: no mesmo par.
+  # notice/noticeTitle ↔ notice:/notice_title: no mesmo par; reject_prompt: só web (no app o onReject pergunta).
 
 apis:
   SsHelpMenu: "Ss::HelpMenuComponent"

@@ -25,7 +25,9 @@ module Ss
   # v1.62.0 (meu-gestor#198): state: :failed (a execução deu erro: "Não deu para executar" e a mensagem do produto em
   # failure_message:, sem Aprovar nem Recusar; Editar fica se houver edit_href:, para abrir a origem) e notice: (texto)
   # no pendente: o aviso de que o dado mudou desde a preparação, em bloco de alerta acima dos botões (título padrão
-  # "O dado mudou", troque com notice_title:). Acréscimo: quem não passa nada vê o mesmo de antes.
+  # "O dado mudou", troque com notice_title:). reject_prompt: "id" troca o form do Recusar por um botão que abre o
+  # Ss::PromptDialogComponent desse id (o motivo obrigatório; no app é o onReject que pergunta). Acréscimo: quem não
+  # passa nada vê o mesmo de antes.
   class ApprovalCardComponent < BaseComponent
     STATES = %i[pending sending expired approved rejected failed].freeze
     STATE_ICONS = { pending: "clock", sending: "upload", expired: "x-circle", approved: "check-circle", rejected: "ban", failed: "exclamation-circle" }.freeze
@@ -34,9 +36,9 @@ module Ss
     def initialize(summary:, details: [], reason: nil, expires_at: nil, now: nil, state: :pending, decided_by: nil, decided_at: nil,
                    ai: false, assistant: nil, kicker: nil, approve_url: nil, reject_url: nil, edit_href: nil, review_dialog: nil,
                    prepare_again_url: nil, http_method: :post, id: nil, approve_label: nil, reject_label: nil, edit_label: nil,
-                   failure_message: nil, notice: nil, notice_title: nil, **rest)
+                   failure_message: nil, notice: nil, notice_title: nil, reject_prompt: nil, **rest)
       super(**rest)
-      @failure_message, @notice, @notice_title = failure_message, notice, notice_title
+      @failure_message, @notice, @notice_title, @reject_prompt = failure_message, notice, notice_title, reject_prompt
       @summary, @details, @reason = summary, Array(details).map { |(k, v)| [k.to_s, v] }, reason
       @expires_at, @now, @decided_by, @decided_at = expires_at&.in_time_zone, now, decided_by, decided_at&.in_time_zone
       @ai, @assistant, @kicker = ai, assistant, kicker
@@ -47,7 +49,7 @@ module Ss
       @state = STATES.include?(st) ? st : :pending
     end
 
-    attr_reader :failure_message, :summary, :details, :reason, :review_dialog, :edit_href, :approve_url, :reject_url, :prepare_again_url, :http_method
+    attr_reader :failure_message, :reject_prompt, :summary, :details, :reason, :review_dialog, :edit_href, :approve_url, :reject_url, :prepare_again_url, :http_method
 
     def id = @id || "ss-approval-#{object_id}"
     def now = @now || Time.current

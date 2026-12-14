@@ -52,6 +52,13 @@ class V1620WebTest < ComponentTest
     assert_no_selector ".ss-approval-notice"
   end
 
+  test "reject_prompt: o Recusar abre a caixa do motivo em vez de postar" do
+    render_inline(cartao(reject_prompt: "recusar-1"))
+    assert_selector "button[type='button'][data-ss-prompt-open='recusar-1']", text: "Recusar"
+    assert_no_selector "form[action='/recusar']"
+    assert_selector "form[action='/aprovar']"
+  end
+
   test "falhou em inglês" do
     I18n.with_locale(:en) { render_inline(cartao(state: :failed)) }
     assert_selector ".ss-approval-state", text: "Failed"
