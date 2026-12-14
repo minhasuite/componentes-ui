@@ -23,14 +23,20 @@ module Ss
   # texto volta vazio e o foco fica no campo; Backspace com o campo vazio tira o último chip.
   #   render Ss::ComboboxComponent.new(name: "target[user_ids]", label: "Pessoas", multiple: true,
   #     options: @members.map { { id: _1.id, label: _1.name } }, value: @target.user_ids)
+  #
+  # v1.64.0: error: (texto ou lista) mostra o erro do servidor embaixo do campo, como o FormBuilder (opt-in; sem ele o HTML
+  # é o de antes). O .ss-field ganha .is-invalid, sai <small class="ss-field-error" id="<id>_error"> depois do help, e o input
+  # visível ganha aria-invalid="true" e o <id>_error no aria-describedby. Vale também no modo múltiplo.
+  #   render Ss::ComboboxComponent.new(name: "visit[person_id]", label: "Cliente", url: ..., error: @visit.errors[:person])
   class ComboboxComponent < BaseComponent
     renders_many :actions
-    attr_reader :name, :label, :placeholder, :url, :options, :create, :create_name, :value, :text, :help, :id, :multiple
+    attr_reader :name, :label, :placeholder, :url, :options, :create, :create_name, :value, :text, :help, :id, :multiple, :error
 
     def initialize(name:, label:, url: nil, options: nil, value: nil, text: nil, placeholder: nil,
                    create: false, create_name: nil, help: nil, debounce: 250, min_chars: 1, id: nil, input: {},
-                   multiple: false, **rest)
+                   multiple: false, error: nil, **rest)
       super(**rest)
+      @error = Array(error).map { |m| m.to_s.upcase_first }.reject(&:blank?).uniq.to_sentence.presence
       @multiple = multiple ? true : false
       name = "#{name}[]" if @multiple && !name.to_s.end_with?("[]")
       @input = input.to_h.transform_keys(&:to_sym)
@@ -45,6 +51,14 @@ module Ss
     def input_extra = @input.except(:data, :aria, :class, :id, :value, :type, :role)
     def input_data = { ss_combobox_target: "input", action: ["input->ss-combobox#search keydown->ss-combobox#key focus->ss-combobox#search blur->ss-combobox#close", @input.dig(:data, :action)].compact.join(" ") }.merge(@input[:data].to_h.except(:action).transform_keys(&:to_sym))
     def input_aria = @input[:aria].to_h
+
+    # aria do <input> visível: describedby com o help e o erro (v1.64.0), invalid com erro; o aria: do input: soma.
+    def aria_attrs
+      ids = [("#{id}-help" if help), ("#{id}_error" if error)].compact
+      a = { autocomplete: "list", expanded: "false", controls: "#{id}-list", describedby: ids.join(" ").presence }
+      a[:invalid] = "true" if error
+      a.compact.merge(input_aria)
+    end
     def input_class = [("ss-input" unless @multiple), @input[:class]].compact.join(" ").presence
 
     # Modo múltiplo: as opções escolhidas, na ordem do value: (id sem opção some).
