@@ -155,6 +155,8 @@
 @import "./v1670_paginacao_web.css";
 /* v1.70.0: o voto "Útil / Não útil" (Ss::FeedbackVoteComponent). */
 @import "./v1700_feedback_vote_web.css";
+/* v1.71.0: De/Até do Ss::PeriodPickerComponent no campo de data pt-BR. */
+@import "./v1710_periodo_br_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

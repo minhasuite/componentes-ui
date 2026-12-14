@@ -39,8 +39,11 @@ export default class extends Controller {
   limit() {
     const box = this.toTarget.closest("[data-controller~='ss-date-field']")
     if (!box) return
+    const before = box.getAttribute("data-ss-date-field-min-value") || ""
     if (this.fromTarget.value) box.setAttribute("data-ss-date-field-min-value", this.fromTarget.value)
     else box.removeAttribute("data-ss-date-field-min-value")
+    // v1.71.0: confere o Até já (o minValueChanged é assíncrono e o auto-envio roda no mesmo change).
+    if (this.fromTarget.value !== before) this.field(this.toTarget)?.recheck()
   }
 
   compute(range) {

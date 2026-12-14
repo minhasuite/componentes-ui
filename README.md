@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.70.0
+      ref: v1.71.0
 ```
 
 ```dart
@@ -654,6 +654,39 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.71.0: PeriodPicker com De/Até em pt-BR
+
+Pedido de minhasuite/issues#235 (volta 2): os De/Até do `Ss::PeriodPickerComponent` eram `<input type="date">` e saíam
+no idioma do navegador (mm/dd/yyyy num Chrome en-US), no filtro de período dos relatórios. Agora são o mesmo campo de
+data pt-BR do `f.ss_date_br_field` e do `Ss::DateRangeComponent` (v1.49.0). **Só web; API igual.**
+
+- **Os names e os params continuam iguais:** `from_name:`/`to_name:` (padrão `from`/`to`) ficam no hidden, em
+  `aaaa-mm-dd`; o visível é `type=text` (dd/mm/aaaa, `inputmode=numeric`, sem name) e guarda o `id` do `<label>`
+  (`<id>-de`/`<id>-ate`). `days_param:`, `show_range: false`, os atalhos (links GET), as setas do mês e o modo sem JS
+  não mudam. Calendário da gem em pt-BR no botão ao lado (Esc fecha e devolve o foco ao botão).
+- **Atalho com JS:** escreve o ISO no hidden e o dd/mm/aaaa no visível dos dois campos e dispara **um** `change` (no
+  Até): o auto-envio do `form.ss-filters` envia uma vez só. O atalho marcado e o título do mês comparam os ISO.
+- **Até antes do De:** o `min` do Até acompanha o De também no navegador (o calendário do Até desliga os dias antes
+  do De, aqui e no `Ss::DateRangeComponent`); a data digitada antes do De fica inválida, com `.is-invalid` no campo,
+  `aria-invalid`/`aria-describedby` no visível e o aviso `period_picker.invalid` embaixo. Os dois campos alinham pelo
+  topo (o De não desce quando o aviso aparece).
+  O Até é conferido no mesmo `change` do De: num filtro que se envia sozinho no `change` (`requestSubmit`), o De
+  posto depois do Até não envia (o Até inválido segura o envio), e o aviso fica na tela.
+- **Celular (até 40rem):** nos dois componentes de período o botão do calendário fica um pouco mais estreito (alvo de
+  toque de 44 × 44 mantido) e o espaço entre De e Até cai para .5rem, para "dd/mm/aaaa" caber inteiro dentro da barra
+  de filtros.
+- O markup do campo de data dos dois componentes de período saiu de um helper só (`ss_date_br_input`, no
+  `Ss::BaseComponent`).
+- **Quem usa o PeriodPicker passa ao campo pt-BR ao subir a tag:** meu-financeiro (na v1.46.0) e minhas-vendas
+  (relatórios). Spec que procurava `input[name=from][type=date]` passa a achar o hidden (`input[type=hidden][name=from]`)
+  e o `aria-invalid` no visível; os params conferidos não mudam.
+- Nota do `f.ss_date_br_field` (v1.49.0): quando o valor do model não é uma data válida (por exemplo, um texto que
+  voltou de um erro de validação), o campo volta **vazio**; o que a pessoa digitou não volta. Valide no model para que
+  o valor guardado seja `Date` (ou `nil`).
+- CSS em `v1710_periodo_br_web.css`. Teste `rails/sample/test/components/v1_71_0_web_test.rb` e, no navegador (Chromium em
+  en-US contra a vitrine rodando), `rails/sample/test/js/ss_period_picker_check.mjs` (comando no arquivo); catálogo
+  `ss-period-picker` e vitrine "Formulários › Campos" (PeriodPicker), no claro e no escuro.
 
 ## v1.70.0: voto "Útil / Não útil" (SsFeedbackVote ↔ Ss::FeedbackVoteComponent)
 
@@ -5023,6 +5056,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.71.0` (14/12/2026): seção "v1.71.0". `Ss::PeriodPickerComponent`: De/Até no campo de data pt-BR da gem (dd/mm/aaaa no visível, ISO no hidden com os mesmos `from_name`/`to_name`, calendário da gem); o `min` do Até segue o De no navegador (também no `Ss::DateRangeComponent`). Só web; params e API iguais.
 - `v1.70.0` (14/12/2026): seção "v1.70.0". `SsFeedbackVote` ↔ `Ss::FeedbackVoteComponent` (o voto "Útil / Não útil" num aviso da IA: polegar e rótulo em texto, marcado, enviando e erro com "Tentar de novo"), com os textos `SsFeedbackStrings` ↔ `componentes_ui.feedback_vote.*`. Acréscimo.
 - `v1.69.0` (14/12/2026): seção "v1.69.0". `ss_trust_clock` pelo `Kernel.format`: hora com minutos não quebra mais o `Ss::ApprovalCardComponent` (e todo componente que usa o helper). Só web; correção; API igual.
 - `v1.68.0` (14/12/2026): seção "v1.68.0". `Ss::ConfirmDangerComponent(param:)`: o texto digitado vai no envio (`name` + `form=` no campo, `id` no form do rodapé) para o servidor conferir. Só web; acréscimo; API igual.
