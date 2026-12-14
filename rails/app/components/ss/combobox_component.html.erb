@@ -1,5 +1,5 @@
 <%= tag.div(class: classes("ss-field", "ss-combobox", ("is-invalid" if error), ("has-media" if media?), ("is-multiple" if multiple)), **root_attrs(data: data_attrs)) do %>
-  <label for="<%= id %>"><%= label %></label>
+  <label for="<%= id %>"><%= label %><%= required_mark %></label>
   <% if multiple %>
   <input type="hidden" name="<%= name %>" value="" data-ss-combobox-target="hidden">
   <div class="ss-combobox-box ss-tags-box" data-action="click->ss-combobox#focus">
