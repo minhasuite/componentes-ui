@@ -1,0 +1,7 @@
+/* v1.64.0: Ss::ComboboxComponent(error:). O erro do servidor embaixo do campo usa o .ss-field-error e o .is-invalid do
+   FormBuilder (engine.css); aqui só a borda de perigo na caixa do modo múltiplo (.ss-tags-box, cujo input não é .ss-input)
+   e o anel de foco dela. Só tokens (--danger): claro e escuro iguais aos dos outros campos. */
+@layer components {
+  .ss-field.is-invalid.ss-combobox .ss-tags-box { border-color: var(--danger); }
+  .ss-field.is-invalid.ss-combobox .ss-tags-box:focus-within { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 16%, transparent); }
+}

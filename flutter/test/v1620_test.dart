@@ -121,9 +121,9 @@ void main() {
     }
   });
 
-  test('versão 1.63.0; seção no README, linha em Versões e o paridade.yml', () {
-    expect(ssComponentesUiVersion, '1.63.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.63.0'));
+  test('versão 1.64.0; seção no README, linha em Versões e o paridade.yml', () {
+    expect(ssComponentesUiVersion, '1.64.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.64.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.62.0: cartão de aprovação com falha e aviso de mudança'));
     expect(readme, contains('- `v1.62.0` ('));
