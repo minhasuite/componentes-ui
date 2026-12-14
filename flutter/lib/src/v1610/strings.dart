@@ -45,6 +45,9 @@ class SsAgentStrings {
     required this.expiredOn,
     required this.approvedBy,
     required this.rejectedBy,
+    this.stateFailed = 'Falhou',
+    this.failedResult = 'Não deu para executar',
+    this.noticeTitle = 'O dado mudou',
     required this.hours,
     required this.minutes,
   });
@@ -103,6 +106,11 @@ class SsAgentStrings {
   /// "Recusado por %{name} em %{date} às %{time}".
   final String rejectedBy;
 
+  /// v1.62.0: o nome do estado falhou, o título da falha e o título padrão do aviso de mudança.
+  final String stateFailed;
+  final String failedResult;
+  final String noticeTitle;
+
   /// "%{n} h" e "%{n} min" (o número e a unidade com espaço que não quebra).
   final String hours;
   final String minutes;
@@ -153,6 +161,9 @@ class SsAgentStrings {
     expiredOn: 'Expirou em %{date} às %{time}',
     approvedBy: 'Aprovado por %{name} em %{date} às %{time}',
     rejectedBy: 'Recusado por %{name} em %{date} às %{time}',
+    stateFailed: 'Falhou',
+    failedResult: 'Não deu para executar',
+    noticeTitle: 'O dado mudou',
     hours: '%{n} h',
     minutes: '%{n} min',
   );
@@ -193,6 +204,9 @@ class SsAgentStrings {
     expiredOn: 'Expired on %{date} at %{time}',
     approvedBy: 'Approved by %{name} on %{date} at %{time}',
     rejectedBy: 'Declined by %{name} on %{date} at %{time}',
+    stateFailed: 'Failed',
+    failedResult: 'Could not run it',
+    noticeTitle: 'The data changed',
     hours: '%{n} h',
     minutes: '%{n} min',
   );
@@ -233,6 +247,9 @@ class SsAgentStrings {
     expiredOn: 'Venció el %{date} a las %{time}',
     approvedBy: 'Aprobado por %{name} el %{date} a las %{time}',
     rejectedBy: 'Rechazado por %{name} el %{date} a las %{time}',
+    stateFailed: 'Falló',
+    failedResult: 'No se pudo ejecutar',
+    noticeTitle: 'El dato cambió',
     hours: '%{n} h',
     minutes: '%{n} min',
   );

@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.61.0
+      ref: v1.62.0
 ```
 
 ```dart
@@ -654,6 +654,32 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.62.0: cartão de aprovação com falha e aviso de mudança (SsApprovalCard ↔ Ss::ApprovalCardComponent)
+
+Pedido de meu-gestor#198 (Caixa da Eva no Meu Gestor). **Acréscimo retrocompatível**: quem não passa nada vê o mesmo da
+v1.61.0. Sem par novo.
+
+- **Estado falhou** (`SsApprovalState.failed` ↔ `state: :failed`): a execução deu erro. Selo "Falhou" (cor de perigo,
+  com o nome em texto), bloco "Não deu para executar" com a mensagem do produto (`failureMessage:` ↔ `failure_message:`),
+  sem Aprovar, Recusar nem validade. Editar continua (com `onEdit` ↔ `edit_href:`) para abrir a origem.
+- **Aviso de mudança** (`notice:` ↔ `notice:`, título em `noticeTitle:` ↔ `notice_title:`, padrão "O dado mudou"): bloco de
+  alerta acima dos botões, só no pendente/enviando, para "o dado mudou desde que preparei" (a pessoa aprova a versão nova
+  de propósito).
+- Textos novos `stateFailed`, `failedResult`, `noticeTitle` ↔ `componentes_ui.agent.state_failed`, `failed_result`,
+  `notice_title` (pt, en, es). Catálogo: estados "falhou" e "aviso de mudança" nos dois lados.
+
+```dart
+SsApprovalCard(ai: true, assistantName: 'Eva', summary: item.summary, state: SsApprovalState.failed,
+  failureMessage: item.errorMessage, onEdit: abrirOrigem)
+SsApprovalCard(ai: true, assistantName: 'Eva', summary: item.summary, notice: item.changeNote,
+  noticeTitle: 'Mudou desde que preparei', onApprove: aprovar, onReject: recusar)
+```
+
+```erb
+<%= render Ss::ApprovalCardComponent.new(ai: true, assistant: "Eva", summary: item.summary, state: :failed,
+      failure_message: item.error_message, edit_href: origem_path) %>
+```
 
 ## v1.61.0: caixa da IA e cartão de aprovação (SsAiInbox ↔ Ss::AiInboxComponent, SsApprovalCard ↔ Ss::ApprovalCardComponent)
 
@@ -4803,6 +4829,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.62.0` (14/12/2026): seção "v1.62.0". `SsApprovalCard` ↔ `Ss::ApprovalCardComponent` ganham o estado falhou (com a mensagem, sem Aprovar) e o aviso de mudança (`notice:`), com os textos `agent.state_failed`, `failed_result` e `notice_title`. Acréscimo.
 - `v1.61.0` (13/12/2026): seção "v1.61.0". `SsAiInbox` ↔ `Ss::AiInboxComponent` (a caixa da IA: sugestões, ações preparadas e relatórios, filtro por tipo com contagem, novo marcado, vazios; no app, carregando e erro) e `SsApprovalCard` ↔ `Ss::ApprovalCardComponent` (o cartão de aprovação da IA ou humana: o que muda, o porquê, a validade, Aprovar/Editar/Recusar e os estados pendente, enviando, expirado, executado e recusado), com os textos `SsAgentStrings` ↔ `componentes_ui.agent.*`. Acréscimo.
 - `v1.60.0` (13/12/2026): seção "v1.60.0". `Ss::CrudFormComponent` (formulário de cadastro em dois modos: modal global pelo turbo-frame ou página pela URL, com o "Salvar e criar outro" só no modal e só ao criar), `Ss::DialogComponent(mobile: :full)`, esqueleto no frame vazio carregando, foco que volta ao botão que abriu e vai ao 1º campo com erro. Só web; acréscimo.
 - `v1.59.0` (12/12/2026): seção "v1.59.0". `SsPagedList.fetch` (busca as páginas, `SsScreenHeader`, estados, grupos com total, `reloadKey` com descarte da resposta antiga), `SsPage`, `SsPagedListState` público (`refresh`, remoção local do "Desfazer") e `SsLoadMore(error:)`. Só Flutter; acréscimo; API igual.

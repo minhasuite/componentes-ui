@@ -1141,6 +1141,9 @@ en:
       expired_on: "Expired on %{date} at %{time}"
       approved_by: "Approved by %{name} on %{date} at %{time}"
       rejected_by: "Declined by %{name} on %{date} at %{time}"
+      state_failed: "Failed"
+      failed_result: "Could not run it"
+      notice_title: "The data changed"
       hours: "%{n} h"
       minutes: "%{n} min"
     trust:

@@ -47,6 +47,14 @@
   .ss-approval-num { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
   .ss-approval-result strong { font-weight: 800; color: var(--ink); }
   .ss-approval-review { justify-self: start; }
+  /* v1.62.0: aviso de mudança (pendente) e falha da execução. */
+  .ss-approval-notice, .ss-approval-failure { display: flex; align-items: flex-start; gap: .5rem; padding: .6rem .75rem; border-radius: var(--r-field); font-size: calc(.85rem * var(--ss-font-scale)); line-height: 1.4; }
+  .ss-approval-notice { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--ink); }
+  .ss-approval-notice > svg { flex: none; margin-top: .15rem; color: var(--warn); }
+  .ss-approval-failure { background: var(--danger-soft); color: var(--ink); }
+  .ss-approval-failure > svg { flex: none; margin-top: .15rem; color: var(--danger); }
+  .ss-approval-notice strong, .ss-approval-failure strong { display: block; font-weight: 800; }
+  .ss-approval-notice p, .ss-approval-failure p { margin: .15rem 0 0; color: var(--ink-2); overflow-wrap: anywhere; }
   /* Recusar, Editar e Aprovar (à direita, o principal); no celular, um embaixo do outro com o Aprovar em cima. */
   .ss-approval-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
   .ss-approval-actions.is-start { justify-content: flex-start; }

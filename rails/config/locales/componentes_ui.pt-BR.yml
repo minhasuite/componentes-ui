@@ -1143,6 +1143,9 @@ pt-BR:
       expired_on: "Expirou em %{date} às %{time}"
       approved_by: "Aprovado por %{name} em %{date} às %{time}"
       rejected_by: "Recusado por %{name} em %{date} às %{time}"
+      state_failed: "Falhou"
+      failed_result: "Não deu para executar"
+      notice_title: "O dado mudou"
       hours: "%{n} h"
       minutes: "%{n} min"
     trust:
