@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.67.0
+      ref: v1.68.0
 ```
 
 ```dart
@@ -655,6 +655,33 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.68.0: texto digitado do ConfirmDanger no envio (param:)
+
+Pedido de minhasuite/issues#173 (confirmações de perigo iguais no Financeiro, no Vendas e no Gestor): o campo do
+`Ss::ConfirmDangerComponent` ficava fora do `<form>` do rodapé, então o servidor não recebia o que a pessoa digitou e
+não tinha como conferir de novo. **Só web; acréscimo; API igual** (sem `param:` o HTML é o mesmo de antes).
+
+- **`param:`** (Symbol/String, padrão `nil`): o campo ganha `name="<param>"` e `form="<uid>-f"`, e o form do rodapé
+  ganha o `id` correspondente. O campo continua no mesmo lugar do diálogo (nada muda no layout) e vai no envio:
+  `params[:confirm]`. Sem campos escondidos extras.
+- **Conferir no servidor** do mesmo jeito que o JS libera o botão: sem diferença de maiúsculas e sem os espaços das
+  pontas (`a.to_s.strip.downcase == b.to_s.strip.downcase`). O botão travado já impede o envio no navegador; a
+  conferência do servidor é a segunda barreira.
+- Enter com o nome certo envia (o campo faz parte do form); com o nome errado, continua balançando o campo.
+
+```erb
+<%= render Ss::ConfirmDangerComponent.new(name: company_label(current_tenant), param: :confirm,
+      url: settings_account_path, title: "Excluir sua conta?", text: deletion_summary(current_user),
+      trigger_label: "Excluir conta", confirm_label: "Excluir conta") %>
+```
+
+```ruby
+def nome_confirmado? = params[:confirm].to_s.strip.downcase == company_label(current_tenant).to_s.strip.downcase
+```
+
+- Teste `rails/sample/test/components/v1_68_0_web_test.rb`; catálogo `ss-confirm` (estado `com-param`); vitrine
+  "Retorno e avisos". Par no app: o `showSsConfirmIrreversible`/`showSsDeleteAccount` já confere no próprio diálogo
+  (`paridade.yml`). Subiram nesta entrega o meu-financeiro, o minhas-vendas e o meu-gestor (excluir conta e zerar dados).
 ## v1.67.0: contador no rodapé da paginação (pagy:)
 
 Pedido de minhasuite/issues#180: o Meu Financeiro, o Minhas Vendas e o Meu Gestor mostravam a paginação de três jeitos
@@ -4934,6 +4961,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.68.0` (14/12/2026): seção "v1.68.0". `Ss::ConfirmDangerComponent(param:)`: o texto digitado vai no envio (`name` + `form=` no campo, `id` no form do rodapé) para o servidor conferir. Só web; acréscimo; API igual.
 - `v1.67.0` (14/12/2026): seção "v1.67.0". `Ss::PaginationComponent(pagy:)`: contador "21–40 de 230 registros" à esquerda dos botões (uma página: só "N registros"; zero: nada), empilhado e centrado no celular, e `inset: true` para o rodapé dentro de card. Só web; acréscimo; API igual.
 - `v1.66.0` (14/12/2026): seção "v1.66.0". `ss_favicon_tag(href = nil, type: nil)`: o `<link rel="icon">` único, com `/icon.svg` por padrão e o `type` pela extensão (sem a query) ou explícito; extensão desconhecida sai sem `type`. Só web; helper novo; API igual.
 - `v1.65.0` (14/12/2026): seção "v1.65.0". `required:` no `Ss::ComboboxComponent` (o `*` da gem no rótulo e `aria-required` no input; também no modo múltiplo). Só web; acréscimo; API igual.
