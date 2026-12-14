@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.65.0
+      ref: v1.66.0
 ```
 
 ```dart
@@ -654,6 +654,29 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.66.0: ícone da aba do navegador (ss_favicon_tag)
+
+Pedido de minhasuite/issues#167: só o Meu Financeiro tinha ícone na aba, com o `<link rel="icon">` escrito à mão em
+cada layout. **Só web; helper novo; API igual.**
+
+- **`ss_favicon_tag(href = nil, type: nil)`** (`ComponentesUi::Helpers`): um único `<link rel="icon">`. Sem `href`
+  (ou em branco), o `/icon.svg` do `public/` do produto. `type:` informado vale; sem ele, a extensão do caminho, sem a
+  query, diz o tipo (`.svg` → `image/svg+xml`, `.png` → `image/png`, `.ico` → `image/x-icon`); extensão desconhecida
+  sai sem `type` (o navegador fareja o arquivo), caso da representação do Active Storage, que nem sempre termina na
+  extensão final: passe `type:` nela. `href` e `type` saem escapados.
+- O ícone é do produto (`public/icon.svg`: quadrado de 100×100 com cantos de 26 e o gradiente da marca, glifo branco
+  grosso, sem texto, que se lê em 16 px nas abas clara e escura). Teste em `rails/test/helpers_test.rb`.
+
+```erb
+<%# no <head>, uma vez %>
+<%= ss_favicon_tag %>
+<%# logo de um cliente (variante PNG do Active Storage) %>
+<%= ss_favicon_tag(url_for(empresa.logo.variant(:mark)), type: "image/png") %>
+```
+
+Subiram nesta entrega o minhas-vendas (todas as telas; na loja online, o logo da empresa), o meu-gestor e o
+meu-financeiro.
 
 ## v1.65.0: asterisco do obrigatório no combobox (Ss::ComboboxComponent(required:))
 
@@ -4514,6 +4537,7 @@ em `rails/catalogo/index.html` (seções de `rails/sample/script/catalogo_v019.r
 | Rodapé só com a ação | — | `FormActionsComponent(submit: false)` (a ação vem no bloco, ex. um `ButtonComponent(method: :post)`) | `.ss-dialog-panel-foot` à mão |
 | Botão de ícone que envia | — | `IconButtonComponent(type: :submit, form:, name:, value:)` | `<button type="submit" class="…">` com ícone |
 | Cor da barra do navegador | — | `ss_theme_color_tag(color = nil, dark: false)` | `<meta name="theme-color" content="#5A45E8">` |
+| Ícone da aba do navegador | — (o app tem o ícone do lançador) | `ss_favicon_tag(href = nil, type: nil)`: `/icon.svg` por padrão, `type` pela extensão ou explícito | `<link rel="icon" href="/icon.svg" type="image/svg+xml">` em cada layout |
 | Barras num card largo | `SsBarChart` (já mede a largura) | `BarChartComponent(width: 1100, label_every:)`: largura do desenho (viewBox) e rótulos do eixo X de N em N quando não cabem (automático) | gráfico de 30 dias com texto gigante no computador e rótulos encostados |
 
 **Ss::ButtonComponent.** Um botão só para os três jeitos de agir: `href:` (link), sem `href:` (`<button type="button">` do JS,
@@ -4882,10 +4906,11 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.62.0` (14/12/2026): seção "v1.62.0". `SsApprovalCard` ↔ `Ss::ApprovalCardComponent` ganham o estado falhou (com a mensagem, sem Aprovar) e o aviso de mudança (`notice:`), com os textos `agent.state_failed`, `failed_result` e `notice_title`. Acréscimo.
-- `v1.63.0` (14/12/2026): seção "v1.63.0". `grid: true` no `Ss::PageComponent` (corpo em grade de uma coluna com 1 rem entre os blocos, `.ss-page-body.is-grid`), no lugar da classe de contorno que os produtos repetiam. Só web; acréscimo; API igual.
-- `v1.64.0` (14/12/2026): seção "v1.64.0". `error:` no `Ss::ComboboxComponent` (erro do servidor embaixo do campo, `.is-invalid`, `aria-invalid` e `aria-describedby`; também no modo múltiplo). Só web; acréscimo; API igual.
+- `v1.66.0` (14/12/2026): seção "v1.66.0". `ss_favicon_tag(href = nil, type: nil)`: o `<link rel="icon">` único, com `/icon.svg` por padrão e o `type` pela extensão (sem a query) ou explícito; extensão desconhecida sai sem `type`. Só web; helper novo; API igual.
 - `v1.65.0` (14/12/2026): seção "v1.65.0". `required:` no `Ss::ComboboxComponent` (o `*` da gem no rótulo e `aria-required` no input; também no modo múltiplo). Só web; acréscimo; API igual.
+- `v1.64.0` (14/12/2026): seção "v1.64.0". `error:` no `Ss::ComboboxComponent` (erro do servidor embaixo do campo, `.is-invalid`, `aria-invalid` e `aria-describedby`; também no modo múltiplo). Só web; acréscimo; API igual.
+- `v1.63.0` (14/12/2026): seção "v1.63.0". `grid: true` no `Ss::PageComponent` (corpo em grade de uma coluna com 1 rem entre os blocos, `.ss-page-body.is-grid`), no lugar da classe de contorno que os produtos repetiam. Só web; acréscimo; API igual.
+- `v1.62.0` (14/12/2026): seção "v1.62.0". `SsApprovalCard` ↔ `Ss::ApprovalCardComponent` ganham o estado falhou (com a mensagem, sem Aprovar) e o aviso de mudança (`notice:`), com os textos `agent.state_failed`, `failed_result` e `notice_title`. Acréscimo.
 - `v1.61.0` (13/12/2026): seção "v1.61.0". `SsAiInbox` ↔ `Ss::AiInboxComponent` (a caixa da IA: sugestões, ações preparadas e relatórios, filtro por tipo com contagem, novo marcado, vazios; no app, carregando e erro) e `SsApprovalCard` ↔ `Ss::ApprovalCardComponent` (o cartão de aprovação da IA ou humana: o que muda, o porquê, a validade, Aprovar/Editar/Recusar e os estados pendente, enviando, expirado, executado e recusado), com os textos `SsAgentStrings` ↔ `componentes_ui.agent.*`. Acréscimo.
 - `v1.60.0` (13/12/2026): seção "v1.60.0". `Ss::CrudFormComponent` (formulário de cadastro em dois modos: modal global pelo turbo-frame ou página pela URL, com o "Salvar e criar outro" só no modal e só ao criar), `Ss::DialogComponent(mobile: :full)`, esqueleto no frame vazio carregando, foco que volta ao botão que abriu e vai ao 1º campo com erro. Só web; acréscimo.
 - `v1.59.0` (12/12/2026): seção "v1.59.0". `SsPagedList.fetch` (busca as páginas, `SsScreenHeader`, estados, grupos com total, `reloadKey` com descarte da resposta antiga), `SsPage`, `SsPagedListState` público (`refresh`, remoção local do "Desfazer") e `SsLoadMore(error:)`. Só Flutter; acréscimo; API igual.
