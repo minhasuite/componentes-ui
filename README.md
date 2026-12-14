@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.53.0
+      ref: v1.63.0
 ```
 
 ```dart
@@ -123,6 +123,7 @@ Na migração, troque a cópia local (coluna da direita) pela peça do pacote/ge
 |---|---|---|
 | `SsAsyncBody`, `SsInlineAsync` | `.ss-loading-bar` | `AsyncBody`, `InlineAsync`, `_Empty`/`_Retry` |
 | `SsPullToRefresh`, `SsPagedList`, `SsLoadMore` | `.ss-load-more` | `PullToRefresh`, `PagedList`, `LoadMore`, `RefreshIndicator` cru |
+| `SsAsyncSliver(hasMore:, onLoadMore:)` (v1.58.0: lista paginada debaixo do `SsScreenHeader`) | `.ss-load-more` | `getAllPages` com teto, "Anterior/Próxima" no app, `SsPagedList` sem o cabeçalho |
 | `showSsConfirm`, `showSsConfirmIrreversible`, `showSsPrompt`, `ssRunBlocking` | `.ss-dialog` (`.is-danger`) | `confirmDialog`, `confirmIrreversible`, `promptText`, `runBlocking`, `AlertDialog` à mão |
 | `showSsSheet`, `SsSheet`, `SsSheetHeader` | `.ss-sheet`, `.ss-sheet-header` | `showSheet`, `_Folha`, `MvFormHeader`, `showModalBottomSheet` cru |
 | `showSsUndo`, `SsToast(countdown:)` | `.ss-toast` + `.ss-toast-timer` | `showSnack`, `showUndoSnack`, `toast` |
@@ -654,7 +655,7 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
-## v1.53.0: corpo da página em grade (Ss::PageComponent(grid: true))
+## v1.63.0: corpo da página em grade (Ss::PageComponent(grid: true))
 
 Pedido de minhasuite/meu-financeiro#105: o meu-financeiro repetia em 18 telas a classe de contorno
 `css: "[&>.ss-page-body]:grid [&>.ss-page-body]:grid-cols-[minmax(0,1fr)] [&>.ss-page-body]:gap-4"` para pôr o corpo do
@@ -664,8 +665,444 @@ Pedido de minhasuite/meu-financeiro#105: o meu-financeiro repetia em 18 telas a 
   `grid-template-columns: minmax(0, 1fr)`, `gap: 1rem`), o mesmo resultado da classe de contorno.
   `render Ss::PageComponent.new(title: "Contas", grid: true) { ... }`.
 - Sem a opção, o HTML é o de antes. Com `grid: true` e sem bloco (só cabeçalho), continua sem `.ss-page-body`.
-- CSS em `v1530_page_grid_web.css`; demo na vitrine (Layout e página) e estado "grade" no catálogo (`ss-page`).
+- CSS em `v1630_page_grid_web.css`; demo na vitrine (Layout e página) e estado "grade" no catálogo (`ss-page`).
 - **Paridade:** sem par novo; no app o corpo da tela já é coluna (`SsScreenHeader` + lista).
+
+## v1.62.0: cartão de aprovação com falha e aviso de mudança (SsApprovalCard ↔ Ss::ApprovalCardComponent)
+
+Pedido de meu-gestor#198 (Caixa da Eva no Meu Gestor). **Acréscimo retrocompatível**: quem não passa nada vê o mesmo da
+v1.61.0. Sem par novo.
+
+- **Estado falhou** (`SsApprovalState.failed` ↔ `state: :failed`): a execução deu erro. Selo "Falhou" (cor de perigo,
+  com o nome em texto), bloco "Não deu para executar" com a mensagem do produto (`failureMessage:` ↔ `failure_message:`),
+  sem Aprovar, Recusar nem validade. Editar continua (com `onEdit` ↔ `edit_href:`) para abrir a origem.
+- **Aviso de mudança** (`notice:` ↔ `notice:`, título em `noticeTitle:` ↔ `notice_title:`, padrão "O dado mudou"): bloco de
+  alerta acima dos botões, só no pendente/enviando, para "o dado mudou desde que preparei" (a pessoa aprova a versão nova
+  de propósito).
+- **Recusar com motivo no web** (`reject_prompt: "id"`): o Recusar vira um botão que abre o `Ss::PromptDialogComponent`
+  desse id (motivo obrigatório). No app é o próprio `onReject` que pergunta (`askText` do produto).
+- Textos novos `stateFailed`, `failedResult`, `noticeTitle` ↔ `componentes_ui.agent.state_failed`, `failed_result`,
+  `notice_title` (pt, en, es). Catálogo: estados "falhou" e "aviso de mudança" nos dois lados.
+
+```dart
+SsApprovalCard(ai: true, assistantName: 'Eva', summary: item.summary, state: SsApprovalState.failed,
+  failureMessage: item.errorMessage, onEdit: abrirOrigem)
+SsApprovalCard(ai: true, assistantName: 'Eva', summary: item.summary, notice: item.changeNote,
+  noticeTitle: 'Mudou desde que preparei', onApprove: aprovar, onReject: recusar)
+```
+
+```erb
+<%= render Ss::ApprovalCardComponent.new(ai: true, assistant: "Eva", summary: item.summary, state: :failed,
+      failure_message: item.error_message, edit_href: origem_path) %>
+```
+
+## v1.61.0: caixa da IA e cartão de aprovação (SsAiInbox ↔ Ss::AiInboxComponent, SsApprovalCard ↔ Ss::ApprovalCardComponent)
+
+Pedido de minhasuite/issues#265 (peças P1 e P2 da Eva agente do Meu Gestor, `meu-gestor-workspace/docs/PROPOSTA-EVA-AGENTE.md`).
+As duas peças são **genéricas**: nada de "Eva" no código; o nome do assistente e os textos entram por parâmetro, com
+padrão nos textos do pacote e da gem (pt, en, es: `SsAgentStrings` ↔ `componentes_ui.agent.*`). **Acréscimo; nada muda
+de assinatura** (o `SsChatActionCard`/`Ss::ChatActionComponent` e o `SsAiActionPreview` ficam como estavam).
+
+- **Caixa da IA** (`SsAiInbox` ↔ `Ss::AiInboxComponent`): a lista do que o assistente produziu, com os tipos sugestão,
+  ação preparada e relatório. Recebe a lista inteira e **filtra sozinha** por tipo (Todos, Sugestões, Ações, Relatórios),
+  com a contagem de cada um no filtro ("Ações 2", em DM Mono).
+  - Item: `SsAiInboxItem(id:, kind: SsAiInboxKind.action, title:, summary:, at:, atText:, unread:, status:, statusVariant:)` ↔
+    hash `{ id:, kind: :action, title:, summary:, at:, at_text:, unread:, href:, status:, status_tone: }`. Cada linha é o
+    `SsListItem`/`Ss::ListItemComponent`: ícone e **nome do tipo em texto**, título, resumo numa linha (…), data relativa
+    (`at:` com fuso, no fuso do aparelho / `Time.zone`; `atText:`/`at_text:` põe o texto pronto) e o selo opcional de
+    situação (`SsBadge`/`Ss::BadgeComponent`: "Expira em 3 h", "Aprovado"). O novo tem o ponto na cor da marca e "Novo"
+    em texto, e o leitor de tela começa por "Novo".
+  - App: filtro interno ou controlado (`filter:` + `onFilterChanged:`, `SsAiInboxFilter`) no `SsChipBar` de
+    `SsFilterChip(count:)`; `onOpen:` recebe o item; `loading:` (o `SsSkeleton` da lista) e `error:` (o `SsErrorView` com
+    "Tentar de novo" pelo `onRetry:`). Não rola sozinha: vai no `ListView`/sliver da tela.
+  - Web: `filter:` (símbolo ou o slug da URL: `todos`, `sugestoes`, `acoes`, `relatorios`) e `filter_href:` (recebe o slug,
+    padrão `"?tipo=<slug>"`); o filtro é o `Ss::SegmentedComponent(scroll: true)` com links, **sem JS**. A página chega
+    pronta: sem carregando nem erro.
+  - Vazio geral ("Nada por aqui ainda", com o nome do assistente: `assistantName:`/`assistant:`) e vazio do filtro
+    ("Nenhuma ação preparada", com "Ver todos"), com textos diferentes.
+  - **Badge do menu:** é o que o menu já tem, `SsNavItem(badge:)` ↔ o `badge:` do item no `Ss::AppShellComponent` (0 some).
+    A contagem de novos no web: `Ss::AiInboxComponent.unread(itens)`.
+- **Cartão de aprovação** (`SsApprovalCard` ↔ `Ss::ApprovalCardComponent`): pede a autorização antes de mudar dado do
+  negócio, para a ação preparada pela IA **ou a aprovação humana** (alçada, fluxo). `ai: true` põe o ✦ (`SsAiMark` /
+  `.ss-ai-badge`) com o nome do assistente; sem ele, o rótulo é `kicker:` ("Aprovação", "Alçada").
+  - O que muda (`summary:`, texto de negócio pronto do produto), os `details:` opcionais (rótulo, valor; valor em DM Mono),
+    o porquê (`reason:`, em bloco rotulado) e a validade (`expiresAt:`/`expires_at:` com fuso): "Vale até 15/12 às 14h" ou,
+    faltando menos de 24 h, "Expira em 3 h", no fuso local (`now:` fixa o agora no teste).
+  - Aprovar é o principal; Editar é opcional (some sem `onEdit:`/`edit_href:`); Recusar é secundário e não é vermelho.
+    Web: Aprovar e Recusar são forms (`button_to`, `http_method:` padrão post para `approve_url:`/`reject_url:`), Editar é
+    link. **O cartão não executa nada**: só mostra e devolve a escolha.
+  - "Ver alterações" (`onReview:` ↔ `review_dialog:`) abre a prévia que já existe (`showSsAiActionPreview` ↔
+    `Ss::AiActionPreviewComponent` no `Ss::DialogComponent`), no padrão do `SsChatActionCard`; o cartão não redesenha o
+    antes/depois.
+  - Estados (`SsApprovalState` ↔ `state:`), cada um com o nome em texto no selo do topo: **pendente** (com a validade
+    vencida vira expirado sozinho), **enviando** (o carregando no Aprovar, Editar/Recusar travados; no web o servidor
+    renderiza assim e, ao enviar, o `ss-chat-action#busy` que já existe trava os botões e o `data-turbo-submits-with` troca
+    o texto: nada de Stimulus novo), **expirado** ("Expirou em …", sem botões; "Preparar de novo" só com
+    `onPrepareAgain:`/`prepare_again_url:`), **executado** ("Aprovado por <`decidedBy`> em <`decidedAt`>") e
+    **recusado** ("Recusado por …"), sem botões.
+
+```dart
+SsAiInbox(items: itens, assistantName: 'Eva', onOpen: (i) => context.push('/caixa/${i.id}'))
+
+SsApprovalCard(
+  ai: true, assistantName: 'Eva',
+  summary: 'Criar pedido de compra: Laticínios Serra Azul, 3 itens, R\$ 1.837,20',
+  details: const [('Fornecedor', 'Laticínios Serra Azul'), ('Total', 'R\$ 1.837,20')],
+  reason: 'O queijo acaba em 2 dias.', expiresAt: acao.expiraEm,
+  state: enviando ? SsApprovalState.sending : SsApprovalState.pending,
+  onApprove: aprovar, onEdit: editar, onReject: recusar,
+  onReview: () => showSsAiActionPreview(context, changes: acao.mudancas),
+)
+```
+
+```erb
+<%= render Ss::AiInboxComponent.new(items: @itens, filter: params[:tipo], assistant: "Eva",
+      filter_href: ->(slug) { caixa_path(tipo: slug) }) %>
+
+<%= render Ss::ApprovalCardComponent.new(id: dom_id(acao), ai: true, assistant: "Eva", summary: acao.resumo,
+      details: acao.detalhes, reason: acao.porque, expires_at: acao.expira_em, state: acao.estado,
+      decided_by: acao.aprovador&.nome, decided_at: acao.decidida_em,
+      approve_url: aprovar_acao_path(acao), reject_url: recusar_acao_path(acao), edit_href: edit_acao_path(acao),
+      review_dialog: "previa-#{acao.id}") %>
+```
+
+Cores só de `SsColors`/variáveis da suíte, espaço pela densidade, alvo de 48 no app e números e datas em DM Mono
+(CSS em `v1610_agent_web.css`). Testes `flutter/test/v1610_test.dart` (com o `ssA11yAudit` no texto grande, claro,
+escuro, OLED e as três densidades) e `rails/sample/test/components/v1_61_0_web_test.rb`; catálogo `ss-ai-inbox`,
+`ss-ai-inbox-badge` e `ss-approval-card` (`catalogo_v1610.dart`, `rails/sample/script/catalogo_v1610.rb`).
+`paridade.yml` com os dois pares.
+
+## v1.60.0: formulário de cadastro em dois modos (Ss::CrudFormComponent)
+
+Pedido de minhasuite/issues#203 (onde abrir criar/editar no web). O meu-financeiro abria todo cadastro num modal feito no
+produto (`web/shared/_crud_form_modal` + `CrudFormHelper`); o minhas-vendas e o meu-gestor, em página. A regra agora está
+na skill `ux-design` (na linha, modal ou página) e a peça do modo modal/página veio para a gem. **Só web; só acréscimo.**
+
+- **`Ss::CrudFormComponent.new(title:, back:, subtitle: nil, modal: nil, size: :md)`**: o mesmo `new`/`edit` em dois
+  modos. `modal:` padrão = `turbo_frame_request?` (o link com `data-turbo-frame="modal"` abre no modal global do layout;
+  o link direto para `/new` ou `/edit`, ou o 422 de um envio da página, abre em página).
+  - **Modal:** `<turbo-frame id="modal">` (o frame que pediu; `frame_id:` troca) com o cabeçalho do diálogo
+    (`.ss-dialog-panel-head`: título, subtítulo e o X com `data-ss-dialog-dismiss`), preso no alto enquanto o corpo rola,
+    o aviso de salvo (`notice:`, padrão `flash[:notice]`) e o conteúdo.
+  - **Página:** `Ss::PageComponent` com "Voltar" (`back:`) e o conteúdo num card da largura do modal (`size: :md` 32rem,
+    `:lg` 44rem); `card: false` tira o card. Põe o título da aba (`content_for :title`) se a tela não pôs.
+  - **`c.actions(f, save_and_new: record.new_record?)`**: o `Ss::FormActionsComponent` do modo (no modal, preso no fim e
+    o Cancelar fecha; na página, solto e o Cancelar volta para `back:`). O "Salvar e criar outro" (`name="save_and_new"`,
+    `data-ss-dialog-keep-open`) só aparece no modal e só ao criar; o bloco entra antes do Salvar.
+- **`Ss::DialogComponent(mobile: :full)`**: no celular (< 640 px) o diálogo ocupa a tela em vez da folha de baixo, com o
+  rodapé dos botões à vista (todo diálogo com um `Ss::CrudFormComponent` dentro também). O frame vazio carregando mostra o
+  esqueleto do formulário (antes, um painel em branco).
+- **`ss-dialog`:** ao fechar, o foco volta ao link ou botão que abriu (o `<dialog>` só devolvia ao que estava focado no
+  `showModal`, e o Safari não foca link clicado); ao carregar, o foco vai ao 1º campo com erro (`aria-invalid`), senão ao
+  1º campo; sem cabeçalho, o nome do diálogo acompanha o h1/h2 de cada resposta (antes ficava o `title:` do layout).
+- `Ss::EmptyStateComponent` (e o `empty:` do `Ss::DataTableComponent`): `primary:`/`secondary:` aceitam `data:` (o
+  "Nova tabela" do vazio abre no modal com `data: { turbo_frame: "modal" }`).
+- Controller do produto: `422` com o `new`/`edit` no erro (o frame volta com o erro dentro do modal); no sucesso pelo
+  modal, `turbo_stream.refresh` com o flash (fecha e atualiza a lista); com `save_and_new`, redirect para o `new` com o
+  aviso (o modal fica aberto, limpo); pelo link direto, o redirect de sempre.
+
+```erb
+<%# layout: o modal global %>
+<%= render Ss::DialogComponent.new(id: "modal-dialog", title: "Formulário", global: true, header: false, mobile: :full) %>
+
+<%# new.html.erb e edit.html.erb %>
+<%= render(Ss::CrudFormComponent.new(title: "Nova tabela de preço", back: price_lists_path)) do |c| %>
+  <%= ss_form_with model: @list do |f| %>
+    <%= f.ss_text_field :name, label: "Nome", required: true %>
+    <%= c.actions(f, save_and_new: @list.new_record?) %>
+  <% end %>
+<% end %>
+
+<%# na lista %>
+<%= link_to "Nova tabela", new_price_list_path, class: "ss-btn ss-btn-primary", data: { turbo_frame: "modal" } %>
+```
+
+- Teste `rails/sample/test/components/v1_60_0_web_test.rb` (os dois modos, o padrão pelo frame, o rodapé, o aviso, o
+  `mobile: :full`, o CSS e o controller); catálogo `ss-crud-form` (modal e página); `paridade.yml` em `so_web` (o padrão
+  do app, folha de baixo × tela, fica para card próprio). Produto que subir: nada muda sem usar a peça; o foco ao
+  fechar e o nome do diálogo valem para todo `Ss::DialogComponent`.
+
+## v1.59.0: SsPagedList.fetch (a lista paginada que busca as páginas e monta a tela)
+
+Pedido de minhasuite/issues#249 (parte 4 da #217): o app do Meu Financeiro tinha um `PagedList` próprio (paginação da
+API, estados, grupos por dia com total, remoção do "Desfazer" e recarga por chave) e o `SsPagedList` era só um
+`ListView` com rodapé. O que faltava entrou aqui. **Só Flutter; acréscimo; o construtor antigo não muda.**
+
+Quem já tem os itens (o provider) e só quer paginar debaixo do `SsScreenHeader` usa o `SsAsyncSliver(hasMore:,
+onLoadMore:)` da v1.58.0. O `.fetch` é para quando a própria lista busca as páginas na API e cuida dos estados.
+
+- **`SsPagedList.fetch(fetch:, itemBuilder:, emptyTitle:, …)`**: busca as páginas sozinha (`fetch(1)`, `fetch(2)`…),
+  pede a seguinte a 400 px do fim e para quando a página diz que não há mais. A página é a **`SsPage<T>(items,
+  hasMore:, meta:)`**; o app converte a paginação da API dele (`SsPage(p.items, hasMore: p.meta.hasNext, meta: p.meta)`).
+- **Cabeçalho:** com `title:` a lista vai dentro do `SsScreenHeader` (encolhe ao rolar), com `subtitle:`, `actions:`,
+  `headerBottom:` (chips, busca) e `headerBottomHeight:`; sem `title:`, só a lista com o puxar para atualizar.
+  `header:` fica acima dos itens e rola com eles (chips de filtro, totais, dica).
+- **Estados:** a 1ª página carregando mostra o `SkeletonList`; o erro, o `SsErrorView` com "Tentar de novo" (texto por
+  `errorMessage:`); sem conexão (`isOffline:`), a ilustração de sem rede com "Tentar de novo"; `errorBuilder:` põe uma
+  tela do app no lugar do erro quando devolve um widget (o plano exigido). Lista vazia: `SsEmptyState` com
+  `emptyTitle:`, `emptySubtitle:`, `emptyIllustration:`/`emptyIcon:` e a ação (`emptyActionLabel:`/`onEmptyAction:`).
+  Erro ao carregar mais deixa o que já veio e o rodapé mostra o erro com "Tentar de novo", que refaz **a página que
+  falhou**: se foi a 1ª (puxar para atualizar ou `refresh()` sem rede com a lista na tela), recarrega do zero, mesmo
+  no fim da lista; nunca emenda a página seguinte nos itens velhos.
+- **Recarga:** mudou `reloadKey:` (filtro, busca)? Recarrega do zero **sem recriar** o `header`/`headerBottom` (o campo
+  de busca não perde o foco a cada letra). A resposta de um filtro antigo que chega depois da do novo é descartada.
+  Se a carga do filtro novo falhar, os itens do filtro antigo saem e o erro ocupa a lista inteira.
+  `onFirstPage:` recebe a 1ª página de cada carga (totais do filtro em `meta`).
+- **Grupos:** `sectionOf:` (o dia) põe um `SsGroupHeader` quando o grupo muda; `sectionTotal:` recebe os itens do grupo
+  já carregados e o total se completa quando a página seguinte traz mais do mesmo dia.
+- **`SsPagedListState<T>`** (antes privado), pela `GlobalKey`: `refresh()` (recarrega sem perder a rolagem, depois de
+  salvar), `removeLocal`, `removeWhereLocal`, `insertLocal`, `indexOf` (o "Desfazer" sem ir ao servidor) e `items`.
+- **`hiddenWhere:`** esconde da tela, sem ir ao servidor, o que o app marcou (a exclusão com "Desfazer" que espera o
+  aviso sumir, guardada num provider do app); o vazio, os grupos e os totais contam só o que aparece.
+- **`SsLoadMore(error:)`**: texto do erro e "Tentar de novo" no lugar do "Carregar mais".
+
+```dart
+final _lista = GlobalKey<SsPagedListState<Transaction>>();
+
+SsPagedList<Transaction>.fetch(
+  key: _lista,
+  title: 'Lançamentos',
+  actions: [...],
+  headerBottom: SsSearchField(...),
+  reloadKey: '$filtros',
+  fetch: (p) async { final r = await api.page(p); return SsPage(r.items, hasMore: r.meta.hasNext, meta: r.meta); },
+  errorMessage: errorMessage, isOffline: isOffline,
+  errorBuilder: (context, e) => isPlanRequired(e) ? PlanRequiredView(error: e) : null,
+  emptyTitle: 'Nenhum lançamento neste mês',
+  emptySubtitle: 'As despesas e receitas que você registrar aparecem aqui.',
+  emptyActionLabel: 'Novo lançamento', onEmptyAction: _novo,
+  sectionOf: (t) => dayHeader(t.date), sectionTotal: (l) => money(dayTotal(l)),
+  itemBuilder: (context, t) => TransactionRow(t: t),
+);
+```
+
+Teste `v1590_test` (2ª página ao rolar e fim sem novo pedido, grupos com total entre páginas, `reloadKey` com descarte
+da resposta antiga e o foco do cabeçalho, remoção local e `refresh`, vazio com ação, erro/sem conexão/`errorBuilder`,
+erro no rodapé, `refresh` que falha com a lista na tela, filtro novo que falha, construtor antigo, escuro em
+1,6×); catálogo `ss-paged-list-fetch` (`catalogo_v1590.dart`).
+
+## v1.58.0: paginação em sliver (SsAsyncSliver com hasMore e onLoadMore)
+
+Pedido de minhasuite/meu-gestor-app#67 (parte 2 da minhasuite/issues#217): o `SsPagedList` é uma `ListView` que rola
+sozinha e não tem cabeçalho, e as telas dos apps montam a lista em sliver (`SsScreenHeader` + `SsAsyncSliver`). Para não
+baixar tudo de uma vez (`getAllPages` com teto) nem trocar de página com "Anterior/Próxima", o `SsAsyncSliver` ganha a
+paginação. **Só Flutter; parâmetros novos e opcionais; API igual.** No web o par continua o `.ss-load-more`.
+
+- **`SsAsyncSliver(hasMore:, onLoadMore:, endLabel:)`**: com `onLoadMore`, a lista é paginada com o comportamento do
+  `SsPagedList`: pede a próxima página sozinha quando a rolagem chega a 400 px do fim (enquanto `hasMore`), mostra o
+  `SsLoadMore` no rodapé (dentro do `padding:` da lista), e, se a página falhar (`onLoadMore` lança), o que já veio fica,
+  para de pedir sozinha e deixa o "Carregar mais" para tentar de novo. O aviso do erro é do app (toast), como no
+  `SsPagedList`. Lista vazia e sem mais páginas não tem rodapé. Quando o `value:` volta a carregar (puxar para
+  atualizar, filtro novo), ele volta a pedir sozinho. Sem `onLoadMore`, nada muda.
+- **`SsStickyActionBar` com fonte grande:** com a fonte do sistema em 1,3× ou mais, o resumo vai em cima, na largura
+  toda, e os botões embaixo, à direita (ao lado deles o resumo ficava estreito e quebrava a palavra no meio: "3 marc/ados").
+  Até 1,3× nada muda.
+- O sliver ouve a rolagem do `Scrollable` em volta (o do `SsScreenHeader` ou de um `CustomScrollView` com herói em cima);
+  a 1ª página e os estados de carregando, erro e vazio são os de sempre do `SsAsyncSliver`.
+
+```dart
+SsScreenHeader(
+  title: 'Meus pedidos',
+  onRefresh: () => ref.read(pedidos.notifier).refresh(),
+  slivers: [
+    SsAsyncSliver<Paginada<Pedido>>(
+      value: ref.watch(pedidos),
+      data: (p) => [for (final x in p.items) PedidoTile(x)],
+      hasMore: ref.watch(pedidos).valueOrNull?.hasMore ?? false,
+      onLoadMore: () => ref.read(pedidos.notifier).loadMore(), // lança se falhar
+    ),
+  ],
+)
+```
+
+Teste `v1580_test` (rolar pede a 2ª e a 3ª página e mostra "Fim da lista"; falha na página seguinte mantém a lista, não
+insiste sozinha e o "Carregar mais" tenta de novo; vazio sem rodapé; sem `onLoadMore` não pagina; a barra fixa em 1,0× e
+1,6×); catálogo
+`ss-async-sliver-paginada` (`catalogo_v1580.dart`, categoria Estado e retorno).
+
+## v1.57.0: teto da fonte do sistema nos apps (SsTextScaleClamp)
+
+Pedido de minhasuite/issues#220 (rodada 2 de paridade dos apps): só o Meu Financeiro limitava a fonte do sistema a
+1,6× (um `_scaled` dele no `app.dart`); no Vendas e no Gestor o texto crescia sem limite e as telas densas quebravam.
+**Só Flutter; só acréscimo; API igual.**
+
+- **`ssMaxTextScale`** (`1.6`, no export principal): o maior tamanho de fonte que os apps aceitam do sistema, o
+  "fonte grande" do Android.
+- **`SsTextScaleClamp(child:)`**: `MediaQuery.withClampedTextScaling(maxScaleFactor: ssMaxTextScale)`. Entre 1,0 e 1,6
+  nada muda; acima, o texto fica em 1,6×. Vai no `builder:` de **todo** `MaterialApp` do app (o `.router` e os
+  simples de splash e login), por fora do resto que o app põe ali (privacidade, bloqueio, fila de envio):
+
+```dart
+MaterialApp.router(
+  builder: (context, child) => SsTextScaleClamp(child: child ?? const SizedBox.shrink()),
+);
+```
+
+- **Auditoria com o mesmo valor:** o `ssA11yLargeText` e o padrão `textScale:` da `ssA11yAudit` (só pelo
+  `testing.dart`) passam a vir do `ssMaxTextScale`; o teto e o teste não se afastam.
+
+Teste `v1570_test` (sistema em 3,0 → 1,6; em 1,3 → 1,3; em 1,0 → 1,0; a auditoria com o teto); catálogo
+`ss-text-scale-clamp` (`catalogo_v1570.dart`, categoria Fundação); `so_app:` no paridade.yml (no web vale o zoom do
+navegador).
+
+## v1.56.0: SsAmount.signed e SsMoneyText (o dinheiro com sinal e no texto corrido)
+
+Pedido de minhasuite/issues#252 (parte 2 da #219): o Financeiro e o Gestor tinham cada um a sua `MoneyText`, com o
+mesmo nome e papéis diferentes. As duas viraram peças do pacote. **Só Flutter; acréscimo; API igual** (o `SsAmount(text)`
+e os estáticos dele não mudam; a gem não muda).
+
+- **`SsAmount.signed(int cents, {neutral, formats, color, size, weight, countUp, roll, animate})`**: valor em
+  **centavos** (como o `SsFormats.money`) com o sinal escrito além da cor do sentido, para não depender só dela.
+  Positivo "+R$ 1.234,56" em `successText`, negativo "-R$ 89,90" em `dangerText`, zero sem sinal em `muted`.
+  `neutral` (saldo, limite): sem "+" e em `ink`, só o negativo em `dangerText`. `color` fixa manda (sobre o
+  `SsAuroraCard`). Sem `formats`, o `SsFormats.of(context)`; outra moeda com `SsFormats.forCurrency('USD')` (e
+  `symbol:` quando o app usa outro símbolo). Os padrões de `size`/`weight` são os do `SsAmount`.
+- **Modo privacidade:** dentro do `SsPrivacyScope(hidden: true)` o `SsAmount.signed` mostra "R$ •••" **sem sinal e em
+  `ink`** (a cor entregaria entrada ou saída, pelo mesmo motivo que o `ssPrivacyMask` tira o sinal); o leitor diz
+  "valor oculto". Com `color` fixa, ela continua valendo.
+- **`SsAmount.signedText(cents, {neutral, formats})`** e **`SsAmount.signedColor(context, value, {neutral})`**: só a
+  string ou só a cor, para o `value:`/`valueColor:` do `SsListRow`. O `signedText` não esconde nada: o `SsListRow`
+  mostra texto puro, então no modo privacidade quem chama troca a string.
+- **`SsMoneyText(text, {style, maxLines, overflow})`**: texto corrido com dinheiro ("Aprovar R$ 1.234,56 do
+  fornecedor"). Cada valor sai em DM Mono (`AppTheme.number`) no tamanho, cor e altura do estilo do texto (peso padrão
+  w500), e o espaço depois do símbolo vira não separável. O valor é reconhecido pelo `SsFormats.of(context)` (símbolo
+  antes ou depois, separadores, "-" antes): com o real casa tudo o que o `-?R\$\s?[\d.]+,\d{2}` casava, com ou sem
+  espaço. No modo privacidade, cada valor vira o `ssPrivacyMask` e o texto em volta fica igual. `SsMoneyText.pattern(f)`
+  dá o padrão de um formato.
+
+```dart
+SsAmount.signed(-8990, size: 15, weight: FontWeight.w600);            // "-R$ 89,90" vermelho
+SsAmount.signed(250000, neutral: true, formats: SsFormats.forCurrency('USD')); // "US$ 2.500,00" em ink
+SsListRow(title: 'Mercado', value: SsAmount.signedText(-8990), valueColor: SsAmount.signedColor(context, -8990));
+SsMoneyText(r'Aprovar R$ 1.234,56 do fornecedor', style: Theme.of(context).textTheme.bodyMedium);
+```
+
+- Teste `flutter/test/v1560_test.dart` (positivo, negativo, zero, neutral, USD/EUR, `color` fixa e oculto; texto sem
+  valor, no meio, vários, negativo, espaço comum e NBSP, outra moeda e privacidade). Catálogo `ss-amount-signed`
+  (estados `sentidos`, `neutral`, `oculto`) e `ss-money-text` (`padrao`, `oculto`) em `catalogo_v1560.dart`.
+  `paridade.yml`: `SsMoneyText` ↔ `helper:ss_money`.
+- Quem usa: meu-financeiro-app (a `MoneyText` local saiu; o widget é o `SsAmount.signed` e a string do `SsListRow` sai
+  do `signedText` dentro de uma função do app que respeita o modo privacidade) e meu-gestor-app (a `MoneyText` local
+  virou `SsMoneyText`).
+
+## v1.55.0: página de plano no Ss::PricingTableComponent
+
+Pedido da suíte (minhasuite/issues#169): a página de plano do web do Meu Financeiro, do Minhas Vendas e do Meu Gestor com a
+mesma cara, no modelo do Financeiro. **Só acréscimo** (só web; o Flutter não muda): quem usa o componente sem as opções novas
+vê o mesmo de antes (alternância mensal/anual com rádio + `:has`, `featured` com `.ss-card-grad`, `cta:` com `yearly_url:`).
+
+- **`price_mode: :both`** (padrão `:toggle`): sem alternância; "R$ 6,90/mês" grande (DM Mono, `.ss-pricing-amount`) e
+  embaixo "ou R$ 69,00/ano" (`.ss-pricing-sub`). Preço zero mostra a nota do grátis (`free_note:` do plano ou
+  "para começar, sem cartão"). Cards com o selo dentro, ao lado do nome, e anel em vez de `.ss-card-grad`. Grade de
+  **3 colunas a partir de 768 px** e 1 no celular: com 1 plano o card fica na largura de uma coluna.
+- **Selo (um por card, nos dois modos):** `current: true` ("Seu plano", anel de 2 px em `var(--accent)`, `.is-current`) >
+  `badge: { label:, tone: :accent|:warn }` (selo livre: "Libera o que você pediu", "Cortesia") > `featured` ("Mais
+  escolhido"). No modo `:both` o selo livre e o Mais escolhido dão anel leve (`.is-marked`). `data-seal` diz qual venceu.
+- **`features:`** aceita string (como antes) ou `{ label:, included: false, strong: true }`: não incluído sai riscado e
+  apagado, com "–" no lugar do check (e "Não incluído:" para o leitor de tela); `strong` = negrito. O `label` pode vir
+  `html_safe` (limite com o valor em `<strong>`).
+- **`note:`** texto livre abaixo dos recursos. **`key:`** e **`id:`** do plano vão no `<article>` (`data-plan`, `id`).
+- **Ação livre:** `t.with_action(key: "<key do plano ou índice>") { … }` põe botões, link, formulário ou texto de ajuda
+  no pé do card (`.ss-pricing-action`, grade com respiro, sem estilo imposto).
+- Textos novos nos 3 idiomas (`pricing.current`, `free_note`, `or_yearly`, `not_included`). Vitrine `cards_vitrine`,
+  catálogo (estados `v1550-pagina` e `v1550-um`). Teste: `rails/sample/test/components/v1_55_0_web_test.rb`.
+
+```erb
+<%= render(Ss::PricingTableComponent.new(price_mode: :both, plans: [
+      { key: "free", name: "Grátis", monthly: "R$ 0", features: ["Lançamentos", { label: "IA", included: false }] },
+      { key: "pro", name: "Pro", monthly: "R$ 6,90", yearly: "R$ 69,00", featured: true, current: true,
+        features: [{ label: "Conciliação", strong: true }], note: "Cancele quando quiser." }])) do |t| %>
+  <% t.with_action(key: "pro") do %><%= link_to "Assinar", url, class: "ss-btn ss-btn-primary" %><% end %>
+<% end %>
+```
+
+## v1.54.0: anexo e envio feito pelo produto no chat (Ss::ChatComponent(attach:, transport: :event))
+
+Pedido de minhasuite/issues#236 (a Eva igual no web do Financeiro, do Vendas e do Gestor, parte 2). O chat da Eva do
+Financeiro responde aos poucos por SSE e manda foto ou PDF de cupom; o `Ss::ChatComponent` só desenhava o formulário
+com `url:` e enviava pelo Turbo, e os atalhos do `Ss::AssistantComponent` (`ss-assistant#pick`) precisam do
+`.ss-chat-form`. **Só web; opt-in; API igual.** Sem `attach:` e com `transport: :turbo` (o padrão) o chat é o de antes
+(Vendas e Gestor com `url:` não mudam).
+
+- **`attach: { accept:, label:, multiple: }`**: o clipe (o `.ss-file-btn` da v1.53.0) entra no `.ss-chat-form`, com o
+  input `name="files[]"`. O arquivo escolhido aparece na linha `.ss-chat-file` acima do campo (clipe, nome com
+  reticências e o × "Tirar o anexo"). Dá para enviar só o anexo; o eco da bolha mostra o nome (`.ss-bubble-file`).
+  Campo travado (`disabled:`) trava o clipe junto.
+- **`transport: :event`**: o formulário existe sem `url:` (`data-turbo="false"`) e todo envio (Enter, botão, atalho)
+  dispara o evento **`ss-chat:submit`** com `detail: { text, files, form }`; o produto faz o envio (fetch, SSE). O eco
+  da bolha e o "pensando" entram como no Turbo, e o "pensando" sai quando chega bolha da IA no log (`.ss-bubble` que
+  não é da pessoa, inclusive `.is-failed`). Com `:turbo` o evento também sai, cancelável: `preventDefault()` segura o
+  Turbo.
+- **`.ss-thinking[data-label]`**: o texto ao lado dos três pontos (o produto troca o `data-label`, ex.: "Lendo a
+  fatura…").
+- Com só o vazio no log (`.ss-chat-empty`, sem bolha), o `ss-chat` deixa o log no topo em vez de rolar para o fim: num
+  celular baixo a saudação do `Ss::AssistantComponent` sumia acima dos atalhos.
+- `Ss::AssistantComponent` repassa `attach:` e `transport:`; `quota: { exhausted: }` troca o "Mensagens do mês
+  esgotadas" do campo travado pela cota. O campo travado só por `disabled:` (IA desligada) fica com o `placeholder:`
+  do produto, e não mais com o texto de cota esgotada.
+
+```erb
+<%= render Ss::AssistantComponent.new(id: "assistente", transport: :event,
+      attach: { accept: "image/jpeg,image/png,image/webp,application/pdf", label: "Anexar foto ou PDF do cupom" },
+      shortcuts: [{ label: "Quanto gastei este mês?" }],
+      quota: { used: 12, limit: 100, label: "Usos de IA este mês", exhausted: "Usos de IA do mês esgotados" }) %>
+```
+
+```js
+// no controller do produto
+element.addEventListener("ss-chat:submit", (e) => enviar(e.detail.text, e.detail.files))
+```
+
+CSS em `v1540_chat_web.css`; textos `componentes_ui.chat.attach` e `chat.remove_file` (pt/en/es). Teste
+`rails/sample/test/components/v1_54_0_web_test.rb` (com `rails/sample/test/js/ss_chat_event_check.mjs` num navegador de
+verdade); catálogo `ss-chat-panel`, estados "anexo e envio pelo produto" e "pensando com rótulo".
+
+## v1.53.0: botão flutuante encaixado (Ss::FabComponent(dock: true))
+
+Pedido de minhasuite/issues#202 (a Eva igual no web do Financeiro, do Vendas e do Gestor, parte 1). Os três web
+copiavam no `AssistantHelper#assistant_bar_classes` as mesmas classes de Tailwind no `<body>` para subir as barras
+fixas acima do botão da Eva, e passavam `lift: "0px"` só para anular a subida da v0.17 acima da `.ss-sticky-bar`.
+**Só web; opt-in; API igual.** Sem `dock:`, o `.ss-fab` e o `.ss-speed-dial` são os de antes (Minha Automação, com
+`lift:` para a barra própria, e meulog não mudam).
+
+- **`Ss::FabComponent(dock: true)`** põe `.is-docked` no botão. Abaixo de 1280 px, só enquanto ele está na tela
+  (`html/body:has(.ss-fab.is-docked:not(.is-static))`, sem classe no `<body>`; `v1530_fab_dock_web.css`):
+  - o botão fica no canto, em `max(1rem, env(safe-area-inset-bottom))`, sem o lift da `.ss-sticky-bar` (v0.17) e
+    sem depender do `lift:` do produto;
+  - `.ss-actions`, `.ss-sticky-bar` e `.ss-selection-bar` sobem para
+    `calc(max(1rem, env(safe-area-inset-bottom)) + var(--ss-control-h) + 1.5rem)`: Salvar, Atribuir e a seleção em
+    massa ficam acima do botão;
+  - o `<html>` recebe `--ss-bar-room: calc(var(--ss-control-h) * 2 + 4rem)`: o campo em foco (Tab, foco ao enviar)
+    para acima da barra que subiu (o `scroll-padding`/`scroll-margin` da v0.24 usam o `--ss-bar-room`);
+  - o `.ss-shell-main` ganha `padding-bottom: calc(max(1rem, área segura) + --ss-control-h + 2rem)`: rolado até o fim,
+    a última linha da lista termina 1rem acima do topo do botão. A folga da v0.17 (`--ss-control-h + 2rem`) não
+    bastava: não contava a área segura, terminava rente ao topo do botão e o ar vinha só do `padding-bottom` do
+    `.ss-shell-content`, que os produtos trocam (`py-6` = 1,5rem no Vendas e no Gestor).
+- De 1280 px em diante nada muda: a `.ss-sticky-bar` e a seleção são centradas e a `.ss-actions` só tem o canto
+  direito vazio embaixo do botão.
+- As regras ficam fora das camadas (a `.ss-actions` do `engine.css` também está), e o `bottom` do botão é escrito
+  direto: um `lift:` inline não o alcança.
+
+```erb
+<%# No layout, fora do <main>: a Eva em todas as telas %>
+<%= render Ss::FabComponent.new(icon: ss_icon("sparkles", size: nil), label: "Eva", extended: true, dock: true, id: "eva-fab",
+                                data: { ss_drawer_open: "eva" }) %>
+```
+
+- **`f.ss_file_field(icon: "paper-clip")`**: botão de ícone no lugar da área de arrastar da v1.38.0, para a linha de
+  um chat (o clipe ao lado do campo de mensagem, como no chat da Eva do Financeiro). O rótulo fica só para o leitor
+  de tela e de título, o input `.ss-sr` vai dentro do `.ss-field.ss-icon-btn.ss-file-btn` e o foco dele acende o
+  contorno do botão (`v1530_file_btn_web.css`). Sem prévia: o produto mostra o arquivo escolhido pelo `change`.
+
+```erb
+<%= f.ss_file_field :files, label: "Anexar foto ou PDF do cupom", icon: "paper-clip", accept: "image/*,application/pdf",
+                            data: { assistant_target: "file", action: "assistant#picked" } %>
+```
+
+Ao subir: troque o `lift: "0px"` por `dock: true` e apague as classes das barras no `<body>`
+(`assistant_bar_classes` nos três web). Teste `rails/sample/test/components/v1_53_0_web_test.rb`; vitrine "Botão
+flutuante e cabeçalho compacto" (`pecas_v017`, demo `dock: true` e `?dock=1` no botão da página); catálogo
+`ss-fab-component`, estado "encaixado"; `ss-file-color`, estado "botão de ícone".
 
 ## v1.52.0: foco no erro do servidor e asterisco pelo required:
 
@@ -4407,7 +4844,17 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.53.0` (10/12/2026): seção "v1.53.0". `grid: true` no `Ss::PageComponent` (corpo em grade de uma coluna com 1 rem entre os blocos, `.ss-page-body.is-grid`), no lugar da classe de contorno que os produtos repetiam. Só web; acréscimo; API igual.
+- `v1.62.0` (14/12/2026): seção "v1.62.0". `SsApprovalCard` ↔ `Ss::ApprovalCardComponent` ganham o estado falhou (com a mensagem, sem Aprovar) e o aviso de mudança (`notice:`), com os textos `agent.state_failed`, `failed_result` e `notice_title`. Acréscimo.
+- `v1.63.0` (14/12/2026): seção "v1.63.0". `grid: true` no `Ss::PageComponent` (corpo em grade de uma coluna com 1 rem entre os blocos, `.ss-page-body.is-grid`), no lugar da classe de contorno que os produtos repetiam. Só web; acréscimo; API igual.
+- `v1.61.0` (13/12/2026): seção "v1.61.0". `SsAiInbox` ↔ `Ss::AiInboxComponent` (a caixa da IA: sugestões, ações preparadas e relatórios, filtro por tipo com contagem, novo marcado, vazios; no app, carregando e erro) e `SsApprovalCard` ↔ `Ss::ApprovalCardComponent` (o cartão de aprovação da IA ou humana: o que muda, o porquê, a validade, Aprovar/Editar/Recusar e os estados pendente, enviando, expirado, executado e recusado), com os textos `SsAgentStrings` ↔ `componentes_ui.agent.*`. Acréscimo.
+- `v1.60.0` (13/12/2026): seção "v1.60.0". `Ss::CrudFormComponent` (formulário de cadastro em dois modos: modal global pelo turbo-frame ou página pela URL, com o "Salvar e criar outro" só no modal e só ao criar), `Ss::DialogComponent(mobile: :full)`, esqueleto no frame vazio carregando, foco que volta ao botão que abriu e vai ao 1º campo com erro. Só web; acréscimo.
+- `v1.59.0` (12/12/2026): seção "v1.59.0". `SsPagedList.fetch` (busca as páginas, `SsScreenHeader`, estados, grupos com total, `reloadKey` com descarte da resposta antiga), `SsPage`, `SsPagedListState` público (`refresh`, remoção local do "Desfazer") e `SsLoadMore(error:)`. Só Flutter; acréscimo; API igual.
+- `v1.58.0` (12/12/2026): seção "v1.58.0". `SsAsyncSliver(hasMore:, onLoadMore:, endLabel:)`: a lista paginada debaixo do `SsScreenHeader`, com o comportamento do `SsPagedList` (pede perto do fim, `SsLoadMore` no rodapé, falha para de pedir sozinha e deixa o "Carregar mais"); `SsStickyActionBar` com o resumo em cima dos botões com a fonte do sistema em 1,3× ou mais. Só Flutter; parâmetros opcionais; API igual.
+- `v1.57.0` (12/12/2026): seção "v1.57.0". `SsTextScaleClamp` e `ssMaxTextScale` (teto de 1,6× na fonte do sistema, no `builder:` de todo `MaterialApp`); `ssA11yLargeText` e o padrão da `ssA11yAudit` vêm da mesma constante. Só Flutter; acréscimo; API igual.
+- `v1.56.0` (12/12/2026): seção "v1.56.0". `SsAmount.signed` (centavos com o sinal escrito e a cor do sentido; oculto sem sinal nem cor) com os estáticos `signedText`/`signedColor`, e `SsMoneyText` (texto corrido com cada valor em DM Mono, pelo formato do `SsFormats.of`). Só Flutter; acréscimo; API igual.
+- `v1.55.0` (12/12/2026): seção "v1.55.0". `Ss::PricingTableComponent` com a página de plano do produto: `price_mode: :both`, `current:`, `badge:`, recurso riscado/negrito, `note:`, preço zero com nota e `with_action(key:)`. Só web; opções novas, opt-in; API igual.
+- `v1.54.0` (11/12/2026): seção "v1.54.0". `Ss::ChatComponent(attach:, transport: :event)`: o clipe com `files[]` dentro do `.ss-chat-form` e a linha do anexo escolhido; o envio feito pelo produto pelo evento `ss-chat:submit` (cancelável também no Turbo), para quem responde por SSE; `.ss-thinking[data-label]`; só o vazio no log fica no topo. `Ss::AssistantComponent` repassa os dois e aceita `quota: { exhausted: }`; travado só por `disabled:`, o campo fica com o `placeholder:`. Só web; opt-in; API igual.
+- `v1.53.0` (10/12/2026): seção "v1.53.0". `Ss::FabComponent(dock: true)` (`.is-docked`, o botão de todas as telas, como a Eva): abaixo de 1280 px o botão fica no canto, `.ss-actions`/`.ss-sticky-bar`/`.ss-selection-bar` sobem para acima dele, o `<html>` ganha o `--ss-bar-room` maior e o `.ss-shell-main` o respiro com a área segura; só com o botão na tela, sem classe no `<body>`. `f.ss_file_field(icon:)`: botão de ícone no lugar da área de arrastar, para a linha de um chat. Só web; opt-in; API igual (sem `dock:` e sem `icon:` nada muda). Ao subir: `lift: "0px"` → `dock: true` e saem as classes das barras no `<body>`.
 - `v1.52.0` (10/12/2026): seção "v1.52.0". FormBuilder: `required: true`/`false` decide o `*` (também sem model); `ss-validate`: foco no 1º campo com erro do servidor (422) ao conectar. Só web; API igual; opt-in.
 - `v1.51.0` (10/12/2026): seção "v1.51.0". Tela de Sessões: `SsSession` e `SsSessionsView` (corpo comum ou `.sliver`; aparelho atual destacado e sem botão, encerrar um ou as outras com confirmação de perigo, carregando/erro/sem conexão/vazio e puxar para atualizar; dados e ações do app por callback). Só Flutter; peças e textos novos; API igual.
 - `v1.50.0` (10/12/2026): seção "v1.50.0". "Esqueci a senha" (`showSsForgotPassword`, `SsForgotPasswordScreen`, `SsResetPasswordScreen`, `ssResetToken`; validade do link opcional) e escolher/entrar em empresa (`SsCompanyChooseScreen`, `showSsJoinCompanyCode`, `showSsCreateCompany`, modelo `SsCompanyOption`/`SsCompanyInvite`), com as ações por callback no contrato de erro da v1.48. Só Flutter; peças e textos novos; API igual.

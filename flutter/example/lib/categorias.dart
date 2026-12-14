@@ -143,6 +143,7 @@ final _porSlug = <String, Categoria>{
     'ss-shape-icon', 'ss-locale-picker', 'ss-aurora-background', 'ss-fit', 'ss-fit-title', 'ss-prose',
     'ss-code-block', 'ss-divider', 'ss-link-text', 'ss-monogram', 'ss-field-label-icon',
     'ss-platform', // v1.11
+    'ss-text-scale-clamp', // v1.57
   ])
     s: fundacao,
   // Navegação e moldura
@@ -181,7 +182,8 @@ final _porSlug = <String, Categoria>{
   // Listas e tabelas
   for (final s in [
     'ss-expandable-row', // v1.14
-    'ss-list-item', 'ss-paged-list', 'ss-pull-to-refresh', 'ss-swipe-action', 'ss-value-row', 'ss-value-tile', //
+    'ss-list-item', 'ss-paged-list', 'ss-paged-list-fetch', 'ss-pull-to-refresh', 'ss-swipe-action', //
+    'ss-value-row', 'ss-value-tile',
     'ss-rows',
     'ss-reorderable-list',
     'ss-data-table',
@@ -214,7 +216,8 @@ final _porSlug = <String, Categoria>{
   for (final s in [
     'ss-empty-state', 'ss-error-view', 'skeleton', 'ss-toast', 'ss-async-body', 'ss-inline-async', //
     'ss-confirm', 'ss-prompt', 'ss-run-blocking', 'ss-sheet', 'ss-sheet-header', 'ss-offline-banner', 'ss-undo',
-    'ss-linear-loader', 'ss-highlight', 'ss-sync', 'ss-async-sliver', 'ss-spinner', 'ss-skeleton-switch',
+    'ss-linear-loader', 'ss-highlight', 'ss-sync', 'ss-async-sliver', 'ss-async-sliver-paginada', 'ss-spinner', //
+    'ss-skeleton-switch',
     'ss-job-progress', 'ss-popover', // v1.10
     'ss-confirm-ios', 'ss-sheet-ios', // v1.11
     'ss-change-password', 'ss-confirm-logout', 'ss-delete-account', // v1.48

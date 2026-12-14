@@ -60,6 +60,7 @@ final catalogoV20 = <Componente>[
       'Fio no topo, fundo de superfície, área segura embaixo; respiros da densidade.',
       'visible: false desce e some com a mola (formulário sem alteração) e deixa de receber toque.',
       'O resumo é região viva: o leitor de tela ouve quando o total muda.',
+      'Fonte do sistema em 1,3× ou mais (v1.58): o resumo vai em cima, na largura toda, e os botões embaixo, à direita.',
     ],
     estados: [
       Estado(

@@ -29,3 +29,25 @@
         { name: "Família", description: "A casa toda no mesmo lugar.", monthly: "R$ 29,90", yearly: "R$ 299,00", yearly_note: "2 meses grátis",
           features: ["Tudo do Pro", "6 usuários", "Metas compartilhadas"], cta: { label: "Assinar o Família", url: "#mensal", yearly_url: "#anual" } }]) %>
 <% end %>
+
+<%= demo "Ss::PricingTableComponent(price_mode: :both)", "v1.55: página de plano do produto (modelo do Meu Financeiro). Mês e ano juntos, anel e selo Seu plano no atual, selo livre, Mais escolhido, recurso riscado, preço zero com nota, nota livre e ação livre por plano. 3 colunas a partir de 768 px; com 1 plano o card fica na largura de uma coluna.",
+      uso: 'render(Ss::PricingTableComponent.new(price_mode: :both, plans: [{ key:, name:, monthly:, yearly:, current: true, badge: { label:, tone: :warn }, featured: true, features: ["…", { label:, included: false, strong: true }], note: }])) { |t| t.with_action(key: "pro") { … } }' do %>
+  <%= render(Ss::PricingTableComponent.new(price_mode: :both, plans: [
+        { key: "free", name: "Grátis", description: "O controle do dia a dia.", monthly: "R$ 0",
+          features: ["Contas: 2", "Lançamentos e categorias", { label: "Pergunte à IA", included: false }, { label: "Conciliação bancária", included: false }] },
+        { key: "pro", name: "Pro", description: "A IA trabalhando por você.", monthly: "R$ 6,90", yearly: "R$ 69,00", featured: true,
+          badge: { label: "Libera o que você pediu", tone: :warn },
+          features: ["Contas: ilimitado", "Lançamentos e categorias", { label: "Pergunte à IA", strong: true }, { label: "Conciliação bancária", included: false }] },
+        { key: "max", name: "Max", description: "Tudo, para a casa toda.", monthly: "R$ 14,90", yearly: "R$ 149,00", current: true,
+          features: ["Contas: ilimitado", "Lançamentos e categorias", "Pergunte à IA", "Conciliação bancária"], note: "Cancele quando quiser." }])) do |t| %>
+    <% t.with_action(key: "pro") do %>
+      <a class="ss-btn ss-btn-primary" href="#">Assinar</a>
+      <p class="text-xs text-muted">Pagamento pelo Mercado Pago, com o seu e-mail de login.</p>
+    <% end %>
+  <% end %>
+  <p class="text-sm text-muted" style="margin:1.5rem 0 .75rem">Um plano só (cortesia: selo livre, sem botão)</p>
+  <%= render Ss::PricingTableComponent.new(price_mode: :both, plans: [
+        { key: "mv", name: "Minhas Vendas", monthly: "R$ 129,90", yearly: "R$ 1.299", badge: { label: "Cortesia" },
+          features: ["Web, desktop e caixa (PDV) na mesma assinatura", "1 caixa incluído"],
+          note: "Caixa a mais, vendedor externo e o Vender pelo WhatsApp são cobrados à parte." }]) %>
+<% end %>

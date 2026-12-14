@@ -139,8 +139,17 @@
 @import "./v1460_periodo_web.css";
 /* v1.49.0: data e hora em pt-BR (f.ss_date_br_field, f.ss_time_br_field, o DateRange) e o calendário da gem (.ss-cal). */
 @import "./v1490_data_hora_web.css";
-/* v1.53.0: corpo da página em grade (Ss::PageComponent(grid: true)). */
-@import "./v1530_page_grid_web.css";
+/* v1.53.0: botão flutuante encaixado (Ss::FabComponent(dock: true)): barras fixas de baixo acima dele no celular;
+   o clipe do f.ss_file_field(icon:). */
+@import "./v1530_fab_dock_web.css";
+@import "./v1530_file_btn_web.css";
+@import "./v1540_chat_web.css";
+/* v1.60.0: formulário de cadastro em dois modos (Ss::CrudFormComponent) e o modal de formulário (carregando, celular). */
+@import "./v1600_crud_web.css";
+/* v1.61.0: a caixa da IA (Ss::AiInboxComponent) e o cartão de aprovação (Ss::ApprovalCardComponent). */
+@import "./v1610_agent_web.css";
+/* v1.63.0: corpo da página em grade (Ss::PageComponent(grid: true)). */
+@import "./v1630_page_grid_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

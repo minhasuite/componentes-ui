@@ -188,6 +188,8 @@ en:
       title: Are you sure?
     countdown:
       aria: "%{left} of %{total}"
+    crud_form:
+      save_and_new: Save and add another
     d_pad:
       back: Back
       channel: CH
@@ -607,8 +609,12 @@ en:
       item: Item
       sell: Sell
     pricing:
+      current: "Your plan"
       featured: Most popular
+      free_note: "to get started, no card needed"
       monthly: Monthly
+      not_included: "Not included:"
+      or_yearly: "or %{price}/yr"
       per_month: "/mo"
       per_year: "/yr"
       period: Billing period
@@ -801,6 +807,7 @@ en:
     # v0.15
     chat:
       action: 'Suggested action'
+      attach: 'Attach file'
       cancel: 'Cancel'
       cancelled: 'Cancelled'
       confirm: 'Confirm'
@@ -808,6 +815,7 @@ en:
       failed: 'It did not work'
       label: 'Conversation'
       placeholder: 'Write a message'
+      remove_file: 'Remove attachment'
       send: 'Send'
       thinking: 'Thinking'
       # v0.26: situação da mensagem (Ss::ChatComponent::Message status:)
@@ -1097,6 +1105,47 @@ en:
       pix_valid_for: "Valid for %{time}"
       pix_waiting: "Waiting for payment"
     # v1.13.0 "confiança na IA e suíte": as mesmas chaves do SsTrustStrings (Flutter), em snake_case.
+    agent:
+      assistant: "AI"
+      inbox_label: "Type"
+      inbox_all: "All"
+      inbox_suggestions: "Suggestions"
+      inbox_actions: "Actions"
+      inbox_reports: "Reports"
+      kind_suggestion: "Suggestion"
+      kind_action: "Prepared action"
+      kind_report: "Report"
+      inbox_new: "New"
+      inbox_empty_title: "Nothing here yet"
+      inbox_empty_text: "When %{assistant} has suggestions, actions to approve or reports, they show up here."
+      inbox_empty_suggestions: "No suggestions"
+      inbox_empty_actions: "No prepared actions"
+      inbox_empty_reports: "No reports"
+      inbox_empty_filter_text: "Nothing of this type for now. Everything else is under All."
+      inbox_see_all: "See all"
+      inbox_error: "Couldn't load the inbox."
+      approval_kicker: "Approval"
+      approval_reason: "Why"
+      approve: "Approve"
+      approving: "Approving…"
+      edit: "Edit"
+      reject: "Decline"
+      prepare_again: "Prepare again"
+      state_pending: "Pending"
+      state_sending: "Sending"
+      state_expired: "Expired"
+      state_approved: "Approved"
+      state_rejected: "Declined"
+      valid_until: "Valid until %{date} at %{time}"
+      expires_in: "Expires in %{left}"
+      expired_on: "Expired on %{date} at %{time}"
+      approved_by: "Approved by %{name} on %{date} at %{time}"
+      rejected_by: "Declined by %{name} on %{date} at %{time}"
+      state_failed: "Failed"
+      failed_result: "Could not run it"
+      notice_title: "The data changed"
+      hours: "%{n} h"
+      minutes: "%{n} min"
     trust:
       explain_open: "See where this number comes from"
       explain_hint: "Touch and hold to see where it comes from"

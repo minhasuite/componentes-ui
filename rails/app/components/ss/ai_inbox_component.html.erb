@@ -1,0 +1,23 @@
+<%= tag.section(**root_attrs(class: classes("ss-ai-inbox"))) do %>
+  <% if empty? %>
+    <%= render(Ss::EmptyStateComponent.new(illustration: :empty, title: empty_title, text: empty_text)) %>
+  <% else %>
+    <%= render(Ss::SegmentedComponent.new(items: segments, label: filter_label, scroll: true, class: "ss-ai-inbox-filter")) %>
+    <% if visible.empty? %>
+      <%= render(Ss::EmptyStateComponent.new(variant: :busca, compact: true, title: filter_empty_title, text: filter_empty_text, secondary: see_all)) %>
+    <% else %>
+      <ul class="ss-ai-inbox-list ss-card" role="list">
+        <% visible.each do |item| %>
+          <%= tag.li(class: ["ss-ai-inbox-item", ("is-unread" if item[:unread])].compact.join(" "), id: (item[:id] && "ss-ai-inbox-#{item[:id]}"), data: { kind: item[:kind] }) do %>
+            <%= render(Ss::ListItemComponent.new(
+                  title: item[:unread] ? safe_join([tag.span("#{new_label}. ", class: "ss-sr"), item[:title]]) : item[:title],
+                  subtitle: subtitle(item), icon: ICONS[item[:kind]], tone: TONES[item[:kind]], href: item[:href],
+                  value: when_tag(item), value_caption: (tag.span(new_label, class: "ss-ai-inbox-new", "aria-hidden": "true") if item[:unread]))) do %>
+              <% if item[:status].present? %><%= render(Ss::BadgeComponent.new(label: item[:status], tone: item[:status_tone] || :muted)) %><% end %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </ul>
+    <% end %>
+  <% end %>
+<% end %>

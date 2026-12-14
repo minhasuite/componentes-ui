@@ -188,6 +188,8 @@ es:
       title: "¿Estás seguro?"
     countdown:
       aria: "%{left} de %{total}"
+    crud_form:
+      save_and_new: Guardar y crear otro
     d_pad:
       back: Volver
       channel: CH
@@ -607,8 +609,12 @@ es:
       item: Artículo
       sell: Venta
     pricing:
+      current: "Tu plan"
       featured: Más elegido
+      free_note: "para empezar, sin tarjeta"
       monthly: Mensual
+      not_included: "No incluido:"
+      or_yearly: "o %{price}/año"
       per_month: "/mes"
       per_year: "/año"
       period: Período de facturación
@@ -801,6 +807,7 @@ es:
     # v0.15
     chat:
       action: 'Acción propuesta'
+      attach: 'Adjuntar archivo'
       cancel: 'Cancelar'
       cancelled: 'Cancelado'
       confirm: 'Confirmar'
@@ -808,6 +815,7 @@ es:
       failed: 'No funcionó'
       label: 'Conversación'
       placeholder: 'Escribe un mensaje'
+      remove_file: 'Quitar el adjunto'
       send: 'Enviar'
       thinking: 'Pensando'
       # v0.26: situação da mensagem (Ss::ChatComponent::Message status:)
@@ -1097,6 +1105,47 @@ es:
       pix_valid_for: "Vale por %{time}"
       pix_waiting: "Esperando el pago"
     # v1.13.0 "confiança na IA e suíte": as mesmas chaves do SsTrustStrings (Flutter), em snake_case.
+    agent:
+      assistant: "IA"
+      inbox_label: "Tipo"
+      inbox_all: "Todos"
+      inbox_suggestions: "Sugerencias"
+      inbox_actions: "Acciones"
+      inbox_reports: "Informes"
+      kind_suggestion: "Sugerencia"
+      kind_action: "Acción preparada"
+      kind_report: "Informe"
+      inbox_new: "Nuevo"
+      inbox_empty_title: "Nada por aquí todavía"
+      inbox_empty_text: "Cuando haya sugerencias, acciones para aprobar o informes de %{assistant}, aparecerán aquí."
+      inbox_empty_suggestions: "Ninguna sugerencia"
+      inbox_empty_actions: "Ninguna acción preparada"
+      inbox_empty_reports: "Ningún informe"
+      inbox_empty_filter_text: "Nada de este tipo por ahora. El resto está en Todos."
+      inbox_see_all: "Ver todos"
+      inbox_error: "No se pudo cargar la bandeja."
+      approval_kicker: "Aprobación"
+      approval_reason: "Por qué"
+      approve: "Aprobar"
+      approving: "Aprobando…"
+      edit: "Editar"
+      reject: "Rechazar"
+      prepare_again: "Preparar de nuevo"
+      state_pending: "Pendiente"
+      state_sending: "Enviando"
+      state_expired: "Vencido"
+      state_approved: "Aprobado"
+      state_rejected: "Rechazado"
+      valid_until: "Válido hasta el %{date} a las %{time}"
+      expires_in: "Vence en %{left}"
+      expired_on: "Venció el %{date} a las %{time}"
+      approved_by: "Aprobado por %{name} el %{date} a las %{time}"
+      rejected_by: "Rechazado por %{name} el %{date} a las %{time}"
+      state_failed: "Falló"
+      failed_result: "No se pudo ejecutar"
+      notice_title: "El dato cambió"
+      hours: "%{n} h"
+      minutes: "%{n} min"
     trust:
       explain_open: "Ver de dónde viene este valor"
       explain_hint: "Mantén pulsado para ver de dónde viene"

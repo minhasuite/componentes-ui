@@ -1,0 +1,25 @@
+/* v1.53.0 · botão flutuante encaixado (Ss::FabComponent(dock: true) → .ss-fab.is-docked), pedido de
+   minhasuite/issues#202: o botão que fica em todas as telas (a Eva) não cobre Salvar, Atribuir nem a seleção.
+   Abaixo de 1280 px o botão fica no canto e quem sobe são as barras fixas de baixo; de 1280 px em diante nada
+   muda (a .ss-sticky-bar e a seleção são centradas e a .ss-actions só tem o canto direito vazio embaixo dele).
+   Vale só com o botão encaixado na tela (html/body:has), sem classe no <body>; o .ss-fab sem dock: e o
+   .ss-speed-dial continuam como eram (v17_web.css, v18_web.css).
+   Fora das camadas de propósito: a .ss-actions do engine.css também está fora, e o lift inline (--ss-fab-lift)
+   não alcança o bottom escrito aqui. */
+@media (max-width: 1279px) {
+  /* O botão no canto, acima só da área segura: sem o lift da .ss-sticky-bar (v17) e sem o lift: do produto. */
+  body .ss-fab.is-docked:not(.is-static) { --ss-fab-lift: 0px; bottom: max(1rem, env(safe-area-inset-bottom)); }
+  /* As barras fixas de baixo sobem para acima do botão (altura dele, calc(--ss-control-h + 1rem), e .5rem de ar). */
+  body:has(.ss-fab.is-docked:not(.is-static)) :is(.ss-actions, .ss-sticky-bar, .ss-selection-bar) {
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + var(--ss-control-h) + 1.5rem); }
+  /* O campo em foco (Tab, foco ao enviar) para acima da barra que subiu: barra + botão + respiro (v24_web.css usa
+     o --ss-bar-room no scroll-padding do <html> e no scroll-margin dos campos). */
+  html:has(.ss-fab.is-docked:not(.is-static)) { --ss-bar-room: calc(var(--ss-control-h) * 2 + 4rem); }
+  /* Respiro do fim do conteúdo: rolado até o fim, a última linha da lista termina 1rem acima do topo do botão.
+     A folga da v0.17 (--ss-control-h + 2rem no .ss-shell-main) não bastava: não contava a área segura (o botão fica
+     em max(1rem, área segura)), terminava rente ao topo do botão e só sobrava ar pelo padding de baixo do
+     .ss-shell-content, que os produtos trocam (py-6 = 1,5rem no Vendas e no Gestor). */
+  body:has(.ss-fab.is-docked:not(.is-static)) .ss-shell-main {
+    padding-bottom: calc(max(1rem, env(safe-area-inset-bottom)) + var(--ss-control-h) + 2rem); }
+  /* Sem a moldura, o <body> já ganha calc(--ss-bar-room + lift) (v24_web.css), maior que isto com o --ss-bar-room acima. */
+}

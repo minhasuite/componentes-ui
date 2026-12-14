@@ -13,7 +13,7 @@ class V141WebTest < ComponentTest
     # v1.8.3: sem `required` (com ele o Chrome mostra o balão ao parar o mouse mesmo com novalidate); aria-required diz ao leitor de tela
     assert_no_selector "form.ss-chat-form textarea[required]"
     assert_selector "form.ss-chat-form textarea[aria-required=true]"
-    assert_includes js("ss_chat"), "if (!text) { e.preventDefault(); return }" # e o envio vazio continua barrado
+    assert_includes js("ss_chat"), "if (!text && !files.length) { e.preventDefault(); return }" # e o envio vazio continua barrado (v1.54.0: só o anexo vale)
   end
 
   test "ss-scrollspy: a seção é a última cujo topo passou da linha de leitura; a âncora da URL e o clique marcam na hora" do

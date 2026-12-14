@@ -118,7 +118,8 @@ class SsMask extends TextInputFormatter {
 /// à esquerda o [summary] (conteúdo livre: "3 itens · R$ 120,00") ou a
 /// [message]; à direita as [actions] (botões). Com [visible] falso ela desce e
 /// some (formulário sem alteração). Vai no `bottomNavigationBar:` do
-/// `Scaffold` ou no fim de uma `Column`; respeita a área segura.
+/// `Scaffold` ou no fim de uma `Column`; respeita a área segura. Com a fonte do
+/// sistema em 1,3× ou mais (v1.58), o resumo vai em cima e os botões embaixo.
 ///
 /// `SsStickyActionBar(summary: SsAmount(total), actions: [SsButton(label: 'Fechar pedido', expand: false, onPressed: ...)])`
 class SsStickyActionBar extends StatelessWidget {
@@ -147,6 +148,16 @@ class SsStickyActionBar extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: c.ink2, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w700),
               ));
+    Widget resumo(Widget w) => Semantics(
+      liveRegion: true,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w700),
+        child: w,
+      ),
+    );
+    // v1.58: com a fonte do sistema grande (1,3× ou mais) o resumo ao lado dos botões ficava estreito e quebrava a
+    // palavra no meio ("3 marc/ados"): ele vai para cima, na largura toda, e os botões embaixo, à direita.
+    final apertada = esquerda != null && actions.isNotEmpty && MediaQuery.textScalerOf(context).scale(10) >= 13;
     final barra = Container(
       decoration: BoxDecoration(
         color: c.surface,
@@ -157,26 +168,25 @@ class SsStickyActionBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: d.gap),
-          child: Row(
-            children: [
-              if (esquerda != null)
-                Expanded(
-                  child: Semantics(
-                    liveRegion: true,
-                    child: DefaultTextStyle.merge(
-                      style: TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w700),
-                      child: esquerda,
-                    ),
-                  ),
+          child: apertada
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    resumo(esquerda),
+                    SizedBox(height: d.gap - 4),
+                    Wrap(alignment: WrapAlignment.end, spacing: d.gap - 4, runSpacing: d.gap - 4, children: actions),
+                  ],
                 )
-              else
-                const Spacer(),
-              for (var i = 0; i < actions.length; i++) ...[
-                if (i > 0 || esquerda != null) SizedBox(width: d.gap - 4),
-                actions[i],
-              ],
-            ],
-          ),
+              : Row(
+                  children: [
+                    if (esquerda != null) Expanded(child: resumo(esquerda)) else const Spacer(),
+                    for (var i = 0; i < actions.length; i++) ...[
+                      if (i > 0 || esquerda != null) SizedBox(width: d.gap - 4),
+                      actions[i],
+                    ],
+                  ],
+                ),
         ),
       ),
     );

@@ -1,0 +1,55 @@
+<%= tag.article(**root_attrs(id: id, class: classes("ss-approval", "ss-card", "ss-card-pad", "is-#{state}"), "aria-labelledby": "#{id}-t",
+      "aria-busy": (sending? ? "true" : nil), data: { controller: "ss-chat-action", state: state })) do %>
+  <header class="ss-approval-head">
+    <% if ai? %>
+      <span class="ss-ai-badge"><%= ss_icon("sparkles", size: :xs) %><span><%= assistant %></span></span>
+    <% else %>
+      <span class="ss-approval-kicker"><%= kicker %></span>
+    <% end %>
+    <%= render(Ss::BadgeComponent.new(label: state_name, tone: state_tone, icon: state_icon, class: "ss-approval-state")) %>
+  </header>
+  <h3 id="<%= id %>-t" class="ss-approval-summary"><%= summary %></h3>
+  <% if details.any? %>
+    <dl class="ss-approval-details"><% details.each do |(k, v)| %><div><dt><%= k %></dt><dd><%= v %></dd></div><% end %></dl>
+  <% end %>
+  <% if reason.present? %>
+    <div class="ss-approval-reason"><span class="ss-approval-label"><%= reason_label %></span><p><%= reason %></p></div>
+  <% end %>
+  <% if (v = validity) %>
+    <p class="ss-approval-validity<%= " is-near" if near? %>"><%= ss_icon(near? ? "clock" : "calendar", size: :xs) %><span><%= v %></span></p>
+  <% end %>
+  <% if notice %>
+    <div class="ss-approval-notice" role="status"><%= ss_icon("exclamation", size: :xs) %><div><strong><%= notice_title %></strong><p><%= notice %></p></div></div>
+  <% end %>
+  <% if open? %>
+    <% if review_dialog %>
+      <button type="button" class="ss-btn ss-btn-ghost ss-btn-sm ss-approval-review" data-ss-dialog-open="<%= review_dialog %>" <%= "disabled" if sending? %>><%= ss_icon("switch-horizontal", size: :xs) %><span><%= review_label %></span></button>
+    <% end %>
+    <% if reject_url || reject_prompt || edit_href || approve_url %>
+      <div class="ss-approval-actions">
+        <% if reject_prompt %><button type="button" class="ss-btn ss-btn-ghost" data-ss-prompt-open="<%= reject_prompt %>" <%= "disabled" if sending? %>><%= reject_label %></button><% elsif reject_url %><%= button_to reject_label, reject_url, method: http_method, disabled: sending?, class: "ss-btn ss-btn-ghost", form_class: "ss-approval-form", form: { data: button_form_data } %><% end %>
+        <% if edit_href %>
+          <% if sending? %><span class="ss-btn ss-btn-ghost is-disabled" aria-disabled="true"><%= ss_icon("pencil", size: :xs) %><span><%= edit_label %></span></span><% else %><%= link_to edit_href, class: "ss-btn ss-btn-ghost" do %><%= ss_icon("pencil", size: :xs) %><span><%= edit_label %></span><% end %><% end %>
+        <% end %>
+        <% if approve_url %>
+          <%= button_to approve_url, method: http_method, disabled: sending?, class: "ss-btn ss-btn-primary", "aria-busy": (sending? ? "true" : nil),
+                form_class: "ss-approval-form", form: { data: button_form_data }, data: { turbo_submits_with: approving_label } do %>
+            <% if sending? %><span><%= approving_label %></span><% else %><%= ss_icon("check", size: :xs) %><span><%= approve_label %></span><% end %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  <% elsif failed? %>
+    <div class="ss-approval-failure" role="alert"><%= ss_icon("exclamation-circle", size: :xs) %><div><strong><%= failed_label %></strong><% if failure_message.present? %><p><%= failure_message %></p><% end %></div></div>
+    <% if edit_href %>
+      <div class="ss-approval-actions is-start"><%= link_to edit_href, class: "ss-btn ss-btn-ghost" do %><%= ss_icon("pencil", size: :xs) %><span><%= edit_label %></span><% end %></div>
+    <% end %>
+  <% else %>
+    <% if (r = result) %><p class="ss-approval-result" role="status"><%= r %></p><% end %>
+    <% if state == :expired && prepare_again_url %>
+      <div class="ss-approval-actions is-start">
+        <%= button_to prepare_again_url, method: http_method, class: "ss-btn ss-btn-ghost", form_class: "ss-approval-form", form: { data: button_form_data } do %><%= ss_icon("refresh", size: :xs) %><span><%= prepare_again_label %></span><% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

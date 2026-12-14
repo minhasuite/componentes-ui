@@ -52,6 +52,7 @@ export 'src/ss_palette_picker.dart';
 export 'src/ss_picker.dart';
 export 'src/ss_plan.dart';
 export 'src/ss_plans_layout.dart';
+export 'src/ss_money_text.dart';
 export 'src/ss_progress.dart';
 export 'src/ss_rows.dart';
 export 'src/ss_screen_header.dart';
@@ -187,3 +188,10 @@ export 'src/v1500/company_chooser.dart';
 export 'src/v1500/password_reset.dart';
 // v1.51.0: tela de Sessões (SsSession + SsSessionsView, corpo comum ou sliver; a API é do app, por callback).
 export 'src/v1510/sessions.dart';
+// v1.57.0: o teto da fonte do sistema (SsTextScaleClamp, ssMaxTextScale), o mesmo valor da auditoria.
+export 'src/v1570/text_scale.dart';
+// v1.61.0: a caixa da IA (SsAiInbox, SsAiInboxItem) e o cartão de aprovação (SsApprovalCard), com os textos
+// (SsAgentStrings).
+export 'src/v1610/ai_inbox.dart';
+export 'src/v1610/approval_card.dart';
+export 'src/v1610/strings.dart';

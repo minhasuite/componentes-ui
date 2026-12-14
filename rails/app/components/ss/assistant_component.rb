@@ -29,10 +29,16 @@ module Ss
   # do plano (sem campo). quota: { used:, limit:, label: } mostra a barra (.ss-quota; .is-low falta 1, .is-out
   # acabou) e, acabada, trava o campo com "Mensagens do mês esgotadas" (disabled: força). Textos do I18n
   # (componentes_ui.assistant.*).
+  #
+  # v1.54.0: attach: e transport: vão direto para o Ss::ChatComponent (o clipe com files[] e o envio feito pelo
+  # produto pelo evento "ss-chat:submit", para quem responde por SSE); sem url:, com transport: :event, o campo e os
+  # atalhos funcionam. quota: { exhausted: } troca o "Mensagens do mês esgotadas" do campo travado (quando a cota não
+  # conta mensagens, ex.: "Usos de IA do mês esgotados").
   class AssistantComponent < BaseComponent
     def initialize(id:, url: nil, messages: [], shortcuts: [], conversations: nil, current_conversation_id: nil,
                    new_conversation_href: nil, delete_method: :delete, quota: nil, locked: nil, disabled: false, thinking: false,
-                   empty_title: nil, empty_text: nil, placeholder: nil, every: 2000, max_polls: 90, label: nil, **rest)
+                   empty_title: nil, empty_text: nil, placeholder: nil, every: 2000, max_polls: 90, label: nil, attach: nil,
+                   transport: :turbo, **rest)
       super(**rest)
       @id, @url = id.to_s, url
       @messages = Array(messages).map { |m| m.to_h.transform_keys(&:to_sym) }
@@ -43,6 +49,7 @@ module Ss
       @locked = locked&.to_h&.transform_keys(&:to_sym)
       @disabled, @thinking = disabled, thinking
       @empty_title, @empty_text, @placeholder, @every, @max_polls, @label = empty_title, empty_text, placeholder, every.to_i, max_polls.to_i, label
+      @attach, @transport = attach, transport
     end
 
     def call
@@ -103,9 +110,10 @@ module Ss
     def disabled? = @disabled || exhausted?
 
     def chat
-      placeholder = disabled? ? t_("exhausted", "Mensagens do mês esgotadas") : @placeholder
+      placeholder = exhausted? ? (@quota[:exhausted].presence || t_("exhausted", "Mensagens do mês esgotadas")) : @placeholder
       extra = content
-      render(ChatComponent.new(id: @id, url: @url, placeholder:, disabled: disabled?, thinking: @thinking, label: @label)) do |c|
+      render(ChatComponent.new(id: @id, url: @url, placeholder:, disabled: disabled?, thinking: @thinking, label: @label,
+                               attach: @attach, transport: @transport)) do |c|
         c.with_empty { empty_block } if @messages.empty? && extra.blank?
         safe_join([*@messages.map { message(_1) }, extra].compact)
       end
