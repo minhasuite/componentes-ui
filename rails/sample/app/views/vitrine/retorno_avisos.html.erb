@@ -26,7 +26,7 @@
         title: "Excluir o cliente?", text: "Some com os 14 pedidos e 3 títulos dele. Isso não pode ser desfeito.", trigger_label: "Excluir cliente") %>
 <% end %>
 
-<%= demo "Ss::ConfirmDangerComponent (param:)", "v1.65.0: com param: o texto digitado vai no envio (params[:confirm]) para o servidor conferir de novo, sem diferença de maiúsculas e espaços nas pontas.",
+<%= demo "Ss::ConfirmDangerComponent (param:)", "v1.67.0: com param: o texto digitado vai no envio (params[:confirm]) para o servidor conferir de novo, sem diferença de maiúsculas e espaços nas pontas.",
       uso: 'render Ss::ConfirmDangerComponent.new(name: company_label(current_tenant), param: :confirm, url: settings_account_path, trigger_label: "Excluir conta", …)' do %>
   <%= render Ss::ConfirmDangerComponent.new(name: "Mercado Bom Preço", url: vitrine_path("retorno_avisos"), method: :get, param: :confirm,
         title: "Excluir sua conta?", text: "Apaga a empresa e todos os dados dela. Isso não pode ser desfeito.",
