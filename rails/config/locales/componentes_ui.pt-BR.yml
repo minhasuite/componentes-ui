@@ -1152,6 +1152,14 @@ pt-BR:
       notice_title: "O dado mudou"
       hours: "%{n} h"
       minutes: "%{n} min"
+    # v1.70.0 (meu-gestor#205): o voto "Útil / Não útil" (Ss::FeedbackVoteComponent ↔ SsFeedbackVote).
+    feedback_vote:
+      question: "Este aviso ajudou?"
+      useful: "Útil"
+      not_useful: "Não útil"
+      sending: "Enviando…"
+      error: "Não deu para enviar seu voto."
+      retry: "Tentar de novo"
     trust:
       explain_open: "Ver de onde vem este valor"
       explain_hint: "Toque e segure para ver de onde vem"

@@ -1,0 +1,13 @@
+<%= tag.div(**root_attrs(id: id, class: classes("ss-feedback-vote", ("is-sending" if sending?), ("is-error" if error?)), role: "group",
+      "aria-label": (question || default_question), "aria-busy": (sending? ? "true" : nil))) do %>
+  <% if question %><span class="ss-feedback-vote-q" aria-hidden="true"><%= question %></span><% end %>
+  <%= form_with url: url, method: http_method, class: "ss-feedback-vote-form", html: form_html do %>
+    <% params.each do |k, v| %><%= hidden_field_tag k, v, id: nil %><% end %>
+    <span class="ss-feedback-vote-btns">
+      <% buttons.each do |b| %><%= tag.button(**b[:attrs]) do %><%= ss_icon(b[:icon], size: :xs) %><span><%= b[:label] %></span><% end %><% end %>
+    </span>
+    <% if error? %>
+      <div class="ss-feedback-vote-error" role="alert"><%= ss_icon("exclamation-circle", size: :xs) %><span><%= error_text %></span><% if retry_value %><%= tag.button(**retry_attrs) do %><%= ss_icon("refresh", size: :xs) %><span><%= retry_label %></span><% end %><% end %></div>
+    <% end %>
+  <% end %>
+<% end %>

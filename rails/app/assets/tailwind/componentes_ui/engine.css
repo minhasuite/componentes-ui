@@ -153,6 +153,8 @@
 @import "./v1640_combobox_erro_web.css";
 /* v1.67.0: rodapé das listas paginadas (contador do pagy: à esquerda, botões à direita; empilhados no celular; .is-inset no card). */
 @import "./v1670_paginacao_web.css";
+/* v1.70.0: o voto "Útil / Não útil" (Ss::FeedbackVoteComponent). */
+@import "./v1700_feedback_vote_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
