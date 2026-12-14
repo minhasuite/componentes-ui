@@ -3,7 +3,7 @@ module Ss
   # quando a pessoa digita o nome (controller ss-confirm). O form vai com method (delete).
   #   render Ss::ConfirmDangerComponent.new(name: "Mercado Bom Preço", url: cliente_path(c),
   #     title: "Excluir cliente?", text: "Some com os pedidos e títulos dele. Não dá para desfazer.")
-  # v1.67.0: param: :confirm manda o texto digitado no envio (params[:confirm]), para o servidor conferir de novo.
+  # v1.68.0: param: :confirm manda o texto digitado no envio (params[:confirm]), para o servidor conferir de novo.
   #   O campo continua onde está e entra no form pelo atributo form=; sem param:, o HTML é o de antes.
   class ConfirmDangerComponent < BaseComponent
     attr_reader :name, :url, :title, :text, :trigger_label, :confirm_label, :cancel_label, :param
