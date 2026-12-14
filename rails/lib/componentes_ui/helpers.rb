@@ -638,9 +638,9 @@ module ComponentesUi
       case I18n.locale.to_s[0, 2]
       when "en"
         h = time.hour % 12 == 0 ? 12 : time.hour % 12
-        "#{time.min.zero? ? h : format("%d:%02d", h, time.min)} #{time.hour < 12 ? "AM" : "PM"}"
-      when "es" then format("%d:%02d", time.hour, time.min)
-      else time.min.zero? ? "#{time.hour}h" : format("%dh%02d", time.hour, time.min)
+        "#{time.min.zero? ? h : Kernel.format("%d:%02d", h, time.min)} #{time.hour < 12 ? "AM" : "PM"}"
+      when "es" then Kernel.format("%d:%02d", time.hour, time.min)
+      else time.min.zero? ? "#{time.hour}h" : Kernel.format("%dh%02d", time.hour, time.min)
       end
     end
 
