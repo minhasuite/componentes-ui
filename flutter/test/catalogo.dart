@@ -92,6 +92,8 @@ import 'catalogo_v1570.dart';
 import 'catalogo_v1580.dart';
 // v1.59.0 lista paginada que busca as páginas (comV1590).
 import 'catalogo_v1590.dart';
+// v1.61.0 caixa da IA e cartão de aprovação (comV1610).
+import 'catalogo_v1610.dart';
 
 class Estado {
   const Estado(
@@ -175,7 +177,7 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))));
+final catalogo = comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470))))))));
 
 final _ateV1470 = comV1470(
   comV1300(

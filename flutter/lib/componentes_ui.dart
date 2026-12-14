@@ -190,3 +190,8 @@ export 'src/v1500/password_reset.dart';
 export 'src/v1510/sessions.dart';
 // v1.57.0: o teto da fonte do sistema (SsTextScaleClamp, ssMaxTextScale), o mesmo valor da auditoria.
 export 'src/v1570/text_scale.dart';
+// v1.61.0: a caixa da IA (SsAiInbox, SsAiInboxItem) e o cartão de aprovação (SsApprovalCard), com os textos
+// (SsAgentStrings).
+export 'src/v1610/ai_inbox.dart';
+export 'src/v1610/approval_card.dart';
+export 'src/v1610/strings.dart';

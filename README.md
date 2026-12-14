@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.60.0
+      ref: v1.61.0
 ```
 
 ```dart
@@ -654,6 +654,82 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.61.0: caixa da IA e cartão de aprovação (SsAiInbox ↔ Ss::AiInboxComponent, SsApprovalCard ↔ Ss::ApprovalCardComponent)
+
+Pedido de minhasuite/issues#265 (peças P1 e P2 da Eva agente do Meu Gestor, `meu-gestor-workspace/docs/PROPOSTA-EVA-AGENTE.md`).
+As duas peças são **genéricas**: nada de "Eva" no código; o nome do assistente e os textos entram por parâmetro, com
+padrão nos textos do pacote e da gem (pt, en, es: `SsAgentStrings` ↔ `componentes_ui.agent.*`). **Acréscimo; nada muda
+de assinatura** (o `SsChatActionCard`/`Ss::ChatActionComponent` e o `SsAiActionPreview` ficam como estavam).
+
+- **Caixa da IA** (`SsAiInbox` ↔ `Ss::AiInboxComponent`): a lista do que o assistente produziu, com os tipos sugestão,
+  ação preparada e relatório. Recebe a lista inteira e **filtra sozinha** por tipo (Todos, Sugestões, Ações, Relatórios),
+  com a contagem de cada um no filtro ("Ações 2", em DM Mono).
+  - Item: `SsAiInboxItem(id:, kind: SsAiInboxKind.action, title:, summary:, at:, atText:, unread:, status:, statusVariant:)` ↔
+    hash `{ id:, kind: :action, title:, summary:, at:, at_text:, unread:, href:, status:, status_tone: }`. Cada linha é o
+    `SsListItem`/`Ss::ListItemComponent`: ícone e **nome do tipo em texto**, título, resumo numa linha (…), data relativa
+    (`at:` com fuso, no fuso do aparelho / `Time.zone`; `atText:`/`at_text:` põe o texto pronto) e o selo opcional de
+    situação (`SsBadge`/`Ss::BadgeComponent`: "Expira em 3 h", "Aprovado"). O novo tem o ponto na cor da marca e "Novo"
+    em texto, e o leitor de tela começa por "Novo".
+  - App: filtro interno ou controlado (`filter:` + `onFilterChanged:`, `SsAiInboxFilter`) no `SsChipBar` de
+    `SsFilterChip(count:)`; `onOpen:` recebe o item; `loading:` (o `SsSkeleton` da lista) e `error:` (o `SsErrorView` com
+    "Tentar de novo" pelo `onRetry:`). Não rola sozinha: vai no `ListView`/sliver da tela.
+  - Web: `filter:` (símbolo ou o slug da URL: `todos`, `sugestoes`, `acoes`, `relatorios`) e `filter_href:` (recebe o slug,
+    padrão `"?tipo=<slug>"`); o filtro é o `Ss::SegmentedComponent(scroll: true)` com links, **sem JS**. A página chega
+    pronta: sem carregando nem erro.
+  - Vazio geral ("Nada por aqui ainda", com o nome do assistente: `assistantName:`/`assistant:`) e vazio do filtro
+    ("Nenhuma ação preparada", com "Ver todos"), com textos diferentes.
+  - **Badge do menu:** é o que o menu já tem, `SsNavItem(badge:)` ↔ o `badge:` do item no `Ss::AppShellComponent` (0 some).
+    A contagem de novos no web: `Ss::AiInboxComponent.unread(itens)`.
+- **Cartão de aprovação** (`SsApprovalCard` ↔ `Ss::ApprovalCardComponent`): pede a autorização antes de mudar dado do
+  negócio, para a ação preparada pela IA **ou a aprovação humana** (alçada, fluxo). `ai: true` põe o ✦ (`SsAiMark` /
+  `.ss-ai-badge`) com o nome do assistente; sem ele, o rótulo é `kicker:` ("Aprovação", "Alçada").
+  - O que muda (`summary:`, texto de negócio pronto do produto), os `details:` opcionais (rótulo, valor; valor em DM Mono),
+    o porquê (`reason:`, em bloco rotulado) e a validade (`expiresAt:`/`expires_at:` com fuso): "Vale até 15/12 às 14h" ou,
+    faltando menos de 24 h, "Expira em 3 h", no fuso local (`now:` fixa o agora no teste).
+  - Aprovar é o principal; Editar é opcional (some sem `onEdit:`/`edit_href:`); Recusar é secundário e não é vermelho.
+    Web: Aprovar e Recusar são forms (`button_to`, `http_method:` padrão post para `approve_url:`/`reject_url:`), Editar é
+    link. **O cartão não executa nada**: só mostra e devolve a escolha.
+  - "Ver alterações" (`onReview:` ↔ `review_dialog:`) abre a prévia que já existe (`showSsAiActionPreview` ↔
+    `Ss::AiActionPreviewComponent` no `Ss::DialogComponent`), no padrão do `SsChatActionCard`; o cartão não redesenha o
+    antes/depois.
+  - Estados (`SsApprovalState` ↔ `state:`), cada um com o nome em texto no selo do topo: **pendente** (com a validade
+    vencida vira expirado sozinho), **enviando** (o carregando no Aprovar, Editar/Recusar travados; no web o servidor
+    renderiza assim e, ao enviar, o `ss-chat-action#busy` que já existe trava os botões e o `data-turbo-submits-with` troca
+    o texto: nada de Stimulus novo), **expirado** ("Expirou em …", sem botões; "Preparar de novo" só com
+    `onPrepareAgain:`/`prepare_again_url:`), **executado** ("Aprovado por <`decidedBy`> em <`decidedAt`>") e
+    **recusado** ("Recusado por …"), sem botões.
+
+```dart
+SsAiInbox(items: itens, assistantName: 'Eva', onOpen: (i) => context.push('/caixa/${i.id}'))
+
+SsApprovalCard(
+  ai: true, assistantName: 'Eva',
+  summary: 'Criar pedido de compra: Laticínios Serra Azul, 3 itens, R\$ 1.837,20',
+  details: const [('Fornecedor', 'Laticínios Serra Azul'), ('Total', 'R\$ 1.837,20')],
+  reason: 'O queijo acaba em 2 dias.', expiresAt: acao.expiraEm,
+  state: enviando ? SsApprovalState.sending : SsApprovalState.pending,
+  onApprove: aprovar, onEdit: editar, onReject: recusar,
+  onReview: () => showSsAiActionPreview(context, changes: acao.mudancas),
+)
+```
+
+```erb
+<%= render Ss::AiInboxComponent.new(items: @itens, filter: params[:tipo], assistant: "Eva",
+      filter_href: ->(slug) { caixa_path(tipo: slug) }) %>
+
+<%= render Ss::ApprovalCardComponent.new(id: dom_id(acao), ai: true, assistant: "Eva", summary: acao.resumo,
+      details: acao.detalhes, reason: acao.porque, expires_at: acao.expira_em, state: acao.estado,
+      decided_by: acao.aprovador&.nome, decided_at: acao.decidida_em,
+      approve_url: aprovar_acao_path(acao), reject_url: recusar_acao_path(acao), edit_href: edit_acao_path(acao),
+      review_dialog: "previa-#{acao.id}") %>
+```
+
+Cores só de `SsColors`/variáveis da suíte, espaço pela densidade, alvo de 48 no app e números e datas em DM Mono
+(CSS em `v1610_agent_web.css`). Testes `flutter/test/v1610_test.dart` (com o `ssA11yAudit` no texto grande, claro,
+escuro, OLED e as três densidades) e `rails/sample/test/components/v1_61_0_web_test.rb`; catálogo `ss-ai-inbox`,
+`ss-ai-inbox-badge` e `ss-approval-card` (`catalogo_v1610.dart`, `rails/sample/script/catalogo_v1610.rb`).
+`paridade.yml` com os dois pares.
 
 ## v1.60.0: formulário de cadastro em dois modos (Ss::CrudFormComponent)
 
@@ -4727,6 +4803,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.61.0` (13/12/2026): seção "v1.61.0". `SsAiInbox` ↔ `Ss::AiInboxComponent` (a caixa da IA: sugestões, ações preparadas e relatórios, filtro por tipo com contagem, novo marcado, vazios; no app, carregando e erro) e `SsApprovalCard` ↔ `Ss::ApprovalCardComponent` (o cartão de aprovação da IA ou humana: o que muda, o porquê, a validade, Aprovar/Editar/Recusar e os estados pendente, enviando, expirado, executado e recusado), com os textos `SsAgentStrings` ↔ `componentes_ui.agent.*`. Acréscimo.
 - `v1.60.0` (13/12/2026): seção "v1.60.0". `Ss::CrudFormComponent` (formulário de cadastro em dois modos: modal global pelo turbo-frame ou página pela URL, com o "Salvar e criar outro" só no modal e só ao criar), `Ss::DialogComponent(mobile: :full)`, esqueleto no frame vazio carregando, foco que volta ao botão que abriu e vai ao 1º campo com erro. Só web; acréscimo.
 - `v1.59.0` (12/12/2026): seção "v1.59.0". `SsPagedList.fetch` (busca as páginas, `SsScreenHeader`, estados, grupos com total, `reloadKey` com descarte da resposta antiga), `SsPage`, `SsPagedListState` público (`refresh`, remoção local do "Desfazer") e `SsLoadMore(error:)`. Só Flutter; acréscimo; API igual.
 - `v1.58.0` (12/12/2026): seção "v1.58.0". `SsAsyncSliver(hasMore:, onLoadMore:, endLabel:)`: a lista paginada debaixo do `SsScreenHeader`, com o comportamento do `SsPagedList` (pede perto do fim, `SsLoadMore` no rodapé, falha para de pedir sozinha e deixa o "Carregar mais"); `SsStickyActionBar` com o resumo em cima dos botões com a fonte do sistema em 1,3× ou mais. Só Flutter; parâmetros opcionais; API igual.
