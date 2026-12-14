@@ -2,7 +2,7 @@ require "test_helper"
 
 # v1.71.0 · Ss::PeriodPickerComponent com De/Até no campo de data pt-BR da gem (dd/mm/aaaa no visível, ISO no hidden
 # com from_name/to_name, calendário da gem). Origem: minhasuite/issues#235 (volta 2).
-class V1640WebTest < ComponentTest
+class V1710WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   GEM = Pathname(ComponentesUi::Engine.root)
   HOJE = Date.new(2026, 12, 10)
