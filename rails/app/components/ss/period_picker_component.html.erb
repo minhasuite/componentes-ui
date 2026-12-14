@@ -1,5 +1,5 @@
 <%= tag.fieldset(**root_attrs(class: classes("ss-period-picker", ("is-days" if days_param)),
-      data: { controller: "ss-period-picker", ss_period_picker_months_value: months_json, ss_period_picker_custom_value: custom_label,
+      data: { controller: "ss-period-picker", action: "change->ss-period-picker#sync", ss_period_picker_months_value: months_json, ss_period_picker_custom_value: custom_label,
               ss_period_picker_today_value: today.iso8601 })) do %>
   <legend class="ss-label"><%= legend %></legend>
   <div class="ss-period-picker-bar">
@@ -28,19 +28,13 @@
   </div>
   <% if show_range? %>
     <div class="ss-date-range-fields ss-period-picker-fields">
-      <div class="ss-field">
-        <label for="<%= id %>-de"><%= from_label %></label>
-        <input type="date" id="<%= id %>-de" name="<%= from_name %>" value="<%= from&.iso8601 %>" class="ss-input num"
-               data-ss-period-picker-target="from" data-action="change->ss-period-picker#sync">
-      </div>
+      <%= ss_date_br_input(id: "#{id}-de", name: from_name, iso: from&.iso8601, label: from_label,
+            hidden_data: { ss_period_picker_target: "from" }) %>
       <span class="ss-date-range-sep" aria-hidden="true">→</span>
-      <div class="ss-field<%= " is-invalid" if inverted? %>" data-ss-period-picker-target="toField">
-        <label for="<%= id %>-ate"><%= to_label %></label>
-        <input type="date" id="<%= id %>-ate" name="<%= to_name %>" value="<%= to&.iso8601 %>" class="ss-input num"
-               <%= tag.attributes(min: from&.iso8601, "aria-invalid": ("true" if inverted?), "aria-describedby": ("#{id}-erro" if inverted?)) %>
-               data-ss-period-picker-target="to" data-action="change->ss-period-picker#sync">
-        <small class="ss-field-error" id="<%= id %>-erro" data-ss-period-picker-target="error"><%= invalid_text %></small>
-      </div>
+      <%= ss_date_br_input(id: "#{id}-ate", name: to_name, iso: to&.iso8601, label: to_label, min: from&.iso8601, min_text: invalid_text,
+            invalid: inverted?, error: invalid_text, error_id: "#{id}-erro",
+            hidden_data: { ss_period_picker_target: "to" }, field_data: { ss_period_picker_target: "toField" },
+            error_data: { ss_period_picker_target: "error" }) %>
     </div>
   <% end %>
 <% end %>

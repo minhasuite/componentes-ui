@@ -21,37 +21,13 @@ module Ss
 
     def shortcut_label(key) = ss_t("date_range.shortcuts.#{key}", default: SHORTCUTS.fetch(key))
 
-    def texts_json = ComponentesUi::FormBuilder.datetime_texts(true).to_json
-
-    def br(iso) = iso ? Date.iso8601(iso).strftime("%d/%m/%Y") : ""
-
     def to_min_text = ss_t("date_range.order", default: "A data final precisa ser igual ou depois da inicial.")
 
-    # Um campo (De ou Até): o mesmo markup do f.ss_date_br_field.
+    # Um campo (De ou Até): o campo de data pt-BR do BaseComponent (o mesmo markup do f.ss_date_br_field).
     def date_field(side, name, iso, label)
-      input_id = "#{id}-#{side == :from ? 'de' : 'ate'}"
-      ctrl = { controller: "ss-date-field", ss_date_field_texts_value: texts_json }
-      if side == :to
-        ctrl[:ss_date_field_min_text_value] = to_min_text
-        ctrl[:ss_date_field_min_value] = from if from
-      end
-      tag.div(class: "ss-field ss-date-br is-sized", data: ctrl) do
-        safe_join([
-          tag.label(label, for: input_id),
-          tag.div(class: "ss-date-box") do
-            safe_join([
-              tag.input(type: "text", id: input_id, value: br(iso), class: "ss-input num ss-datetime-input", inputmode: "numeric",
-                        autocomplete: "off", maxlength: 10, placeholder: ss_t("date_field.placeholder", default: "dd/mm/aaaa"),
-                        data: { ss_date_field_target: "input", action: "input->ss-date-field#format keydown->ss-date-field#key" }),
-              tag.button(ss_icon("calendar"), type: "button", class: "ss-date-btn",
-                                                      "aria-label": ss_t("date_field.open", default: "Abrir calendário"),
-                                                      "aria-haspopup": "dialog", "aria-expanded": "false",
-                                                      data: { action: "ss-date-field#toggle", ss_date_field_target: "button" })
-            ])
-          end,
-          tag.input(type: "hidden", name:, value: iso.to_s, data: { ss_date_field_target: "hidden", ss_date_range_target: side.to_s })
-        ])
-      end
+      ss_date_br_input(id: "#{id}-#{side == :from ? 'de' : 'ate'}", name:, iso:, label:,
+                       min: (from if side == :to), min_text: (to_min_text if side == :to),
+                       hidden_data: { ss_date_range_target: side.to_s })
     end
   end
 end
