@@ -1,0 +1,62 @@
+/* v1.61.0 (minhasuite/issues#265): a caixa da IA (Ss::AiInboxComponent) e o cartão de aprovação
+   (Ss::ApprovalCardComponent). Pares do SsAiInbox e do SsApprovalCard. Cor só por token (var(--accent) e as
+   semânticas), espaço pela densidade (--ss-*), números e datas em DM Mono (--font-mono). */
+@layer components {
+  /* Caixa: o filtro em faixa que rola (Ss::SegmentedComponent scroll: true), com a contagem em DM Mono. */
+  .ss-ai-inbox { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--ss-gap) * 1.1); min-width: 0; }
+  .ss-ai-inbox-filter.ss-seg > * { display: flex; align-items: center; gap: .4rem; min-height: var(--ss-target, 2.75rem); padding-inline: .9rem; }
+  .ss-ai-inbox-count { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; opacity: .8; }
+  .ss-ai-inbox-list { list-style: none; margin: 0; padding: .25rem .5rem; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ss-ai-inbox-list > li + li { border-top: 1px solid var(--line); }
+  .ss-ai-inbox-list .ss-item { min-height: var(--ss-target, 44px); }
+  .ss-ai-inbox-list .ss-item-value { display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; color: var(--muted); font-size: calc(.8rem * var(--ss-font-scale)); }
+  .ss-ai-inbox-list .ss-item-value small { margin: 0; }
+  .ss-ai-inbox-list .ss-item > .ss-badge { flex: none; max-width: 9rem; }
+  /* O novo: o ponto na cor da marca no canto do ícone e o "Novo" em texto. */
+  .ss-ai-inbox-item.is-unread .ss-item-icon { position: relative; }
+  .ss-ai-inbox-item.is-unread .ss-item-icon::after { content: ""; position: absolute; top: -3px; right: -3px; width: .7rem; height: .7rem;
+    border-radius: 999px; background: var(--accent); border: 2px solid var(--surface); }
+  .ss-ai-inbox-new { font-family: var(--font-sans); font-weight: 800; color: var(--accent); }
+  /* Celular: o selo desce para a linha de baixo, sob o título, e o título e o resumo ficam com a largura que sobra. */
+  @media (max-width: 30rem) {
+    .ss-ai-inbox-list .ss-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--ss-gap); row-gap: .35rem; align-items: start; }
+    .ss-ai-inbox-list .ss-item-icon { grid-row: span 2; }
+    .ss-ai-inbox-list .ss-item-main { grid-column: 2; grid-row: 1; }
+    .ss-ai-inbox-list .ss-item-value { grid-column: 3; grid-row: 1; }
+    .ss-ai-inbox-list .ss-item > .ss-badge { grid-column: 2 / -1; grid-row: 2; justify-self: start; max-width: 100%; }
+  }
+
+  /* Cartão de aprovação. */
+  .ss-approval { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--ss-gap) * .9); min-width: 0; }
+  .ss-approval-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-width: 0; }
+  .ss-approval-head > .ss-ai-badge { min-width: 0; max-width: 60%; }
+  .ss-approval-head > .ss-ai-badge > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ss-approval-kicker, .ss-approval-label { display: block; font-size: calc(.68rem * var(--ss-font-scale)); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .ss-approval-kicker { color: var(--accent); }
+  .ss-approval-label { color: var(--muted); margin-bottom: .2rem; }
+  .ss-approval-state { flex: none; }
+  .ss-approval-summary { margin: 0; font-size: calc(1rem * var(--ss-font-scale)); font-weight: 800; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+  .ss-approval-details { display: grid; gap: .3rem; margin: 0; padding: .55rem .75rem; border-radius: var(--r-field); background: var(--field); }
+  .ss-approval-details > div { display: flex; justify-content: space-between; gap: 1rem; font-size: calc(.85rem * var(--ss-font-scale)); }
+  .ss-approval-details dt { color: var(--muted); }
+  .ss-approval-details dd { margin: 0; font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); overflow-wrap: anywhere; }
+  .ss-approval-reason p { margin: 0; font-size: calc(.88rem * var(--ss-font-scale)); line-height: 1.45; color: var(--ink-2); }
+  .ss-approval-validity, .ss-approval-result { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: calc(.85rem * var(--ss-font-scale)); font-weight: 600; color: var(--ink-2); }
+  .ss-approval-validity > svg { flex: none; }
+  .ss-approval-validity.is-near { color: var(--warn); }
+  .ss-approval-num { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .ss-approval-result strong { font-weight: 800; color: var(--ink); }
+  .ss-approval-review { justify-self: start; }
+  /* Recusar, Editar e Aprovar (à direita, o principal); no celular, um embaixo do outro com o Aprovar em cima. */
+  .ss-approval-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+  .ss-approval-actions.is-start { justify-content: flex-start; }
+  .ss-approval-actions > .ss-approval-form { display: contents; }
+  .ss-approval-actions .ss-btn { min-height: var(--ss-target, 44px); }
+  .ss-approval-actions .ss-btn > svg { width: 1rem; height: 1rem; }
+  .ss-approval-actions .is-disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
+  /* Enviando (o servidor pôs aria-busy ou o ss-chat-action#busy ao enviar): nada mais responde, nem o link do Editar. */
+  .ss-approval[aria-busy="true"] .ss-approval-actions a.ss-btn { opacity: .5; pointer-events: none; }
+  @media (max-width: 30rem) {
+    .ss-approval-actions:not(.is-start) { flex-direction: column-reverse; align-items: stretch; }
+  }
+}

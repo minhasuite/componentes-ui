@@ -146,6 +146,8 @@
 @import "./v1540_chat_web.css";
 /* v1.60.0: formulário de cadastro em dois modos (Ss::CrudFormComponent) e o modal de formulário (carregando, celular). */
 @import "./v1600_crud_web.css";
+/* v1.61.0: a caixa da IA (Ss::AiInboxComponent) e o cartão de aprovação (Ss::ApprovalCardComponent). */
+@import "./v1610_agent_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
