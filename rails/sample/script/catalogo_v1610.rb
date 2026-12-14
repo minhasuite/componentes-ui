@@ -60,7 +60,12 @@ estados_cartao = [
   ["expirado", "expirado com Preparar de novo", cartao.call(expires_at: agora - 2.hours, prepare_again_url: "#")],
   ["expirado-sem-acao", "expirado sem Preparar de novo", cartao.call(state: :expired, reason: nil, expires_at: agora - 1.day)],
   ["aprovado", "executado, com quem aprovou", cartao.call(state: :approved, details: detalhes, decided_by: "Ana Souza", decided_at: agora - 30.minutes)],
-  ["recusado", "recusado", cartao.call(**alcada, state: :rejected, decided_by: "Bruno Lima", decided_at: agora - 1.hour)]
+  ["recusado", "recusado", cartao.call(**alcada, state: :rejected, decided_by: "Bruno Lima", decided_at: agora - 1.hour)],
+  # v1.62.0 (meu-gestor#198)
+  ["falhou", "falhou (v1.62.0): a mensagem, sem Aprovar, Editar abre a origem",
+   cartao.call(state: :failed, failure_message: "Produto não está mais na cópia do Minhas Vendas.", approve_url: nil, reject_url: nil, edit_href: "#")],
+  ["aviso-mudanca", "pendente com aviso de mudança (v1.62.0)",
+   cartao.call(notice: "Itens: de 3 para 4. Total: de R$ 1.837,20 para R$ 2.104,90.", notice_title: "Mudou desde que preparei", expires_at: agora + 30.hours)]
 ]
 
 comp_caixa = [
@@ -81,7 +86,9 @@ comp_cartao = [
   "Enviando: o servidor renderiza o Aprovar carregando e o resto travado; ao enviar, o ss-chat-action#busy trava os botões e o data-turbo-submits-with troca o texto.",
   "Expirado: Expirou em …, sem botões; Preparar de novo só com prepare_again_url:.",
   "Executado/recusado: Aprovado por <nome> em <data> / Recusado por …, sem botões.",
-  "O nome do estado em texto no selo do topo (a cor nunca é o único sinal); ai: true põe o .ss-ai-badge com o nome do assistente."
+  "O nome do estado em texto no selo do topo (a cor nunca é o único sinal); ai: true põe o .ss-ai-badge com o nome do assistente.",
+  "Falhou (v1.62.0): Não deu para executar e o failure_message:, sem Aprovar nem Recusar; Editar fica com edit_href:.",
+  "notice: (v1.62.0): o aviso de que o dado mudou, só no pendente, título padrão O dado mudou (notice_title:)."
 ]
 
 secao = lambda do |comp, nome, descricao, comportamentos, estados, largura = nil|

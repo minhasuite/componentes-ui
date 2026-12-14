@@ -12,7 +12,9 @@ import '../v1130/strings.dart';
 import 'strings.dart';
 
 /// A situação do [SsApprovalCard]. [sending] é o envio do Aprovar em curso.
-enum SsApprovalState { pending, sending, expired, approved, rejected }
+///
+/// v1.62.0: [failed] é a execução que deu erro (o produto passa a mensagem em [SsApprovalCard.failureMessage]).
+enum SsApprovalState { pending, sending, expired, approved, rejected, failed }
 
 /// O cartão de aprovação: o que muda em texto de negócio pronto ([summary], "Criar pedido de compra: Laticínios Serra
 /// Azul, 3 itens, R$ 1.837,20"), os [details] opcionais (rótulo, valor; valor em DM Mono), o porquê ([reason], em
@@ -28,6 +30,12 @@ enum SsApprovalState { pending, sending, expired, approved, rejected }
 /// - [SsApprovalState.sending]: o carregando no Aprovar e Editar/Recusar travados (sem clique duplo).
 /// - [SsApprovalState.expired]: "Expirou em …", sem os botões; "Preparar de novo" só com [onPrepareAgain].
 /// - [SsApprovalState.approved]/[SsApprovalState.rejected]: "Aprovado por <[decidedBy]> em <[decidedAt]>", sem botões.
+///
+/// - [SsApprovalState.failed] (v1.62.0): "Não deu para executar" e o [failureMessage], sem Aprovar nem Recusar;
+///   Editar fica (com [onEdit]) para abrir a origem.
+///
+/// [notice] (v1.62.0): o aviso de que o dado mudou desde a preparação, em bloco de alerta acima dos botões, só no
+/// pendente/enviando (título padrão "O dado mudou", troque com [noticeTitle]).
 ///
 /// [ai] põe o ✦ com o nome do assistente ([assistantName], padrão "IA"); sem ele, o rótulo é [kicker] ("Aprovação").
 class SsApprovalCard extends StatelessWidget {
@@ -53,6 +61,9 @@ class SsApprovalCard extends StatelessWidget {
     this.editLabel,
     this.rejectLabel,
     this.reviewLabel,
+    this.failureMessage,
+    this.notice,
+    this.noticeTitle,
   });
 
   final String summary;
@@ -75,6 +86,9 @@ class SsApprovalCard extends StatelessWidget {
   final String? editLabel;
   final String? rejectLabel;
   final String? reviewLabel;
+  final String? failureMessage;
+  final String? notice;
+  final String? noticeTitle;
 
   /// O estado que aparece: o pendente com a validade vencida é expirado.
   SsApprovalState effectiveState([DateTime? clock]) {
@@ -101,7 +115,54 @@ class SsApprovalCard extends StatelessWidget {
       SsApprovalState.expired => (s.stateExpired, SsBadgeVariant.muted, Icons.timer_off_outlined),
       SsApprovalState.approved => (s.stateApproved, SsBadgeVariant.success, Icons.check_circle_outline_rounded),
       SsApprovalState.rejected => (s.stateRejected, SsBadgeVariant.muted, Icons.block_rounded),
+      SsApprovalState.failed => (s.stateFailed, SsBadgeVariant.danger, Icons.error_outline_rounded),
     };
+
+    Widget bloco(SsTone tom, IconData icone, String titulo, String? texto) {
+      final cores = tom.colors(context);
+      return Container(
+        padding: EdgeInsets.symmetric(horizontal: d.space(12), vertical: d.space(10)),
+        decoration: BoxDecoration(color: cores.soft, borderRadius: BorderRadius.circular(10)),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icone, size: 18, color: cores.text),
+            SizedBox(width: d.space(8)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    titulo,
+                    style: TextStyle(fontSize: d.font(AppType.sub), fontWeight: FontWeight.w800, color: c.ink),
+                  ),
+                  if (texto != null && texto.isNotEmpty) ...[
+                    SizedBox(height: d.space(2)),
+                    Text(
+                      texto,
+                      style: TextStyle(fontSize: d.font(AppType.sub), color: c.ink2, height: 1.4),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final aviso = aberto && notice != null && notice!.isNotEmpty
+        ? Semantics(
+            liveRegion: true,
+            child: bloco(SsTone.warning, Icons.warning_amber_rounded, noticeTitle ?? s.noticeTitle, notice),
+          )
+        : null;
+    final falha = estado == SsApprovalState.failed
+        ? Semantics(
+            liveRegion: true,
+            child: bloco(SsTone.danger, Icons.error_outline_rounded, s.failedResult, failureMessage),
+          )
+        : null;
 
     final base = TextStyle(fontSize: d.font(AppType.sub), color: c.ink2, fontWeight: FontWeight.w600);
     final mono = AppTheme.number(context, size: d.font(AppType.sub), color: c.ink2, weight: FontWeight.w500);
@@ -261,6 +322,20 @@ class SsApprovalCard extends StatelessWidget {
                   label: reviewLabel ?? SsTrustStrings.of(context).previewReview,
                   icon: Icons.compare_arrows_rounded,
                   onPressed: enviando ? null : onReview,
+                ),
+              ),
+            ],
+            if (aviso != null) ...[SizedBox(height: d.space(12)), aviso],
+            if (falha != null) ...[SizedBox(height: d.space(12)), falha],
+            if (falha != null && onEdit != null) ...[
+              SizedBox(height: d.space(12)),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SsButton.ghost(
+                  label: editLabel ?? s.edit,
+                  icon: Icons.edit_outlined,
+                  expand: false,
+                  onPressed: onEdit,
                 ),
               ),
             ],

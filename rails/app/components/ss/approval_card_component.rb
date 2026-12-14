@@ -21,15 +21,24 @@ module Ss
   # estado vai em texto no selo do topo (a cor nunca é o único sinal). Ao enviar, o form trava os botões com o
   # ss-chat-action#busy que já existe e o Aprovar troca o texto pelo data-turbo-submits-with ("Aprovando…").
   # ai: true põe o .ss-ai-badge com o nome do assistente; sem ele, o rótulo é kicker: ("Aprovação").
+  #
+  # v1.62.0 (meu-gestor#198): state: :failed (a execução deu erro: "Não deu para executar" e a mensagem do produto em
+  # failure_message:, sem Aprovar nem Recusar; Editar fica se houver edit_href:, para abrir a origem) e notice: (texto)
+  # no pendente: o aviso de que o dado mudou desde a preparação, em bloco de alerta acima dos botões (título padrão
+  # "O dado mudou", troque com notice_title:). reject_prompt: "id" troca o form do Recusar por um botão que abre o
+  # Ss::PromptDialogComponent desse id (o motivo obrigatório; no app é o onReject que pergunta). Acréscimo: quem não
+  # passa nada vê o mesmo de antes.
   class ApprovalCardComponent < BaseComponent
-    STATES = %i[pending sending expired approved rejected].freeze
-    STATE_ICONS = { pending: "clock", sending: "upload", expired: "x-circle", approved: "check-circle", rejected: "ban" }.freeze
-    STATE_TONES = { pending: :accent, sending: :accent, expired: :muted, approved: :success, rejected: :muted }.freeze
+    STATES = %i[pending sending expired approved rejected failed].freeze
+    STATE_ICONS = { pending: "clock", sending: "upload", expired: "x-circle", approved: "check-circle", rejected: "ban", failed: "exclamation-circle" }.freeze
+    STATE_TONES = { pending: :accent, sending: :accent, expired: :muted, approved: :success, rejected: :muted, failed: :danger }.freeze
 
     def initialize(summary:, details: [], reason: nil, expires_at: nil, now: nil, state: :pending, decided_by: nil, decided_at: nil,
                    ai: false, assistant: nil, kicker: nil, approve_url: nil, reject_url: nil, edit_href: nil, review_dialog: nil,
-                   prepare_again_url: nil, http_method: :post, id: nil, approve_label: nil, reject_label: nil, edit_label: nil, **rest)
+                   prepare_again_url: nil, http_method: :post, id: nil, approve_label: nil, reject_label: nil, edit_label: nil,
+                   failure_message: nil, notice: nil, notice_title: nil, reject_prompt: nil, **rest)
       super(**rest)
+      @failure_message, @notice, @notice_title, @reject_prompt = failure_message, notice, notice_title, reject_prompt
       @summary, @details, @reason = summary, Array(details).map { |(k, v)| [k.to_s, v] }, reason
       @expires_at, @now, @decided_by, @decided_at = expires_at&.in_time_zone, now, decided_by, decided_at&.in_time_zone
       @ai, @assistant, @kicker = ai, assistant, kicker
@@ -40,7 +49,7 @@ module Ss
       @state = STATES.include?(st) ? st : :pending
     end
 
-    attr_reader :summary, :details, :reason, :review_dialog, :edit_href, :approve_url, :reject_url, :prepare_again_url, :http_method
+    attr_reader :failure_message, :reject_prompt, :summary, :details, :reason, :review_dialog, :edit_href, :approve_url, :reject_url, :prepare_again_url, :http_method
 
     def id = @id || "ss-approval-#{object_id}"
     def now = @now || Time.current
@@ -54,8 +63,13 @@ module Ss
     end
 
     def open? = %i[pending sending].include?(state)
+    def failed? = state == :failed
+    # O aviso de mudança só no pendente (no enviando ainda aparece: a pessoa aprovou a versão nova).
+    def notice = (@notice.presence if open?)
+    def notice_title = @notice_title.presence || ss_t("agent.notice_title", default: "O dado mudou")
+    def failed_label = ss_t("agent.failed_result", default: "Não deu para executar")
     def sending? = state == :sending
-    def state_name = ss_t("agent.state_#{state}", default: { pending: "Pendente", sending: "Enviando", expired: "Expirado", approved: "Aprovado", rejected: "Recusado" }[state])
+    def state_name = ss_t("agent.state_#{state}", default: { pending: "Pendente", sending: "Enviando", expired: "Expirado", approved: "Aprovado", rejected: "Recusado", failed: "Falhou" }[state])
     def state_icon = STATE_ICONS[state]
     def state_tone = STATE_TONES[state]
     def assistant = @assistant.presence || ss_t("agent.assistant", default: "IA")

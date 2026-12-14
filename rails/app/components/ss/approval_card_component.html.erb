@@ -18,13 +18,16 @@
   <% if (v = validity) %>
     <p class="ss-approval-validity<%= " is-near" if near? %>"><%= ss_icon(near? ? "clock" : "calendar", size: :xs) %><span><%= v %></span></p>
   <% end %>
+  <% if notice %>
+    <div class="ss-approval-notice" role="status"><%= ss_icon("exclamation", size: :xs) %><div><strong><%= notice_title %></strong><p><%= notice %></p></div></div>
+  <% end %>
   <% if open? %>
     <% if review_dialog %>
       <button type="button" class="ss-btn ss-btn-ghost ss-btn-sm ss-approval-review" data-ss-dialog-open="<%= review_dialog %>" <%= "disabled" if sending? %>><%= ss_icon("switch-horizontal", size: :xs) %><span><%= review_label %></span></button>
     <% end %>
-    <% if reject_url || edit_href || approve_url %>
+    <% if reject_url || reject_prompt || edit_href || approve_url %>
       <div class="ss-approval-actions">
-        <% if reject_url %><%= button_to reject_label, reject_url, method: http_method, disabled: sending?, class: "ss-btn ss-btn-ghost", form_class: "ss-approval-form", form: { data: button_form_data } %><% end %>
+        <% if reject_prompt %><button type="button" class="ss-btn ss-btn-ghost" data-ss-prompt-open="<%= reject_prompt %>" <%= "disabled" if sending? %>><%= reject_label %></button><% elsif reject_url %><%= button_to reject_label, reject_url, method: http_method, disabled: sending?, class: "ss-btn ss-btn-ghost", form_class: "ss-approval-form", form: { data: button_form_data } %><% end %>
         <% if edit_href %>
           <% if sending? %><span class="ss-btn ss-btn-ghost is-disabled" aria-disabled="true"><%= ss_icon("pencil", size: :xs) %><span><%= edit_label %></span></span><% else %><%= link_to edit_href, class: "ss-btn ss-btn-ghost" do %><%= ss_icon("pencil", size: :xs) %><span><%= edit_label %></span><% end %><% end %>
         <% end %>
@@ -35,6 +38,11 @@
           <% end %>
         <% end %>
       </div>
+    <% end %>
+  <% elsif failed? %>
+    <div class="ss-approval-failure" role="alert"><%= ss_icon("exclamation-circle", size: :xs) %><div><strong><%= failed_label %></strong><% if failure_message.present? %><p><%= failure_message %></p><% end %></div></div>
+    <% if edit_href %>
+      <div class="ss-approval-actions is-start"><%= link_to edit_href, class: "ss-btn ss-btn-ghost" do %><%= ss_icon("pencil", size: :xs) %><span><%= edit_label %></span><% end %></div>
     <% end %>
   <% else %>
     <% if (r = result) %><p class="ss-approval-result" role="status"><%= r %></p><% end %>

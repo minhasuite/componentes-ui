@@ -156,6 +156,8 @@ final _cartao = Componente(
     'Executado/recusado: "Aprovado por <nome> em <data>" / "Recusado por …", sem botões.',
     'O nome do estado em texto no selo do topo (a cor nunca é o único sinal); ai: true põe o ✦ com o nome do assistente.',
     'O cartão não executa nada: devolve a escolha pelos callbacks.',
+    'Falhou (v1.62.0): "Não deu para executar" e o failureMessage, sem Aprovar nem Recusar; Editar fica com onEdit.',
+    'notice (v1.62.0): o aviso de que o dado mudou, só no pendente, título padrão "O dado mudou" (noticeTitle).',
   ],
   estados: [
     Estado(
@@ -293,6 +295,41 @@ final _cartao = Componente(
         ),
       ),
       tamanho: const Size(390, 200),
+    ),
+    // v1.62.0 (meu-gestor#198): falhou e aviso de mudança.
+    Estado(
+      'falhou',
+      'falhou (v1.62.0): a mensagem, sem Aprovar, Editar abre a origem',
+      (_) => _pad(
+        SsApprovalCard(
+          ai: true,
+          summary: _resumo,
+          state: SsApprovalState.failed,
+          failureMessage: 'Produto não está mais na cópia do Minhas Vendas.',
+          now: agora,
+          onEdit: () {},
+        ),
+      ),
+      tamanho: const Size(390, 320),
+    ),
+    Estado(
+      'aviso-mudanca',
+      'pendente com aviso de mudança (v1.62.0)',
+      (_) => _pad(
+        SsApprovalCard(
+          ai: true,
+          summary: _resumo,
+          reason: _porque,
+          notice: 'Itens: de 3 para 4. Total: de R\$ 1.837,20 para R\$ 2.104,90.',
+          noticeTitle: 'Mudou desde que preparei',
+          expiresAt: agora.add(const Duration(hours: 30)),
+          now: agora,
+          onApprove: () {},
+          onEdit: () {},
+          onReject: () {},
+        ),
+      ),
+      tamanho: const Size(390, 560),
     ),
   ],
 );
