@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.62.0
+      ref: v1.63.0
 ```
 
 ```dart
@@ -654,6 +654,19 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.63.0: corpo da página em grade (Ss::PageComponent(grid: true))
+
+Pedido de minhasuite/meu-financeiro#105: o meu-financeiro repetia em 18 telas a classe de contorno
+`css: "[&>.ss-page-body]:grid [&>.ss-page-body]:grid-cols-[minmax(0,1fr)] [&>.ss-page-body]:gap-4"` para pôr o corpo do
+`Ss::PageComponent` em grade. **Só web; acréscimo, API igual.**
+
+- **`grid: true`** no `Ss::PageComponent`: o `.ss-page-body` ganha `.is-grid` (`display: grid`,
+  `grid-template-columns: minmax(0, 1fr)`, `gap: 1rem`), o mesmo resultado da classe de contorno.
+  `render Ss::PageComponent.new(title: "Contas", grid: true) { ... }`.
+- Sem a opção, o HTML é o de antes. Com `grid: true` e sem bloco (só cabeçalho), continua sem `.ss-page-body`.
+- CSS em `v1630_page_grid_web.css`; demo na vitrine (Layout e página) e estado "grade" no catálogo (`ss-page`).
+- **Paridade:** sem par novo; no app o corpo da tela já é coluna (`SsScreenHeader` + lista).
 
 ## v1.62.0: cartão de aprovação com falha e aviso de mudança (SsApprovalCard ↔ Ss::ApprovalCardComponent)
 
@@ -4832,6 +4845,7 @@ Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
 - `v1.62.0` (14/12/2026): seção "v1.62.0". `SsApprovalCard` ↔ `Ss::ApprovalCardComponent` ganham o estado falhou (com a mensagem, sem Aprovar) e o aviso de mudança (`notice:`), com os textos `agent.state_failed`, `failed_result` e `notice_title`. Acréscimo.
+- `v1.63.0` (14/12/2026): seção "v1.63.0". `grid: true` no `Ss::PageComponent` (corpo em grade de uma coluna com 1 rem entre os blocos, `.ss-page-body.is-grid`), no lugar da classe de contorno que os produtos repetiam. Só web; acréscimo; API igual.
 - `v1.61.0` (13/12/2026): seção "v1.61.0". `SsAiInbox` ↔ `Ss::AiInboxComponent` (a caixa da IA: sugestões, ações preparadas e relatórios, filtro por tipo com contagem, novo marcado, vazios; no app, carregando e erro) e `SsApprovalCard` ↔ `Ss::ApprovalCardComponent` (o cartão de aprovação da IA ou humana: o que muda, o porquê, a validade, Aprovar/Editar/Recusar e os estados pendente, enviando, expirado, executado e recusado), com os textos `SsAgentStrings` ↔ `componentes_ui.agent.*`. Acréscimo.
 - `v1.60.0` (13/12/2026): seção "v1.60.0". `Ss::CrudFormComponent` (formulário de cadastro em dois modos: modal global pelo turbo-frame ou página pela URL, com o "Salvar e criar outro" só no modal e só ao criar), `Ss::DialogComponent(mobile: :full)`, esqueleto no frame vazio carregando, foco que volta ao botão que abriu e vai ao 1º campo com erro. Só web; acréscimo.
 - `v1.59.0` (12/12/2026): seção "v1.59.0". `SsPagedList.fetch` (busca as páginas, `SsScreenHeader`, estados, grupos com total, `reloadKey` com descarte da resposta antiga), `SsPage`, `SsPagedListState` público (`refresh`, remoção local do "Desfazer") e `SsLoadMore(error:)`. Só Flutter; acréscimo; API igual.

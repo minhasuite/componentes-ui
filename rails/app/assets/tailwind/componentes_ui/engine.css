@@ -148,6 +148,8 @@
 @import "./v1600_crud_web.css";
 /* v1.61.0: a caixa da IA (Ss::AiInboxComponent) e o cartão de aprovação (Ss::ApprovalCardComponent). */
 @import "./v1610_agent_web.css";
+/* v1.63.0: corpo da página em grade (Ss::PageComponent(grid: true)). */
+@import "./v1630_page_grid_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
