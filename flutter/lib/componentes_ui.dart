@@ -195,3 +195,6 @@ export 'src/v1570/text_scale.dart';
 export 'src/v1610/ai_inbox.dart';
 export 'src/v1610/approval_card.dart';
 export 'src/v1610/strings.dart';
+// v1.70.0: o voto "Útil / Não útil" num aviso da IA (SsFeedbackVote), com os textos (SsFeedbackStrings).
+export 'src/v1700/feedback_vote.dart';
+export 'src/v1700/strings.dart';

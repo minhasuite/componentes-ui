@@ -1,0 +1,49 @@
+/* v1.70.0 (meu-gestor#205): o voto "Útil / Não útil" num aviso da IA (Ss::FeedbackVoteComponent), par do
+   SsFeedbackVote. Cor só por token (claro, escuro e paletas pelas mesmas variáveis), tamanho pela densidade (--ss-*),
+   foco visível e alvo de toque de 44 px no celular. */
+@layer components {
+  .ss-feedback-vote { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; min-width: 0; }
+  .ss-feedback-vote-q { font-size: calc(.85rem * var(--ss-font-scale)); font-weight: 600; color: var(--ink-2); }
+  /* O form só agrupa os botões (o leiaute é o da raiz): a linha do erro desce inteira embaixo. */
+  .ss-feedback-vote-form { display: contents; }
+  .ss-feedback-vote-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+  /* O botão: pílula com o polegar e o rótulo em texto. */
+  .ss-feedback-vote-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--ss-control-h-sm); padding: 0 .875rem;
+                          border: 1px solid var(--line); border-radius: 999px; background: var(--field); color: var(--ink-2);
+                          font: inherit; font-size: calc(.85rem * var(--ss-font-scale)); font-weight: 700; white-space: nowrap; cursor: pointer;
+                          transition: background-color var(--ss-dur-short) ease, border-color var(--ss-dur-short) ease, color var(--ss-dur-short) ease; }
+  .ss-feedback-vote-btn > svg { width: 1rem; height: 1rem; flex: none; }
+  .ss-feedback-vote-btn:hover:not(:disabled):not([aria-pressed="true"]) { border-color: var(--accent); color: var(--ink); }
+  .ss-feedback-vote-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Marcado: a cor da marca, o polegar preenchido e o texto mais forte (a cor nunca é o único sinal). */
+  .ss-feedback-vote-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 800; cursor: default; }
+  .ss-feedback-vote-btn[aria-pressed="true"] > svg { fill: color-mix(in srgb, currentColor 28%, transparent); }
+  .ss-feedback-vote-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* Enviando (o servidor pôs aria-busy ou o ss-busy ao enviar): nada mais responde, e o tocado gira no lugar do polegar. */
+  .ss-feedback-vote[aria-busy="true"] .ss-feedback-vote-btn,
+  .ss-feedback-vote-form[aria-busy="true"] .ss-feedback-vote-btn,
+  .ss-feedback-vote-form[aria-busy="true"] .ss-feedback-vote-retry { pointer-events: none; }
+  .ss-feedback-vote-form[aria-busy="true"] .ss-feedback-vote-btn:not([aria-busy="true"]) { opacity: .5; }
+  .ss-feedback-vote-btn[aria-busy="true"] { opacity: 1; color: var(--accent); cursor: progress; }
+  .ss-feedback-vote-btn[aria-busy="true"] > svg { display: none; }
+  .ss-feedback-vote-btn[aria-busy="true"]::before { content: ""; box-sizing: border-box; flex: none; width: 1rem; height: 1rem; border-radius: 50%;
+                                                    border: 2px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor;
+                                                    animation: ss-spin .7s linear infinite; }
+
+  /* Erro: a mensagem curta e o "Tentar de novo", numa linha inteira embaixo. */
+  .ss-feedback-vote-error { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin: 0;
+                            font-size: calc(.85rem * var(--ss-font-scale)); color: var(--danger); }
+  .ss-feedback-vote-error > svg { width: 1rem; height: 1rem; flex: none; }
+  .ss-feedback-vote-retry.ss-btn { min-height: var(--ss-control-h-sm); }
+  .ss-feedback-vote-retry[aria-busy="true"]::after { position: static; }
+
+  /* Celular (toque): o alvo de 44 px (o --ss-target da densidade, nunca abaixo de 44). */
+  @media (pointer: coarse), (max-width: 40rem) {
+    .ss-feedback-vote-btn, .ss-feedback-vote-retry.ss-btn { min-height: max(var(--ss-target, 2.75rem), 2.75rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ss-feedback-vote-btn[aria-busy="true"]::before { animation: none; }
+  }
+}

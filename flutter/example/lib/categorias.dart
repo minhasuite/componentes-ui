@@ -242,6 +242,7 @@ final _porSlug = <String, Categoria>{
     'ss-notification-bell', 'ss-bell-dot', 'ss-notification-center', 'ss-whats-new', 'ss-tour', 'ss-first-run',
     'ss-checklist-card', 'ss-help-menu',
     'ss-explain', 'ss-ai-action-preview', // v1.13
+    'ss-feedback-vote', // v1.69
   ])
     s: conversa,
   // Tempo e agenda

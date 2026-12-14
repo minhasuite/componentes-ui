@@ -655,6 +655,56 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.70.0: voto "Útil / Não útil" (SsFeedbackVote ↔ Ss::FeedbackVoteComponent)
+
+Pedido de minhasuite/meu-gestor#205: os avisos da IA (insight, sugestão, relatório) precisam de um "isto ajudou?" e não
+havia peça de voto (o `SsAiInbox` e o `SsApprovalCard` não têm). **Peça nova nos dois lados; acréscimo, API igual.**
+
+- **Dois botões lado a lado** com o polegar (para cima/para baixo) **e o rótulo em texto** ("Útil", "Não útil"; nunca
+  só ícone), com a pergunta opcional antes ("Este aviso ajudou?"). Valores: `util` e `nao_util`.
+- **Marcado:** o botão do voto atual fica na cor da marca, com o polegar preenchido (`Semantics(selected: true)` no app,
+  `aria-pressed="true"` no web). Tocar de novo no mesmo voto não faz nada; tocar no outro troca o voto.
+- **Enviando:** os dois travados (sem duplo envio) e o carregando no lugar do polegar do botão tocado.
+- **Erro:** "Não deu para enviar seu voto." e **"Tentar de novo"**, que repete o último voto; o marcado continua o de antes.
+- **Desligado:** `enabled: false` ↔ `disabled: true` (o voto marcado continua visível).
+- **Textos** `SsFeedbackStrings` ↔ `componentes_ui.feedback_vote.*` (`question`, `useful`, `not_useful`, `sending`,
+  `error`, `retry`) em pt/en/es; o rótulo passado ganha.
+
+**App:** `SsFeedbackVote(value:, onVote:, question:, usefulLabel:, notUsefulLabel:, enabled:)`. O `onVote(valor)` é um
+`Future<void>` que o produto completa ao gravar (lançou = estado de erro). Depois de um envio que deu certo o voto fica
+marcado mesmo que o pai ainda não tenha trocado o `value`; quando o `value` muda, ele manda. `question: ''` tira a
+pergunta visível (ela continua como nome do grupo no leitor de tela). `SsFeedbackVote.useful`/`.notUseful` são as
+constantes dos valores.
+
+```dart
+SsFeedbackVote(
+  value: insight.feedback, // null, 'util' ou 'nao_util'
+  onVote: (v) => api.post('/api/v1/insights/${insight.id}/feedback', data: {'value': v}),
+)
+```
+
+**Web:** `Ss::FeedbackVoteComponent(url:, value:, name: "value", question:, useful_label:, not_useful_label:, error:,
+retry_value:, disabled:, sending:, params:, http_method: :post)`. Um `<form>` só com os dois `<button name="value">`
+(o marcado é `type="button"`, não envia). Ao enviar, cada botão liga o **`ss-busy`** (o mesmo do
+`Ss::ButtonComponent(busy:)`, v1.28.0/v1.40.0): o form ganha `aria-busy` e os outros travam, também fora do Turbo; o
+tocado gira no lugar do polegar com "Enviando…"; o erro de rede do Turbo devolve tudo ao normal. (Não usa o
+`data-turbo-submits-with`: ele troca o miolo do botão e briga com o `ss-busy` na volta.) `sending: "util"` renderiza o
+enviando pelo servidor. `error:` (texto ou `true` para o do idioma) mostra a linha de erro com `role="alert"` e o
+"Tentar de novo", que reenvia `retry_value:` (sem ele, só a mensagem). `question: false` tira a pergunta visível (fica
+no `aria-label` do grupo). CSS `.ss-feedback-vote` (`v1700_feedback_vote_web.css`): tokens, foco visível, alvo de 44 px
+no celular.
+
+```erb
+<%= render Ss::FeedbackVoteComponent.new(url: insight_feedback_path(insight), value: insight.feedback) %>
+<%# a ação responde com o componente de novo (turbo_stream.replace) ou, se falhou, com error: e retry_value: %>
+<%= render Ss::FeedbackVoteComponent.new(url: insight_feedback_path(insight), value: insight.feedback,
+      error: true, retry_value: params[:value]) %>
+```
+
+- Catálogo: `ss-feedback-vote` nos dois lados (normal, marcado, enviando, erro, desligado; no web também sem pergunta).
+- **Paridade:** par novo `SsFeedbackVote: "Ss::FeedbackVoteComponent"`.
+- Testes: `flutter/test/v1700_test.dart` e `rails/sample/test/components/v1_70_0_web_test.rb`.
+
 ## v1.69.0: hora com minutos dentro dos componentes (ss_trust_clock)
 
 Achado no meu-financeiro#167 (Caixa da Eva): o `ss_trust_clock` chamava `format(...)` e, dentro de um ViewComponent,
@@ -693,6 +743,7 @@ def nome_confirmado? = params[:confirm].to_s.strip.downcase == company_label(cur
 - Teste `rails/sample/test/components/v1_68_0_web_test.rb`; catálogo `ss-confirm` (estado `com-param`); vitrine
   "Retorno e avisos". Par no app: o `showSsConfirmIrreversible`/`showSsDeleteAccount` já confere no próprio diálogo
   (`paridade.yml`). Subiram nesta entrega o meu-financeiro, o minhas-vendas e o meu-gestor (excluir conta e zerar dados).
+
 ## v1.67.0: contador no rodapé da paginação (pagy:)
 
 Pedido de minhasuite/issues#180: o Meu Financeiro, o Minhas Vendas e o Meu Gestor mostravam a paginação de três jeitos
@@ -4972,6 +5023,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.70.0` (14/12/2026): seção "v1.70.0". `SsFeedbackVote` ↔ `Ss::FeedbackVoteComponent` (o voto "Útil / Não útil" num aviso da IA: polegar e rótulo em texto, marcado, enviando e erro com "Tentar de novo"), com os textos `SsFeedbackStrings` ↔ `componentes_ui.feedback_vote.*`. Acréscimo.
 - `v1.69.0` (14/12/2026): seção "v1.69.0". `ss_trust_clock` pelo `Kernel.format`: hora com minutos não quebra mais o `Ss::ApprovalCardComponent` (e todo componente que usa o helper). Só web; correção; API igual.
 - `v1.68.0` (14/12/2026): seção "v1.68.0". `Ss::ConfirmDangerComponent(param:)`: o texto digitado vai no envio (`name` + `form=` no campo, `id` no form do rodapé) para o servidor conferir. Só web; acréscimo; API igual.
 - `v1.67.0` (14/12/2026): seção "v1.67.0". `Ss::PaginationComponent(pagy:)`: contador "21–40 de 230 registros" à esquerda dos botões (uma página: só "N registros"; zero: nada), empilhado e centrado no celular, e `inset: true` para o rodapé dentro de card. Só web; acréscimo; API igual.
