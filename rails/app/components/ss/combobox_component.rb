@@ -28,14 +28,19 @@ module Ss
   # é o de antes). O .ss-field ganha .is-invalid, sai <small class="ss-field-error" id="<id>_error"> depois do help, e o input
   # visível ganha aria-invalid="true" e o <id>_error no aria-describedby. Vale também no modo múltiplo.
   #   render Ss::ComboboxComponent.new(name: "visit[person_id]", label: "Cliente", url: ..., error: @visit.errors[:person])
+  #
+  # v1.65.0: required: true põe no rótulo o mesmo <abbr class="ss-req" title="obrigatório">*</abbr> do FormBuilder e
+  # aria-required="true" no input visível (opt-in; sem ele o HTML é o de antes). Vale também no modo múltiplo.
+  #   render Ss::ComboboxComponent.new(name: "transaction[person_id]", label: "Pessoa", url: ..., required: true)
   class ComboboxComponent < BaseComponent
     renders_many :actions
-    attr_reader :name, :label, :placeholder, :url, :options, :create, :create_name, :value, :text, :help, :id, :multiple, :error
+    attr_reader :name, :label, :placeholder, :url, :options, :create, :create_name, :value, :text, :help, :id, :multiple, :error, :required
 
     def initialize(name:, label:, url: nil, options: nil, value: nil, text: nil, placeholder: nil,
                    create: false, create_name: nil, help: nil, debounce: 250, min_chars: 1, id: nil, input: {},
-                   multiple: false, error: nil, **rest)
+                   multiple: false, error: nil, required: false, **rest)
       super(**rest)
+      @required = required ? true : false
       @error = Array(error).map { |m| m.to_s.upcase_first }.reject(&:blank?).uniq.to_sentence.presence
       @multiple = multiple ? true : false
       name = "#{name}[]" if @multiple && !name.to_s.end_with?("[]")
@@ -57,6 +62,7 @@ module Ss
       ids = [("#{id}-help" if help), ("#{id}_error" if error)].compact
       a = { autocomplete: "list", expanded: "false", controls: "#{id}-list", describedby: ids.join(" ").presence }
       a[:invalid] = "true" if error
+      a[:required] = "true" if required
       a.compact.merge(input_aria)
     end
     def input_class = [("ss-input" unless @multiple), @input[:class]].compact.join(" ").presence
@@ -65,6 +71,13 @@ module Ss
     def selected_options
       ids = Array(@value).map(&:to_s).reject(&:blank?).uniq
       ids.filter_map { |v| @options.to_a.find { |o| o[:id].to_s == v } }
+    end
+
+    # O * do obrigatório (v1.65.0), o mesmo do ss_req do FormBuilder.
+    def required_mark
+      return "".html_safe unless required
+
+      tag.abbr("*", class: "ss-req", title: ss_t("form.required", default: "obrigatório"))
     end
 
     def remove_label(o) = ss_t("combobox.remove", default: "Remover %{label}", label: o[:label])
