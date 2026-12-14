@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.68.0
+      ref: v1.69.0
 ```
 
 ```dart
@@ -654,6 +654,17 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.69.0: hora com minutos dentro dos componentes (ss_trust_clock)
+
+Achado no meu-financeiro#167 (Caixa da Eva): o `ss_trust_clock` chamava `format(...)` e, dentro de um ViewComponent,
+esse nome é o `ViewComponent::Base#format` (sem argumentos), não o `Kernel#format`. Toda hora com minutos ("14h35")
+quebrava a página com `ArgumentError`: no `Ss::ApprovalCardComponent`, o "Vale até … às …" do pendente e o "Aprovado
+por … em … às …" do decidido. **Só web; correção; API igual** (o helper agora chama `Kernel.format`; hora cheia já
+funcionava e sai igual).
+
+- Teste `rails/sample/test/components/v1_69_0_web_test.rb` (o cartão com validade e decisão às 14h35, em pt, en e es).
+  Sem par novo no app (o `SsApprovalCard` formata a hora no Dart).
 
 ## v1.68.0: texto digitado do ConfirmDanger no envio (param:)
 
@@ -4961,6 +4972,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.69.0` (14/12/2026): seção "v1.69.0". `ss_trust_clock` pelo `Kernel.format`: hora com minutos não quebra mais o `Ss::ApprovalCardComponent` (e todo componente que usa o helper). Só web; correção; API igual.
 - `v1.68.0` (14/12/2026): seção "v1.68.0". `Ss::ConfirmDangerComponent(param:)`: o texto digitado vai no envio (`name` + `form=` no campo, `id` no form do rodapé) para o servidor conferir. Só web; acréscimo; API igual.
 - `v1.67.0` (14/12/2026): seção "v1.67.0". `Ss::PaginationComponent(pagy:)`: contador "21–40 de 230 registros" à esquerda dos botões (uma página: só "N registros"; zero: nada), empilhado e centrado no celular, e `inset: true` para o rodapé dentro de card. Só web; acréscimo; API igual.
 - `v1.66.0` (14/12/2026): seção "v1.66.0". `ss_favicon_tag(href = nil, type: nil)`: o `<link rel="icon">` único, com `/icon.svg` por padrão e o `type` pela extensão (sem a query) ou explícito; extensão desconhecida sai sem `type`. Só web; helper novo; API igual.
