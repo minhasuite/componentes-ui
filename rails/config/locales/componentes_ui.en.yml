@@ -188,6 +188,8 @@ en:
       title: Are you sure?
     countdown:
       aria: "%{left} of %{total}"
+    crud_form:
+      save_and_new: Save and add another
     d_pad:
       back: Back
       channel: CH

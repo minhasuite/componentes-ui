@@ -188,6 +188,8 @@ es:
       title: "¿Estás seguro?"
     countdown:
       aria: "%{left} de %{total}"
+    crud_form:
+      save_and_new: Guardar y crear otro
     d_pad:
       back: Volver
       channel: CH

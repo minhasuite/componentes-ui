@@ -190,6 +190,8 @@ pt-BR:
       title: Tem certeza?
     countdown:
       aria: "%{left} de %{total}"
+    crud_form:
+      save_and_new: Salvar e criar outro
     d_pad:
       back: Voltar
       channel: CH

@@ -1,0 +1,23 @@
+<% if modal? %>
+<turbo-frame id="<%= frame_id %>">
+  <%= tag.div(**root_attrs(class: root_classes, data: { dialog_title: title })) do %>
+    <header class="ss-dialog-panel-head ss-crud-form-head">
+      <div class="ss-dialog-panel-text">
+        <h2 id="<%= heading_id %>"><%= title %></h2>
+        <% if subtitle %><p><%= subtitle %></p><% end %>
+      </div>
+      <button type="button" class="ss-btn ss-btn-ghost ss-btn-sm ss-dialog-panel-x" data-ss-dialog-dismiss aria-label="<%= close_label %>" title="<%= close_label %>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <% if notice %><%= render(Ss::CalloutComponent.new(tone: :success, css: "ss-crud-form-notice")) { notice } %><% end %>
+    <div class="ss-crud-form-body"><%= content %></div>
+  <% end %>
+</turbo-frame>
+<% else %>
+<%= tag.div(**root_attrs(class: root_classes)) do %>
+  <%= render(Ss::PageComponent.new(title:, subtitle:, back:)) do %>
+    <% if card? %><div class="ss-card ss-card-pad ss-crud-form-card"><%= content %></div><% else %><%= content %><% end %>
+  <% end %>
+<% end %>
+<% end %>
