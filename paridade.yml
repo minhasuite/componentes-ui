@@ -369,7 +369,7 @@ pares:
   SsApprovalCard: "Ss::ApprovalCardComponent"
   # v1.62.0 (meu-gestor#198): SsApprovalState.failed ↔ state: :failed (failureMessage ↔ failure_message:) e
   # notice/noticeTitle ↔ notice:/notice_title: no mesmo par; reject_prompt: só web (no app o onReject pergunta).
-  # v1.69.0 (meu-gestor#205): o voto "Útil / Não útil" num aviso da IA (polegar e rótulo em texto, marcado, enviando e
+  # v1.70.0 (meu-gestor#205): o voto "Útil / Não útil" num aviso da IA (polegar e rótulo em texto, marcado, enviando e
   # erro com "Tentar de novo"); no web um form com os dois botões (name=value, util/nao_util).
   SsFeedbackVote: "Ss::FeedbackVoteComponent"
 
