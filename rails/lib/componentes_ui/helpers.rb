@@ -292,7 +292,7 @@ module ComponentesUi
       tags.join("\n").html_safe
     end
 
-    # Ícone da aba do navegador (v1.65): um único <link rel="icon">, para o produto não escrever a tag à
+    # Ícone da aba do navegador (v1.66): um único <link rel="icon">, para o produto não escrever a tag à
     # mão em cada layout. Sem href, o /icon.svg do public/ do produto. type: explícito vale; sem ele, a
     # extensão do caminho (sem a query) diz o tipo; extensão desconhecida (ex. a representação do Active
     # Storage) sai sem type, e o navegador fareja o arquivo.
