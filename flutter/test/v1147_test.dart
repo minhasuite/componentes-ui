@@ -29,8 +29,8 @@ dynamic _pintor(WidgetTester t, String tipo) => t
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  test('versão 1.71.0', () {
-    expect(ssComponentesUiVersion, '1.71.0');
+  test('versão 1.72.0', () {
+    expect(ssComponentesUiVersion, '1.72.0');
   });
 
   group('SsChartScale (os mesmos casos do ComponentesUi::ChartScale)', () {

@@ -57,6 +57,7 @@ class SsAiInboxItem {
     this.unread = false,
     this.status,
     this.statusVariant = SsBadgeVariant.muted,
+    this.footer,
   });
 
   final Object id;
@@ -70,6 +71,10 @@ class SsAiInboxItem {
   final bool unread;
   final String? status;
   final SsBadgeVariant statusVariant;
+
+  /// v1.72.0 (meu-financeiro#172): o que vai embaixo da linha, alinhado ao título (ex. o [SsFeedbackVote]). Fica fora
+  /// do toque e da semântica da linha: os botões dele têm o toque e o nome próprios. Par do `footer:` do web.
+  final Widget? footer;
 }
 
 /// A caixa da IA: recebe a lista inteira ([items]) e filtra sozinha por tipo (Todos, Sugestões, Ações, Relatórios,
@@ -261,7 +266,7 @@ class _Linha extends StatelessWidget {
       ?item.status,
     ].join('. ');
     final toque = onOpen == null ? null : () => onOpen!(item);
-    return Semantics(
+    final linha = Semantics(
       container: true,
       button: toque != null,
       label: leitor,
@@ -313,6 +318,19 @@ class _Linha extends StatelessWidget {
             ),
         ],
       ),
+    );
+    final footer = item.footer;
+    if (footer == null) return linha;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        linha,
+        Padding(
+          padding: EdgeInsetsDirectional.only(start: d.iconTile + d.gap + 4, bottom: d.rowPadV),
+          child: Align(alignment: AlignmentDirectional.centerStart, child: footer),
+        ),
+      ],
     );
   }
 }

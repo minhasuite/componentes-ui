@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.71.0
+      ref: v1.72.0
 ```
 
 ```dart
@@ -654,6 +654,31 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.72.0: rodapé no item da caixa da IA (SsAiInboxItem(footer:) ↔ footer: do Ss::AiInboxComponent)
+
+Pedido de minhasuite/meu-financeiro#172: a olhada da Eva põe "Útil / Não útil" em cada aviso, **na lista** da Caixa e
+no detalhe. O voto já existia (v1.70.0), mas a linha da caixa não tinha onde pô-lo: no web a linha inteira é um `<a>` e
+um form dentro dele é HTML inválido; no app a linha é um botão só no leitor de tela. **Acréscimo, API igual.**
+
+- **App:** `SsAiInboxItem(footer: Widget?)` sai embaixo da linha (e do selo), alinhado ao título, **fora** do toque e da
+  semântica da linha (o voto tem o toque e o nome próprios; tocar nele não abre o item).
+- **Web:** `footer:` (HTML) no hash do item sai num `<div class="ss-ai-inbox-footer">` dentro do `<li>`, depois do link,
+  alinhado ao título (`v1720_ai_inbox_footer_web.css`).
+- Sem `footer`, a linha fica igual à da v1.61.0.
+
+```erb
+<%= render Ss::AiInboxComponent.new(items: itens.map { |i| { id: i.id, kind: :suggestion, title: i.titulo, href: caixa_path(i),
+      footer: render(Ss::FeedbackVoteComponent.new(url: feedback_caixa_path(i), value: i.voto, question: false)) } }) %>
+```
+
+```dart
+SsAiInboxItem(id: i.id, kind: SsAiInboxKind.suggestion, title: i.titulo,
+  footer: SsFeedbackVote(value: i.voto, question: '', onVote: (v) => repo.votar(i.id, v)))
+```
+
+- Catálogo: `ss-ai-inbox-footer` nos dois lados (sem voto e marcado). Paridade: sem par novo, só o `footer` dos dois lados.
+- Testes: `flutter/test/v1720_test.dart` e `rails/sample/test/components/v1_72_0_web_test.rb`.
 
 ## v1.71.0: PeriodPicker com De/Até em pt-BR
 
@@ -5056,6 +5081,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.72.0` (15/12/2026): seção "v1.72.0". `SsAiInboxItem(footer:)` ↔ `footer:` do item do `Ss::AiInboxComponent`: o que vai embaixo da linha da caixa da IA, fora do link e do toque (o voto Útil / Não útil da olhada da Eva, meu-financeiro#172). Acréscimo.
 - `v1.71.0` (14/12/2026): seção "v1.71.0". `Ss::PeriodPickerComponent`: De/Até no campo de data pt-BR da gem (dd/mm/aaaa no visível, ISO no hidden com os mesmos `from_name`/`to_name`, calendário da gem); o `min` do Até segue o De no navegador (também no `Ss::DateRangeComponent`). Só web; params e API iguais.
 - `v1.70.0` (14/12/2026): seção "v1.70.0". `SsFeedbackVote` ↔ `Ss::FeedbackVoteComponent` (o voto "Útil / Não útil" num aviso da IA: polegar e rótulo em texto, marcado, enviando e erro com "Tentar de novo"), com os textos `SsFeedbackStrings` ↔ `componentes_ui.feedback_vote.*`. Acréscimo.
 - `v1.69.0` (14/12/2026): seção "v1.69.0". `ss_trust_clock` pelo `Kernel.format`: hora com minutos não quebra mais o `Ss::ApprovalCardComponent` (e todo componente que usa o helper). Só web; correção; API igual.
