@@ -418,9 +418,9 @@ void main() {
     });
   });
 
-  test('versão 1.74.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.74.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.74.0'));
+  test('versão 1.75.0; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.75.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.75.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.61.0: caixa da IA e cartão de aprovação'));
     expect(readme, contains('- `v1.61.0` ('));

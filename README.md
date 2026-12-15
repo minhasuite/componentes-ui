@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.74.0
+      ref: v1.75.0
 ```
 
 ```dart
@@ -654,6 +654,60 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.75.0: bloqueio por biometria/PIN no app (SsLockGate)
+
+Pedido de minhasuite/issues#253 (parte 2 do #220): o bloqueio do meu-financeiro-app (`lib/core/platform/lock_gate.dart`)
+vira peça do pacote para o Minhas Vendas e o Meu Gestor usarem. **Só app; peça nova; nada quebra.** No web quem protege é
+o login e a sessão (paridade.yml em `so_app`).
+
+- **Sem plugin nativo no pacote.** O pubspec continua sem `local_auth`: o app que usa o bloqueio põe o `local_auth` no
+  pubspec dele (com `FlutterFragmentActivity`, tema AppCompat e `USE_BIOMETRIC` no Android) e traduz o resultado para
+  `SsLockResult`: `authenticate` true → `ok`; false → `cancelled`; `LocalAuthException` (`noCredentialsSet` ou outra)
+  ou qualquer erro → `unavailable`.
+- **`SsLockGate(enabled:, authenticate:, title:, onSecure:, grace:, unlockLabel:, child:)`**, no `builder:` do
+  `MaterialApp.router` (área logada), por dentro do `SsTextScaleClamp`:
+  - tranca **só na abertura a frio** (flag estática: quem acabou de entrar com a senha não autentica de novo);
+  - tranca de novo ao voltar depois de mais que `grace` (padrão 1 min) em segundo plano; `inactive` não marca a
+    saída e o diálogo de biometria, enquanto autentica, não conta como saída;
+  - fora do primeiro plano, com o bloqueio ligado, uma **capa** (fundo da página e cadeado) esconde a tela nos recentes;
+  - o app fica montado por baixo (`Stack` + `Offstage`): trancar não recria telas nem a navegação;
+  - `unavailable` destranca (aparelho sem biometria/PIN ou sem o plugin nunca prende a pessoa fora); `authenticate`
+    que lança conta como `unavailable`; `cancelled` continua trancado, com o botão "Desbloquear";
+  - `enabled` é reativo: desligar destranca na hora; `onSecure(bool)` é chamado na montagem e a cada mudança (o app liga
+    ou limpa o `FLAG_SECURE` pelo canal `<produto>/window`).
+- **`ssConfirmLockToggle(context, on:, authenticate:)` → `Future<bool>`**: o `onChanged` da chave "Bloquear com
+  biometria". Desligar devolve `true` sem autenticar; ligar só devolve `true` com `ok`; `unavailable` mostra o aviso
+  "Configure uma biometria ou PIN no aparelho primeiro." e devolve `false`; `cancelled` devolve `false` sem aviso.
+- **Textos** `SsLockStrings` (pt/en/es): `unlock` ("Desbloquear"), `unavailable`, `covered` (nome da capa no leitor de
+  tela). O `unlockLabel` passado ganha.
+- `SsLockGate.debugResetColdStart()` (só teste) volta a flag da abertura a frio.
+
+```dart
+builder: (context, child) => SsTextScaleClamp(
+  child: SsLockGate(
+    enabled: ref.watch(biometricLockProvider),
+    authenticate: () => deviceAuth('Desbloqueie para ver suas vendas'),
+    onSecure: (on) => _window.invokeMethod<void>('setSecure', on).catchError((_) {}),
+    title: 'Minhas Vendas bloqueado',
+    child: child!,
+  ),
+),
+
+SsMenuSwitch(
+  label: 'Bloquear com biometria',
+  value: ref.watch(biometricLockProvider),
+  onChanged: (on) async {
+    if (await ssConfirmLockToggle(context, on: on, authenticate: () => deviceAuth('Confirme para ativar o bloqueio'))) {
+      await ref.read(biometricLockProvider.notifier).set(on);
+    }
+  },
+),
+```
+
+- Catálogo: `ss-lock-gate` (trancado, autenticando, capa dos recentes, destrancado).
+- **Paridade:** `so_app` `SsLockGate` (biometria/PIN é particularidade do app).
+- Teste `flutter/test/v1750_test.dart`.
 
 ## v1.74.0: layout das páginas legais (Ss::LegalLayoutComponent)
 
@@ -5167,6 +5221,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.75.0` (15/12/2026): seção "v1.75.0". `SsLockGate` (bloqueio por biometria/PIN na área logada do app: abertura a frio, volta depois do tempo de graça, capa nos recentes, sem recriar o app), `SsLockResult`, `ssConfirmLockToggle` (ligar a chave só com autenticação) e `SsLockStrings`. Sem plugin nativo: o app autentica por callback. Só app; peça nova; nada quebra.
 - `v1.74.0` (15/12/2026): seção "v1.74.0". `Ss::LegalLayoutComponent` (miolo das páginas legais: marca, card com título, data e texto, rodapé com os links e o contato) e o CSS `.ss-legal*`. Só web; peça nova; nada quebra.
 - `v1.73.0` (15/12/2026): seção "v1.73.0". "/" na moldura (`ss-shell#slash`: a busca da tela `[data-ss-search]` ou a paleta), `data-ss-single-keys="off"`, `ss-shortcuts` quieto com qualquer diálogo aberto, "Ctrl K de qualquer tela" na paleta ligada à moldura (`anywhere:`), "Ctrl K" como uma tecla só na lista do "?". O `ss-filter-bar` não trata mais o "/". Só web; API igual.
 - `v1.72.1` (15/12/2026): seção "v1.72.1". `privacy.hide` pt-BR "Esconder valores" e a dica padrão do `Ss::PrivacyToggleComponent` sempre o `privacy.hide` com a tecla (P), mesmo com `label:` próprio. Só web; só texto; API igual.

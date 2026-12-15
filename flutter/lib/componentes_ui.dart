@@ -198,3 +198,7 @@ export 'src/v1610/strings.dart';
 // v1.70.0: o voto "Útil / Não útil" num aviso da IA (SsFeedbackVote), com os textos (SsFeedbackStrings).
 export 'src/v1700/feedback_vote.dart';
 export 'src/v1700/strings.dart';
+// v1.75.0: o bloqueio por biometria/PIN do app (SsLockGate, SsLockResult, ssConfirmLockToggle), com os textos
+// (SsLockStrings); o app autentica pelo plugin dele, por callback.
+export 'src/v1750/lock_gate.dart';
+export 'src/v1750/strings.dart';
