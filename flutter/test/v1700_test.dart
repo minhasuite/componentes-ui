@@ -246,9 +246,9 @@ void main() {
     await ssA11yAudit(t, settle: const Duration(milliseconds: 100));
   });
 
-  test('versão 1.75.1; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.75.1');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.75.1'));
+  test('versão 1.76.0; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.76.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.76.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.70.0: voto "Útil / Não útil" (SsFeedbackVote ↔ Ss::FeedbackVoteComponent)'));
     expect(readme, contains('- `v1.70.0` ('));

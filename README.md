@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.75.1
+      ref: v1.76.0
 ```
 
 ```dart
@@ -654,6 +654,45 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.76.0: criar conta igual nos produtos (Ss::SignupFormComponent)
+
+Pedido de minhasuite/issues#186 (as telas de criar conta do meu-financeiro, do minhas-vendas e do meu-gestor tinham
+campos, rótulos e aviso de termos diferentes). O par do `Ss::LoginFormComponent` (v1.20.0), dentro do
+`Ss::AuthLayoutComponent`. **Só web; peça nova; API igual** (nada muda para quem não usa).
+
+- **Ordem:** slot `google` (com o divisor "ou com e-mail" só quando vem), Seu nome, E-mail, Senha, o bloco da empresa,
+  "Criar conta" em largura inteira ("Criando…" pelo `data-turbo-submits-with`), "Já tem conta? Entrar" (`ss-link`) e,
+  por último, o `Ss::TermsNoticeComponent` com "Ao criar a conta, você concorda com os Termos de uso e a Política de
+  privacidade.".
+- **Senha:** rótulo "Senha", ajuda "Mínimo 8 caracteres" (texto de ajuda, não placeholder), `minlength`,
+  `autocomplete="new-password"` e o olho de mostrar senha; sem "Confirmar senha" (o mostrar senha faz o papel).
+  `password_min:` (padrão 8) muda os dois.
+- **`f.ss_password_field(reveal: true)`** (novo, opt-in, vale em qualquer form): o botão "Mostrar senha" (olho, alvo
+  de 44 px) no fim do campo troca o `type` entre `password` e `text` (Stimulus `ss-password`), com `aria-pressed`, o
+  rótulo "Mostrar senha"/"Ocultar senha" (`componentes_ui.form.password_show/password_hide`) e a senha oculta de novo
+  ao enviar. Sem `reveal:`, o campo é o de antes. No app é o `SsTextField(obscureText:)` de cada tela.
+- **Empresa:** `company: true` põe "Nome da empresa" (`company_name`, opcional, `autocomplete="organization"`).
+  `invite: true` põe "Tem um código de convite?" (`with_invite` nao/sim) com o `ss-reveal`: "nao" mostra o Nome da
+  empresa e "sim" mostra "Código do convite" (`invite_code`, `maxlength` 24, com ajuda, que some quando o campo tem
+  erro); `invite_checked: true` abre no "Sim".
+- **Parâmetros do produto:** `model:`, `scope:` e `id:` vão para o `ss_form_with` (`model: @user` → `user[name]`;
+  `model: @signup, scope: ""` → `name`; sem model → `name`). Com model, o erro sai embaixo do campo e o foco vai ao
+  1º campo errado (na ordem da tela); sem erro, ao nome. `values: { name:, email:, company_name:, invite_code:,
+  password: }` força o valor (sem model, é o que volta no erro); a senha só volta se vier em `values`.
+- Textos em `componentes_ui.signup.*` (pt-BR/en/es), trocáveis por `labels:`.
+
+```erb
+<%= render(Ss::SignupFormComponent.new(url: signup_path, login_url: login_path, terms_url: terms_path,
+                                       privacy_url: privacy_path, company: true,
+                                       values: params.permit(:name, :email, :company_name))) do |c| %>
+  <% c.with_google { render "google", text: "signup_with", divider: false } if ENV["GOOGLE_CLIENT_ID"].present? %>
+<% end %>
+```
+
+- Teste `rails/sample/test/components/v1_76_0_web_test.rb`; CSS `v1760_signup_web.css`; catálogo `ss-signup-form`
+  (estados `simples`, `google`, `empresa`, `convite-nao`, `convite-sim`, `erro`). Sem par no Flutter: no app o
+  cadastro é tela do produto (`paridade.yml`). JS novo: `ss_password_controller.js`.
 
 ## v1.75.1: Ctrl+K da moldura ignora keydown sem tecla (datalist do Chrome)
 
@@ -5238,6 +5277,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.76.0` (15/12/2026): seção "v1.76.0". `Ss::SignupFormComponent`: criar conta do web igual nos produtos (nome, e-mail, senha com ajuda e mostrar senha, empresa e convite como opção, termos por último) e `f.ss_password_field(reveal: true)`. Só web; peça e opção novas; API igual.
 - `v1.75.1` (15/12/2026): seção "v1.75.1". Ctrl+K/Cmd+K da moldura (`ss-shell#search`) ignora `keydown` sem tecla (a escolha de sugestão de `<datalist>` no Chrome não abre mais a busca) e o `:prevent` saiu da ação para dentro do `search`, só na tecla de verdade. Só web; correção; API igual.
 - `v1.75.0` (15/12/2026): seção "v1.75.0". `SsLockGate` (bloqueio por biometria/PIN na área logada do app: abertura a frio, volta depois do tempo de graça, capa nos recentes, sem recriar o app), `SsLockResult`, `ssConfirmLockToggle` (ligar a chave só com autenticação) e `SsLockStrings`. Sem plugin nativo: o app autentica por callback. Só app; peça nova; nada quebra.
 - `v1.74.0` (15/12/2026): seção "v1.74.0". `Ss::LegalLayoutComponent` (miolo das páginas legais: marca, card com título, data e texto, rodapé com os links e o contato) e o CSS `.ss-legal*`. Só web; peça nova; nada quebra.
