@@ -15,6 +15,7 @@
                   value: when_tag(item), value_caption: (tag.span(new_label, class: "ss-ai-inbox-new", "aria-hidden": "true") if item[:unread]))) do %>
               <% if item[:status].present? %><%= render(Ss::BadgeComponent.new(label: item[:status], tone: item[:status_tone] || :muted)) %><% end %>
             <% end %>
+            <% if item[:footer].present? %><div class="ss-ai-inbox-footer"><%= item[:footer] %></div><% end %>
           <% end %>
         <% end %>
       </ul>

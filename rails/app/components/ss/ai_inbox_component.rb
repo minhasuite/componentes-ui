@@ -18,6 +18,9 @@ module Ss
   # A página chega pronta do servidor: sem carregando nem erro (o so_app do SsAsyncBody).
   #
   # O badge do menu com os novos é o badge: do item no Ss::AppShellComponent (0 some): AiInboxComponent.unread(itens).
+  #
+  # v1.72.0 (meu-financeiro#172): footer: (HTML, ex. o Ss::FeedbackVoteComponent) sai embaixo da linha, dentro do <li> e
+  # fora do link (form e botões não ficam aninhados no <a>), alinhado ao título. Par do SsAiInboxItem(footer:).
   class AiInboxComponent < BaseComponent
     KINDS = %i[suggestion action report].freeze
     FILTERS = %i[all suggestion action report].freeze

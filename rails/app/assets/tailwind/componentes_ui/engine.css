@@ -157,6 +157,8 @@
 @import "./v1700_feedback_vote_web.css";
 /* v1.71.0: De/Até do Ss::PeriodPickerComponent no campo de data pt-BR. */
 @import "./v1710_periodo_br_web.css";
+/* v1.72.0: rodapé do item da caixa da IA (footer: do Ss::AiInboxComponent, ex. o voto Útil / Não útil). */
+@import "./v1720_ai_inbox_footer_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
