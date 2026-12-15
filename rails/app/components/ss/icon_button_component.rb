@@ -10,7 +10,7 @@ module Ss
   #
   # icon:/pressed_icon: nome do ss_icon ou SVG já seguro. href: vira <a>; sem ele, <button type="button">.
   # variant: :ghost (padrão), :tonal, :outline, :danger; size: :md (padrão), :sm. title: troca a dica
-  # (padrão = label:, ex. "Ocultar valores (P)").
+  # (padrão = label:, ex. "Esconder valores (P)").
   # v0.19: type: :submit envia o form (com name:/value:/form: no botão, ex. "marcar como pago" numa
   # agenda); o resto dos atributos (data:, aria:, popovertarget:, style:) vai no elemento.
   class IconButtonComponent < BaseComponent

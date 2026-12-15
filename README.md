@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.72.0
+      ref: v1.72.1
 ```
 
 ```dart
@@ -654,6 +654,25 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.72.1: dica do olho de valores igual nos produtos
+
+Pedido de minhasuite/issues#174 (o Financeiro, o Vendas e o Gestor tinham três dicas diferentes no olho de valores).
+**Só web; API igual; só texto.**
+
+- `privacy.hide` em pt-BR passa de "Ocultar valores" a **"Esconder valores"**, igual ao `SsStrings` pt do Flutter (en
+  "Hide values" e es "Ocultar valores" não mudam).
+- `Ss::PrivacyToggleComponent`: a dica padrão (`hint:` sem valor) passa a ser **sempre** o `privacy.hide` com a tecla
+  ("Esconder valores (P)"), mesmo com `label:` próprio; antes era o `label:` com a tecla, e o `label: "Valores"` do
+  rodapé lateral dos produtos daria "Valores (P)". `hint: false` continua dando só o `label:`; `hint: "..."` vence.
+  **Aviso aos produtos:** quem passa `hint:` explícito só para ter a dica pode tirá-lo ao subir a tag.
+
+```erb
+<%= render Ss::PrivacyToggleComponent.new(label: "Valores", text: true, css: "is-on-grad px-1 text-xs") %>
+<%# aria-label "Valores", dica "Esconder valores (P)" %>
+```
+
+- Teste em `rails/sample/test/components/v18_web_test.rb` e `v1_72_1_web_test.rb`; catálogo `ss-icon-button`.
 
 ## v1.72.0: rodapé no item da caixa da IA (SsAiInboxItem(footer:) ↔ footer: do Ss::AiInboxComponent)
 
@@ -5081,6 +5100,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.72.1` (15/12/2026): seção "v1.72.1". `privacy.hide` pt-BR "Esconder valores" e a dica padrão do `Ss::PrivacyToggleComponent` sempre o `privacy.hide` com a tecla (P), mesmo com `label:` próprio. Só web; só texto; API igual.
 - `v1.72.0` (15/12/2026): seção "v1.72.0". `SsAiInboxItem(footer:)` ↔ `footer:` do item do `Ss::AiInboxComponent`: o que vai embaixo da linha da caixa da IA, fora do link e do toque (o voto Útil / Não útil da olhada da Eva, meu-financeiro#172). Acréscimo.
 - `v1.71.0` (14/12/2026): seção "v1.71.0". `Ss::PeriodPickerComponent`: De/Até no campo de data pt-BR da gem (dd/mm/aaaa no visível, ISO no hidden com os mesmos `from_name`/`to_name`, calendário da gem); o `min` do Até segue o De no navegador (também no `Ss::DateRangeComponent`). Só web; params e API iguais.
 - `v1.70.0` (14/12/2026): seção "v1.70.0". `SsFeedbackVote` ↔ `Ss::FeedbackVoteComponent` (o voto "Útil / Não útil" num aviso da IA: polegar e rótulo em texto, marcado, enviando e erro com "Tentar de novo"), com os textos `SsFeedbackStrings` ↔ `componentes_ui.feedback_vote.*`. Acréscimo.

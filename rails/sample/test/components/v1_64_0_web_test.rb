@@ -5,8 +5,8 @@ class V1640WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   GEM = Pathname(ComponentesUi::Engine.root)
 
-  test "versão 1.72.0; seção no README, linha em Versões, catálogo, CSS e paridade" do
-    assert_equal "1.72.0", ComponentesUi::VERSION
+  test "versão 1.72.1; seção no README, linha em Versões, catálogo, CSS e paridade" do
+    assert_equal "1.72.1", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.64.0: erro do servidor embaixo do combobox (Ss::ComboboxComponent(error:))"
     assert_includes readme, "- `v1.64.0` ("
