@@ -76,6 +76,12 @@ class V1730WebTest < ComponentTest
     assert seq.has_css?(".ss-sc-then", visible: :all)
   end
 
+  test "tecla do atalho com url em maiúscula: mostra N e liga ao n" do
+    render_inline(Ss::ShortcutsComponent.new(groups: [{ title: "Ir para", items: [{ keys: "N", label: "Novo pedido", url: "/pedidos/novo" }] }]))
+    assert_selector "kbd", text: "N", visible: :all
+    assert_equal [{ "keys" => "n", "url" => "/pedidos/novo" }], JSON.parse(page.find(".ss-shortcuts", visible: :all)[:"data-ss-shortcuts-bindings-value"])
+  end
+
   test "rodapé com Ctrl K na paleta de atalho próprio" do
     palette
     assert foot.has_css?(".ss-command-foot-k kbd", text: "Ctrl K")

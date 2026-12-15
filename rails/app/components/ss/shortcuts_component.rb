@@ -11,6 +11,7 @@ module Ss
   # { keys: "P", label: "Esconder ou mostrar valores" }, { keys: "?", label: "Esta ajuda" }.
   # Tecla modificadora (Ctrl, Alt, Shift, Cmd/⌘, Meta) junta com a seguinte numa tecla só: "Ctrl K" sai como
   # <kbd>Ctrl K</kbd>, como no botão da moldura e no rodapé da paleta (antes saía "Ctrl depois K", como sequência).
+  # A tecla do atalho com url não diferencia caixa: keys: "N" mostra <kbd>N</kbd> e responde ao "n".
   class ShortcutsComponent < BaseComponent
     MODIFIERS = %w[ctrl control alt option shift cmd command meta ⌘ ⌥ ⇧].freeze
 
@@ -20,7 +21,7 @@ module Ss
       @title = title || ss_t("shortcuts.title", default: "Atalhos de teclado")
     end
 
-    def bindings = @groups.flat_map { |g| g[:items].select { _1[:url] }.map { |i| { keys: i[:keys], url: i[:url] } } }
+    def bindings = @groups.flat_map { |g| g[:items].select { _1[:url] }.map { |i| { keys: i[:keys].to_s.downcase, url: i[:url] } } }
 
     def call
       did = "ss-sc-#{object_id}"

@@ -677,13 +677,14 @@ igual; o "/" muda de dono** (do `ss-filter-bar` para a moldura).
   moldura) fica sem a dica; `anywhere: true`/`false` força. Ctrl+K com a paleta da moldura aberta fecha.
 - **`Ss::ShortcutsComponent`**: tecla modificadora (Ctrl, Alt, Shift, Cmd/⌘, Meta) junta com a seguinte numa tecla
   só: `keys: "Ctrl K"` sai como uma tecla "Ctrl K" (antes, "Ctrl depois K", como se fosse sequência); "g p" segue
-  sequência.
+  sequência. A tecla do atalho com `url:` não diferencia caixa: `keys: "N"` mostra "N" e responde ao "n" (a lista sai
+  em maiúscula nos produtos, como P e ?).
 - **`hint:` do item da paleta** = a área do menu onde a tela mora ("Vender", "Estoque"); fora das áreas, "Geral"; ação,
   a tecla ou "Ação". O grupo "Em qualquer tela" da lista do "?" é o mesmo nos produtos:
 
 ```erb
 <%= render Ss::ShortcutsComponent.new(groups: [
-      { title: "Ir para", items: [ { keys: "n", label: "Novo pedido", url: new_order_path } ] },
+      { title: "Ir para", items: [ { keys: "N", label: "Novo pedido", url: new_order_path } ] },
       { title: "Em qualquer tela", items: [ { keys: "Ctrl K", label: "Buscar" }, { keys: "/", label: "Buscar" },
                                             { keys: "P", label: "Esconder ou mostrar valores" }, { keys: "?", label: "Esta ajuda" } ] } ]) %>
 <%= f.ss_search_field :search, label: "Buscar", data: { ss_search: true } %>   <%# a busca da tela, para o "/" %>
