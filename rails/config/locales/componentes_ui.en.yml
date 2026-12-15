@@ -633,6 +633,9 @@ en:
       qr: Payment QR code
       title: Pay with Pix
       valid_for: Valid for
+    legal_layout:
+      updated: "Last updated:"
+      contact: "contact:"
     aside_layout:
       label: Sidebar
     rank_list:

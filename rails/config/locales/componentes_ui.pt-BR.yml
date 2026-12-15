@@ -635,6 +635,9 @@ pt-BR:
       qr: QR Code para pagamento
       title: Pague com Pix
       valid_for: Vale por
+    legal_layout:
+      updated: "Última atualização:"
+      contact: "contato:"
     aside_layout:
       label: Coluna lateral
     rank_list:

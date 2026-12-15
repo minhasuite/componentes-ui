@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.73.0
+      ref: v1.74.0
 ```
 
 ```dart
@@ -654,6 +654,33 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.74.0: layout das páginas legais (Ss::LegalLayoutComponent)
+
+Pedido de minhasuite/issues#184 (as páginas legais do Meu Financeiro, do Meu Gestor e do Minhas Vendas, cada uma com a
+sua cópia do layout). O miolo do layout legal do minhas-vendas virou peça da gem. **Só web; nada quebra; peça nova.**
+
+- **`Ss::LegalLayoutComponent(product:, title:, contact_email:, updated_on: nil, links: LINKS)`**: monta só o miolo do
+  `<body>` (o `<head>` com tema, paleta, importmap, densidade e favicon continua em cada produto). Coluna de até 48rem
+  (`.ss-legal`), a marca do produto na cor da paleta (`.ss-legal-brand`), o card `main.ss-card.ss-card-pad` com o
+  `Ss::ProseComponent(tag: :article)`: `h1` = `title:`, "Última atualização: dd/mm/aaaa" (`.ss-legal-updated`, só com
+  `updated_on:`) e o conteúdo do bloco. Embaixo, o rodapé apagado (`.ss-legal-footer`): "Privacidade · Termos ·
+  Exclusão de dados · contato: <mailto>". `links:` troca os links (padrão `/privacidade`, `/termos`, `/exclusao`);
+  `contact_email: nil` tira o contato. O respiro soma a área segura do celular (`viewport-fit=cover`).
+- A view da página **não** põe `h1`, data nem `Ss::ProseComponent`: vêm do layout (senão saem duas vezes).
+
+```erb
+<%# app/views/layouts/legal.html.erb: o <head> do produto (ss_theme_head antes do CSS, importmap, ss_density_head) %>
+<body class="ss-base ss-inputs min-h-screen" data-controller="ss-theme">
+  <%= render(Ss::LegalLayoutComponent.new(product: "Meu Produto", title: content_for(:title),
+                                          updated_on: @updated_on, contact_email: "contato@exemplo.com")) do %>
+    <%= yield %>
+  <% end %>
+</body>
+```
+
+- Teste `rails/sample/test/components/v1_74_0_web_test.rb`; catálogo `ss-legal-layout` (com e sem data). Sem par no
+  Flutter (`paridade.yml`, `so_web`): a página legal é servida no navegador e o app só abre a URL.
 
 ## v1.73.0: "/", teclas soltas e o rodapé da paleta iguais nos produtos
 
@@ -5140,6 +5167,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.74.0` (15/12/2026): seção "v1.74.0". `Ss::LegalLayoutComponent` (miolo das páginas legais: marca, card com título, data e texto, rodapé com os links e o contato) e o CSS `.ss-legal*`. Só web; peça nova; nada quebra.
 - `v1.73.0` (15/12/2026): seção "v1.73.0". "/" na moldura (`ss-shell#slash`: a busca da tela `[data-ss-search]` ou a paleta), `data-ss-single-keys="off"`, `ss-shortcuts` quieto com qualquer diálogo aberto, "Ctrl K de qualquer tela" na paleta ligada à moldura (`anywhere:`), "Ctrl K" como uma tecla só na lista do "?". O `ss-filter-bar` não trata mais o "/". Só web; API igual.
 - `v1.72.1` (15/12/2026): seção "v1.72.1". `privacy.hide` pt-BR "Esconder valores" e a dica padrão do `Ss::PrivacyToggleComponent` sempre o `privacy.hide` com a tecla (P), mesmo com `label:` próprio. Só web; só texto; API igual.
 - `v1.72.0` (15/12/2026): seção "v1.72.0". `SsAiInboxItem(footer:)` ↔ `footer:` do item do `Ss::AiInboxComponent`: o que vai embaixo da linha da caixa da IA, fora do link e do toque (o voto Útil / Não útil da olhada da Eva, meu-financeiro#172). Acréscimo.

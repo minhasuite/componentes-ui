@@ -13,8 +13,8 @@ class V1730WebTest < ComponentTest
   def palette(**opts) = render_inline(Ss::CommandPaletteComponent.new(id: "busca", groups: GROUPS, **opts))
   def foot = page.find("p.ss-command-foot", visible: :all)
 
-  test "versão 1.73.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.73.0", ComponentesUi::VERSION
+  test "versão 1.74.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.74.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, %(## v1.73.0: "/", teclas soltas e o rodapé da paleta iguais nos produtos)
     assert_includes readme, "- `v1.73.0` ("
