@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.75.0
+      ref: v1.75.1
 ```
 
 ```dart
@@ -654,6 +654,23 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.75.1: Ctrl+K da moldura ignora keydown sem tecla (datalist do Chrome)
+
+Pedido de minhasuite/issues#285. No Novo lançamento do meu-financeiro, escolher uma sugestão do `<datalist>` da
+Descrição (clique ou Seta+Enter) abria a busca rápida, duas vezes. Ao escolher a sugestão o Chrome dispara um `keydown`
+sem `key` (não é `KeyboardEvent`), e o filtro `ctrl+k`/`meta+k` do Stimulus só vale para `KeyboardEvent`: o evento
+passava pelas duas ações do `Ss::AppShellComponent` e o `:prevent` delas ainda cancelava a escolha. **Só web; correção;
+API igual.**
+
+- **`ss-shell#search` sai calado** com `keydown` que não é `KeyboardEvent` ou que não tem `key`: sem `ss-shell:search`,
+  sem `ss-command:open` e sem `preventDefault` (o valor escolhido vai para o campo).
+- **O `:prevent` saiu das ações** `keydown.ctrl+k@window->ss-shell#search` e `keydown.meta+k@window->ss-shell#search`.
+  O `preventDefault` passou para dentro do `search`, só no Ctrl/Cmd+K de verdade, **inclusive** quando a página tem
+  paleta `ss-command` de atalho próprio (`data-ss-command-shortcut-value`), senão o navegador abre a busca dele.
+- Nada mais muda: clique no botão de busca abre como antes, Ctrl+K com a paleta da moldura aberta fecha (v1.73.0), o
+  desvio para a paleta de atalho próprio continua, Esc fecha a gaveta e o "/" (`ss-shell#slash`) é o mesmo.
+- Quem escuta `keydown.ctrl+k` por conta própria fora da moldura não é afetado.
 
 ## v1.75.0: bloqueio por biometria/PIN no app (SsLockGate)
 
@@ -5221,6 +5238,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.75.1` (15/12/2026): seção "v1.75.1". Ctrl+K/Cmd+K da moldura (`ss-shell#search`) ignora `keydown` sem tecla (a escolha de sugestão de `<datalist>` no Chrome não abre mais a busca) e o `:prevent` saiu da ação para dentro do `search`, só na tecla de verdade. Só web; correção; API igual.
 - `v1.75.0` (15/12/2026): seção "v1.75.0". `SsLockGate` (bloqueio por biometria/PIN na área logada do app: abertura a frio, volta depois do tempo de graça, capa nos recentes, sem recriar o app), `SsLockResult`, `ssConfirmLockToggle` (ligar a chave só com autenticação) e `SsLockStrings`. Sem plugin nativo: o app autentica por callback. Só app; peça nova; nada quebra.
 - `v1.74.0` (15/12/2026): seção "v1.74.0". `Ss::LegalLayoutComponent` (miolo das páginas legais: marca, card com título, data e texto, rodapé com os links e o contato) e o CSS `.ss-legal*`. Só web; peça nova; nada quebra.
 - `v1.73.0` (15/12/2026): seção "v1.73.0". "/" na moldura (`ss-shell#slash`: a busca da tela `[data-ss-search]` ou a paleta), `data-ss-single-keys="off"`, `ss-shortcuts` quieto com qualquer diálogo aberto, "Ctrl K de qualquer tela" na paleta ligada à moldura (`anywhere:`), "Ctrl K" como uma tecla só na lista do "?". O `ss-filter-bar` não trata mais o "/". Só web; API igual.

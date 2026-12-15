@@ -227,7 +227,9 @@ module Ss
       { controller: "ss-shell", ss_shell_search_action_value: @search_action, ss_shell_collapse_label_value: collapse_label,
         ss_shell_expand_label_value: expand_label,
         collapsed: (collapsed? ? "" : nil),
-        action: "keydown.esc@window->ss-shell#close keydown.ctrl+k@window->ss-shell#search:prevent keydown.meta+k@window->ss-shell#search:prevent keydown@window->ss-shell#slash" }.compact
+        # v1.75.1: sem :prevent no Ctrl/Cmd+K (o search chama o preventDefault só na tecla de verdade; o :prevent cancelava
+        # o keydown sem tecla que o Chrome dispara ao escolher uma sugestão de <datalist>, e o valor não ia pro campo).
+        action: "keydown.esc@window->ss-shell#close keydown.ctrl+k@window->ss-shell#search keydown.meta+k@window->ss-shell#search keydown@window->ss-shell#slash" }.compact
     end
 
     def current_tenant = @tenants.find { _1[:current] } || @tenants.first

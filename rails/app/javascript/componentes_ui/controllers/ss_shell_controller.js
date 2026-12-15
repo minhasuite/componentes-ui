@@ -5,6 +5,7 @@ import { Controller } from "@hotwired/stimulus"
 // Os textos de recolher/expandir vêm do componente (I18n), não daqui.
 // searchAction: id do <dialog> que a busca abre (sem ele, o 1º dialog.ss-command).
 // v1.73.0: "/" (slash) vai para a busca da tela ([data-ss-search]) ou, sem ela, abre a mesma paleta.
+// v1.75.1: o Ctrl+K ignora keydown sem tecla (escolha no <datalist> do Chrome); o preventDefault é dentro do search.
 //
 // v0.10.1: o recolhido fica também no <html> (data-ss-shell-collapsed), que o Turbo não troca
 // (nem no morph), e num cookie (ss_shell_collapsed=1/0) que o servidor lê para já desenhar
@@ -143,10 +144,20 @@ export default class extends Controller {
   }
 
   search(event) {
+    const key = event?.type === "keydown"
+    if (key) {
+      // v1.75.1: keydown que não é tecla de verdade sai calado. Ao escolher uma sugestão de <datalist>, o Chrome dispara
+      // um keydown sem key (não é KeyboardEvent); o filtro ctrl+k/meta+k do Stimulus só vale para KeyboardEvent, então
+      // esse evento chegava aqui pelas duas ações e abria a busca duas vezes. Sem preventDefault: o valor vai pro campo.
+      if (!(event instanceof KeyboardEvent) || !event.key) return
+      // v1.75.1: o preventDefault saiu da ação (era :prevent, que cancelava também o keydown falso) e fica aqui, só no
+      // Ctrl/Cmd+K de verdade (inclusive com paleta de atalho próprio), senão o navegador abre a busca dele.
+      event.preventDefault()
+    }
     // Ctrl+K com uma paleta ss-command de atalho na página: ela mesma abre (não abre duas vezes).
-    if (event?.type === "keydown" && document.querySelector(OWN_SHORTCUT)) return
+    if (key && document.querySelector(OWN_SHORTCUT)) return
     // v1.73.0: Ctrl+K de novo com a paleta da moldura aberta fecha (como a paleta de atalho próprio).
-    const open = event?.type === "keydown" && this.searchDialog
+    const open = key && this.searchDialog
     if (open?.open) { open.close(); return }
     this.openSearch()
   }
