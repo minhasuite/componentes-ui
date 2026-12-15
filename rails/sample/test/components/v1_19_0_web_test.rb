@@ -16,8 +16,8 @@ class V1190WebTest < ComponentTest
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.19.0: busca compacta na moldura"
     assert_includes readme, "- `v1.19.0` ("
-    assert_equal "1.75.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.75.0"
+    assert_equal "1.75.1", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.75.1"
   end
 
   test "padrão compacto: lupa e tecla, sem o rótulo escrito, com aria-label, title e aria-keyshortcuts" do
@@ -73,8 +73,9 @@ class V1190WebTest < ComponentTest
     %i[compact field].each do |style|
       shell(search_style: style)
       acao = page.find(".ss-shell")["data-action"]
-      assert_includes acao, "keydown.ctrl+k@window->ss-shell#search:prevent"
-      assert_includes acao, "keydown.meta+k@window->ss-shell#search:prevent"
+      # v1.75.1: sem :prevent (o preventDefault é dentro do ss-shell#search, só na tecla de verdade).
+      assert_includes acao, "keydown.ctrl+k@window->ss-shell#search"
+      assert_includes acao, "keydown.meta+k@window->ss-shell#search"
     end
   end
 
