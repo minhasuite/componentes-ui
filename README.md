@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.72.1
+      ref: v1.73.0
 ```
 
 ```dart
@@ -654,6 +654,46 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.73.0: "/", teclas soltas e o rodapé da paleta iguais nos produtos
+
+Pedido de minhasuite/issues#182 (atalhos e busca rápida iguais no Financeiro, no Vendas e no Gestor). **Só web; API
+igual; o "/" muda de dono** (do `ss-filter-bar` para a moldura).
+
+- **"/" na moldura** (`Ss::AppShellComponent`, `keydown@window->ss-shell#slash`): fora de campo, vai para a busca da
+  tela, o 1º elemento com **`data-ss-search`** (no `<input>`, ou num elemento em volta dele; fora de `<dialog>`):
+  abre o `<details>` recolhido em volta, dá o foco e seleciona o texto. Sem busca na tela, abre a mesma paleta do
+  Ctrl+K (`search_action:` ou o 1º `dialog.ss-command`), também com `search: false`. Não responde com o foco num
+  campo de texto ou `contenteditable`, com qualquer `dialog[open]`, com Ctrl/Alt/⌘ nem com `event.defaultPrevented`.
+- **`Ss::FilterBarComponent`**: a busca com `shortcut: "/"` ganha `data-ss-search` sozinha, e o `ss-filter-bar` deixa
+  de escutar o teclado (o `key` saiu): uma escuta só. **Aviso aos produtos:** o "/" agora precisa da moldura na
+  página; campo de busca de tela fora da FilterBar ganha `data: { ss_search: true }` (ou `data-ss-search`).
+- **Teclas soltas desligáveis:** `data-ss-single-keys="off"` em qualquer elemento da página cala o "/" e as teclas
+  soltas do `Ss::ShortcutsComponent` (N, C, "g p"). O "?" segue abrindo a lista; Ctrl+K e P não mudam. O
+  `ss-shortcuts` também ignora tecla solta com **qualquer** `dialog[open]` na página (antes, só com o dele).
+- **Rodapé da paleta:** "Ctrl K de qualquer tela" sai sempre que a paleta abre por Ctrl+K: com atalho próprio
+  (`shortcut:`) ou quando é a que a moldura abre (o `search_action:` da moldura desenhada antes na página ou, sem ele,
+  a 1ª paleta desenhada depois dela), mesmo com `shortcut: nil`. A paleta de seletor (sem atalho, sem ligação com a
+  moldura) fica sem a dica; `anywhere: true`/`false` força. Ctrl+K com a paleta da moldura aberta fecha.
+- **`Ss::ShortcutsComponent`**: tecla modificadora (Ctrl, Alt, Shift, Cmd/⌘, Meta) junta com a seguinte numa tecla
+  só: `keys: "Ctrl K"` sai como uma tecla "Ctrl K" (antes, "Ctrl depois K", como se fosse sequência); "g p" segue
+  sequência. A tecla do atalho com `url:` não diferencia caixa: `keys: "N"` mostra "N" e responde ao "n" (a lista sai
+  em maiúscula nos produtos, como P e ?).
+- **`hint:` do item da paleta** = a área do menu onde a tela mora ("Vender", "Estoque"); fora das áreas, "Geral"; ação,
+  a tecla ou "Ação". O grupo "Em qualquer tela" da lista do "?" é o mesmo nos produtos:
+
+```erb
+<%= render Ss::ShortcutsComponent.new(groups: [
+      { title: "Ir para", items: [ { keys: "N", label: "Novo pedido", url: new_order_path } ] },
+      { title: "Em qualquer tela", items: [ { keys: "Ctrl K", label: "Buscar" }, { keys: "/", label: "Buscar" },
+                                            { keys: "P", label: "Esconder ou mostrar valores" }, { keys: "?", label: "Esta ajuda" } ] } ]) %>
+<%= f.ss_search_field :search, label: "Buscar", data: { ss_search: true } %>   <%# a busca da tela, para o "/" %>
+<div data-controller="pdv" data-ss-single-keys="off">…</div>                     <%# o caixa: N, C e "/" quietos %>
+```
+
+- Teste `rails/sample/test/components/v1_73_0_web_test.rb`; catálogo `ss-shell`, `ss-shortcuts`, `ss-filterbar` e
+  `ss-command-palette` (estado `v1730-rodape-ctrl-k`). Sem par no Flutter: atalho de teclado e paleta são do web
+  (`paridade.yml`). Subiram nesta entrega o meu-financeiro, o minhas-vendas e o meu-gestor.
 
 ## v1.72.1: dica do olho de valores igual nos produtos
 
@@ -5100,6 +5140,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.73.0` (15/12/2026): seção "v1.73.0". "/" na moldura (`ss-shell#slash`: a busca da tela `[data-ss-search]` ou a paleta), `data-ss-single-keys="off"`, `ss-shortcuts` quieto com qualquer diálogo aberto, "Ctrl K de qualquer tela" na paleta ligada à moldura (`anywhere:`), "Ctrl K" como uma tecla só na lista do "?". O `ss-filter-bar` não trata mais o "/". Só web; API igual.
 - `v1.72.1` (15/12/2026): seção "v1.72.1". `privacy.hide` pt-BR "Esconder valores" e a dica padrão do `Ss::PrivacyToggleComponent` sempre o `privacy.hide` com a tecla (P), mesmo com `label:` próprio. Só web; só texto; API igual.
 - `v1.72.0` (15/12/2026): seção "v1.72.0". `SsAiInboxItem(footer:)` ↔ `footer:` do item do `Ss::AiInboxComponent`: o que vai embaixo da linha da caixa da IA, fora do link e do toque (o voto Útil / Não útil da olhada da Eva, meu-financeiro#172). Acréscimo.
 - `v1.71.0` (14/12/2026): seção "v1.71.0". `Ss::PeriodPickerComponent`: De/Até no campo de data pt-BR da gem (dd/mm/aaaa no visível, ISO no hidden com os mesmos `from_name`/`to_name`, calendário da gem); o `min` do Até segue o De no navegador (também no `Ss::DateRangeComponent`). Só web; params e API iguais.

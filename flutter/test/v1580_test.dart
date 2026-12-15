@@ -148,9 +148,9 @@ void main() {
     });
   }
 
-  test('versão 1.72.1; seção no README, linha em Versões, catálogo', () {
-    expect(ssComponentesUiVersion, '1.72.1');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.72.1'));
+  test('versão 1.73.0; seção no README, linha em Versões, catálogo', () {
+    expect(ssComponentesUiVersion, '1.73.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.73.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.58.0: paginação em sliver (SsAsyncSliver com hasMore e onLoadMore)'));
     expect(readme, contains('- `v1.58.0` ('));

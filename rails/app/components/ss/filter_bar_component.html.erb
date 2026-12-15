@@ -11,7 +11,7 @@
     <% if search? %>
       <form class="ss-search ss-fb-search" method="get" action="<%= url %>" role="search"<% if search_form_attrs.any? %> <%= tag.attributes(search_form_attrs) %><% end %>>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
-        <input type="search" name="<%= @search %>" value="<%= query %>" placeholder="<%= placeholder %>" aria-label="<%= placeholder %>"<% if live? %> autocomplete="off" data-ss-filter-bar-target="search"<% end %><% if shortcut %> aria-keyshortcuts="<%= shortcut %>"<% end %>>
+        <input type="search" name="<%= @search %>" value="<%= query %>" placeholder="<%= placeholder %>" aria-label="<%= placeholder %>"<% if live? %> autocomplete="off" data-ss-filter-bar-target="search"<% end %><% if shortcut %> aria-keyshortcuts="<%= shortcut %>" data-ss-search<% end %>>
         <% hidden_fields.each do |k, v| %><input type="hidden" name="<%= k %>" value="<%= v %>"><% end %>
         <% if search_autosubmit? %><noscript><button type="submit" class="ss-btn ss-btn-ghost ss-btn-sm"><%= ss_t("filter_bar.submit", default: "Filtrar") %></button></noscript><% end %>
       </form>
