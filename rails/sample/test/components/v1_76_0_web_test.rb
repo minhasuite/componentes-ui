@@ -1,8 +1,8 @@
 require "test_helper"
 
-# v1.75.0 · Formulário de criar conta do web (Ss::SignupFormComponent): o par do Ss::LoginFormComponent, igual no
+# v1.76.0 · Formulário de criar conta do web (Ss::SignupFormComponent): o par do Ss::LoginFormComponent, igual no
 # meu-financeiro, no minhas-vendas e no meu-gestor. Origem: minhasuite/issues#186.
-class V1750WebTest < ComponentTest
+class V1760WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
   class Cadastro
@@ -24,18 +24,18 @@ class V1750WebTest < ComponentTest
 
   def nomes = page.all("form input:not([type=hidden])", visible: :all).map { _1[:name] }
 
-  test "versão 1.75.0; seção no README, linha em Versões, catálogo, paridade e CSS no engine" do
-    assert_equal "1.75.0", ComponentesUi::VERSION
+  test "versão 1.76.0; seção no README, linha em Versões, catálogo, paridade e CSS no engine" do
+    assert_equal "1.76.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
-    assert_includes readme, "## v1.75.0: criar conta igual nos produtos (Ss::SignupFormComponent)"
-    assert_includes readme, "- `v1.75.0` ("
+    assert_includes readme, "## v1.76.0: criar conta igual nos produtos (Ss::SignupFormComponent)"
+    assert_includes readme, "- `v1.76.0` ("
     assert_includes REPO.join("paridade.yml").read, "Ss::SignupFormComponent:"
     catalogo = REPO.join("rails/catalogo/index.html").read
     assert_includes catalogo, 'data-nome="Ss::SignupFormComponent"'
     %w[simples empresa convite-nao convite-sim erro].each { |e| assert_includes catalogo, %(data-estado="#{e}") }
-    css = REPO.join("rails/app/assets/tailwind/componentes_ui/v1750_signup_web.css").read
+    css = REPO.join("rails/app/assets/tailwind/componentes_ui/v1760_signup_web.css").read
     refute_match(/#[0-9a-fA-F]{3,8}\b|rgb\(/, css)
-    assert_includes REPO.join("rails/app/assets/tailwind/componentes_ui/engine.css").read, '@import "./v1750_signup_web.css";'
+    assert_includes REPO.join("rails/app/assets/tailwind/componentes_ui/engine.css").read, '@import "./v1760_signup_web.css";'
   end
 
   test "sem empresa: nome, e-mail e senha, Criar conta, Já tem conta? Entrar e os termos por último; sem Google, sem divisor" do

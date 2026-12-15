@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// v1.75.0 · "Mostrar senha" do f.ss_password_field(reveal: true): o olho troca o campo entre password e text, com
+// v1.76.0 · "Mostrar senha" do f.ss_password_field(reveal: true): o olho troca o campo entre password e text, com
 // aria-pressed e o rótulo "Mostrar senha"/"Ocultar senha"; o foco fica no campo e o cursor no fim. Ao enviar o form,
 // a senha volta a ficar oculta (o navegador não guarda o campo como texto no histórico).
 export default class extends Controller {

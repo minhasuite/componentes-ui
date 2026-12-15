@@ -12,12 +12,11 @@ class V1751WebTest < ComponentTest
   def shell(**opts) = render_inline(Ss::AppShellComponent.new(brand: "Meu Financeiro", nav: NAV, **opts)) { "c" }
   def acao = page.find("[data-controller~=ss-shell]")[:"data-action"]
 
-  test "versão 1.75.1; seção no README, linha em Versões e o ref de exemplo" do
-    assert_equal "1.75.1", ComponentesUi::VERSION
+  test "versão 1.76.0; seção no README e linha em Versões" do
+    assert_equal "1.76.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.75.1: Ctrl+K da moldura ignora keydown sem tecla (datalist do Chrome)"
     assert_includes readme, "- `v1.75.1` ("
-    assert_includes readme, "ref: v1.75.1"
   end
 
   test "a moldura liga Ctrl+K e Cmd+K ao ss-shell#search sem :prevent (com e sem search_action:)" do

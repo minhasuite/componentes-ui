@@ -1,5 +1,5 @@
 module Ss
-  # Formulário de criar conta do web (v1.75.0, minhasuite/issues#186): o par do Ss::LoginFormComponent, igual no
+  # Formulário de criar conta do web (v1.76.0, minhasuite/issues#186): o par do Ss::LoginFormComponent, igual no
   # meu-financeiro, no minhas-vendas e no meu-gestor. Vai dentro do Ss::AuthLayoutComponent (título e avisos são do
   # layout).
   #

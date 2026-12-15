@@ -1,6 +1,6 @@
-# Gera a <section data-comp="ss-signup-form"> do catálogo (rails/catalogo/index.html), v1.75.0: o formulário de criar
+# Gera a <section data-comp="ss-signup-form"> do catálogo (rails/catalogo/index.html), v1.76.0: o formulário de criar
 # conta do web (Ss::SignupFormComponent). minhasuite/issues#186.
-#   bin/rails runner script/catalogo_v1750.rb > /tmp/v1750.html
+#   bin/rails runner script/catalogo_v1760.rb > /tmp/v1760.html
 require "action_dispatch/testing/test_request"
 CTRL = ApplicationController.new.tap { |c| c.request = ActionDispatch::TestRequest.create("PATH_INFO" => "/vitrine/x"); c.response = ActionDispatch::Response.new }
 def view = (@view ||= CTRL.view_context)
@@ -38,6 +38,6 @@ comps = [
   "model:/scope:/id: vão para o ss_form_with: cada produto mantém os nomes de parâmetro. Com model, o erro sai embaixo do campo e o foco vai ao 1º errado.",
   "Envio pelo Turbo: o Criar conta trava e diz \"Criando…\"; o erro volta com 422. Textos em componentes_ui.signup.* (pt/en/es), trocáveis por labels:."
 ]
-puts %(<section data-comp="ss-signup-form" data-nome="Ss::SignupFormComponent" data-descricao="#{esc('Formulário de criar conta do web (v1.75.0): o par do LoginForm, igual no meu-financeiro, no minhas-vendas e no meu-gestor.')}"\n  data-comportamentos='#{esc(comps.to_json)}'>)
+puts %(<section data-comp="ss-signup-form" data-nome="Ss::SignupFormComponent" data-descricao="#{esc('Formulário de criar conta do web (v1.76.0): o par do LoginForm, igual no meu-financeiro, no minhas-vendas e no meu-gestor.')}"\n  data-comportamentos='#{esc(comps.to_json)}'>)
 estados.each { |(s, t, html)| puts %(  <div data-estado="#{s}" data-titulo="#{esc(t)}">#{html}</div>) }
 puts "</section>"

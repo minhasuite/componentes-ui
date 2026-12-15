@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.75.1
+      ref: v1.76.0
 ```
 
 ```dart
@@ -693,6 +693,7 @@ campos, rótulos e aviso de termos diferentes). O par do `Ss::LoginFormComponent
 - Teste `rails/sample/test/components/v1_76_0_web_test.rb`; CSS `v1760_signup_web.css`; catálogo `ss-signup-form`
   (estados `simples`, `google`, `empresa`, `convite-nao`, `convite-sim`, `erro`). Sem par no Flutter: no app o
   cadastro é tela do produto (`paridade.yml`). JS novo: `ss_password_controller.js`.
+
 ## v1.75.1: Ctrl+K da moldura ignora keydown sem tecla (datalist do Chrome)
 
 Pedido de minhasuite/issues#285. No Novo lançamento do meu-financeiro, escolher uma sugestão do `<datalist>` da

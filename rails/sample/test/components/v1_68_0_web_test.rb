@@ -9,8 +9,8 @@ class V1680WebTest < ComponentTest
     render_inline(Ss::ConfirmDangerComponent.new(name: "Mercado Bom Preço", url: "/conta", **opts))
   end
 
-  test "versão 1.75.1; seção no README, linha em Versões, catálogo, vitrine e paridade" do
-    assert_equal "1.75.1", ComponentesUi::VERSION
+  test "versão 1.76.0; seção no README, linha em Versões, catálogo, vitrine e paridade" do
+    assert_equal "1.76.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.68.0: texto digitado do ConfirmDanger no envio (param:)"
     assert_includes readme, "- `v1.68.0` ("

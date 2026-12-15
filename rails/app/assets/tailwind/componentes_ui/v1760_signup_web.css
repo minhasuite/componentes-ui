@@ -1,4 +1,4 @@
-/* v1.75.0 · Formulário de criar conta (Ss::SignupFormComponent): o par do Ss::LoginFormComponent, igual no
+/* v1.76.0 · Formulário de criar conta (Ss::SignupFormComponent): o par do Ss::LoginFormComponent, igual no
    meu-financeiro, no minhas-vendas e no meu-gestor. Campos em grade de 16 px, o bloco da empresa (com o convite no
    ss-reveal), o Criar conta de largura inteira (48 px), o pé "Já tem conta? Entrar" e o aviso de termos por último.
    O Google usa o .ss-login-google da v1.20.0. Cor só por token. */
@@ -13,7 +13,7 @@
   .ss-signup-terms { margin-top: .5rem; }
 }
 
-/* v1.75.0 · "Mostrar senha" do f.ss_password_field(reveal: true): o olho no fim do campo, alvo de 44 px. */
+/* v1.76.0 · "Mostrar senha" do f.ss_password_field(reveal: true): o olho no fim do campo, alvo de 44 px. */
 @layer components {
   .ss-password { position: relative; display: block; }
   .ss-password > .ss-input { width: 100%; padding-right: 2.75rem; }

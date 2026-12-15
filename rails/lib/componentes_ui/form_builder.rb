@@ -45,7 +45,7 @@ module ComponentesUi
       end
     end
 
-    # v1.75.0: reveal: true põe o botão "Mostrar senha" (olho) no fim do campo de senha: troca o type entre password e
+    # v1.76.0: reveal: true põe o botão "Mostrar senha" (olho) no fim do campo de senha: troca o type entre password e
     # text (Stimulus ss-password), com aria-pressed e o rótulo "Mostrar senha"/"Ocultar senha". Opt-in; sem ele, igual.
     #   <%= f.ss_password_field :password, label: "Senha", reveal: true, autocomplete: "new-password" %>
     def ss_password_field(method, reveal: false, **opts)
