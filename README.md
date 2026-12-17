@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.77.0
+      ref: v1.78.0
 ```
 
 ```dart
@@ -654,6 +654,37 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.78.0: cartão de aprovação no chat (Editar, produto, validade, Venceu)
+
+Pedido de minhasuite/minha-eva#1 (a escrita pela conversa da Minha Eva: o produto cria o item de aprovação e a Eva
+mostra o cartão Confirmar / Editar / Cancelar). **Acréscimo; nada quebra** (quem não passa os parâmetros novos vê o
+mesmo cartão). Os estados novos entram no `enum SsChatActionState`: quem faz `switch` exaustivo nele ganha dois casos.
+
+- **`SsChatActionCard`**: `onEdit:`/`editLabel:` põem Editar entre Cancelar e Confirmar (os três dividem a largura e
+  travam juntos no `busy`); `source:` junta o nome do produto ao rótulo de cima ("Ação proposta · Meu Gestor");
+  `expiresLabel:` mostra a validade no pendente, com o relógio ("Vale até 19/12, 14:30", o produto formata). Estados
+  `SsChatActionState.expired` ("Venceu", em âmbar) e `SsChatActionState.replaced` ("Substituído", apagado), sem
+  botões como os resolvidos. O "Ver alterações" (`onReview:` com o `SsAiActionPreview`) continua como na v1.13.0.
+- **`Ss::ChatActionComponent`** (par): `edit_url:`/`edit_label:` (link Editar, três colunas), `source:`,
+  `expires_label:` e `state: :expired`/`:replaced`; CSS `.ss-chat-action-expires`, `.ss-chat-action-edit` e o tom
+  `warn` do resultado.
+- Textos `SsChatApprovalStrings` (`edit`, `expired`, `replaced`) ↔ `componentes_ui.chat_approval.*` (pt, en, es).
+
+```dart
+SsChatActionCard(title: 'Criar pedido de compra: Laticínios Serra Azul, 3 itens, R\$ 1.837,20',
+    source: 'Meu Gestor', expiresLabel: 'Vale até 19/12, 14:30', rows: [('Itens', '3')],
+    onReview: verAlteracoes, onConfirm: confirmar, onEdit: editar, onCancel: recusar)
+```
+
+```erb
+<%= render Ss::ChatActionComponent.new(id: dom_id(item), title: item.titulo, source: "Meu Gestor",
+      expires_label: "Vale até 19/12, 14:30", confirm_url: confirmar_path(item), edit_url: editar_path(item),
+      cancel_url: recusar_path(item)) %>
+```
+
+- Testes `flutter/test/v1780_test.dart` e `rails/sample/test/components/v1_78_0_web_test.rb`; catálogo
+  `ss-chat-approval` (`flutter/test/catalogo_v1780.dart`, `rails/sample/script/catalogo_v1780.rb`).
 
 ## v1.77.0: Aprenda opcional no HelpMenuComponent
 
@@ -5296,6 +5327,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.78.0` (17/12/2026): seção "v1.78.0". `SsChatActionCard(onEdit:, source:, expiresLabel:)` ↔ `Ss::ChatActionComponent(edit_url:, source:, expires_label:)` e os estados `expired`/`replaced` (o cartão de aprovação da Minha Eva), com `SsChatApprovalStrings` ↔ `componentes_ui.chat_approval.*`. Acréscimo.
 - `v1.77.0` (15/12/2026): seção "v1.77.0". `Ss::HelpMenuComponent`: `learn_href:` opcional (nil esconde "Aprenda"; sem nenhuma linha não renderiza). Só web; compatível.
 - `v1.76.0` (15/12/2026): seção "v1.76.0". `Ss::SignupFormComponent`: criar conta do web igual nos produtos (nome, e-mail, senha com ajuda e mostrar senha, empresa e convite como opção, termos por último) e `f.ss_password_field(reveal: true)`. Só web; peça e opção novas; API igual.
 - `v1.75.1` (15/12/2026): seção "v1.75.1". Ctrl+K/Cmd+K da moldura (`ss-shell#search`) ignora `keydown` sem tecla (a escolha de sugestão de `<datalist>` no Chrome não abre mais a busca) e o `:prevent` saiu da ação para dentro do `search`, só na tecla de verdade. Só web; correção; API igual.

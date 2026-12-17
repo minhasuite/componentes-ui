@@ -202,3 +202,4 @@ export 'src/v1700/strings.dart';
 // (SsLockStrings); o app autentica pelo plugin dele, por callback.
 export 'src/v1750/lock_gate.dart';
 export 'src/v1750/strings.dart';
+export 'src/v1780/strings.dart';

@@ -1176,6 +1176,10 @@ es:
       hours: "%{n} h"
       minutes: "%{n} min"
     # v1.70.0 (meu-gestor#205): o voto "Útil / Não útil" (Ss::FeedbackVoteComponent ↔ SsFeedbackVote).
+    chat_approval:
+      edit: "Editar"
+      expired: "Venció"
+      replaced: "Reemplazado"
     feedback_vote:
       question: "¿Te ayudó este aviso?"
       useful: "Útil"
