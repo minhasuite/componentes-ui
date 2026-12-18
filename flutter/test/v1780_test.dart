@@ -39,16 +39,17 @@ SsChatActionCard _cartao({
 );
 
 void main() {
-  testWidgets('pendente: Cancelar, Editar e Confirmar nessa ordem, produto e validade', (t) async {
+  testWidgets('pendente: Cancelar e Editar lado a lado, Confirmar inteiro embaixo, produto e validade', (t) async {
     var conf = 0, edit = 0, canc = 0;
     await t.pumpWidget(_app(_cartao(onConfirm: () => conf++, onEdit: () => edit++, onCancel: () => canc++)));
     await t.pumpAndSettle();
     expect(find.text('AÇÃO PROPOSTA · MEU GESTOR'), findsOneWidget);
     expect(find.text('Vale até 19/12, 14:30'), findsOneWidget);
-    final xs = [
-      for (final l in ['Cancelar', 'Editar', 'Confirmar']) t.getCenter(find.text(l)).dx,
-    ];
-    expect(xs[0] < xs[1] && xs[1] < xs[2], isTrue);
+    final cancelar = t.getCenter(find.text('Cancelar')), editar = t.getCenter(find.text('Editar'));
+    final confirmar = t.getRect(find.widgetWithText(SsButton, 'Confirmar'));
+    expect(cancelar.dx < editar.dx && cancelar.dy == editar.dy, isTrue);
+    expect(confirmar.top > editar.dy, isTrue);
+    expect(confirmar.width, greaterThan(t.getRect(find.widgetWithText(SsButton, 'Editar')).width * 1.5));
     await t.tap(find.text('Editar'));
     await t.tap(find.text('Confirmar'));
     await t.tap(find.text('Cancelar'));

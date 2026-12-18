@@ -661,12 +661,12 @@ Pedido de minhasuite/minha-eva#1 (a escrita pela conversa da Minha Eva: o produt
 mostra o cartão Confirmar / Editar / Cancelar). **Acréscimo; nada quebra** (quem não passa os parâmetros novos vê o
 mesmo cartão). Os estados novos entram no `enum SsChatActionState`: quem faz `switch` exaustivo nele ganha dois casos.
 
-- **`SsChatActionCard`**: `onEdit:`/`editLabel:` põem Editar entre Cancelar e Confirmar (os três dividem a largura e
-  travam juntos no `busy`); `source:` junta o nome do produto ao rótulo de cima ("Ação proposta · Meu Gestor");
+- **`SsChatActionCard`**: `onEdit:`/`editLabel:` põem Editar ao lado do Cancelar e o Confirmar inteiro na linha de
+  baixo (três lado a lado cortavam o rótulo na largura de uma bolha de chat; os três travam juntos no `busy`); `source:` junta o nome do produto ao rótulo de cima ("Ação proposta · Meu Gestor");
   `expiresLabel:` mostra a validade no pendente, com o relógio ("Vale até 19/12, 14:30", o produto formata). Estados
   `SsChatActionState.expired` ("Venceu", em âmbar) e `SsChatActionState.replaced` ("Substituído", apagado), sem
   botões como os resolvidos. O "Ver alterações" (`onReview:` com o `SsAiActionPreview`) continua como na v1.13.0.
-- **`Ss::ChatActionComponent`** (par): `edit_url:`/`edit_label:` (link Editar, três colunas), `source:`,
+- **`Ss::ChatActionComponent`** (par): `edit_url:`/`edit_label:` (link Editar ao lado do Cancelar, Confirmar na linha inteira), `source:`,
   `expires_label:` e `state: :expired`/`:replaced`; CSS `.ss-chat-action-expires`, `.ss-chat-action-edit` e o tom
   `warn` do resultado.
 - Textos `SsChatApprovalStrings` (`edit`, `expired`, `replaced`) ↔ `componentes_ui.chat_approval.*` (pt, en, es).

@@ -22,8 +22,8 @@ enum SsChatActionState { pending, confirmed, cancelled, failed, expired, replace
 /// "Não deu certo"). [danger] pinta o Confirmar de vermelho (excluir). Entra
 /// com a mola. O web é o `Ss::ChatActionComponent`.
 ///
-/// v1.78.0 (cartão de aprovação da Minha Eva): [onEdit] põe Editar entre Cancelar e Confirmar (o ajuste antes de
-/// confirmar); [source] junta o nome do produto ao rótulo de cima ("Ação proposta · Meu Gestor"); [expiresLabel] mostra
+/// v1.78.0 (cartão de aprovação da Minha Eva): [onEdit] põe Editar ao lado do Cancelar, com o Confirmar inteiro na
+/// linha de baixo (o ajuste antes de confirmar); [source] junta o nome do produto ao rótulo de cima ("Ação proposta · Meu Gestor"); [expiresLabel] mostra
 /// a validade no pendente ("Vale até 19/12, 14:30", o produto formata). Os estados [SsChatActionState.expired] e
 /// [SsChatActionState.replaced] ficam sem botões, como os resolvidos.
 ///
@@ -51,7 +51,7 @@ class SsChatActionCard extends StatelessWidget {
     this.expiresLabel,
   });
 
-  /// v1.78.0: Editar no pendente, entre Cancelar e Confirmar (pede o ajuste antes de confirmar).
+  /// v1.78.0: Editar no pendente, ao lado do Cancelar, com o Confirmar inteiro embaixo (pede o ajuste antes de confirmar).
   final VoidCallback? onEdit;
   final String? editLabel;
 
@@ -204,7 +204,49 @@ class SsChatActionCard extends StatelessWidget {
                 onPressed: busy ? null : onReview,
               ),
             ),
-          if (pendente)
+          if (pendente && onEdit != null)
+            // v1.78.0: com Editar são três botões, que na largura de uma bolha de chat cortavam o rótulo
+            // ("Confir…"). Cancelar e Editar dividem a linha de cima e o Confirmar (a primária) fica inteiro embaixo.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    if (onCancel != null) ...[
+                      Expanded(
+                        child: SsButton(
+                          label: cancelLabel ?? s.cancel,
+                          variant: SsButtonVariant.ghost,
+                          small: true,
+                          onPressed: busy ? null : onCancel,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(
+                      child: SsButton(
+                        label: editLabel ?? a.edit,
+                        variant: SsButtonVariant.ghost,
+                        icon: Icons.edit_outlined,
+                        small: true,
+                        onPressed: busy ? null : onEdit,
+                      ),
+                    ),
+                  ],
+                ),
+                if (onConfirm != null) ...[
+                  const SizedBox(height: 8),
+                  SsButton(
+                    label: confirmLabel ?? s.confirm,
+                    variant: danger ? SsButtonVariant.danger : SsButtonVariant.primary,
+                    small: true,
+                    loading: busy,
+                    onPressed: busy ? null : onConfirm,
+                  ),
+                ],
+              ],
+            )
+          else if (pendente)
             Row(
               children: [
                 if (onCancel != null)
@@ -216,18 +258,7 @@ class SsChatActionCard extends StatelessWidget {
                       onPressed: busy ? null : onCancel,
                     ),
                   ),
-                if (onCancel != null && (onEdit != null || onConfirm != null)) const SizedBox(width: 8),
-                if (onEdit != null)
-                  Expanded(
-                    child: SsButton(
-                      label: editLabel ?? a.edit,
-                      variant: SsButtonVariant.ghost,
-                      icon: Icons.edit_outlined,
-                      small: true,
-                      onPressed: busy ? null : onEdit,
-                    ),
-                  ),
-                if (onEdit != null && onConfirm != null) const SizedBox(width: 8),
+                if (onCancel != null && onConfirm != null) const SizedBox(width: 8),
                 if (onConfirm != null)
                   Expanded(
                     child: SsButton(
