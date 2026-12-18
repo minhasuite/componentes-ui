@@ -50,6 +50,13 @@ module Ss
   #     archived_url: avisos_path(arquivadas: 1), inbox_url: avisos_path, items: @avisos.map { |a|
   #       { id: a.id, title: a.title, at: a.created_at, unread: a.read_at.nil?, archive_href: arquivar_aviso_path(a),
   #         unarchive_href: desarquivar_aviso_path(a) } })
+  #
+  # v1.79.0 (minha-eva#9), footer: (HTML, ex. o Ss::FeedbackVoteComponent "Útil / Não útil") no hash do item sai num
+  #   <div class="ss-ncenter-footer"> dentro do .ss-ncenter-extra (alinhado ao texto), depois da foto e dos botões, fora
+  #   do link/form de abrir o aviso (form do voto não fica aninhado). Par do SsNotificationItem(footer:).
+  #
+  #   { id: n.id, title: n.title, href: aviso_path(n), footer: render(Ss::FeedbackVoteComponent.new(
+  #       url: feedback_aviso_path(n), value: n.voto, question: false)) }
   class NotificationCenterComponent < BaseComponent
     TONES = %i[accent success warn danger muted].freeze
     LEVELS = { warning: ["warn", "exclamation-triangle", "ss-badge-warning"], critical: ["danger", "exclamation-circle", "ss-badge-danger"] }.freeze
@@ -192,14 +199,15 @@ module Ss
 
     def level_label(level) = ss_t("notification_center.level_#{level}", default: { warning: "Aviso", critical: "Crítico" }.fetch(level.to_sym, level.to_s))
 
-    # Foto, botões de resposta e "Silenciar", embaixo do aviso, alinhados ao texto.
+    # Foto, botões de resposta e "Silenciar" e (v1.79.0) o footer, embaixo do aviso, alinhados ao texto.
     def extra(it)
       img = (tag.img(src: it[:image], alt: it[:image_alt] || "", loading: "lazy", class: "ss-ncenter-img") if it[:image].present?)
       btns = Array(it[:actions]).map { _1.to_h.transform_keys(&:to_sym) }.each_with_index.map do |a, i|
         reply_button(a, variant: i.zero? ? :primary : :ghost)
       end
       btns << mute(it[:mute].to_h.transform_keys(&:to_sym)) if it[:mute].present?
-      parts = [img, (tag.div(safe_join(btns), class: "ss-ncenter-replies") if btns.any?)].compact
+      footer = (tag.div(it[:footer], class: "ss-ncenter-footer") if it[:footer].present?)
+      parts = [img, (tag.div(safe_join(btns), class: "ss-ncenter-replies") if btns.any?), footer].compact
       tag.div(safe_join(parts), class: "ss-ncenter-extra") if parts.any?
     end
 

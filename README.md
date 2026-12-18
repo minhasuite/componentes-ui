@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.78.0
+      ref: v1.79.0
 ```
 
 ```dart
@@ -654,6 +654,32 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.79.0: rodapé no aviso da central de notificações (SsNotificationItem(footer:) ↔ footer: do Ss::NotificationCenterComponent)
+
+Pedido de minhasuite/minha-eva#9: o app da Minha Eva põe "Útil / Não útil" (v1.70.0) em cada aviso da central, mas o
+`SsNotificationItem` não tinha onde pô-lo (`image` é 16:9 e `actions` são só botões). Mesmo molde da v1.72.0 na caixa da
+IA. **Acréscimo, API igual.**
+
+- **App:** `SsNotificationItem(footer: Widget?)` sai embaixo do aviso, alinhado ao texto, depois dos botões de resposta,
+  **fora** do toque e da semântica da linha (o voto tem o toque e o nome próprios; tocar nele não abre o aviso). Com
+  footer o aviso usa o layout "com botões" (`hasButtons` passa a contar o footer); entra no `copyWith`.
+- **Web:** `footer:` (HTML) no hash do item sai num `<div class="ss-ncenter-footer">` dentro do `.ss-ncenter-extra`
+  (já alinhado ao texto), depois da foto e dos botões, fora do link/form de abrir (`v1790_ncenter_footer_web.css`).
+- Sem `footer`, o aviso fica igual ao de antes (HTML e widget).
+
+```erb
+<%= render Ss::NotificationCenterComponent.new(items: @avisos.map { |a| { id: a.id, title: a.title, at: a.created_at,
+      href: aviso_path(a), footer: render(Ss::FeedbackVoteComponent.new(url: feedback_aviso_path(a), value: a.voto, question: false)) } }) %>
+```
+
+```dart
+SsNotificationItem(id: a.id, title: a.titulo, createdAt: a.criadoEm,
+  footer: SsFeedbackVote(value: a.voto, question: '', onVote: (v) => repo.votar(a.id, v)))
+```
+
+- Catálogo: `ss-notification-footer` nos dois lados (sem voto e marcado). Paridade: sem par novo, só o `footer` dos dois lados.
+- Testes: `flutter/test/v1790_test.dart` e `rails/sample/test/components/v1_79_0_web_test.rb`.
 
 ## v1.78.0: cartão de aprovação no chat (Editar, produto, validade, Venceu)
 
@@ -5327,6 +5353,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.79.0` (18/12/2026): seção "v1.79.0". `SsNotificationItem(footer:)` ↔ `footer:` do item do `Ss::NotificationCenterComponent`: o que vai embaixo do aviso da central, alinhado ao texto, fora do link e do toque (o voto Útil / Não útil da Minha Eva, minha-eva#9). Acréscimo.
 - `v1.78.0` (17/12/2026): seção "v1.78.0". `SsChatActionCard(onEdit:, source:, expiresLabel:)` ↔ `Ss::ChatActionComponent(edit_url:, source:, expires_label:)` e os estados `expired`/`replaced` (o cartão de aprovação da Minha Eva), com `SsChatApprovalStrings` ↔ `componentes_ui.chat_approval.*`. Acréscimo.
 - `v1.77.0` (15/12/2026): seção "v1.77.0". `Ss::HelpMenuComponent`: `learn_href:` opcional (nil esconde "Aprenda"; sem nenhuma linha não renderiza). Só web; compatível.
 - `v1.76.0` (15/12/2026): seção "v1.76.0". `Ss::SignupFormComponent`: criar conta do web igual nos produtos (nome, e-mail, senha com ajuda e mostrar senha, empresa e convite como opção, termos por último) e `f.ss_password_field(reveal: true)`. Só web; peça e opção novas; API igual.

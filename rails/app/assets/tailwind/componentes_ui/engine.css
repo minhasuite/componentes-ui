@@ -163,6 +163,8 @@
 @import "./v1740_legal_web.css";
 /* v1.76.0: criar conta do web (Ss::SignupFormComponent), o par do formulário de entrar. */
 @import "./v1760_signup_web.css";
+/* v1.79.0: rodapé do aviso da central (footer: do Ss::NotificationCenterComponent, ex. o voto Útil / Não útil). */
+@import "./v1790_ncenter_footer_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

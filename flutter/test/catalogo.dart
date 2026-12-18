@@ -102,6 +102,8 @@ import 'catalogo_v1720.dart';
 import 'catalogo_v1750.dart';
 // v1.78.0 cartão de aprovação da Minha Eva (comV1780).
 import 'catalogo_v1780.dart';
+// v1.79.0 rodapé do aviso da central de notificações (comV1790).
+import 'catalogo_v1790.dart';
 
 class Estado {
   const Estado(
@@ -185,9 +187,11 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1780(
-  comV1750(
-    comV1720(comV1700(comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))))))),
+final catalogo = comV1790(
+  comV1780(
+    comV1750(
+      comV1720(comV1700(comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))))))),
+    ),
   ),
 );
 
