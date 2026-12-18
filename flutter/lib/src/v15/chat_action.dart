@@ -8,9 +8,11 @@ import '../motion_view.dart';
 import '../ss_button.dart';
 import '../ss_strings.dart';
 import '../v1130/strings.dart';
+import '../v1780/strings.dart';
 
-/// Situação do [SsChatActionCard].
-enum SsChatActionState { pending, confirmed, cancelled, failed }
+/// Situação do [SsChatActionCard]. v1.78.0: [expired] (passou da validade sem resposta, "Venceu") e [replaced] (um
+/// cartão novo, o ajuste pedido, tomou o lugar: "Substituído").
+enum SsChatActionState { pending, confirmed, cancelled, failed, expired, replaced }
 
 /// O que o assistente propõe fazer ("Lançar despesa de R$ 45 no Nubank"), com
 /// os dados em linhas e Confirmar/Cancelar. Vai dentro de um [SsChatBubble]
@@ -19,6 +21,11 @@ enum SsChatActionState { pending, confirmed, cancelled, failed }
 /// os botões dão lugar à frase do resultado ([result], ou "Feito", "Cancelado",
 /// "Não deu certo"). [danger] pinta o Confirmar de vermelho (excluir). Entra
 /// com a mola. O web é o `Ss::ChatActionComponent`.
+///
+/// v1.78.0 (cartão de aprovação da Minha Eva): [onEdit] põe Editar ao lado do Cancelar, com o Confirmar inteiro na
+/// linha de baixo (o ajuste antes de confirmar); [source] junta o nome do produto ao rótulo de cima ("Ação proposta · Meu Gestor"); [expiresLabel] mostra
+/// a validade no pendente ("Vale até 19/12, 14:30", o produto formata). Os estados [SsChatActionState.expired] e
+/// [SsChatActionState.replaced] ficam sem botões, como os resolvidos.
 ///
 /// `SsChatActionCard(title: 'Lançar despesa', icon: Icons.credit_card, rows: [('Valor', 'R$ 45,00'), ('Cartão', 'Nubank')], onConfirm: confirmar, onCancel: cancelar)`
 class SsChatActionCard extends StatelessWidget {
@@ -38,7 +45,21 @@ class SsChatActionCard extends StatelessWidget {
     this.danger = false,
     this.onReview,
     this.reviewLabel,
+    this.onEdit,
+    this.editLabel,
+    this.source,
+    this.expiresLabel,
   });
+
+  /// v1.78.0: Editar no pendente, ao lado do Cancelar, com o Confirmar inteiro embaixo (pede o ajuste antes de confirmar).
+  final VoidCallback? onEdit;
+  final String? editLabel;
+
+  /// v1.78.0: o nome do produto que vai executar ("Meu Gestor"), junto do rótulo de cima.
+  final String? source;
+
+  /// v1.78.0: a validade do pendente, já formatada ("Vale até 19/12, 14:30").
+  final String? expiresLabel;
 
   /// v1.13.0: "Ver alterações" no pendente, para abrir a prévia campo a campo ([showSsAiActionPreview]) antes de
   /// confirmar.
@@ -63,11 +84,14 @@ class SsChatActionCard extends StatelessWidget {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
     final s = SsStrings.of(context);
+    final a = SsChatApprovalStrings.of(context);
     final pendente = state == SsChatActionState.pending;
     final (frase, corFrase) = switch (state) {
       SsChatActionState.confirmed => (result ?? s.chatConfirmed, c.successText),
       SsChatActionState.cancelled => (result ?? s.chatCancelled, c.muted),
       SsChatActionState.failed => (result ?? s.chatFailed, c.dangerText),
+      SsChatActionState.expired => (result ?? a.expired, c.aquecText),
+      SsChatActionState.replaced => (result ?? a.replaced, c.muted),
       SsChatActionState.pending => ('', c.muted),
     };
     final card = Container(
@@ -98,7 +122,7 @@ class SsChatActionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      s.chatAction.toUpperCase(),
+                      (source == null ? s.chatAction : '${s.chatAction} · $source').toUpperCase(),
                       style: TextStyle(
                         fontSize: AppType.micro,
                         fontWeight: FontWeight.w800,
@@ -154,6 +178,21 @@ class SsChatActionCard extends StatelessWidget {
               ),
             ),
           ],
+          if (pendente && expiresLabel != null) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.schedule_rounded, size: 14, color: c.muted),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    expiresLabel!,
+                    style: TextStyle(fontSize: AppType.sub, color: c.muted),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 10),
           if (pendente && onReview != null)
             Padding(
@@ -165,7 +204,49 @@ class SsChatActionCard extends StatelessWidget {
                 onPressed: busy ? null : onReview,
               ),
             ),
-          if (pendente)
+          if (pendente && onEdit != null)
+            // v1.78.0: com Editar são três botões, que na largura de uma bolha de chat cortavam o rótulo
+            // ("Confir…"). Cancelar e Editar dividem a linha de cima e o Confirmar (a primária) fica inteiro embaixo.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    if (onCancel != null) ...[
+                      Expanded(
+                        child: SsButton(
+                          label: cancelLabel ?? s.cancel,
+                          variant: SsButtonVariant.ghost,
+                          small: true,
+                          onPressed: busy ? null : onCancel,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(
+                      child: SsButton(
+                        label: editLabel ?? a.edit,
+                        variant: SsButtonVariant.ghost,
+                        icon: Icons.edit_outlined,
+                        small: true,
+                        onPressed: busy ? null : onEdit,
+                      ),
+                    ),
+                  ],
+                ),
+                if (onConfirm != null) ...[
+                  const SizedBox(height: 8),
+                  SsButton(
+                    label: confirmLabel ?? s.confirm,
+                    variant: danger ? SsButtonVariant.danger : SsButtonVariant.primary,
+                    small: true,
+                    loading: busy,
+                    onPressed: busy ? null : onConfirm,
+                  ),
+                ],
+              ],
+            )
+          else if (pendente)
             Row(
               children: [
                 if (onCancel != null)

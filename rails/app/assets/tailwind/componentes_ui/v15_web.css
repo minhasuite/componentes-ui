@@ -118,6 +118,13 @@
   .ss-chat-action-result { font-weight: 700; font-size: calc(.85rem * var(--ss-font-scale)); color: var(--muted); }
   .ss-chat-action-result[data-tone="success"] { color: var(--success); }
   .ss-chat-action-result[data-tone="danger"] { color: var(--danger); }
+  /* v1.78.0: validade no pendente, Editar ao lado do Cancelar com o Confirmar inteiro embaixo (três colunas cortavam o
+     rótulo na largura de uma bolha) e o Venceu em âmbar. */
+  .ss-chat-action-expires { display: flex; align-items: center; gap: .3rem; margin: 0; font-size: calc(.8rem * var(--ss-font-scale)); color: var(--muted); }
+  .ss-chat-action-btns:has(> .ss-chat-action-edit) > .ss-chat-action-form:last-child,
+  .ss-chat-action-btns:has(> .ss-chat-action-edit) > .ss-chat-action-review { grid-column: 1 / -1; }
+  .ss-chat-action-edit { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; width: 100%; }
+  .ss-chat-action-result[data-tone="warn"] { color: var(--warn); }
   .ss-chat-action:not(.is-pending) { box-shadow: none; }
 
   /* Confete (Ss::ConfettiComponent ↔ showSsConfetti): o canvas é do JS; o invólucro some. */
