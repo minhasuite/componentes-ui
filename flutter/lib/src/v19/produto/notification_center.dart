@@ -40,6 +40,7 @@ class SsNotificationItem {
     this.actions = const [],
     this.onMute,
     this.muteLabel,
+    this.footer,
   });
 
   final String id;
@@ -77,10 +78,15 @@ class SsNotificationItem {
   /// Padrão: [SsStrings.notifMute].
   final String? muteLabel;
 
+  /// v1.79.0 (minha-eva#9): o que vai embaixo do aviso, alinhado ao texto, depois dos botões (ex. o
+  /// [SsFeedbackVote] "Útil / Não útil"). Fica fora do toque e da semântica da linha: tocar nele não abre o
+  /// aviso, e os botões dele têm o toque e o nome próprios. Par do `footer:` do item do web.
+  final Widget? footer;
+
   bool get unread => !read;
 
-  /// Tem botões dentro (a linha deixa de ser um botão só no leitor de tela).
-  bool get hasButtons => actions.isNotEmpty || onMute != null;
+  /// Tem botões dentro (a linha deixa de ser um botão só no leitor de tela). v1.79.0: o [footer] também conta.
+  bool get hasButtons => actions.isNotEmpty || onMute != null || footer != null;
 
   SsNotificationItem copyWith({bool? read}) => SsNotificationItem(
     id: id,
@@ -96,6 +102,7 @@ class SsNotificationItem {
     actions: actions,
     onMute: onMute,
     muteLabel: muteLabel,
+    footer: footer,
   );
 }
 
@@ -1052,34 +1059,41 @@ class SsNotificationTile extends StatelessWidget {
         children: [
           // Com botões embaixo, o topo não encolhe no toque (os botões ficariam parados ao lado).
           tocavel(Padding(padding: pad, child: topo), scale: 1),
-          Padding(
-            // Alinhado ao texto (quadradinho de 40 + o respiro).
-            padding: EdgeInsets.fromLTRB(d.space(12) + 40 + d.space(12), 0, d.space(12), d.space(10)),
-            child: Wrap(
-              spacing: d.space(8),
-              runSpacing: d.space(8),
-              children: [
-                for (final (i, a) in n.actions.indexed)
-                  SsButton(
-                    label: a.label,
-                    icon: a.icon,
-                    small: true,
-                    expand: false,
-                    variant: i == 0 ? SsButtonVariant.primary : SsButtonVariant.ghost,
-                    onPressed: a.onPressed == null ? null : () => tocar(a),
-                  ),
-                if (n.onMute != null)
-                  SsButton(
-                    label: n.muteLabel ?? s.notifMute,
-                    icon: Icons.notifications_off_outlined,
-                    small: true,
-                    expand: false,
-                    variant: SsButtonVariant.ghost,
-                    onPressed: n.onMute,
-                  ),
-              ],
+          if (n.actions.isNotEmpty || n.onMute != null)
+            Padding(
+              // Alinhado ao texto (quadradinho de 40 + o respiro).
+              padding: EdgeInsets.fromLTRB(d.space(12) + 40 + d.space(12), 0, d.space(12), d.space(10)),
+              child: Wrap(
+                spacing: d.space(8),
+                runSpacing: d.space(8),
+                children: [
+                  for (final (i, a) in n.actions.indexed)
+                    SsButton(
+                      label: a.label,
+                      icon: a.icon,
+                      small: true,
+                      expand: false,
+                      variant: i == 0 ? SsButtonVariant.primary : SsButtonVariant.ghost,
+                      onPressed: a.onPressed == null ? null : () => tocar(a),
+                    ),
+                  if (n.onMute != null)
+                    SsButton(
+                      label: n.muteLabel ?? s.notifMute,
+                      icon: Icons.notifications_off_outlined,
+                      small: true,
+                      expand: false,
+                      variant: SsButtonVariant.ghost,
+                      onPressed: n.onMute,
+                    ),
+                ],
+              ),
             ),
-          ),
+          // v1.79.0: o footer, alinhado ao texto e fora do toque da linha.
+          if (n.footer != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(d.space(12) + 40 + d.space(12), 0, d.space(12), d.space(10)),
+              child: Align(alignment: AlignmentDirectional.centerStart, child: n.footer),
+            ),
         ],
       ),
     );

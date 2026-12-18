@@ -1,0 +1,6 @@
+/* v1.79.0 (minha-eva#9): o rodapé de um aviso do Ss::NotificationCenterComponent (footer:), par do
+   SsNotificationItem(footer:). Mora no .ss-ncenter-extra (já alinhado ao texto), depois da foto e dos botões, e
+   não estica na largura do bloco. */
+@layer components {
+  .ss-ncenter-footer { min-width: 0; max-width: 100%; justify-self: start; }
+}
