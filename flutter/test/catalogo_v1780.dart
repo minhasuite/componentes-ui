@@ -44,14 +44,14 @@ final _aprovacao = Componente(
       'pendente',
       'com Editar, produto e validade',
       (_) => _pad(_cartao()),
-      tamanho: const Size(390, 400),
+      tamanho: const Size(390, 460),
       aguarde: 700,
     ),
     Estado(
       'ocupado',
       'confirmando: os botões travam',
       (_) => _pad(_cartao(busy: true)),
-      tamanho: const Size(390, 400),
+      tamanho: const Size(390, 460),
       aguarde: 700,
     ),
     Estado(
