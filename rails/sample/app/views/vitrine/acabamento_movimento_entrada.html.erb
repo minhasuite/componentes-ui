@@ -75,11 +75,15 @@
   </div>
 <% end %>
 
-<%= demo "Medidor, anéis, barras e minigráfico (helpers)", "ss_gauge, ss_rings, .ss-bars e ss_sparkline ganham o ss-in-view sozinhos: a agulha gira com mola, os anéis enchem em cascata e as barras sobem uma a uma.",
-      uso: 'ss_gauge(0.72, label: "da meta")  ·  ss_rings([0.8, 0.55, 0.3])  ·  <div class="ss-bars">…  ·  ss_sparkline([...])' do %>
+<%= demo "Medidor, umidade do solo, anéis, barras e minigráfico (helpers)", "ss_gauge, ss_soil_moisture, ss_rings, .ss-bars e ss_sparkline ganham o ss-in-view sozinhos: a agulha gira com mola, a água do vaso sobe, os anéis enchem em cascata e as barras sobem uma a uma.",
+      uso: 'ss_gauge(0.72, label: "da meta")  ·  ss_soil_moisture(0.42, label: "Horta", band: :ok)  ·  ss_rings([0.8, 0.55, 0.3])  ·  <div class="ss-bars">…  ·  ss_sparkline([...])' do %>
   <div style="<%= linha %>"><%= repetir.call %></div>
   <div style="<%= grade.call("13rem") %>;align-items:end">
     <div class="ss-card ss-card-pad" style="display:grid;justify-items:center"><%= ss_gauge(0.72, label: "da meta") %></div>
+    <div class="ss-card ss-card-pad" style="display:grid;justify-items:center"><%= ss_soil_moisture(0.42, label: "Vaso da varanda", band: :ok) %></div>
+    <div class="ss-card ss-card-pad" style="display:grid;justify-items:center"><%= ss_soil_moisture(0.22, label: "Horta", band: :warn) %></div>
+    <div class="ss-card ss-card-pad" style="display:grid;justify-items:center"><%= ss_soil_moisture(0.09, label: "Samambaia", band: :dry, stale: true) %></div>
+    <div class="ss-card ss-card-pad" style="display:grid;justify-items:center"><%= ss_soil_moisture(nil, label: "Orquídea", band: :unknown) %></div>
     <div class="ss-card ss-card-pad" style="display:grid;justify-items:center"><%= ss_rings([0.82, 0.56, 0.34], center: "82%") %></div>
     <div class="ss-card ss-card-pad">
       <div class="ss-bars">

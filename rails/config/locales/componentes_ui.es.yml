@@ -1180,6 +1180,12 @@ es:
       edit: "Editar"
       expired: "Venció"
       replaced: "Reemplazado"
+    soil:
+      dry: "Seco"
+      warn: "Atención"
+      ok: "Bien"
+      unknown: "Sin señal"
+      stale: "dato antiguo"
     feedback_vote:
       question: "¿Te ayudó este aviso?"
       useful: "Útil"

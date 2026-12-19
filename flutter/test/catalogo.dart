@@ -104,6 +104,8 @@ import 'catalogo_v1750.dart';
 import 'catalogo_v1780.dart';
 // v1.79.0 rodapé do aviso da central de notificações (comV1790).
 import 'catalogo_v1790.dart';
+// v1.81.0 umidade do solo com planta (comV1810).
+import 'catalogo_v1810.dart';
 
 class Estado {
   const Estado(
@@ -187,10 +189,12 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1790(
-  comV1780(
-    comV1750(
-      comV1720(comV1700(comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))))))),
+final catalogo = comV1810(
+  comV1790(
+    comV1780(
+      comV1750(
+        comV1720(comV1700(comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))))))),
+      ),
     ),
   ),
 );

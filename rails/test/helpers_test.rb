@@ -194,4 +194,33 @@ class HelpersTest < Minitest::Test
     assert_equal '<link rel="icon" href="/a&quot;&gt;&lt;script&gt;.png" type="image/png&quot;&lt;x&gt;">', tag
     refute_includes tag, "<script>"
   end
+  # v1.81.0: umidade do solo com planta (par do SsSoilMoisture), nas quatro faixas.
+  def test_soil_moisture_quatro_faixas
+    { dry: "Seco", warn: "Atenção", ok: "Ok" }.each do |band, faixa|
+      html = ss_soil_moisture(0.42, label: "Horta", band: band)
+      assert_includes html, %(data-band="#{band}")
+      assert_includes html, "--v:0.42"
+      assert_includes html, "<b>42%</b>"
+      assert_includes html, %(role="img" aria-label="Horta: 42%, #{faixa}")
+      assert_includes html, %(<span class="ss-soil-band"><span>#{faixa}</span></span>)
+      assert_includes html, "<small>Horta</small>"
+      assert_includes html, "<svg viewBox=\"0 0 120 120\""
+    end
+    sem = ss_soil_moisture(nil, label: "Orquídea", band: :ok)
+    assert_includes sem, %(data-band="unknown")
+    assert_includes sem, "<b>—</b>"
+    assert_includes sem, "--v:0.0"
+    assert_includes sem, %(aria-label="Orquídea: —")
+    assert_includes ss_soil_moisture(0.3, label: "x", band: "unknown"), %(data-band="unknown")
+    assert_includes ss_soil_moisture(0.3, label: "x", band: :bogus), %(data-band="unknown")
+    assert_includes ss_soil_moisture(1.7, label: "x", band: :ok), "<b>100%</b>"
+    assert_includes ss_soil_moisture(0.5, label: "x", band: :ok, text: "50,4%"), "<b>50,4%</b>"
+    velho = ss_soil_moisture(0.35, label: "Vaso", band: :ok, stale: true)
+    assert_includes velho, %(data-stale="")
+    assert_includes velho, %(aria-label="Vaso: 35%, Ok, dado antigo")
+    refute_includes ss_soil_moisture(0.35, label: "Vaso", band: :ok), "data-stale"
+    assert_includes ss_soil_moisture(0.1, label: "<b>", band: :dry), "&lt;b&gt;"
+    ids = 2.times.map { ss_soil_moisture(0.4, label: "x", band: :ok)[/clipPath id="([^"]+)"/, 1] }
+    assert_equal 2, ids.uniq.size
+  end
 end
