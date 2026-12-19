@@ -772,6 +772,10 @@ th.r .ss-sort { flex-direction: row-reverse; }
   --ss-dur-base: .28s;
   --ss-dur-indicator: .46s;
   --ss-info: #3b82f6;
+  /* Umidade do solo (v1.80.0): a terra e o vaso saem do âmbar de aquecimento (AppColors.aquecFg) com a tinta escura
+     fixa (AppColors.inkLight, a mesma nos dois temas). */
+  --ss-aquec: #e0952a;
+  --ss-ink-light: #1e2233;
 }
 @property --ss-t { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
 

@@ -4,16 +4,13 @@
    (ok), do --warn (seco) ou da mistura dos dois (atenção) e do --muted (sem leitura). Mudou o valor ou a faixa: a
    água sobe/desce e a planta passa de um estado ao outro em --ss-dur-long (0,4 s), sem loop. Menos movimento:
    estado final direto. Entra na tela pelo ss-in-view (a água sobe do zero). */
-:root {
-  --ss-aquec: #e0952a;
-  --ss-ink-light: #1e2233; /* AppColors.inkLight: a tinta escura fixa, a mesma nos dois temas */
-}
-
 @layer components {
   .ss-soil { --v: 0; --s: 7.5rem; --a1: 0deg; --a2: 0deg; --lf: -30deg; --lt: -45deg; --leaf: var(--success);
-             display: grid; justify-items: center; gap: .1rem; width: 100%; min-width: 0; text-align: center;
-             /* O texto (sem quebra) não alarga o card da grade: a peça ocupa a largura que o card dá. */
-             contain: inline-size; }
+             display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .1rem; width: 100%;
+             min-width: 0; text-align: center;
+             /* A largura é a que o card dá, nunca a do texto: a coluna não passa da peça (o texto sem quebra corta
+                com elipse em vez de vazar) e o vaso tem o mesmo tamanho em cards da mesma largura. */
+             container-type: inline-size; }
   .ss-soil[data-band="warn"] { --a1: 5deg; --a2: 20deg; --lf: 15deg; --lt: 30deg;
                                --leaf: color-mix(in srgb, var(--success) 50%, var(--warn)); }
   .ss-soil[data-band="dry"] { --a1: 12deg; --a2: 45deg; --lf: 55deg; --lt: 75deg; --leaf: var(--warn); }
@@ -59,6 +56,17 @@
   .ss-soil small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem;
                    font-weight: 600; color: var(--muted); }
   .ss-soil small:empty { display: none; }
+  /* Card no menor tamanho da grade (o 1/12 do desktop, ~72 px): a peça usa também ¾ do respiro do card, para o vaso
+     e a faixa não ficarem em 30 px; faixa e nome menores para caber inteiros. */
+  .ss-card:has(> .ss-soil) { container-type: inline-size; }
+  @container (max-width: 6.5rem) {
+    .ss-card > .ss-soil { width: calc(100% + 1.5 * var(--ss-card-pad)); justify-self: center; }
+  }
+  @container (max-width: 5.5rem) {
+    .ss-soil-band { gap: .2rem; font-size: .68rem; }
+    .ss-soil-band::before { width: .4rem; height: .4rem; }
+    .ss-soil small { font-size: .64rem; }
+  }
 }
 
 /* Entrada: armada pelo ss-in-view e ainda fora da tela, a água fica no fundo e sobe ao aparecer. */

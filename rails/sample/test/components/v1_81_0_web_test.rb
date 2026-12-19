@@ -10,7 +10,7 @@ class V1810WebTest < ComponentTest
 
   def view = vc_test_controller.view_context
 
-  test "versão 1.80.0; seção no README, linha em Versões, catálogo, paridade, CSS e ss-in-view" do
+  test "versão 1.81.0; seção no README, linha em Versões, catálogo, paridade, CSS e ss-in-view" do
     assert_equal "1.81.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.81.0: umidade do solo com planta"
@@ -29,8 +29,18 @@ class V1810WebTest < ComponentTest
     refute_match(/animation\s*:/, css)
     refute_match(/infinite/, css)
     assert_match(/prefers-reduced-motion: reduce\)\s*\{\s*\.ss-soil \* \{ transition: none !important; \}/, css)
-    # Cor só de token: o único hex é a definição do --ss-aquec (AppColors.aquecFg) e a tinta clara (AppColors.inkLight).
-    assert_equal %w[#1e2233 #e0952a], css.gsub(%r{/\*.*?\*/}m, "").scan(/#[0-9a-f]{3,8}\b/i).sort
+    # Cor só de token: nenhum hex no arquivo da peça; o --ss-aquec e o --ss-ink-light moram no engine.css.
+    assert_empty css.gsub(%r{/\*.*?\*/}m, "").scan(/#[0-9a-f]{3,8}\b/i)
+    engine = CSS.join("engine.css").read
+    assert_includes engine, "--ss-aquec: #e0952a;"
+    assert_includes engine, "--ss-ink-light: #1e2233;"
+  end
+
+  test "CSS: a coluna da peça não passa da largura do card (o texto não alarga nem vaza)" do
+    css = CSS.join("v1800_soil_web.css").read
+    assert_match(/\.ss-soil \{[^}]*grid-template-columns: minmax\(0, 1fr\)[^}]*container-type: inline-size/m, css)
+    assert_match(/@container \(max-width: 5\.5rem\)/, css)
+    assert_includes css, ".ss-card:has(> .ss-soil) { container-type: inline-size; }"
   end
 
   test "as quatro faixas e o dado velho, traduzidos" do

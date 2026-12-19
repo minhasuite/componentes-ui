@@ -138,4 +138,22 @@ void main() {
       expect(cat, contains(e));
     }
   });
+
+  testWidgets('peça estreita (< 88 px): faixa e nome menores, sem estouro', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        const SizedBox(
+          width: 60,
+          child: SsSoilMoisture(value: .22, band: SsSoilBand.warn, label: 'Vaso da varanda', size: 72),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.widget<Text>(find.text('Atenção')).style!.fontSize, 11);
+    expect(tester.widget<Text>(find.text('Vaso da varanda')).style!.fontSize, 10);
+    await tester.pumpWidget(_app(const SsSoilMoisture(value: .22, band: SsSoilBand.warn, label: 'Horta')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.text('Atenção')).style!.fontSize, AppType.sub);
+  });
 }

@@ -117,95 +117,115 @@ class SsSoilMoisture extends StatelessWidget {
     return Semantics(
       label: aria,
       excludeSemantics: true,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox.square(
-            dimension: size,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Opacity(
-                    opacity: stale ? .5 : 1,
-                    child: SsInView.visible(
-                      builder: (context, visible) => TweenAnimationBuilder<_Pose>(
-                        tween: _PoseTween(begin: alvo.withWater(0), end: visible ? alvo : alvo.withWater(0)),
-                        duration: reduz ? Duration.zero : SsMotion.long,
-                        curve: SsMotion.standard,
-                        builder: (context, p, _) => CustomPaint(painter: _SoilPainter(p, _Paints.of(c))),
-                      ),
+      // Peça estreita (o menor card da grade, < 88 px como o @container 5.5rem da gem): faixa e nome menores para
+      // caberem inteiros.
+      child: LayoutBuilder(
+        builder: (context, box) =>
+            _corpo(context, c, s, b, unknown, numero, folha, alvo, reduz, compacto: math.min(size, box.maxWidth) < 88),
+      ),
+    );
+  }
+
+  Widget _corpo(
+    BuildContext context,
+    SsColors c,
+    SsSoilStrings s,
+    SsSoilBand b,
+    bool unknown,
+    String numero,
+    Color folha,
+    _Pose alvo,
+    bool reduz, {
+    required bool compacto,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox.square(
+          dimension: size,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Opacity(
+                  opacity: stale ? .5 : 1,
+                  child: SsInView.visible(
+                    builder: (context, visible) => TweenAnimationBuilder<_Pose>(
+                      tween: _PoseTween(begin: alvo.withWater(0), end: visible ? alvo : alvo.withWater(0)),
+                      duration: reduz ? Duration.zero : SsMotion.long,
+                      curve: SsMotion.standard,
+                      builder: (context, p, _) => CustomPaint(painter: _SoilPainter(p, _Paints.of(c))),
                     ),
                   ),
                 ),
-                Align(
-                  alignment: const Alignment(0, .54),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: size * .9),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: c.surface,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: c.line),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: size * .07, vertical: size * .012),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            numero,
-                            maxLines: 1,
-                            style: AppTheme.number(
-                              context,
-                              size: math.max(10, size * .13),
-                              weight: FontWeight.w500,
-                              color: c.ink,
-                            ),
+              ),
+              Align(
+                alignment: const Alignment(0, .54),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: size * .9),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: c.line),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: size * .07, vertical: size * .012),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          numero,
+                          maxLines: 1,
+                          style: AppTheme.number(
+                            context,
+                            size: math.max(10, size * .13),
+                            weight: FontWeight.w500,
+                            color: c.ink,
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (!unknown) ...[
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(color: folha, shape: BoxShape.circle),
-                ),
-                const SizedBox(width: 6),
-              ],
-              Flexible(
-                child: Text(
-                  s.forBand(b),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: AppType.sub,
-                    fontWeight: unknown ? FontWeight.w600 : FontWeight.w800,
-                    color: unknown ? c.muted : c.ink,
-                  ),
-                ),
               ),
             ],
           ),
-          if (label != null && label!.isNotEmpty)
-            Text(
-              label!,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppType.meta, fontWeight: FontWeight.w600, color: c.muted),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!unknown) ...[
+              Container(
+                width: compacto ? 6 : 8,
+                height: compacto ? 6 : 8,
+                decoration: BoxDecoration(color: folha, shape: BoxShape.circle),
+              ),
+              SizedBox(width: compacto ? 3 : 6),
+            ],
+            Flexible(
+              child: Text(
+                s.forBand(b),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: compacto ? 11 : AppType.sub,
+                  fontWeight: unknown ? FontWeight.w600 : FontWeight.w800,
+                  color: unknown ? c.muted : c.ink,
+                ),
+              ),
             ),
-        ],
-      ),
+          ],
+        ),
+        if (label != null && label!.isNotEmpty)
+          Text(
+            label!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: compacto ? 10 : AppType.meta, fontWeight: FontWeight.w600, color: c.muted),
+          ),
+      ],
     );
   }
 
