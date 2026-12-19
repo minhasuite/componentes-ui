@@ -13,8 +13,8 @@ class V1720WebTest < ComponentTest
     ])
   end
 
-  test "versão 1.79.0; seção no README, linha em Versões, catálogo, paridade e CSS" do
-    assert_equal "1.79.0", ComponentesUi::VERSION
+  test "versão 1.80.0; seção no README, linha em Versões, catálogo, paridade e CSS" do
+    assert_equal "1.80.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.72.0: rodapé no item da caixa da IA"
     assert_includes readme, "- `v1.72.0` ("

@@ -59,9 +59,9 @@ void main() {
     await ssA11yAudit(tester);
   });
 
-  test('versão 1.79.0; seção no README, linha em Versões, MIGRACAO, paridade.yml, catálogo e export principal', () {
-    expect(ssComponentesUiVersion, '1.79.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.79.0'));
+  test('versão 1.80.0; seção no README, linha em Versões, MIGRACAO, paridade.yml, catálogo e export principal', () {
+    expect(ssComponentesUiVersion, '1.80.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.80.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.57.0: teto da fonte do sistema nos apps (SsTextScaleClamp)'));
     expect(readme, contains('- `v1.57.0` ('));
