@@ -1,0 +1,9 @@
+/* v1.80.0 (meu-gestor#217): o Ss::AssistantComponent numa caixa de altura limitada (painel lateral, drawer, com
+   `css: "flex-1 min-h-0"` no pai flex) rola a conversa por dentro e deixa o campo à vista. Antes, os grids sem trilha
+   de altura (.ss-assistant e .ss-assistant-main) cresciam com o conteúdo e o campo saía da caixa. Sem limite de altura
+   (página inteira), fica como era: as trilhas e o flex medem pelo conteúdo. */
+@layer components {
+  .ss-assistant:not(.has-side) { grid-template-rows: minmax(0, 1fr); }
+  .ss-assistant-main { display: flex; flex-direction: column; min-height: 0; }
+  .ss-assistant-main > .ss-chat-panel { flex: 1 1 auto; }
+}

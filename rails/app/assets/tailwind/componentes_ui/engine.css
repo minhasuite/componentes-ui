@@ -165,6 +165,7 @@
 @import "./v1760_signup_web.css";
 /* v1.79.0: rodapé do aviso da central (footer: do Ss::NotificationCenterComponent, ex. o voto Útil / Não útil). */
 @import "./v1790_ncenter_footer_web.css";
+@import "./v1800_assistant_altura_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

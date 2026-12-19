@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.79.0
+      ref: v1.80.0
 ```
 
 ```dart
@@ -654,6 +654,21 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.80.0: o assistente do web rola a conversa numa caixa de altura limitada (Ss::AssistantComponent)
+
+Pedido do meu-gestor#217 (o cartão da Minha Eva no painel da Eva): no painel lateral, com o `Ss::AssistantComponent`
+num pai flex de altura limitada (`css: "flex-1 min-h-0"`), a conversa e as sugestões do vazio cresciam e empurravam o
+campo de pergunta para fora da caixa, porque `.ss-assistant` e `.ss-assistant-main` eram grids sem trilha de altura e o
+`.ss-chat` (que já tem `overflow-y: auto` dentro do `.ss-chat-panel`) nunca ficava limitado. **Correção de CSS; API e
+HTML iguais.**
+
+- `.ss-assistant:not(.has-side)` ganha `grid-template-rows: minmax(0, 1fr)`; `.ss-assistant-main` vira coluna flex com
+  `min-height: 0` (o mesmo espaço entre as partes) e o `.ss-chat-panel` dentro dele cresce (`flex: 1 1 auto`). Numa
+  caixa limitada, o log (`.ss-chat`, com o vazio e as sugestões) rola e o campo fica à vista; sem limite (página
+  inteira), as medidas vêm do conteúdo como antes (`v1800_assistant_altura_web.css`).
+- Com conversas ao lado (`has-side`) nada muda. No app o `SsAssistantView` já rola a conversa com o campo embaixo.
+- Testes: `rails/sample/test/components/v1_80_0_web_test.rb`.
 
 ## v1.79.0: rodapé no aviso da central de notificações (SsNotificationItem(footer:) ↔ footer: do Ss::NotificationCenterComponent)
 
@@ -5353,6 +5368,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.80.0` (19/12/2026): seção "v1.80.0". `Ss::AssistantComponent` numa caixa de altura limitada (painel lateral) rola a conversa por dentro e deixa o campo à vista (`.ss-assistant`/`.ss-assistant-main` com trilha de altura). Só web; correção de CSS; API igual.
 - `v1.79.0` (18/12/2026): seção "v1.79.0". `SsNotificationItem(footer:)` ↔ `footer:` do item do `Ss::NotificationCenterComponent`: o que vai embaixo do aviso da central, alinhado ao texto, fora do link e do toque (o voto Útil / Não útil da Minha Eva, minha-eva#9). Acréscimo.
 - `v1.78.0` (17/12/2026): seção "v1.78.0". `SsChatActionCard(onEdit:, source:, expiresLabel:)` ↔ `Ss::ChatActionComponent(edit_url:, source:, expires_label:)` e os estados `expired`/`replaced` (o cartão de aprovação da Minha Eva), com `SsChatApprovalStrings` ↔ `componentes_ui.chat_approval.*`. Acréscimo.
 - `v1.77.0` (15/12/2026): seção "v1.77.0". `Ss::HelpMenuComponent`: `learn_href:` opcional (nil esconde "Aprenda"; sem nenhuma linha não renderiza). Só web; compatível.
