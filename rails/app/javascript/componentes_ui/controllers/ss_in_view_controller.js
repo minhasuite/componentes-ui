@@ -73,9 +73,9 @@ export function replay(root) {
 
 document.addEventListener("ss:replay", (e) => replay(e.target), true)
 
-// Peças de helper (ss_gauge, ss_rings, ss_sparkline, .ss-bars) não passam por
+// Peças de helper (ss_gauge, ss_soil_moisture, ss_rings, ss_sparkline, .ss-bars) não passam por
 // componente: ganham o controller sozinhas quando a página carrega.
-const AUTO = ".ss-gauge, .ss-rings, .ss-spark, .ss-bars"
+const AUTO = ".ss-gauge, .ss-soil, .ss-rings, .ss-spark, .ss-bars"
 function autoAttach(root = document) {
   root.querySelectorAll?.(AUTO).forEach((el) => {
     const list = (el.getAttribute("data-controller") || "").split(/\s+/)

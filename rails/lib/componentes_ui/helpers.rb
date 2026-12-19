@@ -508,6 +508,52 @@ module ComponentesUi
       %(<div class="ss-gauge" style="--v:#{v.round(3)}" role="img" aria-label="#{ERB::Util.h("#{label}: #{text}")}"><b>#{ERB::Util.h(text)}</b><small>#{ERB::Util.h(label)}</small></div>).html_safe
     end
 
+    # v1.80.0 (issues#310): umidade do solo com planta, par do SsSoilMoisture. Vaso com terra, a água sobe até
+    # value (0 a 1) e a planta fica viçosa (band: :ok), meio caída (:warn) ou murcha e amarelada (:dry);
+    # :unknown (sem sinal) = planta neutra, sem água e "—". text = o número no vaso (padrão: a porcentagem);
+    # label = a legenda de baixo (o nome do sensor); stale: true esmaece o desenho (dado velho).
+    # O desenho (viewBox 120×120) é o mesmo do Flutter; ângulos e cores vêm do data-band no CSS (.ss-soil).
+    SOIL_BANDS = %w[dry warn ok unknown].freeze
+
+    def ss_soil_moisture(value, label:, text: nil, band: nil, stale: false)
+      band = SOIL_BANDS.include?(band.to_s) ? band.to_s : "unknown"
+      band = "unknown" if value.nil?
+      v = band == "unknown" ? 0.0 : value.to_f.clamp(0.0, 1.0)
+      text = "—" if band == "unknown"
+      text ||= "#{(v * 100).round}%"
+      defaults = { "dry" => "Seco", "warn" => "Atenção", "ok" => "Ok", "unknown" => "Sem sinal" }
+      band_text = ss_t("soil.#{band}", default: defaults[band])
+      aria = [ "#{label}: #{text}", (band_text unless band == "unknown"),
+               (ss_t("soil.stale", default: "dado antigo") if stale) ].compact.join(", ")
+      h = ->(s) { ERB::Util.h(s) }
+      svg = format(SOIL_SVG, id: "ss-soil-#{SecureRandom.hex(4)}")
+      (%(<div class="ss-soil" data-band="#{band}"#{' data-stale=""' if stale} style="--v:#{v.round(3)}" role="img" aria-label="#{h.(aria)}">) +
+        %(<span class="ss-soil-art">#{svg}<b>#{h.(text)}</b></span>) +
+        %(<span class="ss-soil-band"><span>#{h.(band_text)}</span></span><small>#{h.(label)}</small></div>)).html_safe
+    end
+
+    # O desenho da planta (%{id} = id único do recorte da água, um por peça na página; o mesmo do _SoilPainter do Flutter; coordenadas no viewBox 0 0 120 120).
+    SOIL_SVG = <<~SVG.gsub(/\n\s*/, "").freeze
+      <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <defs><clipPath id="%{id}"><path d="M30 68H90L83 113Q82.5 115 80.5 115H39.5Q37.5 115 37 113Z"/></clipPath></defs>
+        <path class="ss-soil-earth" d="M30 68H90L83 113Q82.5 115 80.5 115H39.5Q37.5 115 37 113Z"/>
+        <g clip-path="url(#%{id})"><rect class="ss-soil-water" x="28" y="68" width="64" height="47"/></g>
+        <path class="ss-soil-pot" d="M30 68H90L83 113Q82.5 115 80.5 115H39.5Q37.5 115 37 113Z"/>
+        <rect class="ss-soil-rim" x="25" y="60" width="70" height="10" rx="3"/>
+        <ellipse class="ss-soil-top" cx="60" cy="60" rx="30" ry="3.5"/>
+        <g class="ss-soil-s1">
+          <path class="ss-soil-stem" d="M60 60V42"/>
+          <path class="ss-soil-leaf ss-soil-lr" d="M60 50Q70 42 80 50Q70 58 60 50Z"/>
+          <path class="ss-soil-leaf ss-soil-ll" d="M60 50Q50 42 40 50Q50 58 60 50Z"/>
+          <g class="ss-soil-s2">
+            <path class="ss-soil-stem" d="M60 42V22"/>
+            <path class="ss-soil-leaf ss-soil-tr" d="M60 22Q68 15 76 22Q68 29 60 22Z"/>
+            <path class="ss-soil-leaf ss-soil-tl" d="M60 22Q52 15 44 22Q52 29 60 22Z"/>
+          </g>
+        </g>
+      </svg>
+    SVG
+
     # Anel em gomos: um gomo por unidade (até 60; acima disso, proporcional).
     # v0.16 (par do SsCountdownRing(warnAt:)): warn_at: n deixa o anel âmbar com n ou menos
     # (data-tone="warn") e vermelho no zero (data-tone="over").

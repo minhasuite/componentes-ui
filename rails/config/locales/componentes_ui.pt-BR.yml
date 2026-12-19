@@ -1182,6 +1182,12 @@ pt-BR:
       edit: "Editar"
       expired: "Venceu"
       replaced: "Substituído"
+    soil:
+      dry: "Seco"
+      warn: "Atenção"
+      ok: "Ok"
+      unknown: "Sem sinal"
+      stale: "dado antigo"
     feedback_vote:
       question: "Este aviso ajudou?"
       useful: "Útil"

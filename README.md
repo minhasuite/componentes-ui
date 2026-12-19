@@ -655,6 +655,40 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.81.0: umidade do solo com planta (SsSoilMoisture ↔ helper ss_soil_moisture)
+
+Pedido de minhasuite/issues#310: o card de umidade do solo do Minha Automação (sensores AY-303Z no painel Jardim)
+deixa o medidor em arco por um desenho de cultivo. **Peça nova; nada muda nas outras.**
+
+- **Desenho igual nos dois lados** (mesmas coordenadas no 120×120, mesmos ângulos e cores): vaso com terra, a água
+  sobe até o valor e a planta fica viçosa (`ok`), meio caída (`warn`) ou murcha e amarelada (`dry`); `unknown` (sem
+  leitura) = planta neutra, sem água e "—", sem faixa. O número vai numa pílula da superfície no vaso (tinta sobre
+  superfície: AA nos dois temas). Embaixo, a faixa com o pontinho na cor da folha (cor nunca sozinha) e o rótulo.
+- **Cores só de token:** terra e vaso do âmbar de aquecimento (`AppColors.aquecFg` ↔ `--ss-aquec`, novo no CSS) com a
+  tinta; água `AppColors.series[1]` ↔ `--ss-info`; folha `successText`/`aquecText`/mistura/`muted` ↔
+  `--success`/`--warn`/`color-mix`/`--muted`.
+- **Movimento:** mudou o valor ou a faixa, a água sobe/desce e a planta passa de uma pose à outra em `SsMotion.long` ↔
+  `--ss-dur-long` (0,4 s, curva padrão). Sem loop. Entra na tela com a água subindo do zero (`SsInView` ↔ `ss-in-view`,
+  `.ss-soil` no `AUTO`). Menos movimento: estado final direto.
+- **`stale: true`**: o desenho esmaece (o número e os textos ficam inteiros) e o leitor de tela ouve "dado antigo".
+- Leitor de tela: "rótulo: valor, faixa" (`role="img"` + `aria-label` ↔ `Semantics(label:)`).
+- Textos `SsSoilStrings` (`dry`, `warn`, `ok`, `unknown`, `stale`) ↔ `componentes_ui.soil.*` (pt, en, es).
+
+```erb
+<%= ss_soil_moisture(0.42, label: "Vaso da varanda", band: :ok) %>
+<%= ss_soil_moisture(0.12, label: "Horta", text: "12%", band: :dry, stale: true) %>
+<%= ss_soil_moisture(nil, label: "Samambaia", band: :unknown) %>
+```
+
+```dart
+SsSoilMoisture(value: .42, band: SsSoilBand.ok, label: 'Vaso da varanda')
+SsSoilMoisture(value: d['ratio'], band: SsSoilBand.parse(d['band']), text: '12%', label: nome, stale: true)
+```
+
+- Catálogo: `ss-soil-moisture` nos dois lados (ok, atenção, seco, sem leitura e dado velho). Vitrine: "Medidor,
+  anéis, barras…" em Acabamento › Movimento de entrada. Paridade: `SsSoilMoisture: "helper:ss_soil_moisture"`.
+- Testes: `flutter/test/v1800_test.dart`, `rails/test/helpers_test.rb` e `rails/sample/test/components/v1_80_0_web_test.rb`.
+
 ## v1.80.0: o assistente do web rola a conversa numa caixa de altura limitada (Ss::AssistantComponent)
 
 Pedido do meu-gestor#217 (o cartão da Minha Eva no painel da Eva): no painel lateral, com o `Ss::AssistantComponent`
@@ -5368,6 +5402,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.81.0` (19/12/2026): seção "v1.81.0". `SsSoilMoisture` ↔ helper `ss_soil_moisture`: umidade do solo com planta (vaso, terra, água até o valor, planta viçosa/meio caída/murcha, "—" sem leitura, esmaecida com dado velho), transição curta sem loop (minhasuite/issues#310). Acréscimo.
 - `v1.80.0` (19/12/2026): seção "v1.80.0". `Ss::AssistantComponent` numa caixa de altura limitada (painel lateral) rola a conversa por dentro e deixa o campo à vista (`.ss-assistant`/`.ss-assistant-main` com trilha de altura). Só web; correção de CSS; API igual.
 - `v1.79.0` (18/12/2026): seção "v1.79.0". `SsNotificationItem(footer:)` ↔ `footer:` do item do `Ss::NotificationCenterComponent`: o que vai embaixo do aviso da central, alinhado ao texto, fora do link e do toque (o voto Útil / Não útil da Minha Eva, minha-eva#9). Acréscimo.
 - `v1.78.0` (17/12/2026): seção "v1.78.0". `SsChatActionCard(onEdit:, source:, expiresLabel:)` ↔ `Ss::ChatActionComponent(edit_url:, source:, expires_label:)` e os estados `expired`/`replaced` (o cartão de aprovação da Minha Eva), com `SsChatApprovalStrings` ↔ `componentes_ui.chat_approval.*`. Acréscimo.

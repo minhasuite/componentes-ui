@@ -1,0 +1,69 @@
+/* v1.80.0 (minhasuite/issues#310): umidade do solo com planta (helper ss_soil_moisture), par do SsSoilMoisture.
+   O desenho é o mesmo do _SoilPainter do Flutter (viewBox 120×120). Só tokens da suíte: a terra e o vaso saem do
+   âmbar de aquecimento (--ss-aquec, o AppColors.aquecFg) com a tinta, a água do --ss-info, a folha do --success
+   (ok), do --warn (seco) ou da mistura dos dois (atenção) e do --muted (sem leitura). Mudou o valor ou a faixa: a
+   água sobe/desce e a planta passa de um estado ao outro em --ss-dur-long (0,4 s), sem loop. Menos movimento:
+   estado final direto. Entra na tela pelo ss-in-view (a água sobe do zero). */
+:root {
+  --ss-aquec: #e0952a;
+  --ss-ink-light: #1e2233; /* AppColors.inkLight: a tinta escura fixa, a mesma nos dois temas */
+}
+
+@layer components {
+  .ss-soil { --v: 0; --s: 7.5rem; --a1: 0deg; --a2: 0deg; --lf: -30deg; --lt: -45deg; --leaf: var(--success);
+             display: grid; justify-items: center; gap: .1rem; width: 100%; min-width: 0; text-align: center;
+             /* O texto (sem quebra) não alarga o card da grade: a peça ocupa a largura que o card dá. */
+             contain: inline-size; }
+  .ss-soil[data-band="warn"] { --a1: 5deg; --a2: 20deg; --lf: 15deg; --lt: 30deg;
+                               --leaf: color-mix(in srgb, var(--success) 50%, var(--warn)); }
+  .ss-soil[data-band="dry"] { --a1: 12deg; --a2: 45deg; --lf: 55deg; --lt: 75deg; --leaf: var(--warn); }
+  .ss-soil[data-band="unknown"] { --v: 0 !important; --lf: 0deg; --lt: -25deg; --leaf: var(--muted); }
+
+  .ss-soil-art { position: relative; display: block; width: min(100%, var(--s)); aspect-ratio: 1; container-type: inline-size; }
+  .ss-soil-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .ss-soil[data-stale] .ss-soil-art svg { opacity: .5; }
+
+  .ss-soil-earth { fill: color-mix(in srgb, var(--ss-aquec) 38%, var(--ss-ink-light)); }
+  .ss-soil-top { fill: color-mix(in srgb, var(--ss-aquec) 30%, var(--ss-ink-light)); }
+  .ss-soil-water { fill: color-mix(in srgb, var(--ss-info) 80%, transparent);
+                   transform-box: view-box; transform-origin: 60px 115px; transform: scaleY(var(--v)); }
+  .ss-soil-pot { fill: none; stroke: color-mix(in srgb, var(--ss-aquec) 70%, var(--surface)); stroke-width: 4;
+                 stroke-linejoin: round; }
+  .ss-soil-rim { fill: color-mix(in srgb, var(--ss-aquec) 80%, var(--surface)); }
+  .ss-soil-stem { fill: none; stroke: var(--leaf); stroke-width: 3.5; stroke-linecap: round; }
+  .ss-soil-leaf { fill: var(--leaf); }
+  .ss-soil-s1, .ss-soil-s2, .ss-soil-leaf { transform-box: view-box; }
+  .ss-soil-s1 { transform-origin: 60px 60px; transform: rotate(var(--a1)); }
+  .ss-soil-s2 { transform-origin: 60px 42px; transform: rotate(var(--a2)); }
+  .ss-soil-lr { transform-origin: 60px 50px; transform: rotate(var(--lf)); }
+  .ss-soil-ll { transform-origin: 60px 50px; transform: rotate(calc(-1 * var(--lf))); }
+  .ss-soil-tr { transform-origin: 60px 22px; transform: rotate(var(--lt)); }
+  .ss-soil-tl { transform-origin: 60px 22px; transform: rotate(calc(-1 * var(--lt))); }
+  .ss-soil-water, .ss-soil-s1, .ss-soil-s2, .ss-soil-leaf, .ss-soil-stem {
+    transition: transform var(--ss-dur-long) var(--ss-ease-standard), fill var(--ss-dur-long) var(--ss-ease-standard),
+                stroke var(--ss-dur-long) var(--ss-ease-standard);
+  }
+
+  /* O número numa pílula da superfície no vaso (a letra acompanha o tamanho do desenho, 13% da largura, como no app): tinta sobre superfície (AA nos dois temas), por cima da terra e
+     da água. */
+  .ss-soil-art > b { position: absolute; left: 50%; top: 77%; transform: translate(-50%, -50%); max-width: 90%;
+                     padding: .1em .55em; border-radius: 999px; background: var(--surface); color: var(--ink);
+                     box-shadow: 0 0 0 1px var(--line); font: 500 max(.625rem, 13cqi)/1.15 var(--font-mono);
+                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ss-soil-band { display: flex; align-items: center; justify-content: center; gap: .35rem; max-width: 100%;
+                  font-size: .8rem; font-weight: 800; color: var(--ink); }
+  .ss-soil-band > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ss-soil-band::before { content: ""; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--leaf); }
+  .ss-soil[data-band="unknown"] .ss-soil-band { font-weight: 600; color: var(--muted); }
+  .ss-soil[data-band="unknown"] .ss-soil-band::before { display: none; }
+  .ss-soil small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem;
+                   font-weight: 600; color: var(--muted); }
+  .ss-soil small:empty { display: none; }
+}
+
+/* Entrada: armada pelo ss-in-view e ainda fora da tela, a água fica no fundo e sobe ao aparecer. */
+.ss-iv:not([data-in-view]).ss-soil .ss-soil-water { transform: scaleY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-soil * { transition: none !important; }
+}

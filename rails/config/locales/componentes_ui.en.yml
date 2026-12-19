@@ -1180,6 +1180,12 @@ en:
       edit: "Edit"
       expired: "Expired"
       replaced: "Replaced"
+    soil:
+      dry: "Dry"
+      warn: "Check"
+      ok: "OK"
+      unknown: "No signal"
+      stale: "old reading"
     feedback_vote:
       question: "Was this notice helpful?"
       useful: "Helpful"

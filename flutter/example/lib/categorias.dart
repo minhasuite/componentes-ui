@@ -197,7 +197,14 @@ final _porSlug = <String, Categoria>{
     s: listas,
   // Dados e gráficos
   for (final s in [
-    'ss-stat-card', 'ss-sparkline', 'ss-rings', 'ss-pill-bars', 'ss-line-chart', 'ss-gauge', 'ss-progress', //
+    'ss-stat-card',
+    'ss-sparkline',
+    'ss-rings',
+    'ss-pill-bars',
+    'ss-line-chart',
+    'ss-gauge',
+    'ss-soil-moisture',
+    'ss-progress', //
     'ss-proportion-bar', 'ss-area-chart', 'ss-exploded-donut', 'ss-big-ring', 'ss-floating-bars',
     'ss-chart-scrub', 'ss-period-compare', 'ss-kpi-odometer', // v1.14
     'ss-time-chart', 'ss-state-bands', 'ss-kpi-card', 'ss-bar-chart', 'ss-progress-row', 'ss-chart-legend',
