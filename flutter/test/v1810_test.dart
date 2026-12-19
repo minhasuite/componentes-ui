@@ -1,4 +1,4 @@
-// v1.80.0 (minhasuite/issues#310): a umidade do solo com planta (SsSoilMoisture). As quatro faixas desenham com o
+// v1.81.0 (minhasuite/issues#310): a umidade do solo com planta (SsSoilMoisture). As quatro faixas desenham com o
 // número e a faixa certos, o leitor de tela ouve "rótulo: valor, faixa", sem leitura mostra "—" sem faixa, o dado
 // velho esmaece e entra no rótulo, a troca de valor é curta (≤ 600 ms) e some com menos movimento, e cabe no menor
 // card (96 px) sem estouro.
@@ -126,14 +126,14 @@ void main() {
     });
   }
 
-  test('versão 1.80.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.80.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.80.0'));
+  test('versão 1.81.0; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.81.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.81.0'));
     final readme = File('../README.md').readAsStringSync();
-    expect(readme, contains('## v1.80.0: umidade do solo com planta'));
-    expect(readme, contains('- `v1.80.0` ('));
+    expect(readme, contains('## v1.81.0: umidade do solo com planta'));
+    expect(readme, contains('- `v1.81.0` ('));
     expect(File('../paridade.yml').readAsStringSync(), contains('SsSoilMoisture: "helper:ss_soil_moisture"'));
-    final cat = File('test/catalogo_v1800.dart').readAsStringSync();
+    final cat = File('test/catalogo_v1810.dart').readAsStringSync();
     for (final e in ["'ss-soil-moisture'", "'ok'", "'atencao'", "'seco'", "'sem-leitura'", "'dado-velho'"]) {
       expect(cat, contains(e));
     }

@@ -1,4 +1,4 @@
-/* v1.80.0 (minhasuite/issues#310): umidade do solo com planta (helper ss_soil_moisture), par do SsSoilMoisture.
+/* v1.81.0 (minhasuite/issues#310): umidade do solo com planta (helper ss_soil_moisture), par do SsSoilMoisture.
    O desenho é o mesmo do _SoilPainter do Flutter (viewBox 120×120). Só tokens da suíte: a terra e o vaso saem do
    âmbar de aquecimento (--ss-aquec, o AppColors.aquecFg) com a tinta, a água do --ss-info, a folha do --success
    (ok), do --warn (seco) ou da mistura dos dois (atenção) e do --muted (sem leitura). Mudou o valor ou a faixa: a

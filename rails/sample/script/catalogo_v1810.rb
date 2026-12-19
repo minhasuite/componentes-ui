@@ -1,6 +1,6 @@
-# Gera a <section> "ss-soil-moisture" do catálogo (rails/catalogo/index.html), v1.80.0: a umidade do solo com
+# Gera a <section> "ss-soil-moisture" do catálogo (rails/catalogo/index.html), v1.81.0: a umidade do solo com
 # planta (helper ss_soil_moisture, par do SsSoilMoisture), minhasuite/issues#310.
-#   bin/rails runner script/catalogo_v1800.rb > /tmp/v1800.html
+#   bin/rails runner script/catalogo_v1810.rb > /tmp/v1810.html
 # e troque a seção no index.html pelo que saiu (ou acrescente antes do </body>).
 require "action_dispatch/testing/test_request"
 CTRL = ApplicationController.new.tap { |c| c.request = ActionDispatch::TestRequest.create("PATH_INFO" => "/vitrine/x"); c.response = ActionDispatch::Response.new }
@@ -29,7 +29,7 @@ comportamentos = [
   "role=img com \"rótulo: valor, faixa\"."
 ]
 
-puts %(<section data-comp="ss-soil-moisture" data-nome=".ss-soil" data-descricao="#{attr.call('Umidade do solo com planta (v1.80.0, helper ss_soil_moisture, par do SsSoilMoisture): vaso com terra, água até o valor e a planta viçosa, meio caída ou murcha conforme a faixa.')}")
+puts %(<section data-comp="ss-soil-moisture" data-nome=".ss-soil" data-descricao="#{attr.call('Umidade do solo com planta (v1.81.0, helper ss_soil_moisture, par do SsSoilMoisture): vaso com terra, água até o valor e a planta viçosa, meio caída ou murcha conforme a faixa.')}")
 puts %(  data-comportamentos='#{json.call(comportamentos)}'>)
 estados.each do |(slug, titulo, html)|
   puts %(  <div data-estado="#{slug}" data-titulo="#{attr.call(titulo)}" style="width:200px">#{html}</div>)

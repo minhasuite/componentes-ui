@@ -194,7 +194,7 @@ class HelpersTest < Minitest::Test
     assert_equal '<link rel="icon" href="/a&quot;&gt;&lt;script&gt;.png" type="image/png&quot;&lt;x&gt;">', tag
     refute_includes tag, "<script>"
   end
-  # v1.80.0: umidade do solo com planta (par do SsSoilMoisture), nas quatro faixas.
+  # v1.81.0: umidade do solo com planta (par do SsSoilMoisture), nas quatro faixas.
   def test_soil_moisture_quatro_faixas
     { dry: "Seco", warn: "Atenção", ok: "Ok" }.each do |band, faixa|
       html = ss_soil_moisture(0.42, label: "Horta", band: band)

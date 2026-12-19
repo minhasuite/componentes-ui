@@ -104,8 +104,8 @@ import 'catalogo_v1750.dart';
 import 'catalogo_v1780.dart';
 // v1.79.0 rodapé do aviso da central de notificações (comV1790).
 import 'catalogo_v1790.dart';
-// v1.80.0 umidade do solo com planta (comV1800).
-import 'catalogo_v1800.dart';
+// v1.81.0 umidade do solo com planta (comV1810).
+import 'catalogo_v1810.dart';
 
 class Estado {
   const Estado(
@@ -189,7 +189,7 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1800(
+final catalogo = comV1810(
   comV1790(
     comV1780(
       comV1750(

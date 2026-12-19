@@ -508,7 +508,7 @@ module ComponentesUi
       %(<div class="ss-gauge" style="--v:#{v.round(3)}" role="img" aria-label="#{ERB::Util.h("#{label}: #{text}")}"><b>#{ERB::Util.h(text)}</b><small>#{ERB::Util.h(label)}</small></div>).html_safe
     end
 
-    # v1.80.0 (issues#310): umidade do solo com planta, par do SsSoilMoisture. Vaso com terra, a água sobe até
+    # v1.81.0 (issues#310): umidade do solo com planta, par do SsSoilMoisture. Vaso com terra, a água sobe até
     # value (0 a 1) e a planta fica viçosa (band: :ok), meio caída (:warn) ou murcha e amarelada (:dry);
     # :unknown (sem sinal) = planta neutra, sem água e "—". text = o número no vaso (padrão: a porcentagem);
     # label = a legenda de baixo (o nome do sensor); stale: true esmaece o desenho (dado velho).

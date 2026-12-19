@@ -19,12 +19,12 @@ class V1810WebTest < ComponentTest
     cat = REPO.join("rails/catalogo/index.html").read
     assert_includes cat, 'data-comp="ss-soil-moisture"'
     %w[ok atencao seco sem-leitura dado-velho].each { |e| assert_includes cat, %(data-estado="#{e}") }
-    assert_includes CSS.join("engine.css").read, '@import "./v1800_soil_web.css";'
+    assert_includes CSS.join("engine.css").read, '@import "./v1810_soil_web.css";'
     assert_includes JS.join("ss_in_view_controller.js").read, ".ss-soil"
   end
 
   test "CSS: transição curta pelos tokens, sem animação em loop, menos movimento desliga" do
-    css = CSS.join("v1800_soil_web.css").read
+    css = CSS.join("v1810_soil_web.css").read
     assert_includes css, "var(--ss-dur-long)"
     refute_match(/animation\s*:/, css)
     refute_match(/infinite/, css)
@@ -37,7 +37,7 @@ class V1810WebTest < ComponentTest
   end
 
   test "CSS: a coluna da peça não passa da largura do card (o texto não alarga nem vaza)" do
-    css = CSS.join("v1800_soil_web.css").read
+    css = CSS.join("v1810_soil_web.css").read
     assert_match(/\.ss-soil \{[^}]*grid-template-columns: minmax\(0, 1fr\)[^}]*container-type: inline-size/m, css)
     assert_match(/@container \(max-width: 5\.5rem\)/, css)
     assert_includes css, ".ss-card:has(> .ss-soil) { container-type: inline-size; }"

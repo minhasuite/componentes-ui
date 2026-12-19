@@ -1,4 +1,4 @@
-// v1.80.0 (minhasuite/issues#310): umidade do solo com planta, par do helper `ss_soil_moisture` da gem (.ss-soil).
+// v1.81.0 (minhasuite/issues#310): umidade do solo com planta, par do helper `ss_soil_moisture` da gem (.ss-soil).
 // Vaso com terra, a água sobe até o valor e a planta fica viçosa (ok), meio caída (atenção) ou murcha e amarelada
 // (seco); sem leitura = planta neutra e "—". O desenho (120×120) é o mesmo do SVG da gem: mesmas coordenadas,
 // ângulos e cores (terra e vaso do âmbar de aquecimento com a tinta, água azul, folha verde/âmbar).
@@ -250,7 +250,7 @@ class _Pose {
   final double lt;
   final Color leaf;
 
-  // Os mesmos ângulos do data-band no v1800_soil_web.css.
+  // Os mesmos ângulos do data-band no v1810_soil_web.css.
   static _Pose of(SsSoilBand b, double v, Color leaf) => switch (b) {
     SsSoilBand.ok => _Pose(v, 0, 0, -30, -45, leaf),
     SsSoilBand.warn => _Pose(v, 5, 20, 15, 30, leaf),

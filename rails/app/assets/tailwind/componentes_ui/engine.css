@@ -167,7 +167,7 @@
 @import "./v1790_ncenter_footer_web.css";
 @import "./v1800_assistant_altura_web.css";
 /* v1.81.0: umidade do solo com planta (helper ss_soil_moisture), par do SsSoilMoisture. */
-@import "./v1800_soil_web.css";
+@import "./v1810_soil_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
@@ -772,7 +772,7 @@ th.r .ss-sort { flex-direction: row-reverse; }
   --ss-dur-base: .28s;
   --ss-dur-indicator: .46s;
   --ss-info: #3b82f6;
-  /* Umidade do solo (v1.80.0): a terra e o vaso saem do âmbar de aquecimento (AppColors.aquecFg) com a tinta escura
+  /* Umidade do solo (v1.81.0): a terra e o vaso saem do âmbar de aquecimento (AppColors.aquecFg) com a tinta escura
      fixa (AppColors.inkLight, a mesma nos dois temas). */
   --ss-aquec: #e0952a;
   --ss-ink-light: #1e2233;

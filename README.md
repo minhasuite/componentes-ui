@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.80.0
+      ref: v1.81.0
 ```
 
 ```dart
@@ -687,7 +687,7 @@ SsSoilMoisture(value: d['ratio'], band: SsSoilBand.parse(d['band']), text: '12%'
 
 - Catálogo: `ss-soil-moisture` nos dois lados (ok, atenção, seco, sem leitura e dado velho). Vitrine: "Medidor,
   anéis, barras…" em Acabamento › Movimento de entrada. Paridade: `SsSoilMoisture: "helper:ss_soil_moisture"`.
-- Testes: `flutter/test/v1800_test.dart`, `rails/test/helpers_test.rb` e `rails/sample/test/components/v1_80_0_web_test.rb`.
+- Testes: `flutter/test/v1810_test.dart`, `rails/test/helpers_test.rb` e `rails/sample/test/components/v1_81_0_web_test.rb`.
 
 ## v1.80.0: o assistente do web rola a conversa numa caixa de altura limitada (Ss::AssistantComponent)
 
