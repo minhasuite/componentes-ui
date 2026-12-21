@@ -55,6 +55,8 @@ module Ss
   #   <%= render Ss::ChatComponent.new(id: "assistente", transport: :event,
   #         attach: { accept: "image/*,application/pdf", label: "Anexar foto ou PDF do cupom" }) %>
   #   // no produto: el.addEventListener("ss-chat:submit", (e) => enviar(e.detail.text, e.detail.files))
+  #
+  # v1.82.0: o text: da Message entende **negrito** (par do ssBoldSpans do SsChatBubble); o resto do texto segue cru, com escape.
   class ChatComponent < BaseComponent
     renders_many :messages, "Ss::ChatComponent::Message"
     renders_one :empty
@@ -155,7 +157,26 @@ module Ss
         tag.span(safe_join([icon, text]), class: "ss-bubble-status", data: { status: @status.to_s }, title: label)
       end
 
-      def simple_format_text(text) = safe_join(text.to_s.split(/\n{2,}/).map { |p| tag.p(safe_join(p.split("\n"), tag.br)) })
+      # O texto em parágrafos (linha em branco) e quebras. v1.82.0: **negrito** vira <strong>, com o ssBoldSpans do
+      # Flutter: ** sem par em algum lugar do texto = nada é formatado (os asteriscos ficam à vista). O escape do HTML é
+      # do tag/safe_join, antes da marcação. Sem **, a saída é a de sempre.
+      def simple_format_text(text)
+        text = text.to_s
+        bold = text.include?("**") && text.split("**", -1).size.odd?
+        inside = false # o negrito pode atravessar quebra e parágrafo
+        safe_join(text.split(/\n{2,}/).map do |p|
+          tag.p(safe_join(p.split("\n").map do |line|
+            next line unless bold
+
+            safe_join(line.split("**", -1).each_with_index.filter_map do |part, i|
+              inside = !inside if i.positive?
+              next if part.empty?
+
+              inside ? tag.strong(part) : part
+            end)
+          end, tag.br))
+        end)
+      end
     end
   end
 end

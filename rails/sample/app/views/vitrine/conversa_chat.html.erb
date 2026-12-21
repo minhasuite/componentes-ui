@@ -15,6 +15,7 @@
         <% chat.with_message(from: :ai) do %>
           <%= render Ss::ChatActionComponent.new(title: "Lançar receita", rows: [["Valor", "R$ 5.200,00"]], state: :confirmed, result: "Lançado em Conta corrente") %>
         <% end %>
+        <% chat.with_message(from: :ai, text: "Este mês você gastou **R$ 1.234,00**.\nO maior gasto foi **mercado**.", time: "14:06") %>
       <% end %>
     </div>
   <% end %>

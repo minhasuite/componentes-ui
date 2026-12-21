@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.81.0
+      ref: v1.82.0
 ```
 
 ```dart
@@ -654,6 +654,19 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.82.0: **negrito** na bolha do chat do web (Ss::ChatComponent::Message, par do ssBoldSpans)
+
+Pedido de minhasuite/minha-eva#26: a resposta da Eva vem com `**negrito**`, que o app já formata (`ssBoldSpans` do
+`SsChatBubble`) e o web mostrava com os asteriscos. **Só web; API igual.**
+
+- O `text:` da `Ss::ChatComponent::Message` (e das `messages:` do `Ss::AssistantComponent`) troca `**trecho**` por
+  `<strong>`. O texto é escapado antes da marcação (nada de HTML do texto passa); parágrafos e quebras como antes, e o
+  negrito pode atravessar uma quebra. `**` sem par em algum lugar do texto: nada é formatado, igual ao Flutter.
+- Texto sem `**` sai idêntico ao de antes. Só o negrito: título, lista, tabela e link em markdown seguem como texto.
+- `Ss::ChatActionComponent` pendente sem `confirm_url:`, `cancel_url:`, `edit_url:` nem `review_dialog:` é só leitura:
+  sai sem a faixa de botões vazia (o web da Minha Eva mostra a situação do pedido e onde confirmar).
+- Testes: `rails/sample/test/components/v1_82_0_web_test.rb`.
 
 ## v1.81.0: umidade do solo com planta (SsSoilMoisture ↔ helper ss_soil_moisture)
 
@@ -5402,6 +5415,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.82.0` (21/12/2026): seção "v1.82.0". `Ss::ChatComponent::Message(text:)` entende `**negrito**` (par do `ssBoldSpans`), com escape, e `Ss::ChatActionComponent` pendente sem botões fica só de leitura (minhasuite/minha-eva#26). Só web; API igual.
 - `v1.81.0` (19/12/2026): seção "v1.81.0". `SsSoilMoisture` ↔ helper `ss_soil_moisture`: umidade do solo com planta (vaso, terra, água até o valor, planta viçosa/meio caída/murcha, "—" sem leitura, esmaecida com dado velho), transição curta sem loop (minhasuite/issues#310). Acréscimo.
 - `v1.80.0` (19/12/2026): seção "v1.80.0". `Ss::AssistantComponent` numa caixa de altura limitada (painel lateral) rola a conversa por dentro e deixa o campo à vista (`.ss-assistant`/`.ss-assistant-main` com trilha de altura). Só web; correção de CSS; API igual.
 - `v1.79.0` (18/12/2026): seção "v1.79.0". `SsNotificationItem(footer:)` ↔ `footer:` do item do `Ss::NotificationCenterComponent`: o que vai embaixo do aviso da central, alinhado ao texto, fora do link e do toque (o voto Útil / Não útil da Minha Eva, minha-eva#9). Acréscimo.
