@@ -20,6 +20,8 @@ module Ss
   # edit_url: põe Editar (link) entre Cancelar e Confirmar; source: junta o nome do produto ao rótulo de cima
   # ("Ação proposta · Meu Gestor"); expires_label: a validade no pendente ("Vale até 19/12, 14:30"). Estados novos
   # :expired ("Venceu") e :replaced ("Substituído"), sem botões como os resolvidos.
+  #
+  # v1.82.0: pendente sem confirm_url:/cancel_url:/edit_url:/review_dialog: é só leitura (título, description: e validade).
   class ChatActionComponent < BaseComponent
     STATES = %i[pending confirmed cancelled failed expired replaced].freeze
 
@@ -38,6 +40,8 @@ module Ss
     end
 
     def pending? = @state == :pending
+    # v1.82.0: pendente sem nenhum botão (o produto só mostra a situação, ex.: o web da Minha Eva) não deixa a faixa vazia.
+    def buttons? = [@confirm_url, @cancel_url, @edit_url, @review_dialog].any?(&:present?)
     def id = @id || "ss-act-#{object_id}"
     def icon = @icon.presence&.to_s&.html_safe
     def description = @description
