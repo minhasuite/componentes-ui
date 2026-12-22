@@ -108,7 +108,7 @@ import 'catalogo_v1790.dart';
 import 'catalogo_v1810.dart';
 // v1.83.0 a pilha de avisos (comV1830).
 import 'catalogo_v1830.dart';
-// v1.85.0 a troca de tema em círculo (comV1840).
+// v1.84.0 a troca de tema em círculo (comV1840).
 import 'catalogo_v1840.dart';
 // v1.85.0 arrastar a linha e mostrar as ações (comV1850).
 import 'catalogo_v1850.dart';
