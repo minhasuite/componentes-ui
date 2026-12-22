@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.100.0
+      ref: v1.101.0
 ```
 
 ```dart
@@ -654,6 +654,41 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.101.0: busca que abre a partir da lupa (SsSearchField(collapsible:) ↔ Ss::FilterInputComponent(collapsible:))
+
+Pedido de minhasuite/issues#351. **Minor, sem quebra:** `collapsible:` é opcional e desligado por padrão; sem ele o
+`SsSearchField` e o `Ss::FilterInputComponent` ficam iguais aos de antes (no web, o HTML byte a byte). É para a busca
+**secundária** (ao lado das ações, onde o campo sempre aberto ocupa espaço); a busca principal de uma lista e a barra de
+filtros (`Ss::FilterBarComponent`) continuam sempre abertas. Adotar nas telas é a parte 2, em cada produto.
+
+Fechada, aparece só a lupa, num quadrado da altura do campo (nas três densidades). Ao tocar (ou Enter/Espaço com o foco
+nela), a caixa se alarga até a largura que o pai dá, já com o cursor (e o teclado, no app). Volta a ser só a lupa quando
+perde o foco com o campo vazio; com texto, fica aberta. Cresce para o lado oposto ao do encaixe: padrão lupa no fim,
+crescendo para o início (o RTL segue a direção). A altura não muda, então a linha não pula. Cores e anel de foco são os
+do campo de sempre, sem cor nova.
+
+- **Flutter:** `SsSearchField(collapsible: true, collapsedAlignment: AlignmentDirectional.centerEnd)`. A largura anima
+  com `SsMotion.medium` e `SsMotion.standard` até a largura do `LayoutBuilder`; numa `Row` sem `Expanded` (largura sem
+  limite), até `SsSearchField.collapsibleMaxWidth` (320). Toque na lupa leva o foco ao `TextField`; o ✕ limpa e mantém
+  o foco (não fecha); o `suffix` só aparece aberta; começa aberta com texto no `controller` ou `autofocus: true`. Fechada,
+  a lupa é botão para o leitor de tela (`SsStrings.search`, "Buscar") e o campo sai do Tab.
+- **Web:** `Ss::FilterInputComponent(collapsible: true, align: :end)` (`:start` encaixa no início). A lupa vira
+  `<button type="button">` com `aria-label` (o `label:`), `aria-controls` (o campo) e `aria-expanded`; o Stimulus novo
+  `ss-search-toggle` abre e fecha (o `ss-filter` não muda e filtra como antes). **Esc em dois tempos:** com texto, limpa
+  (o `ss-filter#clear` de sempre) e fica aberta; vazia, fecha e devolve o foco à lupa. Sair do foco com o campo vazio
+  fecha; com `value:` nasce aberta. CSS em `v11010_busca_lupa_web.css` (transição de `inline-size`, propriedades
+  lógicas). A caixa tem `inline-size: 100%` aberta: ponha-a numa célula que cresce (ex.: `flex: 1`) ao lado do título
+  ou das ações.
+- **Reduzir movimento** (`MediaQuery.disableAnimations` / `prefers-reduced-motion` ou `.ss-reduce-motion`): abre e
+  fecha direto, sem animação; o foco e o fechar vazia funcionam igual.
+
+**Paridade:** sem par novo; o `SsSearchField` ganhou o `js:ss-search-toggle` no `paridade.yml`.
+
+**Catálogo:** `ss-search-field-lupa` (`flutter/test/catalogo_v11010.dart`) e `ss-filter-input-lupa`
+(`rails/sample/script/catalogo_v11010.rb` em `rails/catalogo/index.html`): fechada, aberta vazia com o cursor, com
+texto, lupa no início e as densidades compacta e confortável. Testes: `flutter/test/v11010_test.dart` e
+`rails/sample/test/components/v1_101_0_web_test.rb`.
 
 ## v1.100.0: o balão de valor do slider (SsSlider(showBubble:) ↔ Ss::RangeComponent(bubble:))
 
@@ -5140,6 +5175,7 @@ apagado passa a 4,5:1 sobre superfície tingida. Vitrine Rails: "Monitor de erro
 |---|---|---|
 | Faixa de status por dia (página de status; dias com respiro, sem dado vazado) | `Ss::DayStripComponent(days:, title:, start_label:, end_label:, height:, show_title:)`; dia `{ date:, tone: :ok/:warn/:bad/:none, text:, label: }` | `SsDayStrip(days:, title:, startLabel:, endLabel:, height:, showTitle:)` + `SsDay(label, SsDayTone.x, text:)` |
 | Busca solta do `ss-filter`, sem `<form>` | `Ss::FilterInputComponent(label:, placeholder:, id:, value:)` (já sai com `data-ss-filter-target="input"` e Esc) | — (o app usa `SsSearchField`) |
+| Busca que abre a partir da lupa (v1.101.0, busca secundária; opcional) | `Ss::FilterInputComponent(collapsible: true, align: :end)` (lupa em `<button>` com `aria-expanded`, Stimulus `ss-search-toggle`, Esc em dois tempos) | `SsSearchField(collapsible: true, collapsedAlignment:)` |
 | Topo fixo da escala (pequenos múltiplos) | `BarChartComponent(max:)`, `LineChartComponent(max:)` | `SsBarChart(max:)`, `SsLineChart(max:)` |
 | Nome do QR para o leitor de tela | `QrCardComponent(qr_label:)` | `SsQrCard(qrLabel:)` |
 | Título em 2 linhas / subtítulo inteiro | `CardHeaderComponent(wrap: true)`; `ListItemComponent(subtitle_wrap: true)` (sem ele, o texto inteiro no `title=`) | `SsCardHeader(titleMaxLines:)` (já havia); `SsListItem(subtitleMaxLines:)` |
@@ -6235,6 +6271,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.101.0` (22/12/2026): seção "v1.101.0". Acréscimo opcional, nada quebra: a busca que abre a partir da lupa, `SsSearchField(collapsible: true, collapsedAlignment:)` ↔ `Ss::FilterInputComponent(collapsible: true, align:)` com o Stimulus `ss-search-toggle` (fechada, só a lupa; ao tocar, a caixa se alarga no campo já com o cursor; volta à lupa sem foco e vazia; Esc em dois tempos no web; Reduzir movimento sem animar). Sem `collapsible:`, igual ao de antes.
 - `v1.100.0` (22/12/2026): seção "v1.100.0". Acréscimo, sem quebra: o balão de valor do slider fica igual nas duas pontas (setinha no seletor, abre também com o foco do teclado, não sai da borda no mínimo e no máximo, Reduzir movimento sem mola). No app o `SsSlider(showBubble:)` continua ligado por padrão; no web o `Ss::RangeComponent(bubble:)` continua desligado (opt-in), e com `bubble: true` o `.ss-range-bubble` passa a ficar dentro de `span.ss-range-bubble-lane`.
 - `v1.99.0` (22/12/2026): seção "v1.99.0". Acréscimo, sem quebra: o menu ⋮/+ (`SsOverflowMenu` ↔ `.ss-menu`) e o balão (`SsPopover` ↔ `.ss-popover`) nascem do centro do botão e voltam para ele ao fechar (escala 0,2 com fade); Reduzir movimento abre e fecha direto. O `SsOverflowMenu` troca o `PopupMenuButton` por rota própria (mesma API, teclado e leitor de tela).
 - `v1.98.0` (22/12/2026): seção "v1.98.0". O número do KPI gira do zero com desfoque ao entrar: `Ss::KpiCardComponent(roll_in: true)` e `Ss::KpiStripComponent(roll_in: true)` (no componente ou por item, valendo mais que `count:`) usam o `Ss::OdometerComponent(roll_in: true)`; na faixa, todo valor com dígito gira (inclusive "5 dias", "14h"), e "—" fica parado. Desligado por padrão, HTML igual sem o argumento. Par no Flutter: `SsKpiCard` e `SsOdometer(rollIn:)`, sem mudança em `lib/` (minhasuite/issues#355, meu-gestor#243). Minor; nada quebra.

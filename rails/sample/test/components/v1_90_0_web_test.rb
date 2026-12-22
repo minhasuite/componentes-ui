@@ -9,12 +9,12 @@ class V1900WebTest < ComponentTest
   CSS = CSS_DIR.join("v1900_avatar_fan_web.css").read
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers/ss_avatar_fan_controller.js").read
 
-  test "versão 1.100.0; seção no README, linha em Versões, catálogo, paridade e o CSS importado" do
-    assert_equal "1.100.0", ComponentesUi::VERSION
+  test "versão 1.101.0; seção no README, linha em Versões, catálogo, paridade e o CSS importado" do
+    assert_equal "1.101.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.90.0: pilha de avatares que abre em leque"
     assert_includes readme, "- `v1.90.0` ("
-    assert_includes readme, "ref: v1.100.0"
+    assert_includes readme, "ref: v1.101.0"
     assert_operator readme.index("## v1.90.0"), :<, readme.index("## v1.89.0")
     assert_includes REPO.join("paridade.yml").read, 'SsAvatarStack: ["css:.ss-avatars", "css:.ss-avatars--fan", "js:ss-avatar-fan"]'
     cat = REPO.join("rails/catalogo/index.html").read[/<section data-comp="ss-avatar".*?<\/section>/m]

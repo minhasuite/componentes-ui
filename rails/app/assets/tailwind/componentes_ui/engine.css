@@ -186,6 +186,8 @@
 @import "./v1970_morph_barra_web.css";
 /* v1.99.0: o menu ⋮/+ (.ss-menu) e o balão (.ss-popover) nascem do botão e voltam para ele, par do SsOverflowMenu e do SsPopover. */
 @import "./v1990_menu_nasce_web.css";
+/* v1.101.0: a busca que abre a partir da lupa (Ss::FilterInputComponent(collapsible: true), Stimulus ss-search-toggle), par do SsSearchField(collapsible: true). */
+@import "./v11010_busca_lupa_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
