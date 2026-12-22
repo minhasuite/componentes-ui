@@ -1122,19 +1122,56 @@ class _SsSwipeToConfirmState extends State<SsSwipeToConfirm> with SingleTickerPr
 /// botão e só sacode no erro: use este quando o resultado precisa ficar visível.
 /// v1.92.0: o anel do carregando é um [SsSuccessCheck] com `loading`, que fecha o círculo de onde parou e desenha
 /// o ✓ (sem fade); a volta à pílula espera o desenho, nunca antes de 1,6 s.
+///
+/// v1.97.0, variante barra (`variant: SsMorphVariant.bar`): ao tocar, a pílula encolhe na altura e vira uma barra
+/// fina (5 px) na largura toda, que enche da esquerda na cor da marca (com [progress]) ou tem uma faixa que corre
+/// (sem ele); no fim, volta a ser botão verde com [doneLabel] (padrão [SsStrings.done], "Pronto") e o ✓ que se
+/// desenha, ou vermelho com ✗ e [failedLabel] (padrão [SsStrings.failedShort], "Não deu certo"), e retorna ao
+/// rótulo depois de 1,6 s. A caixa guarda a altura do botão o tempo todo (o layout em volta não pula). Barra para
+/// operação longa com progresso (importação, sincronização, backup, exportação); anel (o padrão) para envio curto.
 class SsMorphButton extends StatefulWidget {
-  const SsMorphButton({super.key, required this.label, required this.onPressed, this.icon, this.progress});
+  const SsMorphButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.progress,
+    this.variant = SsMorphVariant.ring,
+    this.doneLabel,
+    this.failedLabel,
+  });
 
   final String label;
   final Future<void> Function()? onPressed;
   final IconData? icon;
 
-  /// Progresso real (upload). Nulo: anel indeterminado.
+  /// Progresso real (upload). Nulo: anel indeterminado (na barra, a faixa que corre).
   final ValueListenable<double>? progress;
+
+  /// v1.97.0: anel (padrão, pílula → círculo) ou barra (pílula → barra fina → "Pronto ✓").
+  final SsMorphVariant variant;
+
+  /// v1.97.0: texto do fim com sucesso na variante barra (padrão [SsStrings.done]).
+  final String? doneLabel;
+
+  /// v1.97.0: texto do fim com erro na variante barra (padrão [SsStrings.failedShort]).
+  final String? failedLabel;
 
   @override
   State<SsMorphButton> createState() => _SsMorphButtonState();
 }
+
+/// v1.97.0: o desenho do [SsMorphButton] enquanto roda.
+enum SsMorphVariant {
+  /// A pílula encolhe num círculo com o anel e termina em ✓/✗ (o padrão, igual ao de antes).
+  ring,
+
+  /// A pílula vira uma barra fina que enche e termina em botão verde "Pronto ✓" ou vermelho com ✗.
+  bar,
+}
+
+/// v1.97.0: espessura da barra da variante barra (entre 4 e 6 px).
+const double _ssMorphBarH = 5;
 
 enum _MorphFase { idle, running, ok, erro }
 
@@ -1154,7 +1191,8 @@ class _SsMorphButtonState extends State<SsMorphButton> {
     }
     if (!mounted) return;
     ok ? SsHaptics.success() : SsHaptics.error();
-    _desenhado = !ok;
+    // Na barra o ✓ é pequeno e se desenha bem antes do 1,6 s: a volta não espera o onDone.
+    _desenhado = !ok || widget.variant == SsMorphVariant.bar;
     _tempo = false;
     setState(() => _fase = ok ? _MorphFase.ok : _MorphFase.erro);
     _volta = Timer(const Duration(milliseconds: 1600), () {
@@ -1207,6 +1245,7 @@ class _SsMorphButtonState extends State<SsMorphButton> {
     };
     // Altura do botão da densidade (48 no padrão; era 52); toque nunca abaixo de 48.
     final d = SsDensity.of(context);
+    if (widget.variant == SsMorphVariant.bar) return _buildBar(context, c, d, dur, rotulo, enabled, idle);
     return SsTapTarget(
       semantics: true,
       minSize: Size(0, d.minTarget),
@@ -1291,6 +1330,217 @@ class _SsMorphButtonState extends State<SsMorphButton> {
             );
           },
         ),
+      ),
+    );
+  }
+
+  // v1.97.0: fundo do fim na variante barra: o verde e o vermelho da suíte escurecidos até o branco passar 4,5:1 (o
+  // AppColors.success puro dá 2,3:1 com o branco). As semânticas não mudam com o tema: o mesmo tom no claro, escuro e OLED.
+  static final Color _barOk = ssUntilContrast(AppColors.success, AppColors.scrim, const [AppColors.onDark], 4.5);
+  static final Color _barErro = ssUntilContrast(AppColors.danger, AppColors.scrim, const [AppColors.onDark], 4.5);
+
+  Widget _buildBar(
+    BuildContext context,
+    SsColors c,
+    SsDensity d,
+    Duration dur,
+    String rotulo,
+    bool enabled,
+    bool idle,
+  ) {
+    final s = SsStrings.of(context);
+    final running = _fase == _MorphFase.running;
+    final bg = switch (_fase) {
+      _MorphFase.ok => _barOk,
+      _MorphFase.erro => _barErro,
+      _MorphFase.running => c.accentSoft,
+      // O branco sobre o c.accent claro do escuro fica abaixo de 4,5:1; a pílula da barra usa o accentSolid (como o web).
+      _MorphFase.idle => enabled ? c.accentSolid : c.muted2,
+    };
+    final texto = TextStyle(color: AppColors.onDark, fontSize: d.font(AppType.body), fontWeight: FontWeight.w800);
+    Widget linha(Key key, Widget? lead, String t) => Padding(
+      key: key,
+      padding: EdgeInsets.symmetric(horizontal: d.padX),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (lead != null) ...[lead, SizedBox(width: d.gap - 4)],
+          Flexible(
+            child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: texto),
+          ),
+        ],
+      ),
+    );
+    final conteudo = switch (_fase) {
+      _MorphFase.idle => linha(
+        const ValueKey('idle'),
+        widget.icon == null ? null : Icon(widget.icon, color: AppColors.onDark, size: d.iconSize),
+        widget.label,
+      ),
+      _MorphFase.ok => linha(
+        const ValueKey('ok'),
+        SsSuccessCheck(size: d.iconSize + 2, color: AppColors.onDark, haptic: false),
+        widget.doneLabel ?? s.done,
+      ),
+      _MorphFase.erro => linha(
+        const ValueKey('erro'),
+        Icon(Icons.close_rounded, color: AppColors.onDark, size: d.iconSize),
+        widget.failedLabel ?? s.failedShort,
+      ),
+      _MorphFase.running => const SizedBox.shrink(key: ValueKey('running')),
+    };
+    return SsTapTarget(
+      semantics: true,
+      minSize: Size(0, d.minTarget),
+      child: Semantics(
+        button: true,
+        enabled: enabled,
+        label: rotulo,
+        liveRegion: true,
+        excludeSemantics: true,
+        onTap: enabled && idle ? _run : null,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final full = box.maxWidth.isFinite ? box.maxWidth : 240.0;
+            // A caixa guarda a altura do botão o tempo todo: só a pílula dentro dela encolhe.
+            return SizedBox(
+              key: const ValueKey('ss-morph-bar-box'),
+              width: full,
+              height: d.controlHeight,
+              child: Center(
+                child: SsPressable(
+                  enabled: enabled && idle,
+                  onTap: enabled && idle ? _run : null,
+                  child: AnimatedContainer(
+                    key: const ValueKey('ss-morph-bar'),
+                    duration: dur,
+                    curve: Curves.easeInOutCubic,
+                    width: full,
+                    height: running ? _ssMorphBarH : d.controlHeight,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: bg,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      boxShadow: idle && enabled ? c.primaryShadow : null,
+                    ),
+                    child: running
+                        ? ExcludeSemantics(
+                            child: widget.progress == null
+                                ? _SsMorphBarFill(value: null, color: c.accent, reduce: reduceMotion(context))
+                                : ValueListenableBuilder<double>(
+                                    valueListenable: widget.progress!,
+                                    builder: (_, v, _) =>
+                                        _SsMorphBarFill(value: v, color: c.accent, reduce: reduceMotion(context)),
+                                  ),
+                          )
+                        // O texto fica na altura do botão enquanto a pílula cresce (sem apertar a linha).
+                        : OverflowBox(
+                            minHeight: d.controlHeight,
+                            maxHeight: d.controlHeight,
+                            child: AnimatedSwitcher(
+                              duration: dur,
+                              transitionBuilder: (child, a) => FadeTransition(opacity: a, child: child),
+                              child: conteudo,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// v1.97.0: o preenchimento da barra do [SsMorphButton] (variante barra). Com [value], enche da esquerda até ele;
+/// sem ele, uma faixa de 35% corre da esquerda para a direita (uma animação só, que para quando a barra sai do
+/// carregando). Reduzir movimento: a faixa vira meia barra parada e o valor troca sem animar.
+class _SsMorphBarFill extends StatefulWidget {
+  const _SsMorphBarFill({required this.value, required this.color, required this.reduce});
+
+  final double? value;
+  final Color color;
+  final bool reduce;
+
+  @override
+  State<_SsMorphBarFill> createState() => _SsMorphBarFillState();
+}
+
+class _SsMorphBarFillState extends State<_SsMorphBarFill> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: SsMotion.long * 3);
+
+  void _sync() {
+    final corre = widget.value == null && !widget.reduce;
+    if (corre && !_c.isAnimating) {
+      _c.repeat();
+    } else if (!corre && _c.isAnimating) {
+      _c.stop();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(covariant _SsMorphBarFill old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final faixa = DecoratedBox(
+      key: const ValueKey('ss-morph-fill'),
+      decoration: BoxDecoration(color: widget.color, borderRadius: BorderRadius.circular(AppRadius.pill)),
+    );
+    final v = widget.value;
+    if (v != null) {
+      return AnimatedFractionallySizedBox(
+        duration: widget.reduce ? Duration.zero : SsMotion.short,
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: v.clamp(0.0, 1.0),
+        heightFactor: 1,
+        child: faixa,
+      );
+    }
+    if (widget.reduce) {
+      return FractionallySizedBox(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: .5,
+        heightFactor: 1,
+        child: faixa,
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, box) => AnimatedBuilder(
+        animation: _c,
+        builder: (context, child) {
+          final w = box.maxWidth;
+          return Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              PositionedDirectional(
+                start: (Curves.easeInOut.transform(_c.value) * 1.35 - .35) * w,
+                top: 0,
+                bottom: 0,
+                width: w * .35,
+                child: child!,
+              ),
+            ],
+          );
+        },
+        child: faixa,
       ),
     );
   }

@@ -318,4 +318,7 @@
   .ss-carousel--depth .ss-carousel-slide:has(+ * + [data-current]) > * { transform: translateX(calc(1.2 * (100% + 12px))) scale(.68); opacity: .5; }
   .ss-odo-reel { filter: none !important; text-shadow: none !important; } /* v1.86.0: sem desfoque do giro */
   .ss-swipe-spin, .ss-morph-ring .bar { animation: none !important; }
+  /* v1.97.0 · variante barra: troca sem animar a altura; o indeterminado vira meia barra parada e o ✓/✗ aparece pronto. */
+  .ss-morph.is-bar[data-state="running"]:not(.is-determinate) .ss-morph-fill { width: 50%; translate: none; }
+  .ss-morph.is-bar > * { transition: none !important; }
 }

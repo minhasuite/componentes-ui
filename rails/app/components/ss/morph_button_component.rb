@@ -18,13 +18,35 @@ module Ss
   # v1.92.0: do anel ao ✓ sem corte: o anel que gira congela no ângulo em que está (ou no progresso), fecha o círculo
   # enquanto a cor vai da marca para o branco e o ✓ se desenha em seguida; a volta à pílula espera o desenho. API,
   # eventos e el.ssMorph iguais.
+  # v1.97.0, variante barra (variant: :bar, par do SsMorphButton(variant: SsMorphVariant.bar)): a pílula encolhe na
+  # altura até uma barra fina na largura toda (ou na largura medida, com block: false) que enche da esquerda pelo
+  # progresso (ss-morph:progress, direct-upload:progress, el.ssMorph.progress(v)) ou com uma faixa que corre; no fim
+  # volta a ser botão verde com done_label (padrão "Pronto") e o ✓ que se desenha, ou vermelho com ✗ e failed_label
+  # (padrão "Não deu certo"), e retorna ao rótulo em 1,6 s. O bloco (.ss-morph-wrap.is-bar) guarda a altura do botão.
+  # Barra para operação longa com progresso (importação, sincronização, backup, exportação); anel (o padrão) para
+  # envio curto. Sem variant, o markup e o comportamento de antes.
+  #
+  #   render Ss::MorphButtonComponent.new(label: "Importar planilha", icon: "arrow-up-tray", variant: :bar)
   class MorphButtonComponent < BaseComponent
     attr_reader :label
 
-    def initialize(label:, icon: nil, type: :submit, name: nil, value: nil, form: nil, block: true, disabled: false, sound: false, **rest)
+    VARIANTS = %i[ring bar].freeze
+
+    def initialize(label:, icon: nil, type: :submit, name: nil, value: nil, form: nil, block: true, disabled: false, sound: false,
+                   variant: :ring, done_label: nil, failed_label: nil, **rest)
       super(**rest)
       @label, @icon, @type, @name, @value, @form, @block, @disabled = label, icon, type.to_s, name, value, form, block, disabled
       @sound = sound
+      @variant = VARIANTS.include?(variant&.to_sym) ? variant.to_sym : :ring
+      @done_label, @failed_label = done_label, failed_label
+    end
+
+    def bar? = @variant == :bar
+
+    # v1.97.0: os textos curtos do fim da variante barra ("Pronto", "Não deu certo").
+    def short_texts
+      { done: @done_label.presence || ss_t("morph_button.done_short", default: "Pronto"),
+        failed: @failed_label.presence || ss_t("morph_button.failed_short", default: "Não deu certo") }
     end
 
     def texts
@@ -34,6 +56,8 @@ module Ss
     end
 
     def call
+      return call_bar if bar?
+
       tag.span(class: classes("ss-morph-wrap", ("is-inline" if !@block))) do
         tag.button(type: (@type == "button" ? "button" : "submit"), name: @name, value: @value, form: @form, disabled: (@disabled || nil),
                    **root_attrs(class: "ss-morph", data: { controller: "ss-morph", state: "idle", ss_morph_loading_value: texts[:loading],
@@ -45,6 +69,33 @@ module Ss
                     class: "ss-morph-ring", viewBox: "0 0 24 24", "aria-hidden": "true"),
             Ss::SuccessCheckComponent.mark(css: "ss-morph-ok"),
             ss_icon("x", size: nil, css: "ss-morph-err"),
+            tag.span(class: "ss-sr", role: "status", data: { ss_morph_target: "status" })
+          ])
+        end
+      end
+    end
+
+    private
+
+    # v1.97.0: a variante barra. O trilho (.ss-morph-track > .ss-morph-fill) só aparece no carregando; o fim é uma
+    # linha com o ✓ (o mesmo Ss::SuccessCheckComponent.mark) ou o ✗ e o texto curto.
+    def call_bar
+      short = short_texts
+      tag.span(class: classes("ss-morph-wrap", "is-bar", ("is-inline" if !@block))) do
+        tag.button(type: (@type == "button" ? "button" : "submit"), name: @name, value: @value, form: @form, disabled: (@disabled || nil),
+                   **root_attrs(class: "ss-morph is-bar", data: { controller: "ss-morph", state: "idle", variant: "bar",
+                                                                  ss_morph_loading_value: texts[:loading], ss_morph_done_value: texts[:done],
+                                                                  ss_morph_failed_value: texts[:failed], ss_morph_label_value: label,
+                                                                  ss_morph_done_short_value: short[:done], ss_morph_failed_short_value: short[:failed],
+                                                                  ss_morph_sound_value: (@sound || nil), action: "click->ss-morph#click" })) do
+          safe_join([
+            tag.span(safe_join([(ss_icon(@icon, size: nil) if @icon), tag.span(label, class: "ss-morph-text")].compact), class: "ss-morph-idle"),
+            tag.span(tag.span(class: "ss-morph-fill"), class: "ss-morph-track", "aria-hidden": "true"),
+            tag.span(Ss::SuccessCheckComponent.mark(css: "ss-morph-bar-ok") + tag.span(short[:done], class: "ss-morph-done-text",
+                                                                                       data: { ss_morph_target: "doneText" }),
+                     class: "ss-morph-done", "aria-hidden": "true"),
+            tag.span(ss_icon("x", size: nil) + tag.span(short[:failed], class: "ss-morph-fail-text", data: { ss_morph_target: "failedText" }),
+                     class: "ss-morph-fail", "aria-hidden": "true"),
             tag.span(class: "ss-sr", role: "status", data: { ss_morph_target: "status" })
           ])
         end

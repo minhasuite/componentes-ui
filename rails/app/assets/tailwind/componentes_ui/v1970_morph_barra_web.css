@@ -1,0 +1,50 @@
+/* v1.97.0 (minhasuite/issues#349): a variante barra do botão que vira carregando (Ss::MorphButtonComponent(variant: :bar),
+   par do SsMorphButton(variant: SsMorphVariant.bar)). Só seletores com .is-bar: o anel (o padrão) não muda.
+   - O bloco (.ss-morph-wrap.is-bar) guarda a altura do botão o tempo todo: o layout em volta não pula.
+   - Carregando: a pílula encolhe na altura até 5px (na largura toda; com block: false, na largura medida --ss-morph-w),
+     o texto e o ícone somem e o trilho (accent-soft) enche da esquerda com o --v (.is-determinate) na cor da marca;
+     sem progresso, uma faixa de 35% corre (uma animação só, que existe só no estado running).
+   - Fim: a barra volta à altura do botão em verde (--success) com o ✓ que se desenha e o texto curto, ou vermelho
+     (--danger) com ✗. Texto em var(--surface): branco no claro (#0b7a53 5,4:1; #b8324a 5,8:1) e escuro no escuro/OLED
+     (#16142a sobre #4fd39b 9,5:1 e sobre #ff8796 7,8:1; #0a0a0d no OLED, ainda mais). O branco sobre o verde do escuro
+     ficava abaixo de 4,5:1.
+   Reduzir movimento: no @media do v19_paridade_web.css (sem transição de altura, faixa vira meia barra parada, ✓ pronto)
+   e aqui para o .ss-reduce-motion no <html>. */
+@layer components {
+  .ss-morph-wrap.is-bar { align-items: center; height: max(var(--ss-control-h, 2.75rem), 44px); }
+  .ss-morph.is-bar { transition: width var(--ss-dur-medium) cubic-bezier(.65, 0, .35, 1), height var(--ss-dur-medium) cubic-bezier(.65, 0, .35, 1),
+                                 background-color var(--ss-dur-medium) ease, box-shadow var(--ss-dur-short) ease; }
+  .ss-morph.is-bar:not([data-state="idle"]) { width: 100%; }
+  .ss-morph-wrap.is-inline .ss-morph.is-bar:not([data-state="idle"]) { width: var(--ss-morph-w, auto); }
+  .ss-morph.is-bar[data-state="running"] { height: 5px; background: var(--accent-soft); }
+
+  /* Trilho e preenchimento: só aparecem no carregando. */
+  .ss-morph.is-bar > .ss-morph-track { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; opacity: 0;
+                                       transition: opacity var(--ss-dur-short) ease; }
+  .ss-morph.is-bar[data-state="running"] > .ss-morph-track { opacity: 1; }
+  .ss-morph-fill { position: absolute; inset-block: 0; inset-inline-start: 0; width: 0; border-radius: inherit; background: var(--accent); }
+  .ss-morph.is-bar.is-determinate .ss-morph-fill { width: calc(var(--v) * 100%); transition: width var(--ss-dur-short) ease; }
+  .ss-morph.is-bar[data-state="running"]:not(.is-determinate) .ss-morph-fill {
+    width: 35%; animation: ss-morph-slide calc(var(--ss-dur-long, .4s) * 3) ease-in-out infinite; }
+  @keyframes ss-morph-slide { from { translate: -100% 0; } to { translate: 286% 0; } }
+
+  /* Fim: o texto curto com ✓ ou ✗, fora do fluxo (não alarga o botão em block: false). */
+  .ss-morph-done, .ss-morph-fail { position: absolute; inset: 0; display: inline-flex; align-items: center; justify-content: center;
+                                   gap: calc(var(--ss-gap, .75rem) - .25rem); padding: 0 var(--ss-pad-x, 1rem); white-space: nowrap;
+                                   overflow: hidden; opacity: 0; visibility: hidden;
+                                   transition: opacity var(--ss-dur-short) ease, visibility 0s linear var(--ss-dur-short); }
+  .ss-morph-done-text, .ss-morph-fail-text { overflow: hidden; text-overflow: ellipsis; }
+  .ss-morph-done > svg, .ss-morph-fail > svg { width: 1.25rem; height: 1.25rem; flex: none; }
+  .ss-morph.is-bar[data-state="ok"], .ss-morph.is-bar[data-state="error"] { color: var(--surface); }
+  .ss-morph.is-bar[data-state="ok"] { background: var(--success); }
+  .ss-morph.is-bar[data-state="error"] { background: var(--danger); }
+  .ss-morph.is-bar[data-state="ok"] > .ss-morph-done, .ss-morph.is-bar[data-state="error"] > .ss-morph-fail {
+    opacity: 1; visibility: visible; transition: opacity var(--ss-dur-short) ease var(--ss-dur-short), visibility 0s; }
+  .ss-morph-bar-ok.ss-sc-svg circle { stroke-width: 3; }
+  .ss-morph.is-bar[data-state="ok"] .ss-morph-bar-ok .ss-sc-circle { animation: ss-sc-draw var(--ss-dur-long) var(--ss-ease-enter) var(--ss-dur-short) both; }
+  .ss-morph.is-bar[data-state="ok"] .ss-morph-bar-ok .ss-sc-mark {
+    animation: ss-sc-draw var(--ss-dur-medium) var(--ss-ease-enter) calc(var(--ss-dur-short) + var(--ss-dur-medium)) both; }
+
+  /* .ss-reduce-motion no <html> (a regra global já tira transição e animação): a faixa vira meia barra parada. */
+  :where(.ss-reduce-motion) .ss-morph.is-bar[data-state="running"]:not(.is-determinate) .ss-morph-fill { width: 50%; translate: none; }
+}

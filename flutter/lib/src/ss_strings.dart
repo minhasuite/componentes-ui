@@ -634,6 +634,8 @@ class SsStrings {
     this.sessionsLastUsed = _v1510SessionsLastUsedPt,
     this.sessionsSince = _v1510SessionsSincePt,
     this.sessionsRevokeMessage = _v1510SessionsRevokeMessagePt,
+    // v1.97.0: texto curto do fim com erro do SsMorphButton(variant: SsMorphVariant.bar).
+    this.failedShort = 'Não deu certo',
   });
 
   /// Idioma destes textos (também o do calendário do [SsDateField]).
@@ -1543,6 +1545,10 @@ class SsStrings {
   final String sessionsRevoke;
   final String sessionsRevokeTitle;
   final String Function(String device) sessionsRevokeMessage;
+
+  /// v1.97.0: texto curto no botão vermelho do fim com erro do `SsMorphButton(variant: SsMorphVariant.bar)`
+  /// ("Não deu certo"); o de sucesso é o [done] ("Pronto").
+  final String failedShort;
   final String sessionsRevokeOthers;
   final String sessionsRevokeOthersTitle;
   final String sessionsRevokeOthersMessage;
@@ -2820,6 +2826,7 @@ class SsStrings {
     sessionsLastUsed: (w) => 'last used $w',
     sessionsSince: (w) => 'since $w',
     sessionsRevokeMessage: (d) => '$d will need to sign in again.',
+    failedShort: "Didn't work",
   );
 
   /// Espanhol.
@@ -3454,6 +3461,7 @@ class SsStrings {
     sessionsLastUsed: (w) => 'último uso $w',
     sessionsSince: (w) => 'desde $w',
     sessionsRevokeMessage: (d) => '$d tendrá que entrar de nuevo.',
+    failedShort: 'No funcionó',
   );
 
   /// Todos os textos (as funções com argumentos de exemplo), para teste.
@@ -4063,6 +4071,7 @@ class SsStrings {
     'sessionsLastUsed': sessionsLastUsed('06/10/2026 14:05'),
     'sessionsSince': sessionsSince('06/10/2026'),
     'sessionsRevokeMessage': sessionsRevokeMessage('Moto G'),
+    'failedShort': failedShort,
   };
 
   /// Os idiomas prontos.

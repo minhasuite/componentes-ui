@@ -956,6 +956,8 @@ en:
       loading: '%{label}: loading'
       done: '%{label}: done'
       failed: '%{label}: failed'
+      done_short: Done
+      failed_short: "Didn't work"
     carousel:
       roledescription: carousel
       slide: slide
