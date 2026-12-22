@@ -1,0 +1,15 @@
+/* v1.89.0 (minhasuite/issues#336): texto que se decifra (Ss::ScrambleTextComponent, .ss-scramble), par do
+   SsScrambleText. Fonte mono do tema; a largura da frase mais longa fica reservada (--ss-scramble-ch, em ch: com DM
+   Mono cada caractere tem 1ch), então o texto não pula nem empurra o layout ao trocar de frase. Os caracteres ainda
+   embaralhados (.ss-scramble-c) levam a marca e as cores semânticas pelos tokens, sem cor fixa. */
+@layer components {
+  .ss-scramble { position: relative; display: inline-block; max-width: 100%; vertical-align: baseline;
+                 min-width: min(100%, calc(var(--ss-scramble-ch, 0) * 1ch));
+                 font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-variant-ligatures: none;
+                 white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ss-scramble-out { display: inline; }
+  .ss-scramble-c.is-t0 { color: var(--accent); }
+  .ss-scramble-c.is-t1 { color: var(--success); }
+  .ss-scramble-c.is-t2 { color: var(--warn); }
+  .ss-scramble-c.is-t3 { color: var(--danger); }
+}

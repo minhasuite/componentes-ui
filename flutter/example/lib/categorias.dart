@@ -245,6 +245,7 @@ final _porSlug = <String, Categoria>{
     'ss-motion', 'ss-fly-to', 'ss-hero-flight', 'ss-shimmer-glass', 'ss-open-card', 'ss-open-container', //
     'ss-predictive-back', 'ss-celebrate',
     'ss-shared-axis', 'ss-mesh-background', 'ss-tilt-card', // v1.14
+    'ss-scramble-text', // v1.89
   ])
     s: movimento,
   // Conversa, IA e avisos
