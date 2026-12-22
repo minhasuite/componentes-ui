@@ -174,6 +174,7 @@ class SsStrings {
     required this.backOnline,
     required this.unreadCount,
     required this.addPerson,
+    required this.morePeople,
     required this.tabOf,
     required this.cardsCount,
     required this.searchMenu,
@@ -906,6 +907,9 @@ class SsStrings {
   final String backOnline;
   final String Function(String name, int n) unreadCount;
   final String addPerson;
+
+  /// v1.90.0: o "+N" do `SsAvatarStack` no leitor de tela ("mais 2 pessoas").
+  final String Function(int n) morePeople;
 
   // Navegação, kanban e menu (SsNavBar, SsKanban, SsMenuLayout)
 
@@ -1716,6 +1720,7 @@ class SsStrings {
     backOnline: 'De volta online',
     unreadCount: (name, n) => '$name, $n não lidas',
     addPerson: 'Adicionar pessoa',
+    morePeople: (n) => n == 1 ? 'mais 1 pessoa' : 'mais $n pessoas',
     tabOf: (label, index, count) => '$label, aba $index de $count',
     cardsCount: (title, n) => '$title, $n ${n == 1 ? 'card' : 'cards'}',
     searchMenu: 'Buscar no menu',
@@ -2348,6 +2353,7 @@ class SsStrings {
     backOnline: 'Back online',
     unreadCount: (name, n) => '$name, $n unread',
     addPerson: 'Add person',
+    morePeople: (n) => n == 1 ? '1 more person' : '$n more people',
     tabOf: (label, index, count) => '$label, tab $index of $count',
     cardsCount: (title, n) => '$title, $n ${n == 1 ? 'card' : 'cards'}',
     searchMenu: 'Search the menu',
@@ -2981,6 +2987,7 @@ class SsStrings {
     backOnline: 'De nuevo en línea',
     unreadCount: (name, n) => '$name, $n sin leer',
     addPerson: 'Agregar persona',
+    morePeople: (n) => n == 1 ? '1 persona más' : '$n personas más',
     tabOf: (label, index, count) => '$label, pestaña $index de $count',
     cardsCount: (title, n) => '$title, $n ${n == 1 ? 'tarjeta' : 'tarjetas'}',
     searchMenu: 'Buscar en el menú',
@@ -3601,6 +3608,7 @@ class SsStrings {
     'backOnline': backOnline,
     'unreadCount': unreadCount('X', 2),
     'addPerson': addPerson,
+    'morePeople': morePeople(2),
     'tabOf': tabOf('X', 2, 2),
     'cardsCount': cardsCount('X', 2),
     'searchMenu': searchMenu,
@@ -4244,6 +4252,7 @@ class SsStrings {
     String? backOnline,
     String Function(String name, int n)? unreadCount,
     String? addPerson,
+    String Function(int n)? morePeople,
     String Function(String label, int index, int count)? tabOf,
     String Function(String title, int n)? cardsCount,
     String? searchMenu,
@@ -4743,6 +4752,7 @@ class SsStrings {
     backOnline: backOnline ?? this.backOnline,
     unreadCount: unreadCount ?? this.unreadCount,
     addPerson: addPerson ?? this.addPerson,
+    morePeople: morePeople ?? this.morePeople,
     tabOf: tabOf ?? this.tabOf,
     cardsCount: cardsCount ?? this.cardsCount,
     searchMenu: searchMenu ?? this.searchMenu,

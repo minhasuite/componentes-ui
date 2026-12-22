@@ -1032,6 +1032,8 @@ final _catalogo = comV08(<Componente>[
       'Cinco vizinhos de matiz da marca; a cor não muda entre execuções.',
       'Anel da cor da página para empilhar (−8) com "+N" em DM Mono.',
       'Leitor de tela lê o nome, não as iniciais.',
+      'v1.90.0 · SsAvatarStack(fan: true): abre em leque com o mouse em cima ou num toque e volta ao sair (outro toque ou toque fora fecha); o avatar sob o cursor sobe 4 e passa à frente; o "+" continua chamando onAdd.',
+      'v1.90.0 · Reduzir movimento: o leque abre e fecha na hora, sem animação. O "+N" é lido como "mais N pessoas".',
     ],
     estados: [
       Estado(
@@ -1051,6 +1053,28 @@ final _catalogo = comV08(<Componente>[
             ],
           ),
         ),
+      ),
+      Estado(
+        'leque',
+        'leque fechado e aberto (fan:, open: true)',
+        (_) => _pad(
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SsAvatarStack(['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Davi Melo', 'Eva Rocha'], fan: true),
+              const SizedBox(height: 16),
+              const SsAvatarStack(
+                ['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Davi Melo', 'Eva Rocha'],
+                fan: true,
+                open: true,
+              ),
+              const SizedBox(height: 8),
+              SsAvatarStack(const ['Ana Souza', 'Bruno Lima'], fan: true, open: true, onAdd: _nada),
+            ],
+          ),
+        ),
+        tamanho: const Size(360, 200),
       ),
     ],
   ),
