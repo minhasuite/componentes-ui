@@ -129,7 +129,7 @@ import 'catalogo_v1960.dart';
 // v1.99.0 o menu ⋮/+ que nasce do botão (comV1990).
 import 'catalogo_v1990.dart';
 // v1.101.0 a busca que abre a partir da lupa (comV11010).
-import 'catalogo_v11000.dart';
+import 'catalogo_v11010.dart';
 
 class Estado {
   const Estado(
