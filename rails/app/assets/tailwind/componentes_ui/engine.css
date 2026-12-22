@@ -168,6 +168,8 @@
 @import "./v1800_assistant_altura_web.css";
 /* v1.81.0: umidade do solo com planta (helper ss_soil_moisture), par do SsSoilMoisture. */
 @import "./v1810_soil_web.css";
+/* v1.85.0: arrastar a linha para a esquerda e mostrar as ações (Ss::RowActionsComponent(swipe: true)), par do SsSwipeAction(endActions:). */
+@import "./v1850_row_swipe_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

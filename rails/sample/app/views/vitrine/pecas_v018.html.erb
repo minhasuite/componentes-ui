@@ -29,6 +29,22 @@
     <div style="margin-top:1rem"><%= render(Ss::DataTableComponent.new(rows: [], id: "vt-vz", caption: "Vazio", tools: false, empty: "Nenhuma conta ainda.", empty_art: false)) { |t| t.column :nome, "Nome" } %></div>
   <% end %>
 
+  <%= demo "Ss::RowActionsComponent(swipe: true) · arrastar a linha (v1.85.0)", "No toque, arraste a linha para a esquerda: Arquivar (cor da marca) e Apagar (perigo) aparecem e a linha fica aberta a partir da metade. Com o mouse nada muda: as ações aparecem ao passar na linha.",
+           uso: 'render(Ss::RowActionsComponent.new(destroy: path(i), confirm: "Apagar?", destroy_label: "Apagar", swipe: true)) { button_to(arquivar_path(i), class: "ss-btn ss-btn-ghost ss-btn-sm") { ss_icon("archive", size: nil, css: "ss-row-swipe-icon") + "Arquivar" } }' do %>
+    <div class="ss-card" id="vt-swipe" style="padding:0;overflow:hidden">
+      <% [["Mercado da semana", "Hoje · Alimentação", "R$ 312,40"], ["Conta de luz", "Ontem · Casa", "R$ 189,90"], ["Farmácia", "18/12 · Saúde", "R$ 46,15"]].each do |titulo, sub, valor| %>
+        <div class="ss-item" style="background:var(--surface)">
+          <span class="ss-item-icon"><%= ss_icon("document-text", size: nil) %></span>
+          <span class="ss-item-main"><b><%= titulo %></b><span><%= sub %></span></span>
+          <span class="ss-item-value"><%= valor %></span>
+          <%= render(Ss::RowActionsComponent.new(destroy: "#", confirm: "Apagar #{titulo}?", destroy_label: "Apagar", swipe: true)) do %>
+            <%= button_to "#", method: :post, class: "ss-btn ss-btn-ghost ss-btn-sm", form: { class: "ss-row-actions-form" } do %><%= ss_icon("archive", size: nil, css: "ss-row-swipe-icon") %>Arquivar<% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
   <%= demo "Ss::ComboboxComponent (ícone/imagem)", "Opções com ícone (pintado por color:) ou imagem; a escolhida aparece no campo. input: {} vai no <input>.",
            uso: 'options: [{ id: 1, label: "Nubank", image: logo_url }, { id: 2, label: "Mercado", icon: "shopping-cart", color: "#16a34a" }]' do %>
     <div class="ss-card ss-card-pad">

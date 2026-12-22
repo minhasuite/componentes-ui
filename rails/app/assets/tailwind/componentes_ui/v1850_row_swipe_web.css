@@ -1,0 +1,59 @@
+/* v1.85.0 (minhasuite/issues#340): arrastar a linha para a esquerda e mostrar as ações, o
+   Ss::RowActionsComponent(swipe: true) com o Stimulus ss-row-swipe, par do SsSwipeAction(endActions:) do app.
+   Só no toque ((hover: none) ou (pointer: coarse)); com o mouse vale a regra do v18_web.css (aparecem ao passar o
+   mouse) e o ícone/rótulo extra do modo fica escondido. O controller marca a linha com data-ss-swipe-row e
+   --ss-swipe-n; a linha anda por --ss-swipe-x e as ações, presas à borda direita dela (left: 100%), têm a largura
+   do que foi revelado: nada passa do lugar original da linha. Aberta: .is-open ou Tab num botão (:focus-visible).
+   Cores do tema: o neutro em --accent-solid com branco; o perigo (.ss-btn-danger, .is-danger) em --danger com a
+   tinta do --surface (branco no claro, escura no escuro): AA nos dois. Dentro de tr o controller não liga. */
+@layer components {
+  .ss-row-swipe-icon, .ss-row-swipe-label { display: none; }
+
+  @media (hover: none), (pointer: coarse) {
+    [data-ss-swipe-row] {
+      --ss-swipe-btn: 5rem;
+      --ss-swipe-w: calc(var(--ss-swipe-n, 2) * var(--ss-swipe-btn));
+      --ss-swipe-ease: cubic-bezier(.2, .8, .2, 1);
+      /* Em repouso, translate: none (não cria bloco de contenção para menus fixos dentro da linha). */
+      position: relative; touch-action: pan-y; translate: none;
+      transition: translate var(--ss-dur-medium) var(--ss-swipe-ease);
+    }
+    [data-ss-swipe-row]:is(.is-open, :has(.ss-row-actions.is-swipe :focus-visible)) {
+      --ss-swipe-x: calc(-1 * var(--ss-swipe-w));
+    }
+    [data-ss-swipe-row]:is(.is-dragging, .is-open, :has(.ss-row-actions.is-swipe :focus-visible)) {
+      translate: var(--ss-swipe-x, 0px) 0;
+    }
+    [data-ss-swipe-row] .ss-row-actions.is-swipe {
+      position: absolute; inset-block: 0; left: 100%; z-index: 1; gap: 0; padding: 0; opacity: 1;
+      width: max(0px, calc(-1 * var(--ss-swipe-x, 0px))); overflow: hidden; align-items: stretch;
+      transition: width var(--ss-dur-medium) var(--ss-swipe-ease);
+    }
+    [data-ss-swipe-row].is-dragging, [data-ss-swipe-row].is-dragging .ss-row-actions.is-swipe,
+    [data-ss-swipe-row].is-instant, [data-ss-swipe-row].is-instant .ss-row-actions.is-swipe { transition: none; }
+
+    /* Cada filho é um botão de largura igual (o form do button_to também). */
+    [data-ss-swipe-row] .ss-row-actions.is-swipe > * { flex: 1 1 0; min-width: 0; display: flex; }
+    [data-ss-swipe-row] .ss-row-actions.is-swipe > :is(a, button),
+    [data-ss-swipe-row] .ss-row-actions.is-swipe > form > :is(button, input:where(:not([type="hidden"]))) {
+      flex: 1 1 auto; min-width: 0; width: 100%; height: auto; min-height: 100%; margin: 0; padding: .25rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem;
+      border: 0; border-radius: 0; box-shadow: none; overflow: hidden; white-space: nowrap;
+      font-size: .75rem; font-weight: 800; line-height: 1.2; text-decoration: none;
+      background: var(--accent-solid); color: #fff;
+    }
+    [data-ss-swipe-row] .ss-row-actions.is-swipe :is(.ss-btn-danger, .is-danger) { background: var(--danger); color: var(--surface); }
+    [data-ss-swipe-row] .ss-row-actions.is-swipe :is(a, button, input):focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+    [data-ss-swipe-row] .ss-row-actions.is-swipe .ss-row-swipe-icon { display: block; width: 1.375rem; height: 1.375rem; flex: none; }
+    [data-ss-swipe-row] .ss-row-actions.is-swipe .ss-icon-btn > svg:not(.ss-row-swipe-icon) { width: 1.375rem; height: 1.375rem; }
+    [data-ss-swipe-row] .ss-row-actions.is-swipe .ss-row-swipe-label { display: block; }
+    [data-ss-swipe-row] .ss-row-actions.is-swipe :is(.ss-row-swipe-label, a, button) { text-overflow: ellipsis; }
+    /* Estreito (arrastando antes de 3/4 da largura aberta, ou fechando): só o ícone, sem rótulo cortado. */
+    [data-ss-swipe-row].is-narrow:not(:has(.ss-row-actions.is-swipe :focus-visible)) .ss-row-actions.is-swipe :is(a, button) { font-size: 0; }
+    [data-ss-swipe-row].is-narrow:not(:has(.ss-row-actions.is-swipe :focus-visible)) .ss-row-swipe-label { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ss-swipe-row], [data-ss-swipe-row] .ss-row-actions.is-swipe { transition: none; }
+  }
+}

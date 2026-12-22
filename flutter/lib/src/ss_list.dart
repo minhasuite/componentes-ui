@@ -35,7 +35,8 @@ class SsListItem extends StatelessWidget {
     this.contextActions = const [],
     this.swipeStart,
     this.swipeEnd,
-  });
+    this.swipeEndActions,
+  }) : assert(swipeEnd == null || swipeEndActions == null, 'SsListItem: use swipeEnd: ou swipeEndActions:');
 
   /// v1.9: o toque longo abre o [SsContextMenu] com estas ações (o item levanta e as ações aparecem
   /// ancoradas); no leitor de tela viram ações personalizadas do item. Ganha do [onLongPress]. Par do menu ⋮
@@ -43,10 +44,15 @@ class SsListItem extends StatelessWidget {
   final List<SsContextAction> contextActions;
 
   /// v1.9: deslizar para a direita ([swipeStart]) ou para a esquerda ([swipeEnd]) faz a ação rápida
-  /// ([SsSwipeAction]; destrutiva encolhe o item). Use com `key:` estável na lista. Só app: no web as mesmas
+  /// ([SsSwipeAction]; destrutiva encolhe o item). Use com `key:` estável na lista. No web as mesmas
   /// ações vão no menu ⋮.
   final SsSwipeSide? swipeStart;
   final SsSwipeSide? swipeEnd;
+
+  /// v1.85.0: arrastar para a esquerda revela estes botões (Arquivar, Apagar) e a linha fica aberta; a ação é
+  /// no toque no botão ([SsSwipeAction.endActions]). Não combina com [swipeEnd]. Par web:
+  /// `Ss::RowActionsComponent(swipe: true)`, que faz o mesmo no toque.
+  final List<SsSwipeSide>? swipeEndActions;
 
   /// v0.20: pinta o subtítulo no tom ("Vence hoje" em [SsTone.danger],
   /// "Pago" em [SsTone.success]); par do `.ss-item-sub[data-tone]` /
@@ -172,10 +178,11 @@ class SsListItem extends StatelessWidget {
         child: ColoredBox(color: c.surface, child: out),
       );
     }
-    if (swipeStart != null || swipeEnd != null) {
+    if (swipeStart != null || swipeEnd != null || swipeEndActions != null) {
       out = SsSwipeAction(
         start: swipeStart,
         end: swipeEnd,
+        endActions: swipeEndActions,
         child: ColoredBox(color: c.surface, child: out),
       );
     }
