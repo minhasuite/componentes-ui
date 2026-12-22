@@ -222,27 +222,31 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV11030(comV11020(
-  comV11010(
-    comV1990(
-      comV1960(
-        comV1950(
-          comV1940(
-            comV1930(
-              comV1890(
-                comV1880(
-                  comV1870(
-                    comV1850(
-                      comV1840(
-                        comV1830(
-                          comV1810(
-                            comV1790(
-                              comV1780(
-                                comV1750(
-                                  comV1720(
-                                    comV1700(
-                                      comV1610(
-                                        comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470))))))),
+final catalogo = comV11030(
+  comV11020(
+    comV11010(
+      comV1990(
+        comV1960(
+          comV1950(
+            comV1940(
+              comV1930(
+                comV1890(
+                  comV1880(
+                    comV1870(
+                      comV1850(
+                        comV1840(
+                          comV1830(
+                            comV1810(
+                              comV1790(
+                                comV1780(
+                                  comV1750(
+                                    comV1720(
+                                      comV1700(
+                                        comV1610(
+                                          comV1590(
+                                            comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -262,7 +266,7 @@ final catalogo = comV11030(comV11020(
       ),
     ),
   ),
-));
+);
 
 final _ateV1470 = comV1470(
   comV1300(
