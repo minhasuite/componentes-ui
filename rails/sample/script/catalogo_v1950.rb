@@ -24,7 +24,7 @@ capa = "<style>[data-comp=\"ss-skeleton-reveal\"] .ss-v195-capa { display: grid;
 mascara = ->(lado) { "-webkit-mask-image:linear-gradient(to right, #{lado});mask-image:linear-gradient(to right, #{lado});" \
                      "-webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;" \
                      "-webkit-mask-position:50% 0;mask-position:50% 0" }
-fantasma = esqueleto.sub('class="ss-skel is-card"', %(class="ss-skel is-card ss-skel-ghost is-sweep" aria-hidden="true" style="position:absolute;inset:0;margin:0;opacity:.55;#{mascara.call('transparent 40%, black 60%')}"))
+fantasma = esqueleto.sub('class="ss-skel is-card"', %(class="ss-skel is-card ss-skel-ghost is-sweep" aria-hidden="true" style="position:absolute;inset:0;margin:0;opacity:.55;animation:none;#{mascara.call('transparent 40%, black 60%')}"))
                     .sub(' role="status" aria-busy="true"', "")
 raise "fantasma não aplicou" if fantasma == esqueleto
 meio = %(<div style="position:relative"><div style="#{mascara.call('black 40%, transparent 60%')}">#{cartao}</div>#{fantasma}</div>)
