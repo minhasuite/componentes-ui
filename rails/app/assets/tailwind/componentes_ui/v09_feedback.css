@@ -66,6 +66,28 @@
   .ss-toast .ss-toast-close { width: var(--ss-control-h-sm); height: var(--ss-control-h-sm); padding: 0; display: grid; place-items: center; color: rgba(255, 255, 255, .55); font-size: 1.15rem; font-weight: 600; }
   .ss-toast .ss-toast-close:hover { color: #fff; }
   .ss-toasts .ss-toast.is-leaving, .ss-toast.is-leaving { animation: ss-toast-out .26s cubic-bezier(.4, 0, 1, 1) forwards; }
+  /* v1.83.0: pilha empilhada (fora do .is-inline). Os avisos ocupam a mesma célula; o ss_toast_controller.js põe em
+     cada um --ss-ty/--ss-sc/--ss-op pela posição (0 = o mais novo): os antigos sobem (descem na pilha do topo),
+     encolhem e desbotam, com o topo `step` acima do da frente. Passar o mouse, focar ou tocar abre em lista
+     (.is-open). Mesmos números do Flutter (SsToastStackSpec). */
+  .ss-toasts { --ss-toast-stack-max: 3; --ss-toast-stack-step: 12px; --ss-toast-stack-gap: 8px;
+               --ss-toast-stack-scale-1: .94; --ss-toast-stack-scale-2: .88; --ss-toast-stack-opacity-1: .7; --ss-toast-stack-opacity-2: .4; }
+  .ss-toasts:not(.is-inline) { display: grid; }
+  .ss-toasts:not(.is-inline) > * { grid-area: 1 / 1; align-self: end; justify-self: end; }
+  .ss-toasts:not(.is-inline)[data-position^="top"] > * { align-self: start; }
+  .ss-toasts:not(.is-inline)[data-position$="center"] > * { justify-self: center; }
+  .ss-toasts:not(.is-inline)[data-position$="left"] > * { justify-self: start; }
+  .ss-toasts:not(.is-inline) > .ss-toast { transform: translateY(var(--ss-ty, 0px)) scale(var(--ss-sc, 1)); opacity: var(--ss-op, 1);
+                                           transform-origin: top center; transition: transform var(--ss-dur-indicator) var(--ss-bounce), opacity var(--ss-dur-medium) ease; }
+  .ss-toasts:not(.is-inline)[data-position^="top"] > .ss-toast { transform-origin: bottom center; }
+  .ss-toasts:not(.is-inline) > .ss-toast.is-dragging { transition: none; }
+  /* Atrás na pilha fechada, só a pílula aparece: o texto de baixo não vaza pelo de cima, que desbota. */
+  .ss-toasts:not(.is-inline) > .ss-toast > * { transition: opacity var(--ss-dur-short) ease; }
+  .ss-toasts:not(.is-inline):not(.is-open) > .ss-toast[data-ss-behind]:not([data-ss-leaving]) > * { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    /* A pilha continua (antigos acima, menores e mais apagados), só sem entrar, sair nem deslizar. */
+    .ss-toasts .ss-toast, .ss-toasts:not(.is-inline) > .ss-toast, .ss-toasts[data-position^="top"] .ss-toast, .ss-toasts .ss-toast.is-leaving { transition: none; animation: none; }
+  }
 
   /* ── Esqueleto (Ss::SkeletonComponent) ── */
   .ss-skel { --sk: color-mix(in srgb, var(--line) 75%, var(--field)); display: grid; gap: .6rem; }

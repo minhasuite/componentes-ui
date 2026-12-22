@@ -12,6 +12,10 @@ module Ss
   # v1.40.0: a pilha principal leva o modelo do aviso de rede (<template data-ss-net-toast>): erro de rede numa
   # requisição do Turbo (turbo:fetch-request-error) mostra "Sem conexão…" com "Tentar de novo" (ss_net_controller.js,
   # ligado sozinho pelo eagerLoadControllersFrom). net: false tira o modelo (o JS cai nos textos de reserva).
+  #
+  # v1.83.0: a pilha é empilhada (par do SsToastStack): os antigos sobem, encolhem e desbotam, no máximo 3 (o 4º fecha
+  # o não sticky mais antigo), aviso sem ação repetido renova o de antes sem inserir outro nó, e mouse/foco/toque abre
+  # em lista e pausa (ss_toast_controller.js + v09_feedback.css). A marcação e o aria-live não mudam.
   class ToastStackComponent < BaseComponent
     TARGET = "ss-toasts".freeze
 

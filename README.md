@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.82.0
+      ref: v1.83.0
 ```
 
 ```dart
@@ -654,6 +654,44 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.83.0: avisos empilhados (showSsToast/showSsUndo e a .ss-toasts da gem)
+
+Pedido de minhasuite/issues#339: no app, um aviso novo trocava o anterior; no web a `.ss-toasts` já era uma coluna,
+mas os antigos não subiam, não encolhiam nem desbotavam. **API igual nos dois lados**; o que muda é o comportamento
+de quem já usa (a pilha chega ao produto quando ele subir a tag).
+
+- **Empilha em vez de trocar.** `showSsToast`, `showSsToastGlobal`, `showSsUndo` e `showSsUndoGlobal` caem numa pilha
+  por overlay (com contexto e global na mesma, quando o overlay é o mesmo), posicionada pelo `bottom` do aviso mais
+  novo. O novo entra por baixo com a mola de sempre e cada aviso sai no seu `duration`. No web, a `.ss-toasts` fora do
+  `.is-inline` vira pilha empilhada (`turbo_stream.append`, `ssToast()`, `ss-undoable` e o aviso de rede).
+- **Os antigos sobem, encolhem e desbotam.** Do mais novo ao mais antigo: escala 1 / 0,94 / 0,88, opacidade
+  1 / 0,7 / 0,4, o topo de cada um 12 px acima do da frente (na pilha do topo, o mais novo fica em cima e os antigos
+  descem). Números nomeados iguais: `SsToastStackSpec` (max, scales, opacities, step, gap, openIdle) ↔
+  `--ss-toast-stack-*` no `v09_feedback.css`. Quando um sai, os outros deslizam para o lugar com `SsMotion.bounce` ↔
+  `--ss-bounce`.
+- **No máximo 3.** O 4º fecha o mais antigo. No web, o corte pula os sticky (erro `is-bad`, Sem conexão): fecha o não
+  sticky mais antigo e só com todos sticky o mais antigo. `ss-toast:closed` continua uma vez por aviso, inclusive no
+  corte (o `ss-undoable` confirma a remoção nele).
+- **Repetido renova.** Aviso sem ação (sem `actionLabel`; no web, `ssToast()` e turbo_stream sem desfazer) com o mesmo
+  texto e tom de um que está na tela não cria outro: reinicia o tempo dele e o traz para a frente, sem reinserir o nó
+  (no web o turbo_stream repetido não entra no DOM). Desfazer (`showSsUndo`, `ss-undoable`) sempre empilha.
+- **Desfazer certo com vários.** `showSsUndo` só volta `false` quando o próprio aviso sai (tempo, arrasto ou corte
+  pelo limite), não quando chega outro. Quem excluía só no `false` continua igual; a exclusão pode chegar alguns
+  segundos depois de antes, quando outro aviso chegava logo em seguida.
+- **Abrir em lista.** App: tocar num aviso de trás abre a pilha em lista (escala e opacidade 1) e pausa todos; aberta,
+  cada aviso aceita toque e arrasto; fecha ao tocar fora ou após 3 s sem toque. Fechada, só o da frente aceita toque e
+  arrasto, e os de trás não recebem foco. Web: passar o mouse, focar ou tocar na pilha abre em lista e pausa; sair,
+  desfocar ou tocar fora fecha e retoma.
+- **Leitor de tela.** App: `Semantics(liveRegion: true)` só no mais novo, os de trás fora da semântica com a pilha
+  fechada, e o renovado não é anunciado de novo. Web: `aria-live="polite"` + `aria-relevant="additions"` como antes.
+- **Menos movimento** (`reduceMotion(context)` ↔ `prefers-reduced-motion`): a pilha continua, sem entrar, sair nem
+  deslizar; a borda/anel da contagem fica parada.
+- `SsToastStack(children:, expanded:)` é público para o catálogo e testes (a pilha desenhada); no app chame o
+  `showSsToast`/`showSsUndo`. Par: `Ss::ToastStackComponent` (paridade.yml).
+- Testes: `flutter/test/v1830_test.dart`, `rails/sample/test/components/v1_83_0_web_test.rb` e
+  `rails/sample/test/js/ss_toast_stack_check.mjs` (Chromium com o Turbo e o Stimulus; comando no arquivo). Catálogo:
+  `ss-toast-stack` (Flutter) e os estados `v1830-empilhada`/`v1830-aberta` em `ss-toasts` (web).
 
 ## v1.82.0: **negrito** na bolha do chat do web (Ss::ChatComponent::Message, par do ssBoldSpans)
 
@@ -5415,6 +5453,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.83.0` (22/12/2026): seção "v1.83.0". Avisos empilhados: `showSsToast`/`showSsUndo` empilham em vez de trocar e a `.ss-toasts` da gem empilha com os antigos acima, menores e mais apagados, no máximo 3, repetido que renova e lista ao tocar/passar o mouse (`SsToastStack`, `SsToastStackSpec` ↔ `--ss-toast-stack-*`; minhasuite/issues#339). API igual; o comportamento muda onde já usa.
 - `v1.82.0` (21/12/2026): seção "v1.82.0". `Ss::ChatComponent::Message(text:)` entende `**negrito**` (par do `ssBoldSpans`), com escape, e `Ss::ChatActionComponent` pendente sem botões fica só de leitura (minhasuite/minha-eva#26). Só web; API igual.
 - `v1.81.0` (19/12/2026): seção "v1.81.0". `SsSoilMoisture` ↔ helper `ss_soil_moisture`: umidade do solo com planta (vaso, terra, água até o valor, planta viçosa/meio caída/murcha, "—" sem leitura, esmaecida com dado velho), transição curta sem loop (minhasuite/issues#310). Acréscimo.
 - `v1.80.0` (19/12/2026): seção "v1.80.0". `Ss::AssistantComponent` numa caixa de altura limitada (painel lateral) rola a conversa por dentro e deixa o campo à vista (`.ss-assistant`/`.ss-assistant-main` com trilha de altura). Só web; correção de CSS; API igual.

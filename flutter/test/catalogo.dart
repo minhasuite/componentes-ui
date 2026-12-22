@@ -106,6 +106,8 @@ import 'catalogo_v1780.dart';
 import 'catalogo_v1790.dart';
 // v1.81.0 umidade do solo com planta (comV1810).
 import 'catalogo_v1810.dart';
+// v1.83.0 a pilha de avisos (comV1830).
+import 'catalogo_v1830.dart';
 
 class Estado {
   const Estado(
@@ -189,11 +191,13 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1810(
-  comV1790(
-    comV1780(
-      comV1750(
-        comV1720(comV1700(comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))))))),
+final catalogo = comV1830(
+  comV1810(
+    comV1790(
+      comV1780(
+        comV1750(
+          comV1720(comV1700(comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))))))),
+        ),
       ),
     ),
   ),
@@ -1032,7 +1036,7 @@ final _catalogo = comV08(<Componente>[
     'Aviso em pílula escura (igual nos dois temas) com ícone, texto curto e "Desfazer" na cor da marca.',
     comportamentos: [
       'Sobe de baixo com mola (420 ms) acima da barra de abas e some sozinho em 4 s.',
-      'Um novo substitui o anterior; tocar na ação fecha.',
+      'v1.83.0: avisos seguidos empilham (no máximo 3, ver SsToastStack); tocar na ação fecha.',
       'Leitor de tela anuncia o texto (liveRegion).',
     ],
     estados: [

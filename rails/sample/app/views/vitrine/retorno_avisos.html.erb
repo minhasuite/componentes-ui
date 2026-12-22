@@ -5,6 +5,7 @@
     <%= link_to "Salvar (aviso de sucesso)", vitrine_path("retorno_avisos", toast: "ok"), class: "ss-btn ss-btn-outline" %>
     <%= link_to "Excluir (com Desfazer)", vitrine_path("retorno_avisos", toast: "undo"), class: "ss-btn ss-btn-outline" %>
     <%= link_to "Erro", vitrine_path("retorno_avisos", toast: "erro"), class: "ss-btn ss-btn-outline" %>
+    <%= link_to "Três seguidos (v1.83.0: empilha)", vitrine_path("retorno_avisos", toast: "pilha"), class: "ss-btn ss-btn-outline" %>
   </div>
   <p style="font-size:.8rem;color:var(--muted);margin-bottom:.75rem">Como fica (parados, aqui no meio da página):</p>
   <div class="ss-toasts is-inline" style="gap:.6rem">
@@ -18,7 +19,14 @@
            when "undo" then { message: "Pedido 1042 excluído", undo_url: vitrine_path("retorno_avisos", toast: "ok"), undo_method: :get }
            when "erro" then { message: "Sem conexão. Tente de novo.", tone: :bad }
            end %>
-<%= render Ss::ToastStackComponent.new(toasts: [toast].compact) %>
+<%# v1.83.0: três avisos seguidos empilham (os antigos acima, menores e mais apagados; mouse em cima abre em lista). %>
+<% toasts = if params[:toast] == "pilha"
+              [{ message: "Upload concluído", tone: :good, duration: 30 }, { message: "Novo comentário", duration: 30 },
+               { message: "Alterações salvas", tone: :good, duration: 30 }]
+            else
+              [toast].compact
+            end %>
+<%= render Ss::ToastStackComponent.new(toasts: toasts) %>
 
 <%= demo "Ss::ConfirmDangerComponent", "<dialog> de exclusão que só libera o botão quando a pessoa digita o nome.",
       uso: 'render Ss::ConfirmDangerComponent.new(name: "Mercado Bom Preço", url: cliente_path(c), title: "Excluir cliente?", text: "…")' do %>
