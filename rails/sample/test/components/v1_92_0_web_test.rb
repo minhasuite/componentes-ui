@@ -22,12 +22,12 @@ class V1920WebTest < ComponentTest
 
   def sem_comentarios(css) = css.gsub(%r{/\*.*?\*/}m, "")
 
-  test "versão 1.104.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.104.0", ComponentesUi::VERSION
+  test "versão 1.105.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.105.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.92.0: carregando que vira check"
     assert_includes readme, "- `v1.92.0` ("
-    assert_includes readme, "ref: v1.104.0"
+    assert_includes readme, "ref: v1.105.0"
     assert_includes readme, "ss-success-check:done"
     assert_includes REPO.join("paridade.yml").read, "v1.92.0: sem par novo"
     cat = REPO.join("rails/catalogo/index.html").read

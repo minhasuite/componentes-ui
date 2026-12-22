@@ -45,6 +45,11 @@ class SsSounds {
 /// [loadingColor] é a cor do arco enquanto carrega (padrão [color]); no fechamento ela passa para [color].
 /// Reduzir movimento: o carregando fica parado (30% do círculo, ou o [progress]) e o check aparece pronto.
 /// O leitor de tela ouve "Carregando" ([SsStrings.loading]) enquanto carrega.
+///
+/// v1.105.0, check pronto: [done] `true` mostra o ✓ já desenhado, parado, sem animar, sem vibrar, sem som e sem
+/// [onDone] (vale mais que [play] e [loading]); é o fim do desenho, igual ao de quem acabou de animar. Para o que já
+/// estava feito quando a tela abriu (o cartão já confirmado do [SsChatActionCard] com `successCheck`). Não é região
+/// viva: não anuncia nada.
 class SsSuccessCheck extends StatefulWidget {
   const SsSuccessCheck({
     super.key,
@@ -60,6 +65,7 @@ class SsSuccessCheck extends StatefulWidget {
     this.loading = false,
     this.progress,
     this.loadingColor,
+    this.done = false,
   });
 
   final double size;
@@ -80,6 +86,9 @@ class SsSuccessCheck extends StatefulWidget {
 
   /// v1.92.0: cor do arco enquanto carrega (o [SsMorphButton] usa a marca); padrão [color].
   final Color? loadingColor;
+
+  /// v1.105.0: o ✓ pronto, parado, sem animar nem vibrar (o que já estava feito ao abrir).
+  final bool done;
 
   @override
   State<SsSuccessCheck> createState() => _SsSuccessCheckState();
@@ -105,7 +114,20 @@ class _SsSuccessCheckState extends State<SsSuccessCheck> with TickerProviderStat
   @override
   void initState() {
     super.initState();
-    if (widget.loading) _passagem = true;
+    if (widget.done) {
+      _pronto();
+    } else if (widget.loading) {
+      _passagem = true;
+    }
+  }
+
+  // v1.105.0: o desenho de sempre no fim, sem animar, sem vibrar e sem onDone.
+  void _pronto() {
+    _giro.stop();
+    _fim.stop();
+    _passagem = null;
+    _feito = true;
+    _c.value = 1;
   }
 
   @override
@@ -121,6 +143,10 @@ class _SsSuccessCheckState extends State<SsSuccessCheck> with TickerProviderStat
   @override
   void didUpdateWidget(SsSuccessCheck old) {
     super.didUpdateWidget(old);
+    if (widget.done) {
+      if (!old.done) _pronto();
+      return;
+    }
     if (widget.loading && _passagem != true) {
       // Começa (ou recomeça) o carregando, sem chamar onDone de novo.
       _passagem = true;
@@ -209,7 +235,7 @@ class _SsSuccessCheckState extends State<SsSuccessCheck> with TickerProviderStat
     final check = widget.checkColor ?? (widget.filled ? AppColors.onDark : cor);
     final carregando = _passagem == true;
     return Semantics(
-      liveRegion: widget.play && !carregando,
+      liveRegion: widget.play && !carregando && !widget.done,
       label: carregando ? SsStrings.of(context).loading : widget.label ?? SsInterfaceStrings.of(context).success,
       image: true,
       child: SizedBox.square(
