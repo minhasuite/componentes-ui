@@ -130,6 +130,9 @@ class _SsSuccessCheckState extends State<SsSuccessCheck> with TickerProviderStat
         ..stop()
         ..value = 0;
       _girar();
+    } else if (widget.loading && (widget.progress == null) != (old.progress == null)) {
+      // Passou de indeterminado a determinado (ou o contrário) no meio do carregando.
+      _girar();
     } else if (!widget.loading && _passagem == true) {
       if (widget.play) _concluir();
     } else if (_passagem == false && widget.play && !old.play && !_feito) {

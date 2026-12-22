@@ -131,6 +131,19 @@ void main() {
       await _desmonta(t);
     });
 
+    testWidgets('progress que chega ou sai no meio do carregando: o giro para ou volta', (t) async {
+      await t.pumpWidget(_app(const SsSuccessCheck(loading: true, haptic: false)));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(t.binding.hasScheduledFrame, isTrue, reason: 'indeterminado gira');
+      await t.pumpWidget(_app(const SsSuccessCheck(loading: true, progress: .5, haptic: false)));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(t.binding.hasScheduledFrame, isFalse, reason: 'determinado não gira à toa');
+      await t.pumpWidget(_app(const SsSuccessCheck(loading: true, haptic: false)));
+      await t.pump(const Duration(milliseconds: 300));
+      expect(t.binding.hasScheduledFrame, isTrue, reason: 'sem progress volta a girar');
+      await _desmonta(t);
+    });
+
     testWidgets('play: false segura a conclusão até ligar', (t) async {
       var fim = 0;
       await t.pumpWidget(_app(SsSuccessCheck(loading: true, haptic: false, onDone: () => fim++)));

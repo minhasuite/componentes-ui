@@ -193,7 +193,7 @@
      do .ss-morph-ok) se desenha depois que o anel fecha. */
   .ss-morph .ss-morph-ring .bar, .ss-morph.is-determinate .ss-morph-ring .bar { transition: stroke var(--ss-dur-medium) ease, stroke-dasharray var(--ss-dur-short) ease; }
   .ss-morph[data-state="ok"] .ss-morph-ring { opacity: 1; scale: 1; }
-  .ss-morph[data-state="ok"] .ss-morph-ring .bar { stroke: currentColor; animation: none; }
+  .ss-morph[data-state="ok"] .ss-morph-ring .bar { stroke: currentColor; animation: none; stroke-dasharray: 100 100; }
   .ss-morph[data-state="ok"] .ss-morph-ring .track { opacity: 0; transition: opacity var(--ss-dur-medium) ease; }
   .ss-morph-ok.ss-sc-svg .ss-sc-circle { display: none; }
   .ss-morph .ss-morph-ok { width: 1.36rem; height: 1.36rem; }

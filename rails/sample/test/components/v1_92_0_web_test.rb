@@ -100,7 +100,7 @@ class V1920WebTest < ComponentTest
   test "MorphButton: o anel fica no ok e fecha de onde parou; a volta espera o desenho; API e eventos iguais" do
     css = sem_comentarios(CSS.read)
     assert_match(/\.ss-morph\[data-state="ok"\] \.ss-morph-ring \{ opacity: 1; scale: 1; \}/, css)
-    assert_match(/\.ss-morph\[data-state="ok"\] \.ss-morph-ring \.bar \{ stroke: currentColor; animation: none; \}/, css)
+    assert_match(/\.ss-morph\[data-state="ok"\] \.ss-morph-ring \.bar \{ stroke: currentColor; animation: none; stroke-dasharray: 100 100; \}/, css)
     assert_match(/\.ss-morph-ok\.ss-sc-svg \.ss-sc-circle \{ display: none; \}/, css)
     assert_match(/\.ss-morph\[data-state="ok"\] \.ss-morph-ok \.ss-sc-mark \{ animation: ss-sc-draw var\(--ss-dur-medium\) var\(--ss-ease-enter\) var\(--ss-dur-medium\) both; \}/, css)
     js = JS.join("ss_morph_controller.js").read
