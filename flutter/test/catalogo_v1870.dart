@@ -1,11 +1,11 @@
-// v1.86.0 o horário por dia da semana ([comV1860], minhasuite/issues#324): SsWeeklyHours com horário comercial,
+// v1.87.0 o horário por dia da semana ([comV1870], minhasuite/issues#324): SsWeeklyHours com horário comercial,
 // fechado no domingo, com erro num dia e não cadastrado, par do Ss::WeeklyHoursComponent.
 import 'package:componentes_ui/componentes_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'catalogo.dart';
 
-List<Componente> comV1860(List<Componente> base) => [...base, _horario];
+List<Componente> comV1870(List<Componente> base) => [...base, _horario];
 
 const _manha = SsTimeRange(start: '07:00', end: '12:00');
 const _tarde = SsTimeRange(start: '14:00', end: '18:00');
@@ -24,7 +24,7 @@ Widget _peca(Map<int, List<SsTimeRange>>? v, {Map<int, String> errors = const {}
 final _horario = Componente(
   'ss-weekly-hours',
   'SsWeeklyHours',
-  'Horário por dia da semana (v1.86.0, par do Ss::WeeklyHoursComponent): uma linha por dia com a chave Aberto/Fechado '
+  'Horário por dia da semana (v1.87.0, par do Ss::WeeklyHoursComponent): uma linha por dia com a chave Aberto/Fechado '
       'e as faixas Abre – Fecha; resumo curto pelo SsWeeklyHours.summary.',
   comportamentos: const [
     'Dado: chave 0 = domingo … 6 = sábado; lista vazia = fechado; null = não cadastrado (tudo fechado).',

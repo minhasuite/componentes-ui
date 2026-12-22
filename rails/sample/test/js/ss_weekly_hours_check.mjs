@@ -1,4 +1,4 @@
-// v1.86.0: o Ss::WeeklyHoursComponent num Chromium, contra a vitrine da sample rodando (Formulários › Campos).
+// v1.87.0: o Ss::WeeklyHoursComponent num Chromium, contra a vitrine da sample rodando (Formulários › Campos).
 // Confere: fechar um dia desliga os campos e mostra "Fechado"; abrir o domingo copia as faixas do sábado; adicionar e
 // tirar faixa; tirar a última fecha o dia; o POST (GET da vitrine) chega no parse; sem rolagem de lado a 390 px.
 //   BASE=http://127.0.0.1:3000 SHOTS=/pasta node rails/sample/test/js/ss_weekly_hours_check.mjs   (no container do Playwright)

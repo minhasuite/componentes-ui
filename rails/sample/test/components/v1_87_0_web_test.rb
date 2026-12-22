@@ -1,9 +1,9 @@
 require "test_helper"
 
-# v1.86.0 · Ss::WeeklyHoursComponent (par do SsWeeklyHours): horário por dia da semana. Render na ordem da tela, os
+# v1.87.0 · Ss::WeeklyHoursComponent (par do SsWeeklyHours): horário por dia da semana. Render na ordem da tela, os
 # nomes dos campos do POST, o dia fechado sem campos, o erro por dia, o parse do POST e o resumo (summary e o helper
 # ss_weekly_hours_summary), nos três idiomas. Origem: minhasuite/issues#324.
-class V1860WebTest < ComponentTest
+class V1870WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
@@ -15,22 +15,22 @@ class V1860WebTest < ComponentTest
                     "5" => [r("07:00", "12:00"), r("14:00", "18:00")], "6" => [r("08:00", "12:00")] }
   def view = vc_test_controller.view_context
 
-  test "versão 1.86.0; seção no README, linha em Versões, catálogo, paridade, CSS e controller" do
-    assert_equal "1.86.0", ComponentesUi::VERSION
+  test "versão 1.87.0; seção no README, linha em Versões, catálogo, paridade, CSS e controller" do
+    assert_equal "1.87.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
-    assert_includes readme, "## v1.86.0: horário por dia da semana"
-    assert_includes readme, "- `v1.86.0` ("
-    assert_includes readme, "ref: v1.86.0"
+    assert_includes readme, "## v1.87.0: horário por dia da semana"
+    assert_includes readme, "- `v1.87.0` ("
+    assert_includes readme, "ref: v1.87.0"
     assert_includes REPO.join("paridade.yml").read, 'SsWeeklyHours: "Ss::WeeklyHoursComponent"'
     cat = REPO.join("rails/catalogo/index.html").read
     assert_includes cat, 'data-comp="ss-weekly-hours"'
     %w[comercial fechado-domingo com-erro nao-cadastrado].each { |e| assert_includes cat, %(data-estado="#{e}") }
-    assert_includes CSS.join("engine.css").read, '@import "./v1860_horario_web.css";'
+    assert_includes CSS.join("engine.css").read, '@import "./v1870_horario_web.css";'
     assert JS.join("ss_weekly_hours_controller.js").exist?
   end
 
   test "CSS: só tokens (sem cor literal), alvo de toque pelo --ss-target e empilha em largura pequena" do
-    css = CSS.join("v1860_horario_web.css").read.gsub(%r{/\*.*?\*/}m, "")
+    css = CSS.join("v1870_horario_web.css").read.gsub(%r{/\*.*?\*/}m, "")
     assert_empty css.scan(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
     assert_includes css, "var(--ss-target)"
     assert_match(/@container ss-weekly-hours \(max-width: 32rem\)/, css)

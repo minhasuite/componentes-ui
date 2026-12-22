@@ -1,7 +1,7 @@
 require "json"
 
 module Ss
-  # v1.86.0 (minhasuite/issues#324): horário por dia da semana (horário de funcionamento da loja, do atendimento,
+  # v1.87.0 (minhasuite/issues#324): horário por dia da semana (horário de funcionamento da loja, do atendimento,
   # da entrega), par do SsWeeklyHours. Uma linha por dia na ordem da tela, com a chave Aberto/Fechado e as faixas
   # de hora (início e fim, <input type="time">), o × "Tirar faixa" e o "Adicionar faixa" (Stimulus ss-weekly-hours).
   #

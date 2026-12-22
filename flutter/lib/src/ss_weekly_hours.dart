@@ -11,7 +11,7 @@ import 'ss_strings.dart';
 import 'v10/tela_barra.dart';
 import 'v10/tela_lista.dart';
 
-/// v1.86.0 (minhasuite/issues#324): uma faixa de hora ("07:00" a "12:00") do [SsWeeklyHours]. Hora em texto
+/// v1.87.0 (minhasuite/issues#324): uma faixa de hora ("07:00" a "12:00") do [SsWeeklyHours]. Hora em texto
 /// "HH:MM" (igual ao JSON e ao `<input type="time">` do web); vazio = ainda não preenchido. A faixa pode passar da
 /// meia-noite ("18:00" a "02:00"): a peça não valida regra, quem valida é o produto.
 @immutable
@@ -52,7 +52,7 @@ String _hhmm(Object? v) {
   return m == null ? t : '${m.group(1)!.padLeft(2, '0')}:${m.group(2)}';
 }
 
-/// v1.86.0: os textos do [SsWeeklyHours] (pt, en, es), par de `componentes_ui.weekly_hours.*` do web. Vêm do idioma
+/// v1.87.0: os textos do [SsWeeklyHours] (pt, en, es), par de `componentes_ui.weekly_hours.*` do web. Vêm do idioma
 /// do [SsStrings] (`SsStrings.of(context).weeklyHours`); [SsWeeklyHours.strings] troca.
 class SsWeeklyHoursStrings {
   const SsWeeklyHoursStrings({
@@ -144,12 +144,12 @@ class SsWeeklyHoursStrings {
   );
 }
 
-/// v1.86.0: os textos do horário por dia da semana pelo idioma do [SsStrings] (`SsStrings.of(context).weeklyHours`).
+/// v1.87.0: os textos do horário por dia da semana pelo idioma do [SsStrings] (`SsStrings.of(context).weeklyHours`).
 extension SsWeeklyHoursText on SsStrings {
   SsWeeklyHoursStrings get weeklyHours => SsWeeklyHoursStrings.forLocale(locale);
 }
 
-/// v1.86.0 (minhasuite/issues#324): horário por dia da semana (horário de funcionamento da loja, do atendimento, da
+/// v1.87.0 (minhasuite/issues#324): horário por dia da semana (horário de funcionamento da loja, do atendimento, da
 /// entrega), par do `Ss::WeeklyHoursComponent` do web. Uma linha por dia na ordem da tela, com o nome, a chave
 /// Aberto/Fechado ([SsSwitch]) e as faixas de hora (Abre – Fecha, pelo relógio do [showSsTimePicker]), o × "Tirar
 /// faixa" e o "Adicionar faixa".

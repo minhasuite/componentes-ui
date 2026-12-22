@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.86.0
+      ref: v1.87.0
 ```
 
 ```dart
@@ -655,11 +655,11 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
-## v1.86.0: horário por dia da semana (SsWeeklyHours ↔ Ss::WeeklyHoursComponent)
+## v1.87.0: horário por dia da semana (SsWeeklyHours ↔ Ss::WeeklyHoursComponent)
 
 Pedido de minhasuite/issues#324: o horário de funcionamento da loja do meu-gestor, mas genérico (atendimento, entrega,
 expediente). Mesmo nome nos dois lados: `SsWeeklyHours` ↔ `Ss::WeeklyHoursComponent` (`.ss-weekly-hours`, Stimulus
-`ss-weekly-hours`). **Acréscimo; nada muda para quem não usa.** (A 1.83.0, a 1.84.0 e a 1.85.0 saíram antes; esta é a 1.86.0.)
+`ss-weekly-hours`). **Acréscimo; nada muda para quem não usa.** (A 1.83.0, a 1.84.0, a 1.85.0 e a 1.86.0 saíram antes; esta é a 1.87.0.)
 
 **O dado** (igual nos dois lados, JSON): Hash com as chaves `"0"`..`"6"` (0 = domingo, o `Date#wday` do Ruby e o
 `DateTime.weekday % 7` do Dart), cada uma uma lista de faixas `{"start": "HH:MM", "end": "HH:MM"}`. Lista vazia =
@@ -679,7 +679,7 @@ meia-noite (`18:00`–`02:00`) vale: a peça não valida regra; quem valida é o
   os campos na borda de perigo; no web `.is-invalid` na linha e `aria-invalid`/`aria-describedby` nos campos dele.
 - Web em tela larga: nome e chave à esquerda e as faixas alinhadas à direita; abaixo de 32rem de largura da própria
   peça (container query: celular ou card estreito) o dia empilha (nome e chave em cima, faixas embaixo), sem rolagem
-  de lado. Alvo de toque pelo `--ss-target`; CSS em `v1860_horario_web.css`, só tokens. App: alvo 48, texto até
+  de lado. Alvo de toque pelo `--ss-target`; CSS em `v1870_horario_web.css`, só tokens. App: alvo 48, texto até
   1,6× sem estouro a 360 px.
 
 ```erb
@@ -735,7 +735,8 @@ SsWeeklyHours.summary(horario, SsStrings.of(context)) ?? 'Horário não cadastra
 - Catálogo: `ss-weekly-hours` nos dois lados (comercial, fechado no domingo, com erro, não cadastrado). Vitrine web:
   Formulários › Campos (posta e mostra o que o `parse` leu e o resumo). Paridade: `SsWeeklyHours:
   "Ss::WeeklyHoursComponent"`.
-- Testes: `flutter/test/v1860_test.dart` e `rails/sample/test/components/v1_86_0_web_test.rb`.
+- Testes: `flutter/test/v1870_test.dart` e `rails/sample/test/components/v1_87_0_web_test.rb`.
+
 ## v1.86.0: desfoque de movimento no número que gira (SsOdometer ↔ Ss::OdometerComponent)
 
 Pedido de minhasuite/issues#335: o número que gira dígito a dígito (cascata de 35 ms, mola, casa nova com fade) ganha o
@@ -5631,7 +5632,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.86.0` (22/12/2026): seção "v1.86.0". `SsWeeklyHours` (+ `SsTimeRange`) ↔ `Ss::WeeklyHoursComponent` (+ `parse`, `summary`, helper `ss_weekly_hours_summary`): horário por dia da semana com faixas, abrir que copia o dia anterior e erro por dia (minhasuite/issues#324). Acréscimo.
+- `v1.87.0` (22/12/2026): seção "v1.87.0". `SsWeeklyHours` (+ `SsTimeRange`) ↔ `Ss::WeeklyHoursComponent` (+ `parse`, `summary`, helper `ss_weekly_hours_summary`): horário por dia da semana com faixas, abrir que copia o dia anterior e erro por dia (minhasuite/issues#324). Acréscimo.
 - `v1.86.0` (22/12/2026): seção "v1.86.0". Desfoque de movimento só na vertical enquanto o dígito gira no `SsOdometer` ↔ `Ss::OdometerComponent` (e no `SsKpiCard`/`SsStatCard`/`SsAmount` animados, `Ss::KpiCardComponent` e `ss_amount(animate:)`), nítido parado e desligado com Reduzir movimento (minhasuite/issues#335). API igual; o comportamento muda onde já usa.
 - `v1.85.0` (22/12/2026): seção "v1.85.0". Arrastar a linha para a esquerda e mostrar as ações: `SsSwipeAction(endActions:)`/`SsListItem(swipeEndActions:)` ↔ `Ss::RowActionsComponent(swipe: true)` + `ss-row-swipe` (só no toque), linha que para aberta com os botões (Arquivar, Apagar), metade abre, uma aberta por tela, Reduzir movimento sem animação (minhasuite/issues#340). Acréscimo; sem o parâmetro novo, nada muda.
 - `v1.84.0` (22/12/2026): seção "v1.84.0". Troca de tema claro ↔ escuro em círculo a partir do botão: `SsThemeReveal` (novo; envolva o app no `builder` do `MaterialApp`, e o `SsAppearancePanel` e o seletor do `SsMenuView` revelam sozinhos) ↔ `ss-theme` da gem (nada a mudar no web; vem ao subir a tag). Menos movimento troca direto (minhasuite/issues#334). Acréscimo.

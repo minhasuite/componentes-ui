@@ -142,7 +142,7 @@ module ComponentesUi
 
     # (default: com array no I18n é lista de alternativas, por isso o || depois.)
     def ss_weekdays(long: false) = ss_t("date.#{long ? "weekdays" : "weekdays_short"}", default: nil) || (long ? WEEKDAYS_LONG_PT : WEEKDAYS_PT)
-    # v1.86.0 (issues#324): resumo curto do horário por dia da semana ("Seg–Sex 07:00–12:00, 14:00–18:00 · Sáb
+    # v1.87.0 (issues#324): resumo curto do horário por dia da semana ("Seg–Sex 07:00–12:00, 14:00–18:00 · Sáb
     # 08:00–12:00"), par do SsWeeklyHours.summary. nil = horário não cadastrado (o produto diz o que mostrar).
     # A regra mora no Ss::WeeklyHoursComponent.summary.
     def ss_weekly_hours_summary(value, first_day: 1, labels: {}) = Ss::WeeklyHoursComponent.summary(value, first_day:, labels:)

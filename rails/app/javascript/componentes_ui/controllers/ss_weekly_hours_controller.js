@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// v1.86.0: horário por dia da semana (Ss::WeeklyHoursComponent; par do SsWeeklyHours).
+// v1.87.0: horário por dia da semana (Ss::WeeklyHoursComponent; par do SsWeeklyHours).
 // toggle: a chave Aberto/Fechado do dia (change de um input[role=switch] dentro da peça). Fechar esconde as faixas
 // e desliga os campos (disabled não vai no POST); abrir um dia sem faixa copia as faixas do dia aberto anterior na
 // ordem da tela (senão, uma faixa vazia) e põe o foco no 1º campo.

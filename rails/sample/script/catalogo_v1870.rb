@@ -1,6 +1,6 @@
-# Gera a <section> "ss-weekly-hours" do catálogo (rails/catalogo/index.html), v1.86.0: o horário por dia da semana
+# Gera a <section> "ss-weekly-hours" do catálogo (rails/catalogo/index.html), v1.87.0: o horário por dia da semana
 # (Ss::WeeklyHoursComponent, par do SsWeeklyHours), minhasuite/issues#324.
-#   bin/rails runner script/catalogo_v1860.rb > /tmp/v1860.html
+#   bin/rails runner script/catalogo_v1870.rb > /tmp/v1870.html
 # e troque a seção no index.html pelo que saiu (ou acrescente antes do </body>).
 require "action_dispatch/testing/test_request"
 CTRL = ApplicationController.new.tap { |c| c.request = ActionDispatch::TestRequest.create("PATH_INFO" => "/vitrine/x"); c.response = ActionDispatch::Response.new }
@@ -30,7 +30,7 @@ comportamentos = [
   "Ss::WeeklyHoursComponent.parse lê o POST; summary/ss_weekly_hours_summary: \"Seg–Sex 07:00–12:00, 14:00–18:00 · Sáb 08:00–12:00\"."
 ]
 
-puts %(<section data-comp="ss-weekly-hours" data-nome=".ss-weekly-hours" data-descricao="#{attr.call('Horário por dia da semana (v1.86.0, Ss::WeeklyHoursComponent, par do SsWeeklyHours): uma linha por dia com a chave Aberto/Fechado e as faixas Abre – Fecha.')}")
+puts %(<section data-comp="ss-weekly-hours" data-nome=".ss-weekly-hours" data-descricao="#{attr.call('Horário por dia da semana (v1.87.0, Ss::WeeklyHoursComponent, par do SsWeeklyHours): uma linha por dia com a chave Aberto/Fechado e as faixas Abre – Fecha.')}")
 puts %(  data-comportamentos='#{json.call(comportamentos)}'>)
 estados.each do |(slug, titulo, html)|
   puts %(  <div data-estado="#{slug}" data-titulo="#{attr.call(titulo)}" style="max-width:640px">#{html}</div>)

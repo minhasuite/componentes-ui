@@ -1,4 +1,4 @@
-/* v1.86.0 (minhasuite/issues#324): horário por dia da semana (Ss::WeeklyHoursComponent, .ss-weekly-hours), par do
+/* v1.87.0 (minhasuite/issues#324): horário por dia da semana (Ss::WeeklyHoursComponent, .ss-weekly-hours), par do
    SsWeeklyHours. Uma linha por dia: nome, chave Aberto/Fechado e as faixas (início – fim, ×) com o "Adicionar faixa".
    Em tela larga o nome e a chave ficam numa coluna à esquerda e as faixas à direita, alinhadas entre os dias; abaixo
    de 32rem de largura da própria peça (celular, card estreito) o dia empilha: nome e chave em cima, faixas embaixo,

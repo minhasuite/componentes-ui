@@ -1,4 +1,4 @@
-// v1.86.0 (minhasuite/issues#324): o horário por dia da semana (SsWeeklyHours, SsTimeRange). Linha por dia na ordem
+// v1.87.0 (minhasuite/issues#324): o horário por dia da semana (SsWeeklyHours, SsTimeRange). Linha por dia na ordem
 // da tela, abrir um dia copia as faixas do dia aberto anterior, fechar zera, adicionar e tirar faixa (tirar a última
 // fecha), o erro sai embaixo do dia certo, fromJson/toJson/summary com a mesma regra do web, e cabe a 360 px com
 // texto 1,6× sem estouro.
@@ -315,14 +315,14 @@ void main() {
     }
   });
 
-  test('versão 1.86.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.86.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.86.0'));
+  test('versão 1.87.0; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.87.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.87.0'));
     final readme = File('../README.md').readAsStringSync();
-    expect(readme, contains('## v1.86.0: horário por dia da semana'));
-    expect(readme, contains('- `v1.86.0` ('));
+    expect(readme, contains('## v1.87.0: horário por dia da semana'));
+    expect(readme, contains('- `v1.87.0` ('));
     expect(File('../paridade.yml').readAsStringSync(), contains('SsWeeklyHours: "Ss::WeeklyHoursComponent"'));
-    final cat = File('test/catalogo_v1860.dart').readAsStringSync();
+    final cat = File('test/catalogo_v1870.dart').readAsStringSync();
     for (final e in ["'ss-weekly-hours'", "'comercial'", "'fechado-domingo'", "'com-erro'", "'nao-cadastrado'"]) {
       expect(cat, contains(e));
     }
