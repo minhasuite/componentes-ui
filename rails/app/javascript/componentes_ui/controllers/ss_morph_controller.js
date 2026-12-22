@@ -8,9 +8,12 @@ import { haptic } from "componentes_ui/controllers/ss_haptics_controller"
 // type="button": "ss-morph:run" com detail.waitUntil(promise). API: el.ssMorph.start() / .succeed() / .fail() / .progress(v).
 // v1.92.0: no ✓ o anel não some: congela no ângulo em que está (ou no --v), fecha até 360° e o ✓ se desenha depois;
 // a volta à pílula espera o desenho (nunca antes de 1,6 s).
+// v1.97.0, variante barra (.is-bar, data-variant="bar"): mesmos estados, eventos e el.ssMorph; o CSS faz a pílula virar
+// a barra fina (o --v enche o .ss-morph-fill) e voltar a botão verde/vermelho com o texto curto (data-ss-morph-done-short
+// e -failed-short, que o produto pode trocar antes do fim). Sem anel para fechar: o ✓ se desenha pelo CSS.
 export default class extends Controller {
-  static targets = ["status"]
-  static values = { label: String, loading: String, done: String, failed: String, sound: Boolean }
+  static targets = ["status", "doneText", "failedText"]
+  static values = { label: String, loading: String, done: String, failed: String, sound: Boolean, doneShort: String, failedShort: String }
 
   connect() {
     this.element.ssMorph = { start: () => this.start(), succeed: () => this.end(true), fail: () => this.end(false), progress: (v) => this.progress(v) }
@@ -79,6 +82,8 @@ export default class extends Controller {
     const el = this.element
     const medium = ssDuration(el, "--ss-dur-medium", 280)
     if (ok && this.state === "running") this.closeRing(medium)
+    if (ok && this.hasDoneTextTarget && this.doneShortValue) this.doneTextTarget.textContent = this.doneShortValue
+    if (!ok && this.hasFailedTextTarget && this.failedShortValue) this.failedTextTarget.textContent = this.failedShortValue
     el.dataset.state = ok ? "ok" : "error"
     el.removeAttribute("aria-busy")
     // v1.14.0: o ✓ se desenha (CSS) com a vibração de sucesso e o gancho do som (ssSuccess).

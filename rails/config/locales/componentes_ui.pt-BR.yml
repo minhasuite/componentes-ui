@@ -958,6 +958,8 @@ pt-BR:
       loading: '%{label}: carregando'
       done: '%{label}: concluído'
       failed: '%{label}: falhou'
+      done_short: Pronto
+      failed_short: "Não deu certo"
     carousel:
       roledescription: carrossel
       slide: item

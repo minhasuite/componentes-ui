@@ -1,4 +1,6 @@
 // Entradas do catálogo da v0.9 (lote b).
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:componentes_ui/componentes_ui.dart';
 
@@ -300,6 +302,92 @@ final catalogoV09B = <Componente>[
         'pílula',
         (_) => _pad(SsMorphButton(label: 'Enviar comprovante', icon: Icons.upload_rounded, onPressed: () async {})),
         tamanho: const Size(360, 90),
+      ),
+    ],
+  ),
+  Componente(
+    'ss-morph-button-barra',
+    'SsMorphButton(variant: SsMorphVariant.bar)',
+    'Botão que vira uma barra fina de progresso e termina em botão verde "Pronto ✓" ou vermelho com ✗ (v1.97.0). '
+        'Para operação longa com progresso (importação, sincronização, backup, exportação); o anel é para envio curto.',
+    comportamentos: [
+      'Toque: a pílula encolhe na altura até uma barra de 5 px na largura toda; o texto e o ícone somem. A caixa '
+          'guarda a altura do botão (o layout não pula) e o toque continua com 48.',
+      'Com progress, a barra enche da esquerda na cor da marca sobre o trilho accentSoft; sem ele, uma faixa corre '
+          '(uma animação só, que para fora do carregando).',
+      'Deu certo: volta a ser botão verde com "Pronto" (doneLabel troca) e o ✓ que se desenha, com a vibração de '
+          'sucesso; lançou erro: vermelho com ✗ e "Não deu certo" (failedLabel troca), com a vibração de erro. '
+          'Volta ao rótulo em 1,6 s.',
+      'Texto branco sobre o verde e o vermelho escurecidos até 4,5:1 (o mesmo tom no claro, escuro e OLED).',
+      'Leitor de tela: "Importar: carregando", "concluído", "falhou" (região viva); segundo toque é ignorado.',
+      'Reduzir movimento: troca de estado sem animar; a faixa vira meia barra parada e o ✓ aparece pronto.',
+    ],
+    estados: [
+      Estado(
+        'ocioso',
+        'pílula com o rótulo',
+        (_) => _pad(
+          SsMorphButton(
+            label: 'Importar planilha',
+            icon: Icons.upload_file_rounded,
+            variant: SsMorphVariant.bar,
+            onPressed: () async {},
+          ),
+        ),
+        tamanho: const Size(360, 90),
+      ),
+      Estado(
+        'rodando',
+        'barra fina enchendo (progress 60%)',
+        (_) => _pad(
+          _MorphAuto(
+            SsMorphButton(
+              label: 'Importar planilha',
+              variant: SsMorphVariant.bar,
+              progress: ValueNotifier(.6),
+              onPressed: () => Completer<void>().future,
+            ),
+          ),
+        ),
+        tamanho: const Size(360, 90),
+        aguarde: 600,
+      ),
+      Estado(
+        'rodando-indeterminado',
+        'barra fina com a faixa que corre (sem progress)',
+        (_) => _pad(
+          _MorphAuto(
+            SsMorphButton(label: 'Sincronizar', variant: SsMorphVariant.bar, onPressed: () => Completer<void>().future),
+          ),
+        ),
+        tamanho: const Size(360, 90),
+        aguarde: 900,
+      ),
+      Estado(
+        'pronto',
+        'botão verde "Pronto" com o ✓ desenhado',
+        (_) => _pad(
+          _MorphAuto(SsMorphButton(label: 'Importar planilha', variant: SsMorphVariant.bar, onPressed: () async {})),
+        ),
+        tamanho: const Size(360, 90),
+        aguarde: 1200,
+        quadros: 6,
+      ),
+      Estado(
+        'erro',
+        'botão vermelho com ✗ e "Não deu certo"',
+        (_) => _pad(
+          _MorphAuto(
+            SsMorphButton(
+              label: 'Importar planilha',
+              variant: SsMorphVariant.bar,
+              onPressed: () async => throw Exception('falhou'),
+            ),
+          ),
+        ),
+        tamanho: const Size(360, 90),
+        aguarde: 900,
+        quadros: 4,
       ),
     ],
   ),
@@ -1023,3 +1111,37 @@ final catalogoV09B = <Componente>[
     ],
   ),
 ];
+
+/// v1.97.0: toca o [SsMorphButton] de dentro no 1º quadro, para o catálogo mostrar rodando, pronto e erro.
+class _MorphAuto extends StatefulWidget {
+  const _MorphAuto(this.child);
+  final Widget child;
+
+  @override
+  State<_MorphAuto> createState() => _MorphAutoState();
+}
+
+class _MorphAutoState extends State<_MorphAuto> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      var tocou = false;
+      void visita(Element e) {
+        final w = e.widget;
+        if (!tocou && w is SsPressable && w.onTap != null) {
+          tocou = true;
+          w.onTap!();
+          return;
+        }
+        e.visitChildren(visita);
+      }
+
+      context.visitChildElements(visita);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}

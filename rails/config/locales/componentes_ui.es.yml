@@ -956,6 +956,8 @@ es:
       loading: '%{label}: cargando'
       done: '%{label}: completado'
       failed: '%{label}: falló'
+      done_short: Listo
+      failed_short: "No funcionó"
     carousel:
       roledescription: carrusel
       slide: elemento

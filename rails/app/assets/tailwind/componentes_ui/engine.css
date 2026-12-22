@@ -182,6 +182,8 @@
 @import "./v1930_ima_web.css";
 /* v1.96.0: o destaque do seletor de abas desliza (Ss::SegmentedComponent com ss-indicator, .is-scroll e a barra de baixo da moldura). */
 @import "./v1960_indicador_web.css";
+/* v1.97.0: o botão que vira barra (Ss::MorphButtonComponent(variant: :bar)), par do SsMorphButton(variant: SsMorphVariant.bar). */
+@import "./v1970_morph_barra_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

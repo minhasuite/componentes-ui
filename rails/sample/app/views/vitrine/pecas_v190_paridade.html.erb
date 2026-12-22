@@ -24,6 +24,35 @@
     </script>
   </section>
 
+  <section class="ss-card ss-card-pad grid gap-4" id="morph-barra">
+    <%= render Ss::CardHeaderComponent.new(title: "Botão que vira barra (v1.97.0)", subtitle: "Enche e termina em Pronto ✓ ou no erro") %>
+    <div class="grid gap-3 sm:grid-cols-2">
+      <%= render Ss::MorphButtonComponent.new(label: "Importar planilha", icon: "arrow-up-tray", type: :button, variant: :bar,
+                                              data: { vit_barra: "progresso" }) %>
+      <%= render Ss::MorphButtonComponent.new(label: "Sincronizar (falha)", icon: "arrow-path", type: :button, variant: :bar,
+                                              data: { vit_barra: "erro" }) %>
+    </div>
+    <div>
+      <%= render Ss::MorphButtonComponent.new(label: "Gerar backup", type: :button, variant: :bar, block: false, done_label: "Backup pronto",
+                                              data: { vit_barra: "ok" }) %>
+    </div>
+    <script>
+      document.addEventListener("ss-morph:run", (e) => {
+        const modo = e.target.dataset.vitBarra
+        if (!modo) return
+        e.detail.waitUntil(new Promise((res, rej) => {
+          if (modo !== "progresso") return setTimeout(modo === "ok" ? res : rej, 2000)
+          let v = 0
+          const t = setInterval(() => {
+            v += 0.1
+            e.target.dispatchEvent(new CustomEvent("ss-morph:progress", { detail: { value: v } }))
+            if (v >= 1) { clearInterval(t); setTimeout(res, 200) }
+          }, 250)
+        }))
+      })
+    </script>
+  </section>
+
   <section class="ss-card ss-card-pad grid gap-4">
     <%= render Ss::CardHeaderComponent.new(title: "Carrossel e anéis de novidade") %>
     <%= render(Ss::SnapCarouselComponent.new(label: "Ofertas", height: 160)) do |c| %>

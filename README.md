@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.96.0
+      ref: v1.97.0
 ```
 
 ```dart
@@ -654,6 +654,72 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.97.0: botão que vira barra (SsMorphButton(variant:) ↔ Ss::MorphButtonComponent(variant:))
+
+Pedido de minhasuite/issues#349. **Minor, sem quebra:** `variant:` é opcional e o padrão continua o anel; sem ele, o
+desenho, o tamanho, os textos e o markup de antes não mudam. Nenhum produto usa o morph hoje: adotar a barra nas telas
+(importação e Integrador no Vendas, extrato e fatura no Financeiro, atualizar e backup na Automação, exportações no
+Gestor) é a parte 2, em cada produto.
+
+A variante barra: ao tocar, a pílula encolhe **na altura** até uma barra fina (5 px) na largura toda (no web com
+`block: false`, na largura medida do botão), o texto e o ícone somem e a barra enche da esquerda na cor da marca
+(`c.accent` / `var(--accent)`) sobre o trilho `accentSoft` / `var(--accent-soft)`. Com progresso real ela segue o valor
+(Flutter `progress:`; web `ss-morph:progress { value }`, `direct-upload:progress` ou `el.ssMorph.progress(v)`); sem
+ele, uma faixa de 35% corre (uma animação só, que existe só enquanto roda). No fim a barra volta a ser botão:
+**verde com "Pronto" e o ✓ que se desenha** (o `SsSuccessCheck` / `Ss::SuccessCheckComponent.mark`), com a vibração de
+sucesso e o gancho `sound:` de sempre, ou **vermelho com ✗ e "Não deu certo"**, com a vibração de erro; volta ao rótulo
+em 1,6 s. O bloco guarda a altura do botão o tempo todo (o layout em volta não pula) e o alvo de toque continua 48
+(`SsTapTarget`) / 44px.
+
+```dart
+SsMorphButton(
+  label: 'Importar planilha',
+  icon: Icons.upload_file_rounded,
+  variant: SsMorphVariant.bar,       // padrão SsMorphVariant.ring
+  progress: envio.progresso,         // ValueListenable<double> 0..1; nulo: a faixa corre
+  doneLabel: 'Importado',            // padrão SsStrings.done ("Pronto")
+  failedLabel: 'Arquivo inválido',   // padrão SsStrings.failedShort ("Não deu certo")
+  onPressed: importar,               // lançou erro = vermelho com ✗
+)
+```
+
+```erb
+<%= form_with model: @importacao do |f| %>
+  <%= f.file_field :arquivo, direct_upload: true %>
+  <%= render Ss::MorphButtonComponent.new(label: "Importar planilha", icon: "arrow-up-tray", variant: :bar) %>
+<% end %>
+
+<%# Sem formulário: o app ouve "ss-morph:run" e segura com detail.waitUntil(promise); %>
+<%# el.ssMorph.progress(v) / .succeed() / .fail() também valem. %>
+<%= render Ss::MorphButtonComponent.new(label: "Gerar backup", type: :button, variant: :bar, block: false,
+                                        done_label: "Backup pronto", failed_label: "Sem espaço") %>
+```
+
+**Barra ou anel?** Barra para **operação longa com progresso**, em que vale ver quanto falta: importação,
+sincronização, backup, exportação. Anel (o padrão) para **envio curto**: salvar, enviar, confirmar.
+
+- **Textos:** `SsStrings.done` ("Pronto"/"Done"/"Listo", já existia) e o novo `SsStrings.failedShort` ("Não deu
+  certo"/"Didn't work"/"No funcionó", opcional no construtor, com o padrão em pt). No web, as chaves novas
+  `componentes_ui.morph_button.done_short` e `failed_short` em pt-BR, en e es; o botão leva
+  `data-ss-morph-done-short-value` e `data-ss-morph-failed-short-value` (o JS pode trocar antes do fim).
+- **Contraste AA no claro, escuro e OLED.** O branco sobre o verde de sucesso não passava 4,5:1 (`#22C483` no app,
+  `#4fd39b` no escuro do web). No app, o fundo do fim da barra é o verde e o vermelho da suíte escurecidos até o branco
+  passar 4,5:1 (`ssUntilContrast(AppColors.success, AppColors.scrim, [AppColors.onDark], 4.5)`: `#167F55` 5,0:1 e `#BE4C5B`
+  4,8:1, o mesmo no claro, escuro e OLED). No web, o texto vai em `var(--surface)`: branco no claro (5,4:1 e 5,8:1) e escuro no escuro e no
+  OLED (9,5:1 no verde e 7,8:1 no vermelho). O anel não muda.
+- **Leitor de tela:** os mesmos textos e região viva do anel ("Importar planilha: carregando", "concluído",
+  "falhou"); enquanto roda, `aria-busy` e `aria-disabled` no web e sem toque no app. Clique ou toque em
+  carregando, pronto ou erro é ignorado.
+- **Reduzir movimento** (`MediaQuery.disableAnimations` / `prefers-reduced-motion` / `.ss-reduce-motion`): troca de
+  estado sem animar a altura; o indeterminado vira meia barra parada e o ✓ aparece pronto.
+- **Markup novo (só com `variant: :bar`):** `.ss-morph-wrap.is-bar > button.ss-morph.is-bar[data-variant=bar]` com
+  `.ss-morph-idle`, `.ss-morph-track > .ss-morph-fill`, `.ss-morph-done` (✓ `.ss-morph-bar-ok` + texto) e
+  `.ss-morph-fail` (✗ + texto); CSS em `v1970_morph_barra_web.css` (só seletores `.is-bar`).
+- **Catálogo:** `ss-morph-button-barra` no Flutter (`test/catalogo_v09_b.dart`, categoria Movimento na vitrine) e
+  `ss-morph-barra` no web (`rails/catalogo/index.html`, gerado por `rails/sample/script/catalogo_v1970.rb`): ocioso,
+  rodando (60%), rodando sem progresso, pronto e erro. Demo viva na vitrine `pecas_v190_paridade` ("Botão que vira
+  barra").
 
 ## v1.96.0: o destaque do seletor de abas desliza em todos os casos (Ss::SegmentedComponent e a barra de baixo ↔ SsSegmented e SsNavBar)
 
@@ -6075,6 +6141,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.97.0` (22/12/2026): seção "v1.97.0". Acréscimo, sem quebra: variante barra do botão que vira carregando, `SsMorphButton(variant: SsMorphVariant.bar, doneLabel:, failedLabel:)` ↔ `Ss::MorphButtonComponent(variant: :bar, done_label:, failed_label:)`: a pílula vira uma barra fina que enche e termina em botão verde "Pronto ✓" ou vermelho com ✗ e texto curto, com texto AA no claro, escuro e OLED. `SsStrings.failedShort` e as chaves `morph_button.done_short`/`failed_short`. Sem `variant:`, o anel de antes.
 - `v1.96.0` (22/12/2026): seção "v1.96.0". O destaque do seletor de abas desliza em todos os casos: `Ss::SegmentedComponent` liga o `ss-indicator` sozinho (soma com o `data: { controller: }` do produto), com `key:` automática nos itens com `href:` (`key:` troca, `key: false` desliga) para continuar o deslize depois da visita do Turbo, 5+ itens e `scroll: true`; a barra de baixo do `Ss::AppShellComponent(tabs:)` ganha a pílula que desliza (soma com o `ss-tab-transition`); Reduzir movimento põe o destaque direto na opção nova. A animação chega quando o produto subir a tag, sem mudar a tela; o `.ss-seg.is-scroll` muda de pintura (o fundo sai do item e vai para a pílula, com o mesmo desenho). App sem mudança em `lib/`, só teste e catálogo (minhasuite/issues#347). Minor; nada quebra.
 - `v1.95.0` (22/12/2026): seção "v1.95.0". Saindo do esqueleto, o conteúdo se revela com uma varredura (`SsSkeletonSwitch(skeletonKey:, reveal:)`, `SsAsyncBody(reveal:)`, `SsSweepReveal` ↔ `ss-skeleton` com `data-ss-skeleton-reveal-value` e a classe `.ss-skel-reveal`), o padrão do `SsAsyncBody`/`SsSkeletonSwitch` e do frame do `Ss::SkeletonComponent`; `SsSkeletonReveal.fade`/`"fade"` volta ao crossfade; o `SsAsyncSliver`, o `SsInlineAsync` e o `.ss-skel-in` não mudam (minhasuite/issues#348). Muda a animação padrão; a API não quebra.
 - `v1.94.0` (22/12/2026): seção "v1.94.0". `SsAnimatedItem(animateIn:, onRemoved:)` ↔ `Ss::AnimatedListComponent` + Stimulus `ss-animated-list`: o item que entra abre o espaço e o que sai (sem desfazer, ou por `turbo_stream.remove`) fecha, em `li`, `div` e `tr`, com Reduzir movimento (inclusive `.ss-reduce-motion`) e o foco indo ao vizinho; o encolher do `ss-undoable` vira o `ss_collapse.js` comum e passa a fechar a linha de tabela (minhasuite/issues#343). Acréscimo.
