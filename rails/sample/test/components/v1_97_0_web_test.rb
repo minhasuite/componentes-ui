@@ -92,6 +92,7 @@ class V1970WebTest < ComponentTest
     regras = css.scan(/^\s*([^{}@]+)\{/).map(&:first).reject { |s| s.strip.match?(/^(from|to)\b/) }
     regras.each { |sel| assert_match(/is-bar|ss-morph-(fill|done|fail|bar-ok)/, sel, "regra fora da barra: #{sel}") }
     assert_match(/\.ss-morph-wrap\.is-bar \{[^}]*height: max\(var\(--ss-control-h, 2\.75rem\), 44px\)/, css)
+    assert_match(/\.ss-morph\.is-bar\[data-state="idle"\]:not\(:disabled\) \{ background: var\(--accent-solid, var\(--accent\)\)/, css)
     assert_match(/\.ss-morph\.is-bar\[data-state="running"\] \{ height: 5px; background: var\(--accent-soft\)/, css)
     assert_match(/\.ss-morph-fill \{[^}]*background: var\(--accent\)/, css)
     assert_match(/is-determinate \.ss-morph-fill \{ width: calc\(var\(--v\) \* 100%\)/, css)

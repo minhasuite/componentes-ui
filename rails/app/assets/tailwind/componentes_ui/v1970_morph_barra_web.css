@@ -14,6 +14,8 @@
   .ss-morph-wrap.is-bar { align-items: center; height: max(var(--ss-control-h, 2.75rem), 44px); }
   .ss-morph.is-bar { transition: width var(--ss-dur-medium) cubic-bezier(.65, 0, .35, 1), height var(--ss-dur-medium) cubic-bezier(.65, 0, .35, 1),
                                  background-color var(--ss-dur-medium) ease, box-shadow var(--ss-dur-short) ease; }
+  /* Ocioso: o branco sobre o --accent claro do escuro/OLED fica abaixo de 4,5:1; a barra usa o --accent-solid (par do c.accentSolid). */
+  .ss-morph.is-bar[data-state="idle"]:not(:disabled) { background: var(--accent-solid, var(--accent)); }
   .ss-morph.is-bar:not([data-state="idle"]) { width: 100%; }
   .ss-morph-wrap.is-inline .ss-morph.is-bar:not([data-state="idle"]) { width: var(--ss-morph-w, auto); }
   .ss-morph.is-bar[data-state="running"] { height: 5px; background: var(--accent-soft); }
