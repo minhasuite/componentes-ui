@@ -249,6 +249,7 @@ final _porSlug = <String, Categoria>{
     'ss-magnetic', // v1.93
     'ss-animated-item', // v1.94
     'ss-skeleton-reveal', // v1.95
+    'ss-segmented-desliza', 'ss-nav-bar-desliza', // v1.96
   ])
     s: movimento,
   // Conversa, IA e avisos

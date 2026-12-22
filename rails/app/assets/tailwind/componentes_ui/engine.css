@@ -180,6 +180,8 @@
 @import "./v1900_avatar_fan_web.css";
 /* v1.93.0: o ímã (Stimulus ss-magnet, Ss::ButtonComponent(magnet: true)), par do SsMagnetic e do SsButton(magnetic: true). */
 @import "./v1930_ima_web.css";
+/* v1.96.0: o destaque do seletor de abas desliza (Ss::SegmentedComponent com ss-indicator, .is-scroll e a barra de baixo da moldura). */
+@import "./v1960_indicador_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

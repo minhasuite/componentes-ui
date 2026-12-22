@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.95.0
+      ref: v1.96.0
 ```
 
 ```dart
@@ -654,6 +654,63 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.96.0: o destaque do seletor de abas desliza em todos os casos (Ss::SegmentedComponent e a barra de baixo ↔ SsSegmented e SsNavBar)
+
+Pedido de minhasuite/issues#347. **Minor, sem quebra:** `key:` é opcional e a chamada do produto não muda. A animação
+chega quando o produto subir a tag, sem mexer na tela. (A issue falava da 1.83.0, já tomada; a 1.94.0 ficou com a
+issues#343 e a 1.95.0 com a issues#348, então esta é a 1.96.0.)
+
+No app o `SsSegmented` e o `SsNavBar` já animavam. No web a pílula do `.ss-seg` só deslizava pelo CSS (`::before` com
+`:has`) quando o JS trocava o aria na própria página; com link (Dia/Semana/Mês recarrega pelo Turbo), com 5 ou mais
+itens e no `.is-scroll` ela pulava, e a barra de baixo (`.ss-shell-tabbar`) nem tinha destaque que se move.
+
+- **`Ss::SegmentedComponent` liga o `ss-indicator` sozinho** (kind `pill`, selector `:scope > a, :scope > button`, só os
+  filhos diretos: link ou botão aninhado num `html:` não conta). Se o produto passar `data: { controller: "x" }`, os
+  controllers somam (`ss-indicator x`), sem perder nem repetir; um valor `ss_indicator_*_value` que o produto passe
+  vence o padrão. O `Ss::ThemeSwitcherComponent` e o `Ss::DensityPickerComponent`, que montam o `.ss-seg` à mão,
+  continuam como estão. Item `disabled` não move a pílula.
+- **Com links (`href:`), a pílula continua o deslize na página nova:** o componente põe a `key-value` do
+  `ss-indicator`, montada do `label:` do grupo e dos labels dos itens (números fora, para a contagem do filtro do
+  `Ss::AiInboxComponent` não trocar a chave). O clique move na hora e a página nova continua de onde parou, pelo
+  `sessionStorage`, como o menu lateral e a paginação. `key: "periodo"` troca a chave; `key: false` desliga a
+  lembrança. Sem `href:` (botões do JS) não há chave: a pílula segue o `aria-pressed`/`aria-selected`.
+- **Qualquer quantidade e largura:** com o `ss-indicator` o `::before` sai (`.ss-seg[data-ss-ind]`) e o `.ss-ind`
+  acompanha 5 ou mais itens e o `scroll: true`. No `.is-scroll` a pílula anda dentro da faixa que rola e, ao abrir, o
+  item atual vem para a vista (`ss-scroll-current`, que agora também acha o `aria-pressed="true"`).
+- **Barra de baixo da moldura** (`Ss::AppShellComponent(tabs:)`): a pílula `--accent-soft` de 3.25rem × 1.75rem atrás
+  do ícone da aba atual virou o `.ss-ind` (selector `.ss-tab-ico`, ativo `[aria-current=page] .ss-tab-ico`, key
+  `shell-tabs`, separada da `shell` do menu lateral) e desliza entre as abas. O `data-controller` soma com o
+  `ss-tab-transition` (`"ss-tab-transition ss-indicator"`); na View Transition a barra fica parada e a pílula desliza
+  uma vez só. A troca do ícone vazado para o cheio (`ss-tab-ico-in`) continua. O pulo com recorte do `SsNavBar` é do
+  app e não veio para o web.
+- **Reduzir movimento** (`prefers-reduced-motion` ou `.ss-reduce-motion` no `<html>`): sem transição, sem esticar e
+  sem continuar o deslize de outra página; o destaque aparece direto na opção nova. No app o `SsSlidingIndicator` e o
+  `SsNavBar` já respeitavam (`MediaQuery.disableAnimations`).
+- **Turbo:** no preview do cache (`data-turbo-preview`) o `ss-indicator` não lê nem grava a lembrança, e voltar ou
+  avançar reaproveita o `.ss-ind` do snapshot (nunca duas pílulas).
+
+**Visual parado igual.** Segmentado: pílula `var(--surface)` no claro, `color-mix(var(--field) 88%, #fff)` no escuro,
+sombra `0 1px 3px`, texto ativo na marca em 800. Barra de baixo: `var(--accent-soft)` atrás do ícone.
+
+**Padrões que mudaram.**
+
+- **`.ss-seg.is-scroll` mudou de pintura:** o fundo e a sombra saem do item atual e vão para a pílula (`.ss-ind`), que
+  mantém o desenho de antes (`var(--surface)` + `var(--shadow-card)`, também no escuro, e texto ativo `var(--ink)`).
+  Quem estilizava o item atual do `.is-scroll` no produto (fundo, sombra) passa a estilizar `.ss-seg.is-scroll >
+  .ss-ind`. Confira os andares do Minha Automação ao subir a tag.
+- O `ss-indicator` acha o item clicado pelos itens (o mais de dentro que contém o alvo; se o item é parte do link,
+  o clique em qualquer ponto do link vale), não mais pelo `closest(selector)`.
+- O `.ss-seg` sem JS continua com o `::before` (até 4 itens), como antes.
+
+App: sem mudança em `lib/` (a conferência não achou defeito: troca no meio da animação continua de onde está, nos
+temas claro, escuro e `onDark`, e com `disableAnimations` a pílula já nasce no lugar). Ganhou o teste
+(`flutter/test/v1960_test.dart`) e o catálogo.
+
+**Catálogo:** `ss-segmented-desliza` e `ss-nav-bar-desliza` (`flutter/test/catalogo_v1960.dart`, com `SsSegmented` Dia/Semana/Mês/Ano e o
+`SsNavBar`) e, no web (`rails/sample/script/catalogo_v1960.rb` em `rails/catalogo/index.html`), `ss-seg` atualizado e
+`ss-seg-desliza` com Dia/Semana/Mês/Ano por link, 5 itens, `scroll: true` e a barra de baixo. `paridade.yml` sem par
+novo (`SsSegmented` ↔ `Ss::SegmentedComponent` e `SsNavBar` ↔ `Ss::AppShellComponent` já estavam).
 
 ## v1.95.0: esqueleto que se revela com varredura (SsSkeletonSwitch(reveal:) ↔ ss-skeleton + .ss-skel-reveal)
 
@@ -6018,6 +6075,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.96.0` (22/12/2026): seção "v1.96.0". O destaque do seletor de abas desliza em todos os casos: `Ss::SegmentedComponent` liga o `ss-indicator` sozinho (soma com o `data: { controller: }` do produto), com `key:` automática nos itens com `href:` (`key:` troca, `key: false` desliga) para continuar o deslize depois da visita do Turbo, 5+ itens e `scroll: true`; a barra de baixo do `Ss::AppShellComponent(tabs:)` ganha a pílula que desliza (soma com o `ss-tab-transition`); Reduzir movimento põe o destaque direto na opção nova. A animação chega quando o produto subir a tag, sem mudar a tela; o `.ss-seg.is-scroll` muda de pintura (o fundo sai do item e vai para a pílula, com o mesmo desenho). App sem mudança em `lib/`, só teste e catálogo (minhasuite/issues#347). Minor; nada quebra.
 - `v1.95.0` (22/12/2026): seção "v1.95.0". Saindo do esqueleto, o conteúdo se revela com uma varredura (`SsSkeletonSwitch(skeletonKey:, reveal:)`, `SsAsyncBody(reveal:)`, `SsSweepReveal` ↔ `ss-skeleton` com `data-ss-skeleton-reveal-value` e a classe `.ss-skel-reveal`), o padrão do `SsAsyncBody`/`SsSkeletonSwitch` e do frame do `Ss::SkeletonComponent`; `SsSkeletonReveal.fade`/`"fade"` volta ao crossfade; o `SsAsyncSliver`, o `SsInlineAsync` e o `.ss-skel-in` não mudam (minhasuite/issues#348). Muda a animação padrão; a API não quebra.
 - `v1.94.0` (22/12/2026): seção "v1.94.0". `SsAnimatedItem(animateIn:, onRemoved:)` ↔ `Ss::AnimatedListComponent` + Stimulus `ss-animated-list`: o item que entra abre o espaço e o que sai (sem desfazer, ou por `turbo_stream.remove`) fecha, em `li`, `div` e `tr`, com Reduzir movimento (inclusive `.ss-reduce-motion`) e o foco indo ao vizinho; o encolher do `ss-undoable` vira o `ss_collapse.js` comum e passa a fechar a linha de tabela (minhasuite/issues#343). Acréscimo.
 - `v1.93.0` (22/12/2026): seção "v1.93.0". Botão ímã: `SsMagnetic(child:, enabled:, maxOffset:)` e `SsButton(magnetic: true)` ↔ Stimulus `ss-magnet` (+ `v1930_ima_web.css`, `--ss-magnet-x/-y`) e `Ss::ButtonComponent(magnet: true)`: com o mouse sobre o botão, ele é puxado até 6 px para o cursor e volta ao sair; parado no toque, com Reduzir movimento, desabilitado ou carregando. Para o site e o botão principal da tela de entrada; nunca em tela de trabalho, lista, formulário ou botão de largura toda (minhasuite/issues#346). Acréscimo; nada quebra.

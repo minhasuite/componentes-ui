@@ -71,13 +71,13 @@ void main() {
     _montou = 0;
   });
 
-  test('versão 1.95.0; seção no README, linha em Versões, paridade, catálogo e exportado', () {
-    expect(ssComponentesUiVersion, '1.95.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.95.0'));
+  test('versão 1.96.0; seção no README, linha em Versões, paridade, catálogo e exportado', () {
+    expect(ssComponentesUiVersion, '1.96.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.96.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.95.0: esqueleto que se revela com varredura'));
     expect(readme, contains('- `v1.95.0` ('));
-    expect(readme, contains('ref: v1.95.0'));
+    expect(readme, contains('ref: v1.96.0'));
     expect(readme.indexOf('## v1.95.0'), lessThan(readme.indexOf('## v1.94.0')));
     expect(readme, contains('SsSkeletonReveal.fade'));
     expect(File('../paridade.yml').readAsStringSync(), contains('SsSkeletonReveal'));

@@ -9,13 +9,13 @@ class V1950WebTest < ComponentTest
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers/ss_skeleton_controller.js").read
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui/v19_movimento.css").read
 
-  test "versão 1.95.0; seção no README, linha em Versões, catálogo, paridade e docs" do
-    assert_equal "1.95.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.95.0"
+  test "versão 1.96.0; seção no README, linha em Versões, catálogo, paridade e docs" do
+    assert_equal "1.96.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.96.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.95.0: esqueleto que se revela com varredura"
     assert_includes readme, "- `v1.95.0` ("
-    assert_includes readme, "ref: v1.95.0"
+    assert_includes readme, "ref: v1.96.0"
     assert_operator readme.index("## v1.95.0"), :<, readme.index("## v1.94.0")
     assert_includes readme, 'ss_skeleton_reveal_value: "fade"'
     assert_includes REPO.join("paridade.yml").read, ".ss-skel-reveal"
