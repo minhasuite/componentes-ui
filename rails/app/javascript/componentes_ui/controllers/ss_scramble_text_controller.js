@@ -7,22 +7,52 @@ import { inView } from "componentes_ui/controllers/ss_in_view_controller"
 // um dos tons .is-t0..t3 (marca e semânticas, no CSS). Com várias frases, depois da pausa embaralha a próxima.
 // Começa quando entra na tela (inView). Reduzir movimento: frase direta e, com várias, troca direta na pausa.
 // O .ss-sr leva a frase atual, sem aria-live: o leitor lê quando chega nela, sem anúncio a cada troca.
+// v1.103.0: mono false (.ss-scramble--inherit, fonte do pai): o texto final fica intacto no fluxo, só transparente
+// (.is-scrambling: a cópia invisível que dá largura, altura, quebras e kerning), e uma camada fora do fluxo
+// (.ss-scramble-layer) desenha cada letra, resolvida ou sorteada, na caixa dela, medida uma vez com Range: nada dentro
+// do texto muda, então nada pula, nem por arredondamento. once: enviar um formulário da página marca a frase no sessionStorage, e a
+// renderização seguinte (ex.: o 422 do login com erro) mostra pronto, sem tocar de novo.
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 export const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#%&*@$!?<>/=+"
 const STEP = 60 // ms entre as trocas do embaralhado
 const HEAD = 0.25 // fração do tempo só embaralhada
+const ONCE_KEY = "ss-scramble-text:submitted"
+const ONCE_MS = 30000 // o envio só vale para a renderização logo em seguida
 
 export default class extends Controller {
   static targets = ["out", "sr"]
-  static values = { phrases: Array, duration: { type: Number, default: 1200 }, pause: { type: Number, default: 2400 }, loop: Boolean }
+  static values = { phrases: Array, duration: { type: Number, default: 1200 }, pause: { type: Number, default: 2400 }, loop: Boolean,
+                    mono: { type: Boolean, default: true }, once: Boolean }
 
   connect() {
     this.index = 0
     if (!this.phrasesValue.length) return
+    if (this.onceValue) {
+      const skip = this.submittedHere()
+      this.onSubmit = () => this.markSubmitted()
+      document.addEventListener("submit", this.onSubmit, true)
+      if (skip) return
+    }
     this.stop = inView(this.element, { onEnter: () => this.play(0) })
   }
 
+  // A frase acabou de tocar e a página voltou de um envio (senha errada): fica pronta. A marca vale uma vez.
+  submittedHere() {
+    try {
+      const raw = sessionStorage.getItem(ONCE_KEY)
+      if (!raw) return false
+      sessionStorage.removeItem(ONCE_KEY)
+      const { text, at } = JSON.parse(raw)
+      return text === this.phrasesValue[0] && Date.now() - at < ONCE_MS
+    } catch { return false }
+  }
+
+  markSubmitted() {
+    try { sessionStorage.setItem(ONCE_KEY, JSON.stringify({ text: this.phrasesValue[0], at: Date.now() })) } catch { /* sem storage: toca de novo */ }
+  }
+
   disconnect() {
+    if (this.onSubmit) document.removeEventListener("submit", this.onSubmit, true)
     this.stop?.()
     cancelAnimationFrame(this.frame)
     clearTimeout(this.timer)
@@ -72,12 +102,16 @@ export default class extends Controller {
   }
 
   show(text) {
+    this.layer?.remove()
+    this.layer = this.boxes = null
+    this.element.classList.remove("is-scrambling")
     if (this.hasOutTarget) this.outTarget.textContent = text
   }
 
   // Letras até o limite delas resolvidas; o resto, glifo aleatório num span com o tom.
   paint(phrase, p, step) {
     if (!this.hasOutTarget) return
+    if (!this.monoValue) return this.paintLayer(phrase, p, step)
     const out = this.outTarget
     const frag = document.createDocumentFragment()
     let plain = ""
@@ -95,6 +129,48 @@ export default class extends Controller {
     }
     flush()
     out.replaceChildren(frag)
+  }
+
+  // Fonte herdada: o texto final fica no fluxo, transparente, e a camada desenha cada letra (a resolvida na cor do
+  // texto, a embaralhada com o glifo e o tom) centrada na caixa dela. As caixas são medidas uma vez, no 1º quadro, com
+  // a origem na própria camada: vale em h1, h2 ou span, numa linha ou em várias.
+  paintLayer(phrase, p, step) {
+    if (!this.layer) {
+      this.outTarget.textContent = phrase
+      this.element.classList.add("is-scrambling")
+      this.layer = document.createElement("span")
+      this.layer.className = "ss-scramble-layer"
+      this.layer.setAttribute("aria-hidden", "true")
+      this.element.append(this.layer)
+      const o = this.layer.getBoundingClientRect()
+      const node = this.outTarget.firstChild
+      const range = document.createRange()
+      this.boxes = [...phrase].map((ch, k) => {
+        if (/\s/.test(ch) || !node) return null
+        range.setStart(node, k)
+        range.setEnd(node, k + 1)
+        const r = range.getBoundingClientRect()
+        return `left:${r.left - o.left}px;top:${r.top - o.top}px;width:${r.width}px;height:${r.height}px;line-height:${r.height}px`
+      })
+    }
+    const frag = document.createDocumentFragment()
+    const n = phrase.length
+    for (let k = 0; k < n; k++) {
+      const box = this.boxes[k]
+      if (!box) continue
+      const g = document.createElement("span")
+      g.style.cssText = box
+      if (p >= HEAD + (1 - HEAD) * (k + 1) / n) {
+        g.className = "ss-scramble-g"
+        g.textContent = phrase[k]
+      } else {
+        const h = hash(k, step, this.index)
+        g.className = `ss-scramble-g is-t${Math.floor(h / 7) % 4}`
+        g.textContent = GLYPHS[h % GLYPHS.length]
+      }
+      frag.append(g)
+    }
+    this.layer.replaceChildren(frag)
   }
 }
 

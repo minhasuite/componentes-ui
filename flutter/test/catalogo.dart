@@ -132,6 +132,8 @@ import 'catalogo_v1990.dart';
 import 'catalogo_v11010.dart';
 // v1.102.0 o botão de curtir com o coração de líquido (comV11020).
 import 'catalogo_v11020.dart';
+// v1.103.0 o título que se decifra na entrada e no onboarding (comV11030).
+import 'catalogo_v11030.dart';
 
 class Estado {
   const Estado(
@@ -220,7 +222,7 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV11020(
+final catalogo = comV11030(comV11020(
   comV11010(
     comV1990(
       comV1960(
@@ -260,7 +262,7 @@ final catalogo = comV11020(
       ),
     ),
   ),
-);
+));
 
 final _ateV1470 = comV1470(
   comV1300(

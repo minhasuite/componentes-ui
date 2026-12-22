@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'ss_auth_folhinha.dart';
 import 'ss_strings.dart';
+import 'v11030/titulo.dart';
 import 'v170/auth_cartaz.dart';
 
 // Tela de entrada padrão da suíte (o modelo é o login do meu-financeiro).
@@ -21,7 +22,12 @@ class SsAuthLayout extends StatelessWidget {
     required this.halo,
     required this.children,
     this.providers = const [],
+    this.scrambleTitle = true,
   });
+
+  /// v1.103.0: o [title] se decifra uma vez ao abrir ([SsScrambleText] na fonte do título; "Reduzir movimento"
+  /// mostra pronto). Falso: o `Text` de antes. Vale também no [SsAuthLayout.folhinha] e no [SsAuthLayout.cartaz].
+  final bool scrambleTitle;
 
   /// v1.11.0: os botões de entrar com o Google e com a Apple (ver acima).
   final List<Widget> providers;
@@ -46,8 +52,10 @@ class SsAuthLayout extends StatelessWidget {
     (String, String) brand = const ('Minha', 'Suite'),
     List<Widget> footer = const [],
     List<Widget> providers = const [],
+    bool scrambleTitle = true,
   }) => SsAuthFolhinha(
     key: key,
+    scrambleTitle: scrambleTitle,
     product: product,
     title: title,
     subtitle: subtitle,
@@ -83,8 +91,10 @@ class SsAuthLayout extends StatelessWidget {
     (String, String) brand = const ('Minha', 'Suite'),
     List<Widget> footer = const [],
     List<Widget> providers = const [],
+    bool scrambleTitle = true,
   }) => SsAuthCartaz(
     key: key,
+    scrambleTitle: scrambleTitle,
     product: product,
     title: title,
     subtitle: subtitle,
@@ -140,18 +150,16 @@ class SsAuthLayout extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: s.onSurface,
-                        letterSpacing: -0.56,
-                      ),
+                  ssTituloQueDecifra(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      color: s.onSurface,
+                      letterSpacing: -0.56,
                     ),
+                    scramble: scrambleTitle,
                   ),
                   const SizedBox(height: 4),
                   Text(

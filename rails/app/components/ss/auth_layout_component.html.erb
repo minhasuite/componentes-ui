@@ -4,7 +4,7 @@
 <% end %>
 <% corpo = capture do %>
   <div class="ss-auth-body">
-    <h1 class="ss-auth-title"><%= title %></h1>
+    <h1 class="ss-auth-title"><%= title_content %></h1>
     <% if subtitle %><p class="ss-auth-sub"><%= subtitle %></p><% end %>
     <%= content %>
     <% if providers? %><div class="ss-auth-providers<%= " is-row" if providers.size > 1 %>"><% providers.each do |p| %><%= p %><% end %></div><% end %>

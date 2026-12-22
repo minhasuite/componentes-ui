@@ -6,6 +6,7 @@ import 'motion.dart';
 import 'ss_button.dart';
 import 'ss_progress.dart';
 import 'ss_strings.dart';
+import 'v11030/titulo.dart';
 import 'v192/pecas.dart' show SsPageDots;
 
 /// Uma página do [SsOnboarding]: [illustration] (qualquer widget) ou, sem
@@ -30,6 +31,10 @@ class SsOnboardingPage {
 /// Boas-vindas em páginas: desliza entre [pages], indicador em pílula que
 /// estica na página atual, "Pular" no topo e botão que vira [doneLabel] na
 /// última. [onDone] é chamado ao pular ou terminar (o app grava que já viu).
+///
+/// v1.103.0: o título de cada página se decifra ([SsScrambleText] na fonte do título) quando ela fica atual pela
+/// primeira vez (a inicial ao abrir; as outras no `onPageChanged`); voltar a uma página já vista mostra o título
+/// pronto. [scrambleTitles] falso: o `Text` de antes.
 class SsOnboarding extends StatefulWidget {
   const SsOnboarding({
     super.key,
@@ -39,6 +44,7 @@ class SsOnboarding extends StatefulWidget {
     this.nextLabel,
     this.skipLabel,
     this.initialPage = 0,
+    this.scrambleTitles = true,
   });
 
   final List<SsOnboardingPage> pages;
@@ -50,6 +56,9 @@ class SsOnboarding extends StatefulWidget {
   final String? skipLabel;
   final int initialPage;
 
+  /// v1.103.0: os títulos se decifram na primeira vez que cada página fica atual (ver acima).
+  final bool scrambleTitles;
+
   @override
   State<SsOnboarding> createState() => _SsOnboardingState();
 }
@@ -57,6 +66,10 @@ class SsOnboarding extends StatefulWidget {
 class _SsOnboardingState extends State<SsOnboarding> {
   late final _pc = PageController(initialPage: widget.initialPage);
   late int _i = widget.initialPage;
+
+  /// Páginas que já ficaram atuais nesta abertura e a que está se decifrando agora (só na 1ª vez de cada uma).
+  late final Set<int> _vistas = {widget.initialPage};
+  late int? _decifrando = widget.initialPage;
 
   bool get _last => _i == widget.pages.length - 1;
 
@@ -99,7 +112,10 @@ class _SsOnboardingState extends State<SsOnboarding> {
               itemCount: widget.pages.length,
               onPageChanged: (v) {
                 SsHaptics.tick();
-                setState(() => _i = v);
+                setState(() {
+                  _i = v;
+                  _decifrando = _vistas.add(v) ? v : null;
+                });
               },
               itemBuilder: (_, i) {
                 final p = widget.pages[i];
@@ -110,13 +126,11 @@ class _SsOnboardingState extends State<SsOnboarding> {
                     children: [
                       p.illustration ?? EmptyIllustration(icon: p.icon, size: 168),
                       const SizedBox(height: 28),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          p.title,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: c.ink, fontSize: 24, fontWeight: FontWeight.w800, height: 1.2),
-                        ),
+                      ssTituloQueDecifra(
+                        p.title,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: c.ink, fontSize: 24, fontWeight: FontWeight.w800, height: 1.2),
+                        scramble: widget.scrambleTitles && i == _decifrando,
                       ),
                       const SizedBox(height: 10),
                       Text(

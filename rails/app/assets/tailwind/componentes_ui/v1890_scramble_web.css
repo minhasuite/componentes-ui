@@ -12,4 +12,20 @@
   .ss-scramble-c.is-t1 { color: var(--success); }
   .ss-scramble-c.is-t2 { color: var(--warn); }
   .ss-scramble-c.is-t3 { color: var(--danger); }
+
+  /* v1.103.0 (minhasuite/issues#354): mono: false, a fonte do pai (título na fonte de exibição). Nada de ch nem de
+     DM Mono: durante a animação (.is-scrambling) o texto final fica intacto no fluxo, transparente (a cópia invisível
+     que dá a largura, a altura, as quebras e o kerning), e a camada fora do fluxo (.ss-scramble-layer, que o
+     controller põe só enquanto anima) desenha cada letra, resolvida ou sorteada, centrada na caixa dela. */
+  /* Só desfaz o que o modo mono põe (sem font: inherit: no h2 do .ss-onboarding o tamanho e o peso são do título). */
+  .ss-scramble.ss-scramble--inherit { display: inline; min-width: 0; font-family: inherit; font-variant-numeric: inherit;
+                                      font-variant-ligatures: inherit; white-space: inherit; overflow-wrap: inherit; }
+  :is(h1, h2, h3, h4, h5, h6, p, div).ss-scramble.ss-scramble--inherit { display: block; }
+  .ss-scramble--inherit.is-scrambling > .ss-scramble-out { color: transparent; }
+  .ss-scramble-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+  .ss-scramble-g { position: absolute; display: flex; justify-content: center; white-space: pre; }
+  .ss-scramble-g.is-t0 { color: var(--accent); }
+  .ss-scramble-g.is-t1 { color: var(--success); }
+  .ss-scramble-g.is-t2 { color: var(--warn); }
+  .ss-scramble-g.is-t3 { color: var(--danger); }
 }

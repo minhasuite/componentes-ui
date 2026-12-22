@@ -39,6 +39,11 @@ module Ss
   # lado a lado.
   #   c.with_provider { render Ss::GoogleButtonComponent.new(href: …) }
   #   c.with_provider { render Ss::AppleButtonComponent.new(href: …) }
+  #
+  # v1.103.0 · scramble_title: (padrão true; par do scrambleTitle: do SsAuthLayout): o título se decifra uma vez ao
+  # abrir, com o Ss::ScrambleTextComponent(mono: false, once: true) dentro do h1.ss-auth-title (mesma fonte, tamanho e
+  # cor; o HTML já traz o título; reduzir movimento mostra pronto; o 422 do login com erro não toca de novo).
+  # scramble_title: false devolve o h1 só com o texto, como antes.
   class AuthLayoutComponent < BaseComponent
     renders_many :providers
 
@@ -49,8 +54,9 @@ module Ss
 
     def initialize(product:, title:, tagline: nil, subtitle: nil, variant: :sheet, date: nil, note: nil,
                    brand: nil, brand_href: nil, links: [], motion: false, error: false,
-                   word: nil, layout: :split, facts: [], icon: nil, **opts)
+                   word: nil, layout: :split, facts: [], icon: nil, scramble_title: true, **opts)
       super(**opts)
+      @scramble_title = scramble_title
       @motion, @error = motion, error
       @product, @title, @tagline, @subtitle, @note = product, title, tagline, subtitle, note
       @variant = VARIANTS.include?(variant.to_s.to_sym) ? variant.to_s.to_sym : :sheet
@@ -61,6 +67,13 @@ module Ss
     end
 
     def variant = @variant
+
+    # O conteúdo do h1.ss-auth-title: o texto que se decifra ou, com scramble_title: false, só o texto.
+    def title_content
+      return title unless @scramble_title && title.to_s.strip.present?
+
+      render Ss::ScrambleTextComponent.new(text: title, mono: false, once: true)
+    end
     def layout = @layout
 
     # A palavra gigante do cartaz (decorativa, fora do leitor de tela): a dada ou a última do nome do produto.

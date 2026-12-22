@@ -40,6 +40,7 @@ final catalogoV22 = <Componente>[
           children: _entrar(),
         ),
         tamanho: const Size(420, 860),
+        aguarde: 1400, // v1.103.0: o título já decifrado
       ),
       Estado(
         'domingo',
@@ -51,6 +52,7 @@ final catalogoV22 = <Componente>[
           children: _entrar(),
         ),
         tamanho: const Size(420, 780),
+        aguarde: 1400, // v1.103.0: o título já decifrado
       ),
       Estado(
         'wall',
@@ -73,6 +75,7 @@ final catalogoV22 = <Componente>[
           ],
         ),
         tamanho: const Size(1100, 760),
+        aguarde: 1400, // v1.103.0: o título já decifrado
       ),
       Estado(
         'wall-celular',
@@ -86,6 +89,7 @@ final catalogoV22 = <Componente>[
           children: _entrar(),
         ),
         tamanho: const Size(390, 1040),
+        aguarde: 1400, // v1.103.0: o título já decifrado
       ),
       Estado(
         'pad',
@@ -108,6 +112,7 @@ final catalogoV22 = <Componente>[
           ],
         ),
         tamanho: const Size(420, 760),
+        aguarde: 1400, // v1.103.0: o título já decifrado
       ),
     ],
   ),

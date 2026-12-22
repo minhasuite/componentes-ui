@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'ss_strings.dart';
+import 'v11030/titulo.dart';
 
 /// Variação da tela de entrada "Folhinha" (v0.22, par do `variant:` do `Ss::AuthLayoutComponent`).
 enum SsAuthVariant {
@@ -31,7 +32,11 @@ class SsAuthFolhinha extends StatelessWidget {
     this.note,
     this.brand = const ('Minha', 'Suite'),
     this.footer = const [],
+    this.scrambleTitle = true,
   });
+
+  /// v1.103.0: o [title] se decifra uma vez ao abrir, na fonte de exibição; falso: o `Text` de antes.
+  final bool scrambleTitle;
 
   /// Nome do produto, na faixa do patrocinador (cor da marca do tema).
   final String product;
@@ -143,9 +148,10 @@ class SsAuthFolhinha extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Semantics(
-            header: true,
-            child: Text(title, style: AppTheme.display(context, size: 40, color: c.ink)),
+          ssTituloQueDecifra(
+            title,
+            style: AppTheme.display(context, size: 40, color: c.ink),
+            scramble: scrambleTitle,
           ),
           if (subtitle != null) ...[
             const SizedBox(height: 6),
