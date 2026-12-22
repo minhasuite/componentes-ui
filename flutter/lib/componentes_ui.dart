@@ -119,6 +119,8 @@ export 'src/v19/movimento/skeleton_switch.dart';
 export 'src/v19/movimento/undoable_removal.dart';
 // v1.94 · movimento: item que entra abrindo espaço e sai encolhendo (par do ss-animated-list).
 export 'src/v19/movimento/animated_item.dart';
+// v1.102 · botão de curtir com o coração que enche como líquido (par do Ss::LikeButtonComponent).
+export 'src/v11020/like_button.dart';
 // v1.9 · transições: lista → detalhe, voltar preditivo, troca de dados nos gráficos,
 // ilustrações dos estados vazios e a regra de comemoração.
 export 'src/v19/transicoes/open_container.dart';

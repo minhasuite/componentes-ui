@@ -1,0 +1,41 @@
+/* v1.102.0: botão de curtir (Ss::LikeButtonComponent + ss-like-button), par do SsLikeButton.
+   O nível do líquido é --ss-like-level (0 vazio, 1 cheio): vem do aria-pressed e anda com transição de
+   --ss-like-dur, então trocar no meio volta do ponto atual; o catálogo fixa o meio com style="--ss-like-level: .5".
+   A linha d'água sobe de 22,85 (crista abaixo do coração) a 1,5 (vale acima), no viewBox de 24, como o
+   _HeartPainter do Flutter. A onda anda de lado só com .is-filling (o controller tira ao fim); o pulo do fim
+   (1 → 1,15 → 1) só com .is-live, depois do enchimento. Cor cheia: --ss-like-color (color:) ou o token --ss-heart. */
+@property --ss-like-level { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+@layer components {
+  .ss-like {
+    --ss-like-dur: 700ms; --ss-like-pop-dur: 200ms; --ss-like-ease: cubic-bezier(.65, 0, .35, 1);
+    --ss-like-level: 0;
+    display: inline-grid; place-items: center; min-width: 48px; min-height: 48px; padding: 0;
+    border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: --ss-like-level var(--ss-like-dur) var(--ss-like-ease), background-color var(--ss-dur-short) var(--ss-ease-standard);
+  }
+  .ss-like[aria-pressed="true"] { --ss-like-level: 1; }
+  .ss-like:hover:not(:disabled) { background: color-mix(in srgb, var(--ss-like-color, var(--ss-heart)) 10%, transparent); }
+  .ss-like:disabled { opacity: .45; cursor: default; transition: none; }
+  .ss-like-heart { width: var(--ss-like-size, 24px); height: var(--ss-like-size, 24px); overflow: visible; }
+  .ss-like-surface { transform: translateY(calc((22.85 - 21.35 * var(--ss-like-level)) * 1px)); }
+  .ss-like-wave { fill: var(--ss-like-color, var(--ss-heart)); }
+  .ss-like-outline {
+    fill: none; stroke-width: 2; stroke-linejoin: round;
+    stroke: color-mix(in srgb, var(--ss-like-color, var(--ss-heart)) calc(var(--ss-like-level) * 100%), var(--muted));
+  }
+  .ss-like.is-filling .ss-like-wave { animation: ss-like-wave calc(var(--ss-like-dur) / 2) linear infinite; }
+  .ss-like.is-live[aria-pressed="true"] .ss-like-heart {
+    animation: ss-like-pop var(--ss-like-pop-dur) ease-in-out var(--ss-like-dur) both;
+  }
+}
+
+@keyframes ss-like-wave { to { translate: -12px 0; } }
+@keyframes ss-like-pop { 50% { scale: 1.15; } }
+
+/* Reduzir movimento: cheio ou vazio na hora, sem onda e sem pulo (o estado final é o mesmo). */
+@media (prefers-reduced-motion: reduce) {
+  .ss-like { transition: none; }
+  .ss-like .ss-like-wave, .ss-like .ss-like-heart { animation: none; }
+}

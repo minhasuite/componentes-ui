@@ -210,6 +210,8 @@ es:
       volume_up: Subir volumen
     filter_input:
       label: Buscar en la lista
+    like_button:
+      label: "Me gusta"
     roster:
       legend: "Leyenda"
       person: "Persona"

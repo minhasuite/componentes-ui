@@ -18,6 +18,9 @@ part 'paletas.g.dart';
 /// - **Cor é semântica.** `danger`/`dangerSoft`/`dangerBorder` só em erro e
 ///   exclusão; `success` em conclusão/PR; `warnFg`/`aquec*` em aquecimento e
 ///   avisos. Cor decorativa (gráfico, confete) sai de [AppColors.series],
+///   e o coração do curtir/favoritar ([SsLikeButton]) é [AppColors.heart]
+///   (`SsColors.heart`, `--ss-heart` no web), um vermelho próprio que não é o
+///   `danger`: curtir não é erro.
 /// - **Ícones**: família única (Material). Outlined é o padrão; a variante
 ///   cheia/rounded marca estado ativo ou concluído (aba selecionada, check).
 /// - **Números** usam [AppTheme.number] (DM Mono + tabular) para não dançarem
@@ -79,6 +82,12 @@ class AppColors {
 
   // Ícones/labels sobre header e sheets escuros (contraste AA sobre #1C1F2B).
   static const onDarkIcon = Color(0xFFC9CBE0);
+
+  /// v1.102.0: o coração cheio do [SsLikeButton] (curtir/favoritar). Vermelho próprio, distinto do
+  /// [danger] (que é só erro e exclusão) e fora das [series]. Use pelo `SsColors.heart`, que escolhe o
+  /// tom do tema; ≥ 3:1 sobre a superfície e a página no claro, no escuro e no OLED (`--ss-heart` no web).
+  static const heartLight = Color(0xFFE11D48);
+  static const heartDark = Color(0xFFF43F5E);
 
   // Erro: borda do bloco de mensagem (danger a 30%). O fundo usa `dangerSoft`.
   static const dangerBorder = Color(0x4DE05A6B);
@@ -579,6 +588,9 @@ class SsColors {
   Color get headerBg => _oled ? AppColors.headerOledBg : (_dark ? AppColors.headerDarkBg : AppColors.headerLightBg);
   Color get headerLine => AppColors.headerLine;
   Color get danger => AppColors.danger;
+
+  /// v1.102.0: o coração cheio do [SsLikeButton] no tema atual ([AppColors.heartLight]/[AppColors.heartDark]).
+  Color get heart => _dark ? AppColors.heartDark : AppColors.heartLight;
   Color get success => AppColors.success;
 
   // Texto colorido (selos, valores) com contraste AA no tema atual. As cores

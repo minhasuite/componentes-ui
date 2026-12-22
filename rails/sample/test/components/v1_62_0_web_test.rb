@@ -12,8 +12,8 @@ class V1620WebTest < ComponentTest
                                   expires_at: AGORA + 3.hours, approve_url: "/aprovar", reject_url: "/recusar", **opts)
   end
 
-  test "versão 1.101.0; seção no README, linha em Versões e paridade" do
-    assert_equal "1.101.0", ComponentesUi::VERSION
+  test "versão 1.102.0; seção no README, linha em Versões e paridade" do
+    assert_equal "1.102.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.62.0: cartão de aprovação com falha e aviso de mudança"
     assert_includes readme, "- `v1.62.0` ("
