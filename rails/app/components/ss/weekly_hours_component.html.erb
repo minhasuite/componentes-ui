@@ -1,0 +1,41 @@
+<%= tag.fieldset(class: classes("ss-weekly-hours"), id:, disabled: disabled?, **root_attrs(data: root_data)) do %>
+  <legend class="<%= @hide_legend ? 'ss-sr' : 'ss-label' %>"><%= legend %></legend>
+  <div class="ss-weekly-hours-days">
+    <% days.each do |w| %>
+      <% open = open?(w) %>
+      <div class="<%= ["ss-weekly-hours-day", ("is-closed" unless open), ("is-invalid" if error_for(w))].compact.join(" ") %>"
+           role="group" aria-labelledby="<%= id %>-<%= w %>-name" data-ss-weekly-hours-target="day" data-wday="<%= w %>">
+        <div class="ss-weekly-hours-head">
+          <span class="ss-weekly-hours-name" id="<%= id %>-<%= w %>-name"><%= day_name(w) %></span>
+          <%= switch(w) %>
+        </div>
+        <div class="ss-weekly-hours-body">
+          <p class="ss-weekly-hours-closed" data-ss-weekly-hours-target="closedText" <% if open %>hidden<% end %>><%= tx(:closed) %></p>
+          <div class="ss-weekly-hours-ranges" data-ss-weekly-hours-target="ranges" <% unless open %>hidden<% end %>>
+            <% ranges_for(w).each do |r| %>
+              <div class="ss-weekly-hours-range">
+                <%= tag.input(name: field(w, :start), value: r["start"], **input_attrs(w, :start)) %>
+                <span class="ss-weekly-hours-sep" aria-hidden="true"><%= Ss::WeeklyHoursComponent::RANGE_SEP %></span>
+                <%= tag.input(name: field(w, :end), value: r["end"], **input_attrs(w, :end)) %>
+                <%= remove_button %>
+              </div>
+            <% end %>
+          </div>
+          <button type="button" class="ss-btn ss-btn-ghost ss-btn-sm ss-weekly-hours-add" hidden data-ss-weekly-hours-target="add" data-action="ss-weekly-hours#add">
+            <%= ss_icon("plus", size: :xs) %><span><%= tx(:add) %></span>
+          </button>
+          <% if error_for(w) %><small class="ss-field-error" id="<%= error_id(w) %>"><%= error_for(w) %></small><% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <template data-ss-weekly-hours-target="template">
+    <div class="ss-weekly-hours-range">
+      <%= tag.input(type: "time", class: "ss-input num ss-weekly-hours-time", step: 60, data: { ss_weekly_hours_part: "start" }) %>
+      <span class="ss-weekly-hours-sep" aria-hidden="true"><%= Ss::WeeklyHoursComponent::RANGE_SEP %></span>
+      <%= tag.input(type: "time", class: "ss-input num ss-weekly-hours-time", step: 60, data: { ss_weekly_hours_part: "end" }) %>
+      <%= remove_button %>
+    </div>
+  </template>
+  <p class="ss-sr" role="status" data-ss-weekly-hours-target="live"></p>
+<% end %>

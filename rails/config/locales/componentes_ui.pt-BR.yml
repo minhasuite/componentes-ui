@@ -769,6 +769,17 @@ pt-BR:
       shortcuts: Atalhos
       weekdays: Dias úteis
       weekend: Fim de semana
+    weekly_hours:
+      legend: Horário de funcionamento
+      closed: Fechado
+      open_day: "%{day}: aberto"
+      opens: Abre
+      closes: Fecha
+      add: Adicionar faixa
+      remove: Tirar faixa
+      added: Faixa adicionada
+      removed: Faixa tirada
+      all_closed: Fechado todos os dias
     whats_new:
       new: novo
       title: Novidades

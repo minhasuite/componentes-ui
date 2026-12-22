@@ -1,0 +1,50 @@
+/* v1.87.0 (minhasuite/issues#324): horário por dia da semana (Ss::WeeklyHoursComponent, .ss-weekly-hours), par do
+   SsWeeklyHours. Uma linha por dia: nome, chave Aberto/Fechado e as faixas (início – fim, ×) com o "Adicionar faixa".
+   Em tela larga o nome e a chave ficam numa coluna à esquerda e as faixas à direita, alinhadas entre os dias; abaixo
+   de 32rem de largura da própria peça (celular, card estreito) o dia empilha: nome e chave em cima, faixas embaixo,
+   sem rolagem de lado. Só tokens da suíte (sem cor fixa); alvo de toque pelo --ss-target; claro e escuro pelos
+   tokens. */
+@layer components {
+  .ss-weekly-hours { container: ss-weekly-hours / inline-size; display: grid; gap: calc(var(--ss-gap) * .5); min-width: 0;
+                     margin: 0; padding: 0; border: 0; }
+  .ss-weekly-hours-days { display: grid; min-width: 0; }
+  .ss-weekly-hours-day { display: grid; grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); align-items: start;
+                         column-gap: calc(var(--ss-gap) * 1.5); row-gap: calc(var(--ss-gap) * .5);
+                         padding: calc(var(--ss-gap) * .75) 0; border-top: 1px solid var(--line); min-width: 0; }
+  .ss-weekly-hours-day:first-child { border-top: 0; }
+  .ss-weekly-hours-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ss-gap);
+                          min-height: max(var(--ss-target), var(--ss-field-h)); min-width: 0; }
+  .ss-weekly-hours-name { min-width: 0; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+  .ss-weekly-hours-day.is-closed .ss-weekly-hours-name { color: var(--ink-2); }
+  .ss-weekly-hours-switch { flex: none; }
+  .ss-weekly-hours-body { display: grid; justify-items: start; gap: calc(var(--ss-gap) * .5); min-width: 0; }
+  .ss-weekly-hours-closed { margin: 0; display: flex; align-items: center; min-height: max(var(--ss-target), var(--ss-field-h));
+                            color: var(--muted); }
+  .ss-weekly-hours-ranges { display: grid; gap: calc(var(--ss-gap) * .5); min-width: 0; max-width: 100%; }
+  .ss-weekly-hours-range { display: flex; align-items: center; gap: calc(var(--ss-gap) * .5); min-width: 0; }
+  /* Campo de hora do tamanho do conteúdo ("07:00" + o relógio do navegador), encolhe no celular. */
+  .ss-weekly-hours-time { flex: 0 1 8.5rem; width: 8.5rem; min-width: 0; font-variant-numeric: tabular-nums; }
+  .ss-weekly-hours-sep { flex: none; color: var(--muted); }
+  .ss-weekly-hours-remove { flex: none; width: var(--ss-target); height: var(--ss-target); color: var(--muted); }
+  .ss-weekly-hours-remove:hover { color: var(--danger); }
+  .ss-weekly-hours-add { min-height: var(--ss-target); }
+  .ss-weekly-hours [hidden] { display: none !important; }
+  .ss-weekly-hours :where(.ss-weekly-hours-remove, .ss-weekly-hours-add):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Erro do dia (o que o produto devolveu): aviso embaixo das faixas, campos na borda de perigo. */
+  .ss-weekly-hours-day.is-invalid .ss-field-error { display: flex; }
+  .ss-weekly-hours-day.is-invalid .ss-weekly-hours-name { color: var(--danger); }
+  .ss-weekly-hours-day.is-invalid .ss-weekly-hours-time { border-color: var(--danger); }
+  .ss-weekly-hours-day.is-invalid .ss-weekly-hours-time:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 16%, transparent); }
+
+  .ss-weekly-hours:disabled .ss-weekly-hours-name { color: var(--muted); }
+
+  @container ss-weekly-hours (max-width: 32rem) {
+    .ss-weekly-hours-day { grid-template-columns: minmax(0, 1fr); }
+    .ss-weekly-hours-body { justify-items: stretch; }
+    .ss-weekly-hours-add { justify-self: start; }
+    /* Os campos de hora mantêm a largura do conteúdo (8.5rem) e só encolhem se não couber: esticar até a borda no
+       modal ou no card estreito dava ~200px para um "07:00" (ui-design, largura pelo conteúdo). */
+    .ss-weekly-hours-closed { min-height: 0; margin-top: calc(var(--ss-gap) * -.5); }
+  }
+}

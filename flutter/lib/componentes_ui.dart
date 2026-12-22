@@ -36,6 +36,7 @@ export 'src/ss_fit.dart';
 export 'src/ss_fly.dart';
 export 'src/ss_gauge.dart';
 export 'src/ss_soil_moisture.dart';
+export 'src/ss_weekly_hours.dart';
 export 'src/ss_hero.dart';
 export 'src/ss_kanban.dart';
 export 'src/ss_line_chart.dart';

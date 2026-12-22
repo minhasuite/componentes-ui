@@ -112,6 +112,8 @@ import 'catalogo_v1830.dart';
 import 'catalogo_v1840.dart';
 // v1.85.0 arrastar a linha e mostrar as ações (comV1850).
 import 'catalogo_v1850.dart';
+// v1.87.0 horário por dia da semana (comV1870).
+import 'catalogo_v1870.dart';
 
 class Estado {
   const Estado(
@@ -195,15 +197,17 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1850(
-  comV1840(
-    comV1830(
-      comV1810(
-        comV1790(
-          comV1780(
-            comV1750(
-              comV1720(
-                comV1700(comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470))))))))),
+final catalogo = comV1870(
+  comV1850(
+    comV1840(
+      comV1830(
+        comV1810(
+          comV1790(
+            comV1780(
+              comV1750(
+                comV1720(
+                  comV1700(comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470))))))))),
+                ),
               ),
             ),
           ),

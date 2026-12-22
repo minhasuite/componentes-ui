@@ -170,6 +170,8 @@
 @import "./v1810_soil_web.css";
 /* v1.85.0: arrastar a linha para a esquerda e mostrar as ações (Ss::RowActionsComponent(swipe: true)), par do SsSwipeAction(endActions:). */
 @import "./v1850_row_swipe_web.css";
+/* v1.87.0: horário por dia da semana (Ss::WeeklyHoursComponent), par do SsWeeklyHours. */
+@import "./v1870_horario_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

@@ -767,6 +767,17 @@ en:
       shortcuts: Shortcuts
       weekdays: Weekdays
       weekend: Weekend
+    weekly_hours:
+      legend: Opening hours
+      closed: Closed
+      open_day: "%{day}: open"
+      opens: Opens
+      closes: Closes
+      add: Add hours
+      remove: Remove hours
+      added: Hours added
+      removed: Hours removed
+      all_closed: Closed every day
     whats_new:
       new: new
       title: What's new
