@@ -230,7 +230,9 @@ final catalogo = comV1960(
                           comV1750(
                             comV1720(
                               comV1700(
-                                comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))))),
+                                comV1610(
+                                  comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470))))))),
+                                ),
                               ),
                             ),
                           ),
