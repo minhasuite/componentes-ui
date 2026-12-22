@@ -27,7 +27,7 @@
     <% else %>
       <div class="ss-range-track" style="--pn:<%= (pct / 100.0).round(4) %>" data-ss-range-target="box">
         <%= input %>
-        <% if bubble? %><span class="ss-range-bubble num" aria-hidden="true" data-ss-range-target="bubble"><%= text %></span><% end %>
+        <% if bubble? %><span class="ss-range-bubble-lane" aria-hidden="true"><span class="ss-range-bubble num" data-ss-range-target="bubble"><%= text %></span></span><% end %>
       </div>
     <% end %>
   <% end %>

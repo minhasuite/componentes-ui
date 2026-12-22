@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.99.0
+      ref: v1.100.0
 ```
 
 ```dart
@@ -654,6 +654,32 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.100.0: o balão de valor do slider (SsSlider(showBubble:) ↔ Ss::RangeComponent(bubble:))
+
+Pedido de minhasuite/issues#352. **Minor, sem quebra:** nenhuma assinatura muda. O balão com o valor fica igual nas duas
+pontas: tem a setinha apontando para o seletor, segue o polegar arrastando, aparece também com o foco do teclado e some
+ao soltar ou ao perder o foco. No mínimo e no máximo ele não sai da borda: o corpo é empurrado para dentro da largura do
+slider e a setinha continua no centro do seletor, com o texto inteiro (sem reticências, mesmo "6500 K"). Reduzir
+movimento (`MediaQuery.disableAnimations` / `prefers-reduced-motion`): aparece e some direto, sem a mola.
+
+- **App, `SsSlider`:** a setinha (5 px, na cor do corpo: a cor do tom na trilha lisa e `ink` no gradiente, como antes)
+  fica fora da semântica e não recebe toque. O balão abre com `_drag || foco` (Tab, ou um `FocusNode` pedido) e a
+  escala nasce da ponta da setinha. Saiu o limite fixo de 64 de largura: o balão mede o texto e cabe na largura do
+  slider. `showBubble` continua **ligado por padrão**; só na linha (na variante `fill` o valor já vem escrito na barra).
+- **Web, `Ss::RangeComponent(bubble: true)`:** o `.ss-range-bubble` passa a morar numa faixa
+  `span.ss-range-bubble-lane` (a largura do slider, `container-type: inline-size`, `aria-hidden`), e o CSS calcula o
+  empurrão das pontas (`--ss-bub-x`, `--ss-bub-tx` com `100cqw`), sem JS. Já abria com `:focus-visible`. **`bubble:`
+  continua desligado por padrão** (opt-in), ao contrário do `showBubble: true` do app: ligar aqui mudaria os ranges que os
+  produtos já têm ao subir a tag. Sem `bubble:` a marcação é a de antes (a da v0.9 com `plain?`, inclusive). Quem
+  procurava `.ss-range-track > .ss-range-bubble` passa a achar `.ss-range-track .ss-range-bubble`.
+
+**Catálogo:** `ss-slider` (`flutter/test/catalogo_v10_controles.dart`) ganha os estados `bolha` (no meio), `bolha-max`
+(6500 K no máximo) e `bolha-min` (0%), abertos pelo foco; no web (`rails/catalogo/index.html`, seção `ss-range-v10`), o
+estado `bolha` passa à faixa nova e ganha `bolha-max` e `bolha-min`. Testes: `flutter/test/v10_controles_test.dart`
+(foco abre e fecha, `showBubble: false`, setinha no seletor, nas duas pontas com foco e com arrasto dentro do slider,
+Reduzir movimento num quadro) e `rails/sample/test/components/v1_100_0_web_test.rb` (marcação, CSS das pontas e o bloco
+`prefers-reduced-motion` que zera a transição). Adotar o `SsSlider` e o balão no Minha Automação é a parte 2, no produto.
 
 ## v1.99.0: menu e balão que nascem do botão (SsOverflowMenu/SsPopover ↔ .ss-menu/.ss-popover)
 
@@ -6207,6 +6233,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.100.0` (22/12/2026): seção "v1.100.0". Acréscimo, sem quebra: o balão de valor do slider fica igual nas duas pontas (setinha no seletor, abre também com o foco do teclado, não sai da borda no mínimo e no máximo, Reduzir movimento sem mola). No app o `SsSlider(showBubble:)` continua ligado por padrão; no web o `Ss::RangeComponent(bubble:)` continua desligado (opt-in), e com `bubble: true` o `.ss-range-bubble` passa a ficar dentro de `span.ss-range-bubble-lane`.
 - `v1.99.0` (22/12/2026): seção "v1.99.0". Acréscimo, sem quebra: o menu ⋮/+ (`SsOverflowMenu` ↔ `.ss-menu`) e o balão (`SsPopover` ↔ `.ss-popover`) nascem do centro do botão e voltam para ele ao fechar (escala 0,2 com fade); Reduzir movimento abre e fecha direto. O `SsOverflowMenu` troca o `PopupMenuButton` por rota própria (mesma API, teclado e leitor de tela).
 - `v1.98.0` (22/12/2026): seção "v1.98.0". O número do KPI gira do zero com desfoque ao entrar: `Ss::KpiCardComponent(roll_in: true)` e `Ss::KpiStripComponent(roll_in: true)` (no componente ou por item, valendo mais que `count:`) usam o `Ss::OdometerComponent(roll_in: true)`; na faixa, todo valor com dígito gira (inclusive "5 dias", "14h"), e "—" fica parado. Desligado por padrão, HTML igual sem o argumento. Par no Flutter: `SsKpiCard` e `SsOdometer(rollIn:)`, sem mudança em `lib/` (minhasuite/issues#355, meu-gestor#243). Minor; nada quebra.
 - `v1.97.0` (22/12/2026): seção "v1.97.0". Acréscimo, sem quebra: variante barra do botão que vira carregando, `SsMorphButton(variant: SsMorphVariant.bar, doneLabel:, failedLabel:)` ↔ `Ss::MorphButtonComponent(variant: :bar, done_label:, failed_label:)`: a pílula vira uma barra fina que enche e termina em botão verde "Pronto ✓" ou vermelho com ✗ e texto curto, com texto AA no claro, escuro e OLED. `SsStrings.failedShort` e as chaves `morph_button.done_short`/`failed_short`. Sem `variant:`, o anel de antes.

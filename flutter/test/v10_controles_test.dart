@@ -242,6 +242,187 @@ void main() {
       );
     });
 
+    // v1.100.0: o balão (escala do AnimatedScale em volta do texto do valor).
+    AnimatedScale bolha(WidgetTester t, String texto) =>
+        t.widget<AnimatedScale>(find.ancestor(of: find.text(texto), matching: find.byType(AnimatedScale)).first);
+    FocusNode noDoSlider(WidgetTester t) =>
+        Focus.of(t.element(find.descendant(of: find.byType(SsSlider), matching: find.byType(AnimatedOpacity)).first));
+
+    testWidgets('o balão abre com o foco do teclado e fecha sem foco', (t) async {
+      await t.pumpWidget(_app(SsSlider(value: 50, label: 'Volume', format: (x) => '${x.round()}%', onChanged: (_) {})));
+      expect(bolha(t, '50%').scale, 0);
+      noDoSlider(t).requestFocus();
+      await t.pumpAndSettle();
+      expect(bolha(t, '50%').scale, 1);
+      noDoSlider(t).unfocus();
+      await t.pumpAndSettle();
+      expect(bolha(t, '50%').scale, 0);
+    });
+
+    testWidgets('com showValue, o valor da linha apaga enquanto o balão está aberto', (t) async {
+      await t.pumpWidget(
+        _app(
+          SsSlider(
+            value: 6500,
+            min: 2000,
+            max: 6500,
+            label: 'Cor',
+            showValue: true,
+            format: (x) => '${x.round()} K',
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      Finder linha() => find.ancestor(of: find.text('6500 K').first, matching: find.byType(AnimatedOpacity));
+      expect(find.text('6500 K'), findsNWidgets(2));
+      expect(t.widget<AnimatedOpacity>(linha().first).opacity, 1);
+      noDoSlider(t).requestFocus();
+      await t.pumpAndSettle();
+      expect(t.widget<AnimatedOpacity>(linha().first).opacity, 0);
+      expect(bolha(t, '6500 K').scale, 1);
+    });
+
+    testWidgets('showBubble: false não mostra o balão nem com foco', (t) async {
+      await t.pumpWidget(
+        _app(
+          SsSlider(value: 50, label: 'Volume', showBubble: false, format: (x) => '${x.round()}%', onChanged: (_) {}),
+        ),
+      );
+      noDoSlider(t).requestFocus();
+      await t.pumpAndSettle();
+      expect(find.text('50%'), findsNothing);
+    });
+
+    testWidgets('o balão tem a setinha em cima do centro do seletor', (t) async {
+      await t.pumpWidget(_app(SsSlider(value: 50, label: 'Volume', format: (x) => '${x.round()}%', onChanged: (_) {})));
+      noDoSlider(t).requestFocus();
+      await t.pumpAndSettle();
+      final seta = find.descendant(
+        of: find.ancestor(of: find.text('50%'), matching: find.byType(AnimatedScale)).first,
+        matching: find.byType(CustomPaint),
+      );
+      expect(seta, findsOneWidget);
+      final slider = t.getRect(find.byType(SsSlider));
+      // value 50 de 0–100: o seletor fica no meio da trilha (14 de margem nas pontas).
+      expect(t.getCenter(seta).dx, moreOrLessEquals(slider.center.dx, epsilon: .5));
+      expect(t.getRect(seta).top, moreOrLessEquals(t.getRect(find.text('50%')).bottom + 5, epsilon: 1));
+    });
+
+    for (final ponta in ['min', 'max']) {
+      for (final abre in ['foco', 'arrasto']) {
+        testWidgets('no $ponta, com $abre, o balão fica inteiro dentro do slider (texto largo)', (t) async {
+          final v = ponta == 'min' ? 2000.0 : 6500.0;
+          final txt = '${v.round()} K';
+          await t.pumpWidget(
+            _app(
+              Center(
+                child: SizedBox(
+                  width: 240,
+                  child: SsSlider(
+                    value: v,
+                    min: 2000,
+                    max: 6500,
+                    step: 100,
+                    label: 'Cor',
+                    track: SsSliderTrack.kelvin,
+                    format: (x) => '${x.round()} K',
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          );
+          final slider = t.getRect(find.byType(SsSlider));
+          TestGesture? g;
+          if (abre == 'foco') {
+            noDoSlider(t).requestFocus();
+          } else {
+            final p = Offset(ponta == 'min' ? slider.left + 14 : slider.right - 14, slider.center.dy);
+            g = await t.startGesture(p);
+            await g.moveBy(Offset(ponta == 'min' ? -30 : 30, 0));
+          }
+          await t.pumpAndSettle();
+          expect(bolha(t, txt).scale, 1);
+          final corpo = t.getRect(find.ancestor(of: find.text(txt), matching: find.byType(Container)).first);
+          expect(corpo.left, greaterThanOrEqualTo(slider.left - .01));
+          expect(corpo.right, lessThanOrEqualTo(slider.right + .01));
+          // Texto inteiro: sem reticências e sem estourar o corpo.
+          final texto = t.renderObject<RenderParagraph>(find.text(txt));
+          expect(texto.didExceedMaxLines, isFalse);
+          expect(t.widget<Text>(find.text(txt)).overflow, isNot(TextOverflow.ellipsis));
+          // A setinha continua no centro do seletor (14 de margem nas pontas).
+          final seta = find.descendant(
+            of: find.ancestor(of: find.text(txt), matching: find.byType(AnimatedScale)).first,
+            matching: find.byType(CustomPaint),
+          );
+          expect(
+            t.getCenter(seta).dx,
+            moreOrLessEquals(ponta == 'min' ? slider.left + 14 : slider.right - 14, epsilon: .5),
+          );
+          await g?.up();
+          await t.pumpAndSettle();
+        });
+      }
+    }
+
+    testWidgets('arrastando abre, ao soltar fecha', (t) async {
+      double v = 50;
+      await t.pumpWidget(
+        _app(
+          StatefulBuilder(
+            builder: (context, set) =>
+                SsSlider(value: v, label: 'Volume', format: (x) => '${x.round()}%', onChanged: (n) => set(() => v = n)),
+          ),
+        ),
+      );
+      final r = t.getRect(find.byType(SsSlider));
+      final g = await t.startGesture(r.center);
+      await g.moveBy(const Offset(20, 0));
+      await t.pumpAndSettle();
+      expect(bolha(t, '${v.round()}%').scale, 1);
+      await g.up();
+      await t.pumpAndSettle();
+      expect(bolha(t, '${v.round()}%').scale, 0);
+    });
+
+    testWidgets('Reduzir movimento: o balão abre e fecha num quadro só, sem mola', (t) async {
+      double v = 50;
+      await t.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) =>
+              MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: true), child: child!),
+          home: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.all(16),
+              child: StatefulBuilder(
+                builder: (context, set) => SsSlider(
+                  value: v,
+                  label: 'Volume',
+                  format: (x) => '${x.round()}%',
+                  onChanged: (n) => set(() => v = n),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final r = t.getRect(find.byType(SsSlider));
+      final g = await t.startGesture(r.center);
+      await g.moveBy(const Offset(20, 0));
+      await t.pump();
+      // Um quadro só, sem a mola: o texto já está no tamanho final ao abrir e some no quadro de soltar
+      // (getRect aplica a escala do AnimatedScale).
+      final texto = find.text('${v.round()}%');
+      expect(bolha(t, '${v.round()}%').duration, Duration.zero);
+      final aberto = t.getRect(texto).width;
+      expect(aberto, greaterThan(10));
+      expect(t.getSize(texto).width, moreOrLessEquals(aberto, epsilon: .01));
+      await g.up();
+      await t.pump();
+      expect(t.getRect(texto).width, lessThan(.01));
+    });
+
     test('kelvin: quente é âmbar, frio é azulado', () {
       final quente = SsSlider.kelvinColor(2000);
       final frio = SsSlider.kelvinColor(9000);
