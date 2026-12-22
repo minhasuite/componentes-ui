@@ -239,8 +239,9 @@ void main() {
   });
 
   group('skeleton que vira conteúdo', () {
+    // v1.95.0: a varredura virou o padrão saindo do esqueleto (v1950_test.dart); o crossfade é o reveal: fade.
     Widget corpo(AsyncValue<String> v, {bool reduce = false}) => _app(
-      SsAsyncBody<String>(value: v, data: (s) => Text(s)),
+      SsAsyncBody<String>(value: v, data: (s) => Text(s), reveal: SsSkeletonReveal.fade),
       reduce: reduce,
     );
 

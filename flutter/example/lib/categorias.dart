@@ -248,6 +248,7 @@ final _porSlug = <String, Categoria>{
     'ss-scramble-text', // v1.89
     'ss-magnetic', // v1.93
     'ss-animated-item', // v1.94
+    'ss-skeleton-reveal', // v1.95
   ])
     s: movimento,
   // Conversa, IA e avisos

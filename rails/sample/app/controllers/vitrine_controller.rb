@@ -84,6 +84,12 @@ class VitrineController < ApplicationController
     ]
   end
 
+  # v1.95.0: o que o produto devolveria no frame do bloco que carrega por último (a espera é só para ver o esqueleto).
+  def cartao
+    sleep 0.9 unless Rails.env.test?
+    render partial: "vitrine/cartao", locals: { frame: params[:frame] }
+  end
+
   def show
     @pagina = params[:pagina].to_s
     raise ActionController::RoutingError, "não achei" unless paginas.any? { |p| p[:slug] == @pagina }
