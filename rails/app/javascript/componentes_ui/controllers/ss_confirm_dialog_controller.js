@@ -75,7 +75,8 @@ export default class extends Controller {
     const tone = TONES.includes(o.tone) ? o.tone : "default"
     this.holding = !!o.hold && this.hasHoldTarget
     this.okTarget.hidden = this.holding
-    if (this.holding) this.armHold(opts.ok || this.holdDefault, tone === "danger")
+    // Aviso e perigo: o segurar em vermelho (acionar portão é aviso, com o triângulo; excluir é perigo, com a lixeira).
+    if (this.holding) this.armHold(opts.ok || this.holdDefault, tone !== "default")
     else {
       this.okTarget.textContent = o.ok
       if (this.hasHoldTarget) this.holdTarget.hidden = true

@@ -10,6 +10,7 @@ module Ss
   #   data-turbo-confirm-title="Excluir?"  data-turbo-confirm-button="Excluir"  data-turbo-confirm-tone="danger|warn|default"
   #   data-turbo-confirm-hold="true" (v1.88.0): troca o botão de confirmar pelo segurar (Ss::HoldToConfirmComponent); um clique
   #   não confirma. O data-turbo-confirm-button vira o rótulo do segurar (padrão hold_label, "Segure para confirmar").
+  #   Com tom warn ou danger o segurar fica vermelho (o ícone segue o tom: triângulo ou lixeira).
   #   Voltar, Esc e clicar fora = não; o leitor de tela confirma com um toque, como no HoldToConfirm. Par do
   #   showSsConfirm(hold: true). Por JS: ssConfirm(msg, { hold: true, ok: "Segure para excluir" }).
   # A mensagem (data-turbo-confirm) vira o texto. Também por JS:

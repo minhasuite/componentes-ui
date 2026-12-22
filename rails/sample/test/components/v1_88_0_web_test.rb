@@ -30,6 +30,8 @@ class V1880WebTest < ComponentTest
     assert_equal "button", hold[:type]
     assert_includes hold[:class], "is-danger"
     assert_equal "Segure para confirmar", hold["data-ss-hold-confirm-label-value"]
+    render_inline Ss::ConfirmDialogComponent.new(tone: :warn)
+    assert_includes page.find("button.ss-hold-confirm", visible: :all)[:class], "is-danger"
     render_inline Ss::ConfirmDialogComponent.new
     refute_includes page.find("button.ss-hold-confirm", visible: :all)[:class], "is-danger"
   end
@@ -47,6 +49,7 @@ class V1880WebTest < ComponentTest
     assert_includes js, '"ss-hold-confirm:confirm"'
     assert_match(/this\.okTarget\.hidden = this\.holding/, js)
     assert_match(/close\("ok"\)/, js)
+    assert_includes js, 'tone !== "default"'
     assert_includes JS.join("ss_submit_confirm_controller.js").read, "hold: Boolean"
     assert_includes JS.join("ss_switch_controller.js").read, "confirmHold: Boolean"
   end

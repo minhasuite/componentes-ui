@@ -671,7 +671,8 @@ comportamento: enche enquanto segura, soltar antes volta ao começo, o leitor de
   componentes: `confirm_hold: true` no `Ss::ButtonComponent` (também fora do Turbo, pelo `ss-submit-confirm`), no
   `Ss::SwitchComponent` (Modo A e B) e no `Ss::DeviceTileComponent` (aperto e chave); nesses dois, um texto no lugar do
   `true` vira o rótulo do segurar e `confirm_tone: :danger` pinta a caixa (Modo B e tile). Por JS:
-  `dialogo.ssConfirm(msg, { hold: true, ok: "Segure para acionar", tone: "danger" })`. Voltar, Esc e clicar fora =
+  `dialogo.ssConfirm(msg, { hold: true, ok: "Segure para acionar", tone: "warn" })`. Com tom `warn` ou `danger` o
+  segurar fica vermelho (o ícone do topo segue o tom: triângulo ou lixeira). Voltar, Esc e clicar fora =
   não; Enter/Espaço seguram como o dedo. O `Ss::ConfirmDialogComponent` passa a trazer o segurar escondido no HTML
   (alvo `hold`); CSS em `v1880_confirm_hold_web.css`.
 - Sem o `Ss::ConfirmDialogComponent` na página, o Turbo cai no `confirm()` do navegador (um clique): o produto que usa
