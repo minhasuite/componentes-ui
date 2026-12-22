@@ -102,13 +102,40 @@ print section("ss-page-tint", "PageComponent(collapse_tint:)", "Cabeçalho que e
   [["rolado", "depois de rolar", box(560, r(Ss::PageComponent.new(title: "Pedidos", subtitle: "Novembro", collapse_tint: true)))]])
 
 ok = r(Ss::SuccessCheckComponent.new(label: "Pagamento confirmado")).sub('class="ss-success-check"', 'class="ss-success-check is-drawn"')
+# v1.92.0: o carregando que vira check, parado em cada fase (o real anima no navegador).
+passagem = lambda do |fase|
+  pecas = [r(Ss::SuccessCheckComponent.new(loading: true, label: "Pagamento confirmado")),
+           r(Ss::SuccessCheckComponent.new(loading: true, progress: 0.62, label: "Arquivo enviado"))]
+  pecas = pecas.map do |h|
+    h = h.sub('aria-label="Carregando"', %(aria-label="#{h[/data-ss-success-check-label-value="([^"]*)"/, 1]}")) if fase
+    case fase
+    when :closing then h.sub(/ss-success-check is-loading( is-determinate)?/, "ss-success-check is-closing").sub(' aria-busy="true"', "")
+                        .sub('class="ss-sc-circle"', 'class="ss-sc-circle" style="rotate:120deg;stroke-dasharray:.72 1"')
+    when :closed then h.sub(/ss-success-check is-loading( is-determinate)?/, "ss-success-check is-closed").sub(' aria-busy="true"', "")
+                       .sub('class="ss-sc-circle"', 'class="ss-sc-circle" style="rotate:120deg;stroke-dasharray:1 1"')
+    else h
+    end
+  end
+  %(<div style="display:flex;gap:24px;justify-content:center;padding:16px">#{pecas.join}</div>)
+end
+morph_fecha = r(Ss::MorphButtonComponent.new(label: "Salvar", block: false)).sub('data-state="idle"', 'data-state="ok"')
+                .sub('class="bar"', 'class="bar" style="rotate:120deg;stroke-dasharray:72 100;stroke:var(--accent)"')
+                .sub('class="ss-sc-mark"', 'class="ss-sc-mark" style="visibility:hidden"')
 print section("ss-success-check", "Ss::SuccessCheckComponent", "Check que se desenha (v1.14, par do SsSuccessCheck): o círculo e depois o traço, com a vibração de sucesso e o gancho do som.",
   ["Toca uma vez quando aparece: o círculo se desenha (--ss-dur-long), o traço vem depois e o ✓ dá o pulinho da mola.",
    "sound: true dispara ss:sound { name: \"success\" } no window: o produto toca o áudio dele (o pacote não traz som).",
    "Está no fim do MorphButtonComponent, do SwipeToConfirmComponent e do PixCardComponent pago.",
-   "role=img com o rótulo (\"Concluído\"); reduzir movimento: aparece pronto."],
+   "role=img com o rótulo (\"Concluído\"); reduzir movimento: aparece pronto.",
+   "v1.92.0, loading: true: o arco gira no lugar do círculo (mesma cor, traço e raio), com aria-busy e \"Carregando\"; progress: (0..1, o --v) deixa determinado sobre o trilho; o check não toca sozinho ao aparecer.",
+   "v1.92.0, conclusão pela ação ss-success-check#done ou pelo evento ss-success-check:done no elemento: o arco congela no ângulo em que está (Web Animations API), fecha até 360° (--ss-dur-medium) e só então o ✓ se desenha; vibração e som uma vez; no fim, ss-success-check:drawn. ss-success-check:start volta ao carregando.",
+   "v1.92.0, reduzir movimento: o arco fica parado (30%, ou o --v) e o check aparece pronto.",
+   "v1.92.0, MorphButton: o anel não some; fecha de onde parou indo da marca para o branco, e o ✓ se desenha depois; a volta à pílula espera o desenho (nunca antes de 1,6 s)."],
   [["desenhado", "pagamento confirmado", box(200, %(<div style="display:grid;place-items:center;padding:16px">#{ok}</div>))],
-   ["botao", "no fim do MorphButton", box(240, r(Ss::MorphButtonComponent.new(label: "Salvar", block: false)).sub('data-state="idle"', 'data-state="ok"'))]])
+   ["botao", "no fim do MorphButton", box(240, r(Ss::MorphButtonComponent.new(label: "Salvar", block: false)).sub('data-state="idle"', 'data-state="ok"'))],
+   ["carregando", "carregando: o arco gira (o 2º em 62%)", box(260, passagem.call(nil))],
+   ["fechando", "fechando: o arco fecha de onde parou", box(260, passagem.call(:closing))],
+   ["concluido", "concluído: o ✓ desenhado", box(260, passagem.call(:closed))],
+   ["botao-fechando", "MorphButton: o anel fecha (da marca ao branco)", box(240, morph_fecha)]])
 
 print section("ss-tilt-card", "Ss::TiltCardComponent", "Cartão que inclina (v1.14, par do SsTiltCard): segue o mouse ou o dedo com o reflexo de vidro, para cartão de destaque.",
   ["Gira até ~6° (perspectiva) e o reflexo anda com o ponteiro; solta voltando com a mola.",

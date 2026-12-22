@@ -172,10 +172,32 @@
   @media (scripting: enabled) { .ss-success-check[data-controller~="ss-success-check"]:not(.is-drawn) .ss-sc-svg { opacity: 0; } }
   /* Dentro das peças que terminam em ✓: o desenho entra quando o estado vira "feito". */
   .ss-morph-ok.ss-sc-svg circle, .ss-swipe-ok.ss-sc-svg circle { stroke-width: 3; }
-  .ss-morph[data-state="ok"] .ss-morph-ok .ss-sc-circle,
   .ss-swipe-confirm[data-state="done"] .ss-swipe-ok .ss-sc-circle { animation: ss-sc-draw var(--ss-dur-long) var(--ss-ease-enter) both; }
-  .ss-morph[data-state="ok"] .ss-morph-ok .ss-sc-mark,
   .ss-swipe-confirm[data-state="done"] .ss-swipe-ok .ss-sc-mark { animation: ss-sc-draw var(--ss-dur-medium) var(--ss-ease-enter) var(--ss-dur-short) both; }
+
+  /* v1.92.0: carregando que vira check (Ss::SuccessCheckComponent(loading: true)). O próprio .ss-sc-circle é o arco:
+     gira (.is-loading), congela no ângulo em que está e fecha até 360° (.is-closing, pelo JS) e só então o ✓ se
+     desenha (.is-closed). Determinado: .is-determinate com o --v (0..1) no elemento, sobre o trilho apagado. */
+  .ss-success-check[data-controller~="ss-success-check"]:is(.is-loading, .is-closing, .is-closed) .ss-sc-svg { opacity: 1; }
+  .ss-success-check:is(.is-loading, .is-closing, .is-closed) .ss-sc-circle { transform-box: fill-box; transform-origin: center; rotate: -90deg; opacity: 1; }
+  .ss-success-check.is-loading .ss-sc-circle { stroke-dasharray: .28 1; animation: ss-sc-spin calc(var(--ss-dur-long) * 2.25) linear infinite; }
+  .ss-success-check.is-loading.is-determinate .ss-sc-circle { animation: none; stroke-dasharray: var(--v, 0) 1; transition: stroke-dasharray var(--ss-dur-short) ease; }
+  .ss-sc-svg .ss-sc-track { fill: none; stroke: currentColor; stroke-width: 2.5; opacity: 0; }
+  .ss-success-check.is-loading.is-determinate .ss-sc-track { opacity: .18; }
+  .ss-success-check:is(.is-loading, .is-closing) .ss-sc-mark { opacity: 0; }
+  .ss-success-check.is-closed .ss-sc-mark { animation: ss-sc-draw var(--ss-dur-medium) var(--ss-ease-enter) both; }
+  .ss-success-check.is-closed .ss-sc-svg { animation: ss-sc-pop var(--ss-dur-indicator) var(--ss-bounce) var(--ss-dur-medium) both; }
+
+  /* v1.92.0: o MorphButton passa do anel ao ✓ sem corte. No ok o anel fica: o JS congela a .bar no ângulo em que
+     está (ou no --v) e fecha até 360° enquanto a cor vai da marca para o branco; o ✓ (só o traço, sem o círculo
+     do .ss-morph-ok) se desenha depois que o anel fecha. */
+  .ss-morph .ss-morph-ring .bar, .ss-morph.is-determinate .ss-morph-ring .bar { transition: stroke var(--ss-dur-medium) ease, stroke-dasharray var(--ss-dur-short) ease; }
+  .ss-morph[data-state="ok"] .ss-morph-ring { opacity: 1; scale: 1; }
+  .ss-morph[data-state="ok"] .ss-morph-ring .bar { stroke: currentColor; animation: none; }
+  .ss-morph[data-state="ok"] .ss-morph-ring .track { opacity: 0; transition: opacity var(--ss-dur-medium) ease; }
+  .ss-morph-ok.ss-sc-svg .ss-sc-circle { display: none; }
+  .ss-morph .ss-morph-ok { width: 1.36rem; height: 1.36rem; }
+  .ss-morph[data-state="ok"] .ss-morph-ok .ss-sc-mark { animation: ss-sc-draw var(--ss-dur-medium) var(--ss-ease-enter) var(--ss-dur-medium) both; }
 
   /* O botão que vira ✓ no escuro: o branco sobre o --accent claro do escuro não passava 4,5:1; vai o --accent-solid. */
   .ss-morph[data-state="idle"], .ss-morph[data-state="running"] { background: var(--accent-solid, var(--accent)); }
@@ -263,6 +285,7 @@
 @keyframes ss-mesh-c { from { transform: translate(0, 0) scale(.95); } to { transform: translate(12%, -16%) scale(1.12); } }
 @keyframes ss-page-tint { to { background: var(--surface); box-shadow: 0 1px 0 var(--line), var(--shadow-card); padding-block: .25rem; } }
 @keyframes ss-sc-draw { from { stroke-dashoffset: 1; } }
+@keyframes ss-sc-spin { from { rotate: -90deg; } to { rotate: 270deg; } }
 @keyframes ss-sc-pop { 0% { scale: 1; } 40% { scale: 1.08; } 100% { scale: 1; } }
 @keyframes ss-skel-pulse { from { opacity: 1; } to { opacity: .45; } }
 @keyframes ss-ft-out { to { opacity: 0; } }
@@ -280,5 +303,6 @@
   .ss-success-check .ss-sc-svg, .ss-sc-svg circle, .ss-sc-svg path, dialog.ss-drawer-panel.has-detents[open],
   dialog.ss-drawer-panel.has-detents.is-closing, .ss-skel-of .ss-skel-w, .ss-skel-of .ss-skel-media { animation: none !important; }
   .ss-success-check[data-controller~="ss-success-check"]:not(.is-drawn) .ss-sc-svg { opacity: 1; }
+  .ss-success-check.is-loading:not(.is-determinate) .ss-sc-circle { stroke-dasharray: .3 1; }
   .ss-tilt-card { transform: none !important; }
 }

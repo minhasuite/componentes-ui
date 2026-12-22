@@ -15,6 +15,9 @@ module Ss
   # "concluído" ou "falhou". Reduzir movimento: troca sem animar.
   # v1.14.0: o ✓ é o Ss::SuccessCheckComponent.mark (círculo e traço que se desenham), com a vibração de sucesso;
   # sound: true dispara o gancho `ss:sound` { name: "success" } (o produto toca).
+  # v1.92.0: do anel ao ✓ sem corte: o anel que gira congela no ângulo em que está (ou no progresso), fecha o círculo
+  # enquanto a cor vai da marca para o branco e o ✓ se desenha em seguida; a volta à pílula espera o desenho. API,
+  # eventos e el.ssMorph iguais.
   class MorphButtonComponent < BaseComponent
     attr_reader :label
 

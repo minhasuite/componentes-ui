@@ -1,11 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
-import { ssSuccess } from "componentes_ui/controllers/ss_success_check_controller"
+import { ssSuccess, ssSpinAngle, ssCloseArc, ssDuration } from "componentes_ui/controllers/ss_success_check_controller"
 import { haptic } from "componentes_ui/controllers/ss_haptics_controller"
 
 // Ss::MorphButtonComponent (v1.9, par do SsMorphButton). data-state: idle | running | ok | error.
 // No formulário: turbo:submit-start/-end; sem Turbo, o submit mostra carregando até a página trocar.
 // Progresso: direct-upload:progress (Active Storage) ou "ss-morph:progress" { value } → --v (0..1) e .is-determinate.
 // type="button": "ss-morph:run" com detail.waitUntil(promise). API: el.ssMorph.start() / .succeed() / .fail() / .progress(v).
+// v1.92.0: no ✓ o anel não some: congela no ângulo em que está (ou no --v), fecha até 360° e o ✓ se desenha depois;
+// a volta à pílula espera o desenho (nunca antes de 1,6 s).
 export default class extends Controller {
   static targets = ["status"]
   static values = { label: String, loading: String, done: String, failed: String, sound: Boolean }
@@ -56,6 +58,7 @@ export default class extends Controller {
 
   start() {
     clearTimeout(this.back)
+    this.reset()
     // Mede a pílula antes de encolher (a largura anima entre dois comprimentos).
     this.element.style.setProperty("--ss-morph-w", `${this.element.offsetWidth}px`)
     this.element.dataset.state = "running"
@@ -72,16 +75,41 @@ export default class extends Controller {
   }
 
   end(ok) {
-    this.element.dataset.state = ok ? "ok" : "error"
-    this.element.removeAttribute("aria-busy")
+    clearTimeout(this.back)
+    const el = this.element
+    const medium = ssDuration(el, "--ss-dur-medium", 280)
+    if (ok && this.state === "running") this.closeRing(medium)
+    el.dataset.state = ok ? "ok" : "error"
+    el.removeAttribute("aria-busy")
     // v1.14.0: o ✓ se desenha (CSS) com a vibração de sucesso e o gancho do som (ssSuccess).
-    ok ? ssSuccess(this.element, { sound: this.soundValue }) : haptic("error")
+    ok ? ssSuccess(el, { sound: this.soundValue }) : haptic("error")
     this.say(ok ? this.doneValue : this.failedValue)
+    // v1.92.0: o anel fecha (medium) e o ✓ se desenha (medium): a volta não corta o desenho.
     this.back = setTimeout(() => {
-      this.element.dataset.state = "idle"
-      this.element.removeAttribute("aria-disabled")
-      this.element.style.removeProperty("--v")
-    }, 1600)
+      el.dataset.state = "idle"
+      el.removeAttribute("aria-disabled")
+      el.style.removeProperty("--v")
+    }, Math.max(1600, ok ? 2 * medium + 400 : 0))
+  }
+
+  get bar() { return this.element.querySelector(".ss-morph-ring .bar") }
+
+  // v1.92.0: congela a .bar no ângulo em que está e fecha o anel até 360° (sem fade).
+  closeRing(duration) {
+    const bar = this.bar
+    if (!bar) return
+    const det = this.element.classList.contains("is-determinate")
+    const v = Math.min(1, Math.max(0, parseFloat(this.element.style.getPropertyValue("--v")) || 0))
+    ssCloseArc(bar, { angle: det ? -90 : ssSpinAngle(bar, "ss-morph-spin", 0), from: det ? v * 100 : 28, full: 100, duration })
+  }
+
+  // Tira o anel fechado da última vez (antes de girar de novo).
+  reset() {
+    const bar = this.bar
+    if (!bar) return
+    bar.getAnimations?.().forEach((a) => { if (!a.animationName) a.cancel() })
+    bar.style.removeProperty("rotate")
+    bar.style.removeProperty("stroke-dasharray")
   }
 
   say(text) { if (this.hasStatusTarget) this.statusTarget.textContent = text }

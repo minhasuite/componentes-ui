@@ -1312,6 +1312,7 @@ en:
       sheet_collapse: "Collapse"
       sheet_size: "%{percent}% of the screen"
       success: "Done"
+      loading: "Loading"
       selection_range_hint: "Shift + click selects a range"
     # v1.40.0: aviso de erro de rede no Turbo (Ss::ToastStackComponent + ss_net_controller.js).
     net:
