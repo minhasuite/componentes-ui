@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.89.1
+      ref: v1.90.0
 ```
 
 ```dart
@@ -193,7 +193,7 @@ cards `SsMosaicGrid`, `SsTicketCard`, `SsBoardingPass`, `SsWalletCard`, `SsCardS
 `SsAttachBar`, `SsSnapCarousel`, `SsThumbRail`; dados `SsAreaChart`, `SsExplodedDonut`,
 `SsBigRing`, `SsFloatingBars`, `SsLevelCard`, `SsPriceBoard`; social `SsPulseAvatar`,
 `SsStoryRing`, `SsProfileHero`, `SsCelebrate`, `SsCallControls`;
-`SsAvatar(unread:, ring:)`, `SsAvatarStack(onAdd:)`. Linha de transação rica e
+`SsAvatar(unread:, ring:)`, `SsAvatarStack(onAdd:)` (v1.90.0: `fan:` abre em leque, ver a seção "v1.90.0"). Linha de transação rica e
 Mês/Semana/Dia não viraram peça: `SsListItem(subtitle:, valueCaption:)` e `SsSegmented`.
 
 **Rails (novos): componentes `Ss::*Component`** (em `app/components/ss`), com
@@ -654,6 +654,49 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.90.0: pilha de avatares que abre em leque (SsAvatarStack(fan:) ↔ .ss-avatars--fan + ss-avatar-fan)
+
+Pedido de minhasuite/issues#338. **Acréscimo; nada muda para quem não usa.** Sem o leque ligado, a pilha é a de
+sempre (passo `size - 8`, margem −8), e o `PersonCard`/`StatusTabCard` dos dois lados não ganham o leque.
+
+- **Abre e fecha:** com o mouse em cima ou num toque, os avatares se afastam (passo `size + 4`; no web cada um anda
+  `--i × 12px`), e o "+N" e o "+" andam junto; ao sair, voltam. Com o leque aberto, outro toque na pilha ou um toque
+  fora fecha. O mouse não alterna no clique: quem abre com ele é o hover (no app só o `MouseRegion`; no web a regra de
+  `:hover` fica dentro de `@media (hover: hover)` e o toque passa só pelo controller), então o celular não abre e fecha
+  na mesma batida.
+- **Avatar sob o cursor:** com o mouse e o leque aberto, sobe 4 (`SsMotion.distSmall` / `--ss-dist-small`) e passa à
+  frente dos vizinhos. No toque, só o leque abre. Sem sombra nem cor nova: o anel segue `c.page` / `var(--page)`.
+- **Não empurra ninguém:** o lugar no layout é o da pilha fechada; o leque cresce para o fim (à esquerda em RTL) por
+  cima do vizinho. Deixe esse espaço livre (`12 × (n − 1)` px) e fora de um pai com corte. No app o mouse em cima do
+  último avatar, já na posição aberta, mantém o leque aberto.
+- **Reduzir movimento** (`MediaQuery.disableAnimations` / `prefers-reduced-motion` ou `.ss-reduce-motion` no `<html>`,
+  mesmo sem `.ss-base`): abre e fecha na hora, na mesma posição aberta.
+- **Leitor de tela:** os nomes não dependem do leque. No app cada `SsAvatar` já tem o nome e o "+N" passa a ser lido
+  "mais 2 pessoas" (`SsStrings.morePeople`, pt/en/es; também na pilha sem leque); abrir não muda a árvore de semântica.
+  No web o contêiner leva `aria-label` com os nomes e o controller mantém `aria-expanded`. O "+" do `onAdd` segue com
+  alvo de 48, aberto ou fechado, e o toque nele chama `onAdd` sem mexer no leque.
+- **Teclado (web):** o contêiner é a parada de Tab (`tabindex="0"`, `role="group"`), abre no foco com anel visível e
+  fecha com Esc ou com o foco saindo; os avatares não viram paradas de Tab um a um.
+- `open:` (app) / `data-open="true"` (web) força o leque aberto; `open: false` / `data-open="false"`, fechado.
+- **Por baixo, no app:** no modo automático o leque aberto é pintado no `Overlay` (`OverlayPortal` preso à pilha por um
+  `LayerLink`), por cima do vizinho e sem corte, e recebe o mouse e o toque na área aberta toda; a pilha do lugar segue
+  na árvore de semântica. Com `open:` (controlado) o leque é desenhado no lugar, sem overlay: quem controla deixa livre o
+  espaço do lado do fim.
+
+```dart
+SsAvatarStack(['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Davi Melo'], fan: true)
+SsAvatarStack(nomes, fan: true, open: true) // aberto à força (catálogo, ou controlado por fora)
+SsAvatarStack(nomes, fan: true, onAdd: convidar) // o "+" anda com o leque
+```
+
+```erb
+<div class="ss-avatars ss-avatars--fan" data-controller="ss-avatar-fan" tabindex="0" role="group"
+     aria-label="<%= nomes.first(3).to_sentence %><%= " e mais #{nomes.size - 3}" if nomes.size > 3 %>">
+  <% nomes.first(3).each do |n| %><%= ss_avatar(n, size: 34) %><% end %>
+  <% if nomes.size > 3 %><span class="ss-avatar more" style="--s:34px">+<%= nomes.size - 3 %></span><% end %>
+</div>
+```
 
 ## v1.89.1: levantar e assentar da lista de arrastar (SsReorderableList ↔ Ss::SortableListComponent)
 
@@ -5719,6 +5762,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.90.0` (22/12/2026): seção "v1.90.0". `SsAvatarStack(fan:, open:)` ↔ `.ss-avatars--fan` + Stimulus `ss-avatar-fan`: a pilha de avatares que abre em leque com o mouse, o toque e o foco do Tab, o avatar sob o cursor que sobe 4 e passa à frente, Reduzir movimento sem animação, e o "+N" lido como "mais N pessoas" (`SsStrings.morePeople`) (minhasuite/issues#338). Acréscimo.
 - `v1.89.1` (22/12/2026): seção "v1.89.1". Levantar e assentar da lista de arrastar iguais nos dois lados: `SsReorderableList` ↔ `Ss::SortableListComponent` com escala 1,02, sombra maior na cor da marca, item que acompanha o ponteiro sem atraso e assenta com a mola ao soltar; Reduzir movimento sem escala nem deslize (no app, o deslizar dos vizinhos do `ReorderableListView` fica; ver a seção). API igual; o movimento muda onde já usa (minhasuite/issues#337).
 - `v1.89.0` (22/12/2026): seção "v1.89.0". `SsScrambleText`/`SsScrambleText.cycle` ↔ `Ss::ScrambleTextComponent` (`.ss-scramble`, Stimulus `ss-scramble-text`): texto que se decifra, uma frase ou várias em ciclo, com Reduzir movimento e sem anúncio ao leitor de tela (minhasuite/issues#336). Acréscimo.
 - `v1.88.0` (22/12/2026): seção "v1.88.0". `showSsConfirm(hold:)`/`SsConfirmDialog(hold:)` ↔ `data-turbo-confirm-hold` do `Ss::ConfirmDialogComponent` (+ `confirm_hold:` no `ButtonComponent`, `SwitchComponent` e `DeviceTileComponent`, que aceita o rótulo no lugar do true, e `confirm_tone:` nos dois últimos), `SsStrings.holdConfirmLabel` e `confirm_dialog.hold`: o segurar no lugar do OK (minhasuite/issues#364). Acréscimo.

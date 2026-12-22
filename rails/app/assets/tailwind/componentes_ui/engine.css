@@ -176,6 +176,8 @@
 @import "./v1880_confirm_hold_web.css";
 /* v1.89.0: texto que se decifra (Ss::ScrambleTextComponent), par do SsScrambleText. */
 @import "./v1890_scramble_web.css";
+/* v1.90.0: a pilha de avatares que abre em leque (.ss-avatars--fan, Stimulus ss-avatar-fan), par do SsAvatarStack(fan: true). */
+@import "./v1900_avatar_fan_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

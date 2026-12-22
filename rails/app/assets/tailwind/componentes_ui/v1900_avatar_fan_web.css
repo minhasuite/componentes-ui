@@ -1,0 +1,58 @@
+/* v1.90.0 (minhasuite/issues#338): a pilha de avatares que abre em leque (.ss-avatars--fan + Stimulus ss-avatar-fan),
+   par do SsAvatarStack(fan: true). Fechada é a .ss-avatars de sempre (−8 de sobreposição). Aberta, cada avatar anda
+   --i × 12 px só por transform (passo de −8 para +4), então a margem e o layout não mudam: nada de reflow nem vizinho
+   empurrado; o leque cresce para o fim (para a esquerda em RTL) por cima do que estiver ao lado.
+   Abre: com o mouse em cima (só em @media (hover: hover), para o toque não ficar preso no :hover), com o foco
+   (:focus-within; o contêiner é a parada de Tab, tabindex="0") e com data-open (o controller põe no toque; o catálogo
+   usa para mostrar aberto). data-open="false" fecha mesmo com hover ou foco (Esc). Com o mouse, o avatar sob o
+   cursor sobe 4 px e passa à frente. Reduzir movimento (sistema ou .ss-reduce-motion no <html>): abre e fecha na
+   hora, sem transição. Nenhuma cor nova: o anel continua var(--page). */
+@layer components {
+  .ss-avatars--fan { --i: 0; --n: 1; --ss-fan-step: 12px; --ss-fan-dir: 1; position: relative; border-radius: 999px; outline: none; }
+  .ss-avatars--fan:dir(rtl) { --ss-fan-dir: -1; }
+  .ss-avatars--fan > * { position: relative; --ss-fan-x: 0px; --ss-fan-y: 0px;
+                         transform: translate(calc(var(--ss-fan-x) * var(--ss-fan-dir)), var(--ss-fan-y));
+                         transition: transform var(--ss-dur-medium) var(--ss-ease-standard); }
+  .ss-avatars--fan > :nth-child(2) { --i: 1; }
+  .ss-avatars--fan > :nth-child(3) { --i: 2; }
+  .ss-avatars--fan > :nth-child(4) { --i: 3; }
+  .ss-avatars--fan > :nth-child(5) { --i: 4; }
+  .ss-avatars--fan > :nth-child(6) { --i: 5; }
+  .ss-avatars--fan > :nth-child(7) { --i: 6; }
+  .ss-avatars--fan > :nth-child(8) { --i: 7; }
+  .ss-avatars--fan > :nth-child(9) { --i: 8; }
+  .ss-avatars--fan > :nth-child(10) { --i: 9; }
+  .ss-avatars--fan > :nth-child(11) { --i: 10; }
+  .ss-avatars--fan > :nth-child(12) { --i: 11; }
+  .ss-avatars--fan:has(> :nth-child(2):last-child) { --n: 2; }
+  .ss-avatars--fan:has(> :nth-child(3):last-child) { --n: 3; }
+  .ss-avatars--fan:has(> :nth-child(4):last-child) { --n: 4; }
+  .ss-avatars--fan:has(> :nth-child(5):last-child) { --n: 5; }
+  .ss-avatars--fan:has(> :nth-child(6):last-child) { --n: 6; }
+  .ss-avatars--fan:has(> :nth-child(7):last-child) { --n: 7; }
+  .ss-avatars--fan:has(> :nth-child(8):last-child) { --n: 8; }
+  .ss-avatars--fan:has(> :nth-child(9):last-child) { --n: 9; }
+  .ss-avatars--fan:has(> :nth-child(10):last-child) { --n: 10; }
+  .ss-avatars--fan:has(> :nth-child(11):last-child) { --n: 11; }
+  .ss-avatars--fan:has(> :nth-child(12):last-child) { --n: 12; }
+  /* Ponte invisível sobre os vãos do leque aberto: o mouse entre dois avatares (ou no último, já longe) segue em cima. */
+  .ss-avatars--fan::before { content: ""; position: absolute; inset: -4px 0 0; inset-inline-end: calc(-1 * var(--ss-fan-step) * (var(--n) - 1));
+                             display: none; }
+
+  /* Aberto: data-open (sem ser "false") ou foco dentro. */
+  .ss-avatars--fan:is([data-open]:not([data-open="false"]), :focus-within:not([data-open="false"])) > * { --ss-fan-x: calc(var(--i) * var(--ss-fan-step)); }
+  .ss-avatars--fan:is([data-open]:not([data-open="false"]), :focus-within:not([data-open="false"]))::before { display: block; }
+  /* Anel de foco no ::before, que acompanha a largura aberta (o "+N" fica dentro do anel). */
+  .ss-avatars--fan:focus-visible::before { display: block; top: 0; border-radius: 999px; outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (hover: hover) {
+    .ss-avatars--fan:hover:not([data-open="false"]) > * { --ss-fan-x: calc(var(--i) * var(--ss-fan-step)); }
+    .ss-avatars--fan:hover:not([data-open="false"])::before { display: block; }
+    .ss-avatars--fan:hover:not([data-open="false"]) > :hover { --ss-fan-y: calc(-1 * var(--ss-dist-small, 4px)); z-index: 1; }
+  }
+
+  /* Reduzir movimento: o leque abre e fecha na hora (a posição aberta é a mesma). */
+  @media (prefers-reduced-motion: reduce) {
+    .ss-avatars--fan > * { transition: none; }
+  }
+  :where(.ss-reduce-motion) .ss-avatars--fan > * { transition: none; }
+}
