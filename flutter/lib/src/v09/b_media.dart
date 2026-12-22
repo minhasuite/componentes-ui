@@ -1,6 +1,8 @@
 // v0.9 (lote b): mídia — anexos, carrossel e trilho de miniaturas.
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/gestures.dart' show Drag;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
@@ -130,6 +132,13 @@ enum SsCarouselIndicator { dots, counter, none }
 /// Carrossel que para em cada item: o do meio maior, os vizinhos cortados nas
 /// bordas e encolhidos. Ao soltar, assenta no item com mola (passa um pouco e
 /// volta). Indicador de bolinhas (a ativa vira pílula com mola) ou "2/5".
+///
+/// v1.91.0: com [depth], o carrossel ganha profundidade: o cartão do centro fica
+/// à frente, em tamanho cheio, e os vizinhos (até 2 de cada lado) ficam menores
+/// (~0,82), desfocados (até 6 px) e por trás dele, puxados para o meio. Ao
+/// arrastar, o próximo vem para a frente. O toque e o leitor de tela vão ao
+/// cartão do centro na área em que ele cobre o vizinho. Com Reduzir movimento
+/// o estado final aparece direto, sem interpolar pelo arrasto.
 class SsSnapCarousel extends StatefulWidget {
   const SsSnapCarousel({
     super.key,
@@ -140,6 +149,7 @@ class SsSnapCarousel extends StatefulWidget {
     this.indicator = SsCarouselIndicator.dots,
     this.initialPage = 0,
     this.onPageChanged,
+    this.depth = false,
   });
 
   final int itemCount;
@@ -149,6 +159,13 @@ class SsSnapCarousel extends StatefulWidget {
   final SsCarouselIndicator indicator;
   final int initialPage;
   final ValueChanged<int>? onPageChanged;
+
+  /// v1.91.0: modo profundidade (centro à frente, vizinhos menores, desfocados e
+  /// por trás). Falso (padrão): os vizinhos só encolhem e apagam, como antes.
+  final bool depth;
+
+  /// v1.91.0: desfoque máximo dos vizinhos no modo profundidade.
+  static const double maxBlur = 6;
 
   @override
   State<SsSnapCarousel> createState() => _SsSnapCarouselState();
@@ -167,45 +184,186 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
   double get _page =>
       _pc.hasClients && _pc.position.haveDimensions ? (_pc.page ?? _atual.toDouble()) : _atual.toDouble();
 
+  // ---- modo profundidade (v1.91.0) ------------------------------------------
+  // O PageView pinta em ordem de índice (o seguinte por cima do central), então
+  // no modo profundidade ele fica por baixo, invisível e sem toque, só dono da
+  // posição (mola, snap, onPageChanged). Os cartões são um Stack ordenado pela
+  // distância ao centro (o central por último, à frente), e o arrasto sobre eles
+  // move a posição do PageView pelo mesmo caminho do Scrollable (hold/drag).
+  Drag? _drag;
+  ScrollHoldController? _hold;
+
+  void _down(DragDownDetails d) {
+    if (!_pc.hasClients) return;
+    _hold = _pc.position.hold(() => _hold = null);
+  }
+
+  void _start(DragStartDetails d) {
+    if (!_pc.hasClients) return;
+    _drag = _pc.position.drag(d, () => _drag = null);
+  }
+
+  void _update(DragUpdateDetails d) => _drag?.update(d);
+
+  void _end(DragEndDetails d) => _drag?.end(d);
+
+  void _cancel() {
+    _hold?.cancel();
+    _drag?.cancel();
+  }
+
+  void _ir(int i) {
+    if (i < 0 || i >= widget.itemCount || !_pc.hasClients) return;
+    if (reduceMotion(context)) {
+      _pc.jumpToPage(i);
+    } else {
+      _pc.animateToPage(i, duration: SsMotion.medium, curve: SsMotion.standard);
+    }
+  }
+
+  Widget _profundidade(BuildContext context) {
+    final reduzir = reduceMotion(context);
+    final strings = SsStrings.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = box.maxWidth * widget.viewportFraction;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            // Dono da posição: sem pintura, sem toque e fora da semântica.
+            IgnorePointer(
+              child: ExcludeSemantics(
+                child: Opacity(
+                  opacity: 0,
+                  child: PageView.builder(
+                    controller: _pc,
+                    physics: reduzir
+                        ? null
+                        : _MolaPagina(parent: ScrollConfiguration.of(context).getScrollPhysics(context)),
+                    itemCount: widget.itemCount,
+                    onPageChanged: (i) {
+                      SsHaptics.tick();
+                      setState(() => _atual = i);
+                      widget.onPageChanged?.call(i);
+                    },
+                    itemBuilder: (_, _) => const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+            Semantics(
+              container: true,
+              explicitChildNodes: true,
+              onScrollLeft: _atual < widget.itemCount - 1 ? () => _ir(_atual + 1) : null,
+              onScrollRight: _atual > 0 ? () => _ir(_atual - 1) : null,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragDown: _down,
+                onHorizontalDragStart: _start,
+                onHorizontalDragUpdate: _update,
+                onHorizontalDragEnd: _end,
+                onHorizontalDragCancel: _cancel,
+                child: ClipRect(
+                  child: AnimatedBuilder(
+                    animation: _pc,
+                    builder: (context, _) {
+                      // Com Reduzir movimento, o estado final vem do item atual,
+                      // sem interpolar pelo arrasto.
+                      final pagina = reduzir ? _atual.toDouble() : _page;
+                      final perto = pagina.round();
+                      final visiveis = [
+                        for (var i = math.max(0, perto - 2); i <= math.min(widget.itemCount - 1, perto + 2); i++)
+                          if ((i - pagina).abs() < 2.5) i,
+                      ]..sort((a, b) => (b - pagina).abs().compareTo((a - pagina).abs()));
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [for (final i in visiveis) _cartaoProfundo(context, i, i - pagina, w, strings)],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _cartaoProfundo(BuildContext context, int i, double t, double w, SsStrings strings) {
+    final a = t.abs();
+    final p = _profundidadeEm(a);
+    Widget card = Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: widget.itemBuilder(context, i));
+    // Sem filtro no central (d≈0): o desfoque só entra quando há o que desfocar.
+    if (p.blur > .05) {
+      card = ImageFiltered(
+        imageFilter: ImageFilter.blur(sigmaX: p.blur, sigmaY: p.blur, tileMode: TileMode.decal),
+        child: card,
+      );
+    }
+    final centro = a < .5;
+    return Transform.translate(
+      key: ValueKey<int>(i),
+      offset: Offset(t.sign * p.shift * w, 0),
+      child: Transform.scale(
+        scale: p.scale,
+        child: Opacity(
+          opacity: p.opacity,
+          child: SizedBox(
+            width: w,
+            // Só o cartão do centro entra na semântica; os vizinhos se alcançam
+            // pelas ações de rolar do carrossel.
+            child: centro
+                ? Semantics(label: strings.itemOf(i + 1, widget.itemCount), child: card)
+                : ExcludeSemantics(child: card),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: widget.height,
-          child: PageView.builder(
-            controller: _pc,
-            // Assenta na página com mola (passa um tiquinho e volta).
-            physics: reduceMotion(context)
-                ? null
-                : _MolaPagina(parent: ScrollConfiguration.of(context).getScrollPhysics(context)),
-            itemCount: widget.itemCount,
-            onPageChanged: (i) {
-              SsHaptics.tick();
-              setState(() => _atual = i);
-              widget.onPageChanged?.call(i);
-            },
-            itemBuilder: (context, i) => AnimatedBuilder(
-              animation: _pc,
-              builder: (context, child) {
-                final d = (_page - i).abs().clamp(0.0, 1.0);
-                return Transform.scale(
-                  scale: 1 - .1 * d,
-                  child: Opacity(opacity: 1 - .35 * d, child: child),
-                );
+        if (widget.depth)
+          SizedBox(height: widget.height, child: _profundidade(context))
+        else
+          SizedBox(
+            height: widget.height,
+            child: PageView.builder(
+              controller: _pc,
+              // Assenta na página com mola (passa um tiquinho e volta).
+              physics: reduceMotion(context)
+                  ? null
+                  : _MolaPagina(parent: ScrollConfiguration.of(context).getScrollPhysics(context)),
+              itemCount: widget.itemCount,
+              onPageChanged: (i) {
+                SsHaptics.tick();
+                setState(() => _atual = i);
+                widget.onPageChanged?.call(i);
               },
-              child: Semantics(
-                label: SsStrings.of(context).itemOf(i + 1, widget.itemCount),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: widget.itemBuilder(context, i),
+              itemBuilder: (context, i) => AnimatedBuilder(
+                animation: _pc,
+                builder: (context, child) {
+                  final d = (_page - i).abs().clamp(0.0, 1.0);
+                  return Transform.scale(
+                    scale: 1 - .1 * d,
+                    child: Opacity(opacity: 1 - .35 * d, child: child),
+                  );
+                },
+                child: Semantics(
+                  label: SsStrings.of(context).itemOf(i + 1, widget.itemCount),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: widget.itemBuilder(context, i),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
         if (widget.indicator != SsCarouselIndicator.none) const SizedBox(height: 12),
         switch (widget.indicator) {
           SsCarouselIndicator.none => const SizedBox.shrink(),
@@ -241,6 +399,24 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
       ],
     );
   }
+}
+
+/// Escala, deslocamento (em larguras de item, a partir do centro), desfoque e
+/// opacidade de um cartão do modo profundidade a uma distância [a] (0 no
+/// centro, 1 no vizinho, 2 no seguinte).
+({double scale, double shift, double blur, double opacity}) _profundidadeEm(double a) {
+  final perto = a.clamp(0.0, 1.0);
+  final longe = (a - 1).clamp(0.0, 1.0);
+  return (
+    scale: 1 - .18 * perto - .14 * longe,
+    // O vizinho fica com o centro na borda do central (meia largura), parcialmente
+    // por baixo dele; o seguinte, um pouco mais para fora e atrás do vizinho.
+    shift: .5 * perto + .3 * longe,
+    blur: SsSnapCarousel.maxBlur * perto,
+    // A queda de opacidade só começa depois do meio do caminho: o cartão da frente
+    // fica sempre opaco e não deixa ver o de trás na troca.
+    opacity: 1 - .24 * (a - .5).clamp(0.0, .5) - .38 * longe,
+  );
 }
 
 /// Física de página com mola subamortecida: o snap passa ~4% e assenta.

@@ -49,6 +49,61 @@ class _Foto extends StatelessWidget {
   }
 }
 
+/// Os 4 cartões do modo profundidade (v1.91.0), cada um numa cor da série da
+/// paleta (nada de cor de marca de produto).
+const _cartoesProfundidade = [
+  ('Halo', Icons.wb_sunny_outlined),
+  ('Órbita', Icons.public_outlined),
+  ('Maré', Icons.waves_outlined),
+  ('Flor', Icons.local_florist_outlined),
+];
+
+class _CartaoProfundidade extends StatelessWidget {
+  const _CartaoProfundidade(this.i);
+  final int i;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = SsColors.of(context);
+    final n = i % c.series.length;
+    final cor = c.series[n];
+    final (nome, icone) = _cartoesProfundidade[i];
+    // Cor da série tingindo a superfície: legível no claro e no escuro, e o
+    // ícone na tinta AA da mesma série.
+    return DecoratedBox(
+      // Base opaca: no escuro a superfície é translúcida e o cartão de trás apareceria.
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(c.surface, c.page),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [cor.withValues(alpha: .42), cor.withValues(alpha: .14)],
+          ),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icone, color: c.seriesInk[n], size: 28),
+              const Spacer(),
+              Text(
+                nome,
+                style: TextStyle(color: c.ink, fontSize: AppType.headerTitle, fontWeight: FontWeight.w800),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 const _meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago'];
 const _gastos = [420000.0, 515000, 468000, 610000, 664000, 580000, 640000, 598000];
 final _dia = DateTime(2026, 11, 12);
@@ -481,6 +536,9 @@ final catalogoV09B = <Componente>[
       'Desliza de um em um, com tique a cada troca.',
       'Indicador de bolinhas (a ativa vira pílula), contador "2/5" ou nenhum.',
       'Os vizinhos encolhem e apagam conforme se afastam do meio.',
+      'v1.91.0 · depth: true: o cartão do centro fica à frente e os vizinhos (até 2 de cada lado) menores, desfocados e por trás; ao arrastar, o próximo vem para a frente.',
+      'v1.91.0 · O toque na área em que o central cobre o vizinho vai ao central; o leitor de tela lê só o central e passa de cartão pelas ações de rolar.',
+      'v1.91.0 · Reduzir movimento: a profundidade aparece direto no estado final, sem acompanhar o arrasto e sem mola.',
     ],
     estados: [
       Estado(
@@ -506,6 +564,22 @@ final catalogoV09B = <Componente>[
           ),
         ),
         tamanho: const Size(360, 230),
+      ),
+      Estado(
+        'profundidade',
+        'profundidade (depth: true)',
+        (_) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: SsSnapCarousel(
+            depth: true,
+            itemCount: _cartoesProfundidade.length,
+            height: 180,
+            viewportFraction: .62,
+            initialPage: 1,
+            itemBuilder: (_, i) => _CartaoProfundidade(i),
+          ),
+        ),
+        tamanho: const Size(360, 240),
       ),
     ],
   ),

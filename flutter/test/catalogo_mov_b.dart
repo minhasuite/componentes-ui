@@ -539,6 +539,7 @@ final catalogoMovB = <Componente>[
       'SsPeoplePicker: o avatar escolhido encolhe e volta passando do tamanho; o ✓ entra com mola.',
       'SsStoryRing: os gomos se desenham em sequência quando o anel aparece.',
       'SsSnapCarousel: ao soltar, assenta no item com mola (passa ~4%); a bolinha ativa estica com mola.',
+      'SsSnapCarousel(depth: true) (v1.91.0): o próximo cartão vem para a frente acompanhando o dedo (cresce, perde o desfoque e passa por cima) e o central vai para trás; assenta com a mesma mola. Com Reduzir movimento, a profundidade já aparece no estado final, sem acompanhar o arrasto e sem mola.',
     ],
     estados: [
       Estado(
