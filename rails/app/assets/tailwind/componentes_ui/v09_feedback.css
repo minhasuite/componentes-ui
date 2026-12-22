@@ -26,17 +26,20 @@
 /* Popover nativo: [popover] fica no top layer; posição por CSS anchor quando há. */
 .ss-popover { margin: 0; inset: auto; width: max-content; max-width: min(22rem, calc(100vw - 1.5rem)); padding: calc(var(--ss-card-pad) * .72) calc(var(--ss-card-pad) * .8); border: 1px solid var(--line); border-radius: calc(var(--r-field) + 4px);
               background: var(--surface); color: var(--ink); font-size: .88rem; box-shadow: 0 18px 40px -16px rgba(20, 22, 40, .35); }
-/* Nasce do botão com mola (origem no lado do botão) e some rápido. Com @starting-style
-   e allow-discrete a saída também anima; sem suporte, só a entrada (animação). */
-.ss-popover { transform-origin: left top; opacity: 0; scale: .9; translate: 0 -4px;
-              transition: opacity .14s ease, scale .14s ease, translate .14s ease, display .14s allow-discrete, overlay .14s allow-discrete; }
-.ss-popover[data-placement="bottom-end"] { transform-origin: right top; }
-.ss-popover[data-placement="top-start"] { transform-origin: left bottom; translate: 0 4px; }
-.ss-popover:popover-open { opacity: 1; scale: 1; translate: 0 0;
-                           transition: opacity var(--ss-dur-short) ease, scale .46s var(--ss-bounce), translate .46s var(--ss-bounce), display .46s allow-discrete, overlay .46s allow-discrete; }
-@starting-style { .ss-popover:popover-open { opacity: 0; scale: .9; translate: 0 -4px; } }
+/* Nasce do botão com mola e volta para ele ao fechar (v1.99.0): a origem é o centro do botão, que o ss-popover mede ao
+   abrir (--ss-pop-ox/--ss-pop-oy, nas coordenadas do painel, com e sem CSS anchor, também virado para cima); sem o JS,
+   um botão do tamanho do controle no começo (ou no fim) do painel. Escala de .2 com fade junto (o texto nunca aparece
+   pequeno e opaco). Com @starting-style e allow-discrete a saída também anima; sem suporte, só a entrada. */
+.ss-popover { --ss-pop-ox0: calc(var(--ss-control-h) / 2); --ss-pop-oy0: calc(-8px - var(--ss-control-h) / 2);
+              transform-origin: var(--ss-pop-ox, var(--ss-pop-ox0)) var(--ss-pop-oy, var(--ss-pop-oy0)); opacity: 0; scale: .2;
+              transition: opacity var(--ss-dur-short) var(--ss-ease-exit), scale var(--ss-dur-short) var(--ss-ease-exit), display var(--ss-dur-short) allow-discrete, overlay var(--ss-dur-short) allow-discrete; }
+.ss-popover[data-placement="bottom-end"] { --ss-pop-ox0: calc(100% - var(--ss-control-h) / 2); }
+.ss-popover[data-placement="top-start"] { --ss-pop-oy0: calc(100% + 8px + var(--ss-control-h) / 2); }
+.ss-popover:popover-open { opacity: 1; scale: 1;
+                           transition: opacity var(--ss-dur-short) var(--ss-ease-enter), scale .46s var(--ss-bounce), display .46s allow-discrete, overlay .46s allow-discrete; }
+@starting-style { .ss-popover:popover-open { opacity: 0; scale: .2; } }
 @supports not (transition-behavior: allow-discrete) {
-  .ss-popover:popover-open { animation: ss-popover-in .46s var(--ss-bounce); }
+  .ss-popover:popover-open { animation: ss-popover-in .46s var(--ss-bounce), ss-popover-fade var(--ss-dur-short) var(--ss-ease-enter); }
 }
 /* Itens da lista (novidades) entram em cascata quando o painel abre. */
 .ss-wn-panel:popover-open .ss-wn-list > li { animation: ss-iv-rise .45s var(--ss-bounce) backwards; animation-delay: calc(var(--i, 0) * 45ms + 60ms); }
@@ -217,7 +220,8 @@
 @keyframes ss-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @keyframes ss-toast-out { to { opacity: 0; transform: translateX(32px) scale(.94); } }
 @keyframes ss-toast-top { from { opacity: 0; transform: translateY(-40px) scale(.92); } }
-@keyframes ss-popover-in { from { opacity: 0; scale: .9; translate: 0 -4px; } }
+@keyframes ss-popover-in { from { scale: .2; } }
+@keyframes ss-popover-fade { from { opacity: 0; } }
 @keyframes ss-bell { 0%, 100% { rotate: 0deg; } 15% { rotate: 14deg; } 30% { rotate: -11deg; } 45% { rotate: 7deg; } 60% { rotate: -4deg; } 75% { rotate: 2deg; } }
 @media (prefers-reduced-motion: reduce) {
   .ss-skel i { background: var(--sk); }

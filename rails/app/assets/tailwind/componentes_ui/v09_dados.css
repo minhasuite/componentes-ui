@@ -104,7 +104,7 @@
                          font-size: calc(.82rem * var(--ss-font-scale)); font-weight: 700; color: var(--ink-2); background: none; }
   .ss-menu.ss-fb-add > summary svg { width: .95rem; height: .95rem; }
   .ss-menu.ss-fb-add > summary:hover, .ss-menu.ss-fb-add[open] > summary { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  .ss-menu.ss-fb-add > div { left: 0; right: auto; transform-origin: top left; max-height: 60vh; overflow: auto; }
+  .ss-menu.ss-fb-add > div { left: 0; right: auto; --ss-menu-start: 1; max-height: 60vh; overflow: auto; }
   .ss-menu.ss-fb-add > div > a[aria-current="true"] { color: var(--accent); }
   .ss-fb-group { padding: .5rem .7rem .2rem; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .ss-fb-clear { font-size: .82rem; font-weight: 700; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }

@@ -196,6 +196,8 @@ class _AbreIconeState extends State<_AbreIcone> {
         _k.currentContext!,
         placement: SsPopoverPlacement.bottomEnd,
         label: 'Mais ações',
+        // No Navigator de dentro: o raiz fica fora da captura.
+        useRootNavigator: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -467,7 +469,7 @@ final _v1100 = <Componente>[
       'Abre abaixo do botão, alinhado pelo começo (placement: bottomStart | bottomEnd | topStart); sem espaço embaixo, vira para cima.',
       'A seta aponta para o centro do botão; o balão não passa de 352 nem sai da tela (12 de margem).',
       'Fecha ao tocar fora, no voltar do Android e no Esc; SsPopover.close(context) fecha de dentro.',
-      'Entra crescendo do lado da seta com mola (reduzir movimento: aparece direto). O leitor de tela entra no balão com o nome do title:.',
+      'Nasce da ponta da seta (o centro do botão) com mola e fade e volta para ela ao fechar (v1.99.0; reduzir movimento: aparece e some direto). O leitor de tela entra no balão com o nome do title:.',
       'Gatilho: botão discreto com o label: (padrão), icon: (o label vira a dica) ou triggerBuilder:. showSsPopover abre por código.',
     ],
     estados: [

@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.98.0
+      ref: v1.99.0
 ```
 
 ```dart
@@ -654,6 +654,43 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.99.0: menu e balão que nascem do botão (SsOverflowMenu/SsPopover ↔ .ss-menu/.ss-popover)
+
+Pedido de minhasuite/issues#350. **Minor, sem quebra:** nenhuma assinatura muda (`SsOverflowMenu`, `SsMenuAction`,
+`SsMenuActionRow`, `SsPopover`, `showSsPopover`, `SsPopoverPlacement`, `SsContextMenu`, `Ss::PopoverComponent`,
+`Ss::MenuButtonComponent`) e o markup do `.ss-menu` e do `.ss-popover` é o mesmo: o produto ganha a animação só subindo
+a tag. Adotar o menu nas telas que ainda têm menu próprio é a parte 2, em cada produto.
+
+O menu ⋮/+ e o balão **saem do botão**: abrem crescendo a partir do centro dele (escala 0,2 → 1 com a mola e o fade
+junto, para o texto nunca aparecer pequeno e opaco) e, ao fechar, encolhem de volta para ele e somem. Reduzir movimento
+(`MediaQuery.disableAnimations` / `prefers-reduced-motion`): aparecem e somem direto.
+
+- **App, `SsOverflowMenu`:** a rota própria no lugar do `PopupMenuButton` (que não deixa escolher a origem da animação).
+  Abre embaixo do botão (alinhado pelo começo ou, na metade direita da tela, pelo fim) e, sem espaço embaixo, em cima;
+  a origem segue o centro do ⋮, do + (`icon:`) ou do `child:`. Fecha na escolha, no toque fora, no voltar do Android e
+  no Esc, sempre animando. Iguais: cascata das linhas (`SsRouteStagger`), `SsHaptics.tick` ao abrir, uma ação só vira o
+  ícone dela, folha de ação no iOS, tooltip do botão, linhas como botões no leitor de tela (Tab/setas, Enter), altura
+  `SsDensity.target(controlHeight)`, largura de 112 a 280. Teste de produto que procurava `PopupMenuButton`/
+  `PopupMenuItem` dentro do menu passa a achar o texto da ação (`find.text`), que já era o caminho comum.
+- **App, `SsPopover`/`showSsPopover`:** nasce da ponta da seta (o centro do botão, na borda de cima ou de baixo) e volta
+  para ela em todo fechamento (toque fora, voltar, Esc, `SsPopover.close`).
+- **Web, `.ss-menu`:** `v1990_menu_nasce_web.css`. A origem é o centro do `summary` (à direita no padrão e no `.is-end`,
+  à esquerda no `.ss-fb-add` e no `.ss-menu-btn` sem `.is-end`, pelo `--ss-menu-start`), com o `--ss-menu-dx` do
+  `Ss::MenuButtonComponent`; o `ss-menu` mede e põe a origem exata (`--ss-menu-ox/-oy`). A saída anima também no
+  `<details class="ss-menu">` sem controller que o produto fecha com `removeAttribute("open")`: o `::details-content`
+  segura o conteúdo com `content-visibility` em `allow-discrete`. Navegador sem `::details-content` fecha direto.
+  Nada espera `animationend`: o menu não fica aberto nem fecha duas vezes; a cópia do cache do Turbo sai fechada.
+- **Web, `.ss-popover`:** origem no centro do botão (`--ss-pop-ox/-oy`), que o `ss-popover` estima no `beforetoggle` e
+  mede ao abrir, com CSS anchor (desfazendo a escala da entrada) e no fallback `fixed`, também virado para cima. Sino,
+  novidades e ajuda (`NotificationBell`, `WhatsNew`, `HelpMenu`) abrem no mesmo lugar e com a cascata das novidades.
+
+**Catálogo:** `ss-overflow-menu-nasce` (`flutter/test/catalogo_v1990.dart`: o menu do vídeo, Renomear, Duplicar,
+Mover para…, Apagar em vermelho, no ⋮ e no +, para baixo e para cima, e no meio da entrada) e, no web
+(`rails/catalogo/index.html`), os estados `v199-*` do `.ss-menu` (⋮, + e no meio da entrada; o `.ss-menu` só abre para
+baixo) e do `.ss-popover` (`bottom-start` e `top-start`). Testes: `flutter/test/v1990_test.dart` (origem no botão e na
+seta, abrindo para baixo e para cima; fechar animado por toque fora e Esc; sem movimento pronto no 1º quadro; teclado)
+e `rails/sample/test/components/v1_99_0_web_test.rb`.
 
 ## v1.98.0: o número do KPI gira do zero com desfoque ao entrar (KpiCardComponent(roll_in:) e KpiStripComponent(roll_in:) ↔ SsKpiCard e SsOdometer(rollIn:))
 
@@ -6170,6 +6207,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.99.0` (22/12/2026): seção "v1.99.0". Acréscimo, sem quebra: o menu ⋮/+ (`SsOverflowMenu` ↔ `.ss-menu`) e o balão (`SsPopover` ↔ `.ss-popover`) nascem do centro do botão e voltam para ele ao fechar (escala 0,2 com fade); Reduzir movimento abre e fecha direto. O `SsOverflowMenu` troca o `PopupMenuButton` por rota própria (mesma API, teclado e leitor de tela).
 - `v1.98.0` (22/12/2026): seção "v1.98.0". O número do KPI gira do zero com desfoque ao entrar: `Ss::KpiCardComponent(roll_in: true)` e `Ss::KpiStripComponent(roll_in: true)` (no componente ou por item, valendo mais que `count:`) usam o `Ss::OdometerComponent(roll_in: true)`; na faixa, todo valor com dígito gira (inclusive "5 dias", "14h"), e "—" fica parado. Desligado por padrão, HTML igual sem o argumento. Par no Flutter: `SsKpiCard` e `SsOdometer(rollIn:)`, sem mudança em `lib/` (minhasuite/issues#355, meu-gestor#243). Minor; nada quebra.
 - `v1.97.0` (22/12/2026): seção "v1.97.0". Acréscimo, sem quebra: variante barra do botão que vira carregando, `SsMorphButton(variant: SsMorphVariant.bar, doneLabel:, failedLabel:)` ↔ `Ss::MorphButtonComponent(variant: :bar, done_label:, failed_label:)`: a pílula vira uma barra fina que enche e termina em botão verde "Pronto ✓" ou vermelho com ✗ e texto curto, com texto AA no claro, escuro e OLED. `SsStrings.failedShort` e as chaves `morph_button.done_short`/`failed_short`. Sem `variant:`, o anel de antes.
 - `v1.96.0` (22/12/2026): seção "v1.96.0". O destaque do seletor de abas desliza em todos os casos: `Ss::SegmentedComponent` liga o `ss-indicator` sozinho (soma com o `data: { controller: }` do produto), com `key:` automática nos itens com `href:` (`key:` troca, `key: false` desliga) para continuar o deslize depois da visita do Turbo, 5+ itens e `scroll: true`; a barra de baixo do `Ss::AppShellComponent(tabs:)` ganha a pílula que desliza (soma com o `ss-tab-transition`); Reduzir movimento põe o destaque direto na opção nova. A animação chega quando o produto subir a tag, sem mudar a tela; o `.ss-seg.is-scroll` muda de pintura (o fundo sai do item e vai para a pílula, com o mesmo desenho). App sem mudança em `lib/`, só teste e catálogo (minhasuite/issues#347). Minor; nada quebra.
