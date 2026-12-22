@@ -4,6 +4,10 @@ module Ss
   # Ao aparecer na tela, o número conta (Ss::CountUpComponent, quando o texto é um
   # número pt-BR: "R$ 48.320,00", "214", "92,4%") e o minigráfico se desenha em cascata.
   # count: false no item (ou no componente) deixa o número parado.
+  # v1.97.0: roll_in: true (no componente ou no item, que vale mais) troca o CountUp pelo odômetro que gira do zero
+  # até o valor ao aparecer, com desfoque (Ss::OdometerComponent(roll_in: true)), par do SsKpiCard/SsOdometer(rollIn:).
+  # Vale para todo valor com dígito, inclusive o texto que o CountUp não conta ("5 dias", "14h", "3/5"): só os dígitos
+  # giram. roll_in vale mais que count. Sem dígito ("—"), texto parado. Reduzir movimento: o valor aparece direto.
   #
   #   render Ss::KpiStripComponent.new(items: [
   #     { label: "Vendido", value: "R$ 48.320,00", money: true, delta: "+12%", good: true, hint: "vs. out", spark: [3, 5, 4, 8] },
@@ -13,11 +17,12 @@ module Ss
     UP = %(<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>).freeze
     DOWN = %(<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>).freeze
 
-    def initialize(items:, label: nil, count: true, **opts)
+    def initialize(items:, label: nil, count: true, roll_in: false, **opts)
       super(**opts)
       @items = items
       @label = label || ss_t("kpi_strip.label", default: "Indicadores")
       @count = count
+      @roll_in = roll_in
     end
 
     def call
@@ -51,7 +56,14 @@ module Ss
       end
     end
 
+    def roll_in?(it) = it.key?(:roll_in) ? it[:roll_in] : @roll_in
+
     def value(it)
+      if roll_in?(it) && it[:value].to_s.match?(/\d/)
+        return render(Ss::OdometerComponent.new(text: it[:value].to_s, size: "1em", cents: it[:money] ? true : false, roll_in: true,
+                                                css: "ss-kpi-odo"))
+      end
+
       static = it[:money] ? ss_amount(it[:value]) : tag.span(it[:value], class: "num")
       return static if !@count || it[:count] == false || !(m = it[:value].to_s.strip.match(number_re))
 

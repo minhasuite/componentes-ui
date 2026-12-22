@@ -20,14 +20,18 @@ module Ss
   # data-controller="ss-in-view" data-ss-in-view-stagger-value="true" dá o --i a cada filho (e segura quem está fora
   # da tela até aparecer). enter: false tira a entrada. Com url:, o hover dá a sombra e sobe 2 px (par do SsKpiCard
   # com onTap). Movimento reduzido: aparece sem deslocar e o hover fica só com a sombra.
+  # v1.97.0: roll_in: true (com animate: true) faz o valor girar do zero até o número ao aparecer na tela, com o
+  # desfoque do giro (Ss::OdometerComponent(roll_in: true)), par do SsKpiCard, que já parte do zero ao entrar. Desligado
+  # por padrão (o HTML fica igual ao de antes). Valor sem dígito ("—") continua texto parado. Reduzir movimento: o valor
+  # aparece direto.
   class KpiCardComponent < BaseComponent
     def initialize(label:, value:, icon: nil, tone: nil, caption: nil, delta: nil, good: nil, trend: nil, hint: nil,
-                   spark: nil, url: nil, money: false, value_tone: nil, animate: true, enter: true, index: nil, **rest)
+                   spark: nil, url: nil, money: false, value_tone: nil, animate: true, enter: true, index: nil, roll_in: false, **rest)
       super(**rest)
       @label, @value, @icon, @tone, @caption = label, value, icon, tone, caption
       @value_tone = value_tone && ComponentesUi.tone(value_tone).to_s
       @delta, @good, @trend, @hint, @spark, @url, @money = delta, good, trend, hint, spark, url, money
-      @animate, @enter, @index = animate, enter, index
+      @animate, @enter, @index, @roll_in = animate, enter, index, roll_in
     end
 
     def call
@@ -52,7 +56,9 @@ module Ss
     end
 
     def value_html
-      return render(Ss::OdometerComponent.new(text: @value.to_s, size: "1em", cents: @money, css: "ss-kpi-odo")) if @animate && @value.to_s.match?(/\d/)
+      if @animate && @value.to_s.match?(/\d/)
+        return render(Ss::OdometerComponent.new(text: @value.to_s, size: "1em", cents: @money, roll_in: @roll_in ? true : false, css: "ss-kpi-odo"))
+      end
 
       @money ? ss_amount(@value) : tag.span(@value, class: "num")
     end
