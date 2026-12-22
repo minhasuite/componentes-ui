@@ -102,7 +102,8 @@ class V1920WebTest < ComponentTest
     assert_match(/\.ss-morph\[data-state="ok"\] \.ss-morph-ring \{ opacity: 1; scale: 1; \}/, css)
     assert_match(/\.ss-morph\[data-state="ok"\] \.ss-morph-ring \.bar \{ stroke: currentColor; animation: none; stroke-dasharray: 100 100; \}/, css)
     assert_match(/\.ss-morph-ok\.ss-sc-svg \.ss-sc-circle \{ display: none; \}/, css)
-    assert_match(/\.ss-morph\[data-state="ok"\] \.ss-morph-ok \.ss-sc-mark \{ animation: ss-sc-draw var\(--ss-dur-medium\) var\(--ss-ease-enter\) var\(--ss-dur-medium\) both; \}/, css)
+    assert_match(/\.ss-morph\[data-state="ok"\] \.ss-morph-ok \.ss-sc-mark \{ animation: ss-sc-draw var\(--ss-dur-medium\) var\(--ss-ease-enter\) var\(--ss-dur-medium\) both, ss-sc-show var\(--ss-dur-medium\) step-end both; \}/, css)
+    assert_match(/@keyframes ss-sc-show \{ from \{ opacity: 0; \} to \{ opacity: 1; \} \}/, css)
     js = JS.join("ss_morph_controller.js").read
     assert_includes js, "ssSpinAngle(bar, \"ss-morph-spin\""
     assert_includes js, "ssCloseArc(bar"

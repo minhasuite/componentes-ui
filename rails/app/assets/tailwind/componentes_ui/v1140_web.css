@@ -197,7 +197,8 @@
   .ss-morph[data-state="ok"] .ss-morph-ring .track { opacity: 0; transition: opacity var(--ss-dur-medium) ease; }
   .ss-morph-ok.ss-sc-svg .ss-sc-circle { display: none; }
   .ss-morph .ss-morph-ok { width: 1.36rem; height: 1.36rem; }
-  .ss-morph[data-state="ok"] .ss-morph-ok .ss-sc-mark { animation: ss-sc-draw var(--ss-dur-medium) var(--ss-ease-enter) var(--ss-dur-medium) both; }
+  /* ss-sc-show esconde o ✓ enquanto o anel fecha: sem ele, o traço com ponta redonda vira um ponto no atraso. */
+  .ss-morph[data-state="ok"] .ss-morph-ok .ss-sc-mark { animation: ss-sc-draw var(--ss-dur-medium) var(--ss-ease-enter) var(--ss-dur-medium) both, ss-sc-show var(--ss-dur-medium) step-end both; }
 
   /* O botão que vira ✓ no escuro: o branco sobre o --accent claro do escuro não passava 4,5:1; vai o --accent-solid. */
   .ss-morph[data-state="idle"], .ss-morph[data-state="running"] { background: var(--accent-solid, var(--accent)); }
@@ -285,6 +286,7 @@
 @keyframes ss-mesh-c { from { transform: translate(0, 0) scale(.95); } to { transform: translate(12%, -16%) scale(1.12); } }
 @keyframes ss-page-tint { to { background: var(--surface); box-shadow: 0 1px 0 var(--line), var(--shadow-card); padding-block: .25rem; } }
 @keyframes ss-sc-draw { from { stroke-dashoffset: 1; } }
+@keyframes ss-sc-show { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ss-sc-spin { from { rotate: -90deg; } to { rotate: 270deg; } }
 @keyframes ss-sc-pop { 0% { scale: 1; } 40% { scale: 1.08; } 100% { scale: 1; } }
 @keyframes ss-skel-pulse { from { opacity: 1; } to { opacity: .45; } }
