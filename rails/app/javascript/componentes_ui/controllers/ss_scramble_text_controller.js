@@ -69,6 +69,9 @@ export default class extends Controller {
     // ss:replay pode chegar no meio da animação ou da pausa: um ciclo só por vez.
     cancelAnimationFrame(this.frame)
     clearTimeout(this.timer)
+    // A camada (mono false) foi medida para a frase anterior: mede de novo para esta.
+    this.layer?.remove()
+    this.layer = this.boxes = null
     this.index = i
     const phrase = this.phrasesValue[i]
     if (this.hasSrTarget) this.srTarget.textContent = phrase
