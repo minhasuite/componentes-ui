@@ -15,7 +15,7 @@ Vitrine: `rails/sample/app/views/vitrine/pecas_v190_paridade.html.erb`. Catálog
 |---|---|---|
 | `SsSwipeToConfirm` | `Ss::SwipeToConfirmComponent(label:, url:, method:, params:, done_label:, icon:, done:, disabled:)` | `ss-swipe-confirm` |
 | `SsHoldToConfirm` | `Ss::HoldToConfirmComponent(label:, url:, method:, params:, done_label:, icon:, duration:, danger:, disabled:)` | `ss-hold-confirm` |
-| `SsSnapCarousel` | `Ss::SnapCarouselComponent(label:, height:, peek:, indicator: :dots\|:counter\|:none, initial:)` + `with_slide` | `ss-carousel` |
+| `SsSnapCarousel` (v1.91.0: `depth:`) | `Ss::SnapCarouselComponent(label:, height:, peek:, indicator: :dots\|:counter\|:none, initial:, depth:)` + `with_slide` (v1.91.0: `depth: true` põe `.ss-carousel--depth`) | `ss-carousel` (v1.91.0: `--dx` no modo profundidade) |
 | `SsStoryRing` | `Ss::StoryRingComponent(name:, segments:, seen:, size:, caption:, href:, add_href:)` | `ss-in-view` |
 | `SsOdometer` | `Ss::OdometerComponent(text:, size:, roll_in:, cents:)` (o `CountUpComponent` continua) | `ss-odometer` |
 | `SsMorphButton` | `Ss::MorphButtonComponent(label:, icon:, type:, name:, value:, form:, block:)` | `ss-morph` |

@@ -31,6 +31,17 @@
         <% c.with_slide do %><div class="ss-card ss-card-pad h-full grid place-items-center"><strong><%= p %></strong></div><% end %>
       <% end %>
     <% end %>
+    <%# v1.91.0 · profundidade: Halo, Órbita, Maré e Flor nas cores da série da paleta. %>
+    <%= render(Ss::SnapCarouselComponent.new(label: "Cartões", height: 180, peek: 0.62, initial: 1, depth: true)) do |c| %>
+      <% [["Halo", "sun"], ["Órbita", "globe"], ["Maré", "cloud-rain"], ["Flor", "leaf"]].each_with_index do |(nome, icone), i| %>
+        <% c.with_slide do %>
+          <div class="ss-card ss-card-pad h-full grid content-between" style="color:var(--ink);background:linear-gradient(135deg, color-mix(in srgb, var(--series-<%= i + 1 %>) 42%, var(--surface)), color-mix(in srgb, var(--series-<%= i + 1 %>) 14%, var(--surface))), var(--page)">
+            <span style="color:var(--series-ink-<%= i + 1 %>)"><%= ss_icon(icone, size: :lg) %></span>
+            <strong class="text-xl"><%= nome %></strong>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
     <div class="flex gap-4 flex-wrap">
       <%= render Ss::StoryRingComponent.new(name: "Você", segments: 0, caption: "Você", add_href: "#") %>
       <%= render Ss::StoryRingComponent.new(name: "Ana Souza", segments: 3, seen: 1, caption: "Ana", href: "#") %>

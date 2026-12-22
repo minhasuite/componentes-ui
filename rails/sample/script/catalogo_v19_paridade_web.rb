@@ -41,11 +41,25 @@ print section("ss-morph", "Ss::MorphButtonComponent", "Botão que vira carregand
 carrossel = r(Ss::SnapCarouselComponent.new(label: "Ofertas", height: 140)) do |c|
   %w[Arroz Feijão Café].each { |p| c.with_slide { %(<div class="ss-card ss-card-pad" style="height:100%;display:grid;place-items:center"><strong>#{p}</strong></div>).html_safe } }
 end
+# v1.91.0 · profundidade: os 4 cartões do vídeo (Halo, Órbita, Maré, Flor), cada um numa cor da série da paleta.
+CARTOES_PROFUNDIDADE = [["Halo", "sun"], ["Órbita", "globe"], ["Maré", "cloud-rain"], ["Flor", "leaf"]].freeze
+def cartao_profundidade(nome, icone, n)
+  %(<div class="ss-card ss-card-pad" style="height:100%;display:grid;align-content:space-between;color:var(--ink);) +
+    %(background:linear-gradient(135deg, color-mix(in srgb, var(--series-#{n}) 42%, var(--surface)), color-mix(in srgb, var(--series-#{n}) 14%, var(--surface))), var(--page)">) +
+    %(<span style="color:var(--series-ink-#{n})">#{ss_icon(icone, size: :lg)}</span><strong style="font-size:1.25rem">#{nome}</strong></div>)
+end
+profundidade = r(Ss::SnapCarouselComponent.new(label: "Cartões", height: 180, peek: 0.62, initial: 1, depth: true)) do |c|
+  CARTOES_PROFUNDIDADE.each_with_index { |(nome, icone), i| c.with_slide { cartao_profundidade(nome, icone, i + 1).html_safe } }
+end
 print section("ss-carousel", "Ss::SnapCarouselComponent", "Carrossel que para em cada item (v1.9, par do SsSnapCarousel): o do meio maior, os vizinhos cortados e menores.",
   ["scroll-snap no centro; peek: a fração da largura de cada item (0,78).",
    "indicator: :dots (a ativa vira pílula), :counter (\"2/5\") ou :none; setas de anterior/próximo para mouse e teclado.",
-   "← → andam um item com o foco na faixa; o leitor de tela ouve \"Item 2 de 5\". Evento ss-carousel:change { index }."],
-  [["dots", "três itens", box(360, carrossel)]])
+   "← → andam um item com o foco na faixa; o leitor de tela ouve \"Item 2 de 5\". Evento ss-carousel:change { index }.",
+   "v1.91.0 · depth: true (.ss-carousel--depth): o item do centro fica à frente e os vizinhos (até 2 de cada lado) menores, desfocados e por trás, puxados para o meio; ao rolar, o próximo vem para a frente.",
+   "v1.91.0 · O clique na área em que o central cobre o vizinho vai ao central (z-index maior); o vizinho segue clicável na parte que aparece.",
+   "v1.91.0 · Reduzir movimento: a profundidade aparece direto pelo item atual ([data-current]), sem transição."],
+  [["dots", "três itens", box(360, carrossel)],
+   ["profundidade", "profundidade (depth: true)", box(360, profundidade)]])
 
 aneis = [Ss::StoryRingComponent.new(name: "Você", segments: 0, caption: "Você", add_href: "#"), Ss::StoryRingComponent.new(name: "Ana Souza", segments: 3, seen: 1, caption: "Ana", href: "#"),
          Ss::StoryRingComponent.new(name: "Carla Dias", segments: 2, seen: 2, caption: "Carla", href: "#")].map { |c| r(c) }.join

@@ -11,13 +11,18 @@ module Ss
   # initial: índice do item que abre no meio. Muda o item: evento "ss-carousel:change" (detail: { index }).
   # Teclado: com o foco na faixa, ← e → andam um item. Leitor de tela: cada item é "Item 2 de 5".
   # Reduzir movimento: sem encolher os vizinhos e sem rolagem animada.
+  #
+  # v1.91.0 · depth: true (par do SsSnapCarousel(depth: true)): o item do centro fica à frente e os vizinhos (até 2 de
+  # cada lado) menores, desfocados e por trás, puxados para o meio (.ss-carousel--depth; o controller publica também
+  # --dx, a distância com sinal). O clique na área em que o central cobre o vizinho vai ao central (z-index maior).
+  # Com Reduzir movimento o estado final vem de [data-current], sem transição. Sem depth, o HTML é o de antes.
   class SnapCarouselComponent < BaseComponent
     INDICATORS = %i[dots counter none].freeze
     renders_many :slides
 
-    def initialize(label:, height: 220, peek: 0.78, indicator: :dots, initial: 0, **rest)
+    def initialize(label:, height: 220, peek: 0.78, indicator: :dots, initial: 0, depth: false, **rest)
       super(**rest)
-      @label, @height, @initial = label, height, initial.to_i
+      @label, @height, @initial, @depth = label, height, initial.to_i, depth
       @peek = peek.to_f.clamp(0.4, 1.0)
       @indicator = INDICATORS.include?(indicator&.to_sym) ? indicator.to_sym : :dots
     end
@@ -29,7 +34,7 @@ module Ss
       start = @initial.clamp(0, n - 1)
       height = @height.is_a?(Numeric) ? "#{@height}px" : @height.to_s
       style = "--ss-carousel-h:#{ERB::Util.h(height)};--ss-carousel-peek:#{(@peek * 100).round(2)}%"
-      tag.section(**root_attrs(class: classes("ss-carousel"), style:, "aria-roledescription": ss_t("carousel.roledescription", default: "carrossel"),
+      tag.section(**root_attrs(class: classes("ss-carousel", ("ss-carousel--depth" if @depth)), style:, "aria-roledescription": ss_t("carousel.roledescription", default: "carrossel"),
                                "aria-label": @label, data: { controller: "ss-carousel", ss_carousel_index_value: start,
                                                              ss_carousel_of_value: ss_t("carousel.of", default: "%{n} de %{total}") })) do
         safe_join([

@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.90.0
+      ref: v1.91.0
 ```
 
 ```dart
@@ -190,7 +190,7 @@ cards `SsMosaicGrid`, `SsTicketCard`, `SsBoardingPass`, `SsWalletCard`, `SsCardS
 `SsIllustratedSplit`, `SsHeroFlight`, `SsHexButton`, `SsShimmerGlass`; campos
 `SsSplitSlider`, `SsVerticalSlider`, `SsDial`, `SsHoldToConfirm`, `SsSwipeToConfirm`,
 `SsMorphButton`, `SsPeoplePicker`; agenda `SsDateStrip`, `SsDayAgenda`; mídia
-`SsAttachBar`, `SsSnapCarousel`, `SsThumbRail`; dados `SsAreaChart`, `SsExplodedDonut`,
+`SsAttachBar`, `SsSnapCarousel` (v1.91.0: `depth:`), `SsThumbRail`; dados `SsAreaChart`, `SsExplodedDonut`,
 `SsBigRing`, `SsFloatingBars`, `SsLevelCard`, `SsPriceBoard`; social `SsPulseAvatar`,
 `SsStoryRing`, `SsProfileHero`, `SsCelebrate`, `SsCallControls`;
 `SsAvatar(unread:, ring:)`, `SsAvatarStack(onAdd:)` (v1.90.0: `fan:` abre em leque, ver a seção "v1.90.0"). Linha de transação rica e
@@ -654,6 +654,48 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.91.0: carrossel com profundidade (SsSnapCarousel(depth:) ↔ Ss::SnapCarouselComponent(depth:))
+
+Pedido de minhasuite/issues#342. **Acréscimo; nada muda para quem não usa.** Sem `depth`, o carrossel é o de sempre
+(vizinhos com escala `1 − 0,1d` e opacidade `1 − 0,35d`), e o HTML do web sai idêntico.
+
+- **O que faz:** o cartão do centro fica à frente, em tamanho cheio e nítido; os vizinhos (até **2 de cada lado**) ficam
+  menores (0,82 o primeiro, 0,68 o segundo), desfocados (até 6 px, proporcional à distância) e por trás, puxados para o
+  meio (o centro do vizinho na borda do central, parcialmente por baixo dele). Ao arrastar ou rolar, o próximo cresce,
+  perde o desfoque e passa à frente; assenta com a mesma mola. Sem filtro no cartão parado no meio. Com o 0,78 padrão
+  sobra pouco do vizinho à vista: para o efeito aparecer, use `viewportFraction`/`peek` perto de 0,62 (o catálogo usa).
+- **Toque e leitor de tela vão ao central:** na área em que o central cobre o vizinho, o toque ou clique é do central; o
+  vizinho continua tocável na parte que aparece. No app o leitor de tela lê só o central ("Item 2 de 4") e passa de
+  cartão pelas ações de rolar do carrossel; no web cada item segue `role="group"` com "Item N de M".
+- **Reduzir movimento** (`MediaQuery.disableAnimations` / `prefers-reduced-motion`): a profundidade **não some**; o
+  estado final aparece direto pelo item atual (`_atual` no app, `[data-current]` no web), sem acompanhar o arrasto,
+  sem transição e sem mola.
+- **Claro e escuro:** o modo não pinta cor nenhuma (só escala, desfoque, opacidade e ordem); a cor é a do cartão.
+- **Por baixo, no app:** o `PageView` pinta em ordem de índice (o seguinte por cima do central), então no modo
+  profundidade ele fica invisível e sem toque, só dono da posição (mola, snap, `onPageChanged`, `initialPage`,
+  `viewportFraction`); os cartões são um `Stack` ordenado pela distância ao centro, e o arrasto sobre eles move a
+  posição do `PageView` (hold/drag, como o `Scrollable`). Desfoque por `ImageFiltered`.
+- **Por baixo, no web:** `.ss-carousel--depth` na section; o `ss-carousel` passa a publicar também `--dx` (distância
+  com sinal ao meio, em larguras de item, de −3 a 3) e `--z` (o mais perto do meio por cima), `data-far` (some quem
+  passa de 2,5 itens) e `data-sharp` (sem filtro no meio), só no modo profundidade; o `--d` segue igual. O slide fica
+  parado no layout (o scroll-snap mede por ele) e só leva o `z-index`; quem anda, encolhe e desfoca é o **filho direto**
+  do slide (o conteúdo do `with_slide`; deixe um elemento só ali). No modo profundidade a faixa troca o `padding-inline`
+  por espaçadores em % da própria faixa, então o primeiro e o último também chegam ao meio. Setas, ← →,
+  bolinhas/contador, `ss-carousel:change` e `aria-roledescription`/`aria-label` não mudam.
+- **Correção nos dois modos (web):** a `.ss-carousel-track` passa a ter `position: relative`. O controller mede os itens
+  por `offsetLeft` contando que a faixa é o `offsetParent` deles; sem isso a distância saía deslocada pela posição da
+  faixa na página (na vitrine o item do meio abria encolhido, com `--d` 0,35). O HTML não muda.
+
+```dart
+SsSnapCarousel(depth: true, viewportFraction: .62, itemCount: cartoes.length, height: 180, initialPage: 1, itemBuilder: (_, i) => Cartao(cartoes[i]))
+```
+
+```erb
+<%= render(Ss::SnapCarouselComponent.new(label: "Cenas", height: 180, peek: 0.62, depth: true)) do |c| %>
+  <% cenas.each do |cena| %><% c.with_slide { render Ss::CardComponent.new { cena.nome } } %><% end %>
+<% end %>
+```
 
 ## v1.90.0: pilha de avatares que abre em leque (SsAvatarStack(fan:) ↔ .ss-avatars--fan + ss-avatar-fan)
 
@@ -5762,6 +5804,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.91.0` (22/12/2026): seção "v1.91.0". `SsSnapCarousel(depth:)` ↔ `Ss::SnapCarouselComponent(depth:)` (`.ss-carousel--depth`, `--dx` no `ss-carousel`): carrossel com profundidade, o central à frente e os vizinhos (até 2 de cada lado) menores, desfocados e por trás; toque no central na área sobreposta; Reduzir movimento com o estado final direto (minhasuite/issues#342). Acréscimo.
 - `v1.90.0` (22/12/2026): seção "v1.90.0". `SsAvatarStack(fan:, open:)` ↔ `.ss-avatars--fan` + Stimulus `ss-avatar-fan`: a pilha de avatares que abre em leque com o mouse, o toque e o foco do Tab, o avatar sob o cursor que sobe 4 e passa à frente, Reduzir movimento sem animação, e o "+N" lido como "mais N pessoas" (`SsStrings.morePeople`) (minhasuite/issues#338). Acréscimo.
 - `v1.89.1` (22/12/2026): seção "v1.89.1". Levantar e assentar da lista de arrastar iguais nos dois lados: `SsReorderableList` ↔ `Ss::SortableListComponent` com escala 1,02, sombra maior na cor da marca, item que acompanha o ponteiro sem atraso e assenta com a mola ao soltar; Reduzir movimento sem escala nem deslize (no app, o deslizar dos vizinhos do `ReorderableListView` fica; ver a seção). API igual; o movimento muda onde já usa (minhasuite/issues#337).
 - `v1.89.0` (22/12/2026): seção "v1.89.0". `SsScrambleText`/`SsScrambleText.cycle` ↔ `Ss::ScrambleTextComponent` (`.ss-scramble`, Stimulus `ss-scramble-text`): texto que se decifra, uma frase ou várias em ciclo, com Reduzir movimento e sem anúncio ao leitor de tela (minhasuite/issues#336). Acréscimo.

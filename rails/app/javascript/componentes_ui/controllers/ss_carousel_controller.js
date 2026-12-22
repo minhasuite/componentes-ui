@@ -4,6 +4,9 @@ import { ssFormat } from "componentes_ui/controllers/ss_intl"
 // Ss::SnapCarouselComponent (v1.9, par do SsSnapCarousel): scroll-snap no centro; a cada rolagem, --d (0..1, a
 // distância do item ao meio em larguras de item) encolhe e apaga os vizinhos; o item do meio ganha data-current,
 // as bolinhas/contador seguem e sai "ss-carousel:change" { index }. ← → andam um item.
+// v1.91.0 · com .ss-carousel--depth publica também --dx (a distância com sinal, de -3 a 3: negativa à esquerda) e --z
+// (o mais perto do meio por cima); data-far esconde quem passa de 2 itens e data-sharp tira o filtro do que está no
+// meio. Sem a classe, nada disso é escrito.
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export default class extends Controller {
@@ -25,12 +28,20 @@ export default class extends Controller {
   paint() {
     const t = this.trackTarget
     const mid = t.scrollLeft + t.clientWidth / 2
+    const depth = this.element.classList.contains("ss-carousel--depth")
     let best = 0, bestD = Infinity
     this.slideTargets.forEach((s, i) => {
       const c = s.offsetLeft + s.offsetWidth / 2
-      const d = Math.abs(c - mid) / Math.max(1, s.offsetWidth)
+      const dx = (c - mid) / Math.max(1, s.offsetWidth)
+      const d = Math.abs(dx)
       if (d < bestD) { bestD = d; best = i }
       s.style.setProperty("--d", Math.min(1, d).toFixed(3))
+      if (depth) {
+        s.style.setProperty("--dx", Math.max(-3, Math.min(3, dx)).toFixed(3))
+        s.style.setProperty("--z", String(100 - Math.round(Math.min(d, 9) * 10)))
+        s.toggleAttribute("data-far", d >= 2.5)
+        s.toggleAttribute("data-sharp", d < 0.02)
+      }
     })
     if (best !== this.current) {
       this.current = best
