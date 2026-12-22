@@ -61,7 +61,7 @@ class V11000WebTest < ComponentTest
     assert_match(/\.ss-range-bubble::after \{[^}]*border-top-color: var\(--ink\)/m, css)
     assert_includes css, ".ss-range-field:has(.ss-range:is([data-dragging], :focus-visible)) .ss-range-bubble { scale: 1; }"
     assert_includes css, ".ss-range-field:has(.ss-range-bubble-lane):has(.ss-range:is([data-dragging], :focus-visible)) " \
-                         ".ss-range-head .ss-range-out { opacity: 0; }"
+                         ".ss-range-head { opacity: 0; }"
     assert_match(/\.ss-range-bubble \{[^}]*transition: scale var\(--ss-dur-medium\) var\(--ss-bounce\)/m, css)
   end
 

@@ -138,9 +138,10 @@
     bottom: 0; left: var(--ss-bub-x); translate: var(--ss-bub-tx) 0; transform-origin: calc(-1 * var(--ss-bub-tx)) calc(100% + 4px); }
   .ss-range-bubble-lane > .ss-range-bubble::after { left: calc(-1 * var(--ss-bub-tx)); }
   .ss-range-field:has(.ss-range:is([data-dragging], :focus-visible)) .ss-range-bubble { scale: 1; }
-  /* Com o balão aberto, o valor do cabeçalho apaga (o balão mostra o mesmo número e, nas pontas, ficaria por trás dele). */
-  .ss-range-head .ss-range-out { transition: opacity var(--ss-dur-short) ease; }
-  .ss-range-field:has(.ss-range-bubble-lane):has(.ss-range:is([data-dragging], :focus-visible)) .ss-range-head .ss-range-out { opacity: 0; }
+  /* Com o balão aberto, o cabeçalho inteiro (rótulo e valor) apaga: o balão mostra o mesmo número e, perto das pontas,
+     ficaria por cima do rótulo ou do valor. Só opacidade: a altura não muda. */
+  .ss-range-field:has(.ss-range-bubble-lane) .ss-range-head { transition: opacity var(--ss-dur-short) ease; }
+  .ss-range-field:has(.ss-range-bubble-lane):has(.ss-range:is([data-dragging], :focus-visible)) .ss-range-head { opacity: 0; }
   /* Fill: barra grossa, a parte cheia é o valor; rótulo, ícone e valor escritos dentro. */
   .ss-range-fillbox { position: relative; isolation: isolate; height: var(--ss-range-fill-h); border-radius: calc(var(--r-field) + 4px); overflow: hidden; background: var(--field);
                       box-shadow: inset 0 0 0 1px var(--line); }

@@ -259,7 +259,7 @@ void main() {
       expect(bolha(t, '50%').scale, 0);
     });
 
-    testWidgets('com showValue, o valor da linha apaga enquanto o balão está aberto', (t) async {
+    testWidgets('com showValue, a linha (rótulo e valor) apaga enquanto o balão está aberto', (t) async {
       await t.pumpWidget(
         _app(
           SsSlider(
@@ -279,6 +279,9 @@ void main() {
       noDoSlider(t).requestFocus();
       await t.pumpAndSettle();
       expect(t.widget<AnimatedOpacity>(linha().first).opacity, 0);
+      // O rótulo apaga junto: perto das pontas o balão ficaria por cima dele.
+      final rotulo = find.ancestor(of: find.text('Cor'), matching: find.byType(AnimatedOpacity)).first;
+      expect(t.widget<AnimatedOpacity>(rotulo).opacity, 0);
       expect(bolha(t, '6500 K').scale, 1);
     });
 

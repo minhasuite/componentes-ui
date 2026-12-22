@@ -255,29 +255,29 @@ class _SsSliderState extends State<SsSlider> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          ExcludeSemantics(
-            child: Row(
-              children: [
-                if (widget.label != null)
-                  Expanded(
-                    child: Text(
-                      widget.label!,
-                      style: TextStyle(color: c.ink2, fontSize: dn.font(AppType.meta), fontWeight: FontWeight.w700),
-                    ),
-                  )
-                else
-                  const Spacer(),
-                // Com o balão aberto o valor da linha apaga: o balão mostra o mesmo número e, nas pontas,
-                // ficaria por trás dele (igual ao web).
-                AnimatedOpacity(
-                  opacity: widget.showBubble && (_drag || _focus) ? 0 : 1,
-                  duration: reduceMotion(context) ? Duration.zero : SsMotion.fast,
-                  child: Text(
+          // v1.100.0: com o balão aberto a linha inteira (rótulo e valor) apaga: o balão mostra o mesmo número e,
+          // perto das pontas, ficaria por cima do rótulo ou do valor (igual ao web). A altura não muda.
+          AnimatedOpacity(
+            opacity: widget.showBubble && (_drag || _focus) ? 0 : 1,
+            duration: reduceMotion(context) ? Duration.zero : SsMotion.fast,
+            child: ExcludeSemantics(
+              child: Row(
+                children: [
+                  if (widget.label != null)
+                    Expanded(
+                      child: Text(
+                        widget.label!,
+                        style: TextStyle(color: c.ink2, fontSize: dn.font(AppType.meta), fontWeight: FontWeight.w700),
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  Text(
                     _fmt(widget.value),
                     style: AppTheme.number(context, size: dn.font(AppType.md), color: c.accentText),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           corpo,

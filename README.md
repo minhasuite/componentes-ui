@@ -666,10 +666,12 @@ movimento (`MediaQuery.disableAnimations` / `prefers-reduced-motion`): aparece e
 - **App, `SsSlider`:** a setinha (5 px, na cor do corpo: a cor do tom na trilha lisa e `ink` no gradiente, como antes)
   fica fora da semântica e não recebe toque. O balão abre com `_drag || foco` (Tab, ou um `FocusNode` pedido) e a
   escala nasce da ponta da setinha. Saiu o limite fixo de 64 de largura: o balão mede o texto e cabe na largura do
-  slider. `showBubble` continua **ligado por padrão**; só na linha (na variante `fill` o valor já vem escrito na barra).
+  slider. Com `showValue`, a linha de cima inteira (rótulo e valor) apaga enquanto o balão está aberto, só na
+  opacidade e sem mudar a altura: perto das pontas o balão ficaria por cima dela. `showBubble` continua **ligado por padrão**; só na linha (na variante `fill` o valor já vem escrito na barra).
 - **Web, `Ss::RangeComponent(bubble: true)`:** o `.ss-range-bubble` passa a morar numa faixa
   `span.ss-range-bubble-lane` (a largura do slider, `container-type: inline-size`, `aria-hidden`), e o CSS calcula o
-  empurrão das pontas (`--ss-bub-x`, `--ss-bub-tx` com `100cqw`), sem JS. Já abria com `:focus-visible`. **`bubble:`
+  empurrão das pontas (`--ss-bub-x`, `--ss-bub-tx` com `100cqw`), sem JS. Já abria com `:focus-visible`. Com o balão aberto, o
+  `.ss-range-head` inteiro (rótulo e valor) apaga, como no app. **`bubble:`
   continua desligado por padrão** (opt-in), ao contrário do `showBubble: true` do app: ligar aqui mudaria os ranges que os
   produtos já têm ao subir a tag. Sem `bubble:` a marcação é a de antes (a da v0.9 com `plain?`, inclusive). Quem
   procurava `.ss-range-track > .ss-range-bubble` passa a achar `.ss-range-track .ss-range-bubble`.
