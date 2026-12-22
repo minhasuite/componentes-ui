@@ -128,6 +128,8 @@ const cliques = (page) => page.evaluate(() => window.cliques.slice())
   await tocaEm(page, cdp, "#l1 .ss-btn-danger")
   await settle(page, 150)
   ok("tocar no Apagar aciona", (await cliques(page)).includes("apagar-1"), JSON.stringify(await cliques(page)))
+  await settle(page)
+  ok("v1.103.0: o botão fecha a linha", (await tx(page, "l1")) === 0, String(await tx(page, "l1")))
 
   // 3. Tocar fora fecha.
   await page.evaluate(() => { window.cliques = [] })

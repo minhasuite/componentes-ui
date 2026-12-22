@@ -97,6 +97,7 @@ class V11030WebTest < ComponentTest
     assert_includes js, "this.touch.matches && (!this.card || this.card.matches)"
     assert_includes js, '!c.classList.contains("ss-row-swipe-hide")'
     assert_includes js, 'this.row.style.setProperty("--ss-swipe-n", String(this.count))'
+    assert_includes js, '!btn.matches("[popovertarget]") && !btn.closest("[popover]")'
   end
 
   test "comportamento no navegador (Playwright e Stimulus) quando há os pacotes" do

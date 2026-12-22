@@ -155,6 +155,13 @@ export default class extends Controller {
       if (this.swallow && !this.dragged) this.close()
       this.dragged = false
       this.swallow = false
+      return
+    }
+    // v1.103.0 (como no app): o toque num botão da linha aberta aciona e fecha a linha, depois da ação (o submit ou
+    // a visita saem antes). O botão do menu (popovertarget) e o que está dentro do balão não fecham.
+    const btn = e.target.closest?.("a, button, input[type=submit]")
+    if (this.isOpen && btn && this.element.contains(btn) && !btn.matches("[popovertarget]") && !btn.closest("[popover]")) {
+      setTimeout(() => this.close(), 0)
     }
   }
 

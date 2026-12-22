@@ -671,6 +671,8 @@ o HTML da tabela é o mesmo, byte a byte; o `Ss::RowActionsComponent(swipe: true
   abre; Reduzir movimento abre direto. **Tocar no cartão aberto só fecha**: o click não chega ao `tr` (nem ao
   `row_href:` nem a um `click->…` do produto). Fechado, o toque no cartão clica como antes. A célula sai do fluxo
   (`display: contents`) e as ações ficam presas ao `tr`.
+- **O toque num botão da linha aberta aciona e fecha a linha** (depois do submit ou da visita), como no app; vale
+  também para as listas da v1.85.0. O botão do menu (`popovertarget`) e o que está dentro do balão não fecham.
 - **O que aparece no gesto** (classes nos filhos do bloco; servem também no `Ss::RowActionsComponent(swipe: true)`):
   `.ss-row-swipe-only` só aparece com o gesto (ex. o Remover que, no mouse, mora no menu ⋮) e
   `.ss-row-swipe-hide` some com ele (o ⋮ que o gesto já cobre). O controller conta só os botões que aparecem
