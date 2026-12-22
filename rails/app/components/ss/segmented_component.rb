@@ -42,7 +42,7 @@ module Ss
     # data: do produto + o ss-indicator. Os controllers somam (sem repetir); um valor do ss-indicator que o produto
     # passou (ex. ss_indicator_kind_value) vence o daqui.
     def indicator_data(data)
-      data = data.to_h
+      data = data.to_h.dup
       ctrl_key = data.keys.find { |k| k.to_s == "controller" }
       theirs = ctrl_key ? data.delete(ctrl_key).to_s.split : []
       ours = ["ss-indicator", ("ss-scroll-current" if @scroll)].compact

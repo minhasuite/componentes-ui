@@ -1,6 +1,6 @@
 <%# titulo: Painel e ilustração | grupo: Cards e painéis | ordem: 60 | tambem: Formulários e entrada %>
 <div class="grid gap-6">
-  <section class="ss-card ss-card-pad grid gap-3">
+  <section class="ss-card ss-card-pad grid grid-cols-1 gap-3 min-w-0">
     <%= render Ss::CardHeaderComponent.new(title: "Seletor segmentado") %>
     <%# v1.96.0: a pílula desliza também depois da visita do Turbo (links), com 5+ itens e no scroll: true. %>
     <% periodo = %w[dia semana mes ano].include?(params[:p]) ? params[:p] : "dia" %>
@@ -8,7 +8,7 @@
     <%= render Ss::SegmentedComponent.new(label: "Mês", items: %w[Jan Fev Mar Abr Mai].map { |m| { label: m, pressed: m == "Mar" } }, data: { ss_indicator_toggle_value: "aria-pressed" }) %>
     <%= render Ss::SegmentedComponent.new(label: "Andar", scroll: true, data: { ss_indicator_toggle_value: "aria-pressed" }, items: ["Térreo", "1º andar", "2º andar", "Garagem", "Quintal", "Área externa", "Cobertura"].map { |a| { label: a, pressed: a == "Térreo" } }) %>
   </section>
-  <section class="ss-card ss-card-pad grid gap-3">
+  <section class="ss-card ss-card-pad grid grid-cols-1 gap-3 min-w-0">
     <%= render Ss::CardHeaderComponent.new(title: "Chips de marcar e botão sem desenho") %>
     <%= ss_form_with url: "#", method: :get do |f| %>
       <div class="ss-chips"><%= f.ss_chip_check_box "rooms[]", label: "Sala", checked_value: "sala", unchecked_value: nil, checked: true %><%= f.ss_chip_check_box "rooms[]", label: "Cozinha", checked_value: "cozinha", unchecked_value: nil %></div>
@@ -16,7 +16,7 @@
       <%= render(Ss::ButtonComponent.new(variant: :bare, type: :button)) { tag.div("Card inteiro clicável", class: "ss-card ss-card-pad") } %>
     <% end %>
   </section>
-  <section class="ss-card ss-card-pad grid gap-3">
+  <section class="ss-card ss-card-pad grid grid-cols-1 gap-3 min-w-0">
     <%= render Ss::CardHeaderComponent.new(title: "Movimento e grade por tela") %>
     <div class="flex gap-4"><span class="ss-anim-spin inline-block"><%= ss_icon("arrow-path") %></span><span class="ss-anim-float inline-block"><%= ss_icon("home") %></span><span class="ss-anim-breathe inline-block"><%= ss_icon("light-bulb") %></span></div>
     <div class="ss-span-grid">

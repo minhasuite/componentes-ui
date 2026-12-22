@@ -68,6 +68,9 @@ class V1960WebTest < ComponentTest
     assert_equal "2", page.find(".ss-seg")["data-andar"]
     assert_equal "line", seg(items: botoes, data: { ss_indicator_kind_value: "line" })["data-ss-indicator-kind-value"]
     assert_selector ".ss-seg[data-ss-indicator-kind-value]", count: 1
+    dados = { controller: "planta" }.freeze
+    assert_equal "ss-indicator planta", seg(items: botoes, data: dados)["data-controller"]
+    assert_equal({ controller: "planta" }, dados, "não mexe no hash de quem chama")
   end
 
   test "Segmented scroll: true e 5+ itens: ss-indicator + ss-scroll-current; disabled vira <button disabled>" do
@@ -118,6 +121,7 @@ class V1960WebTest < ComponentTest
     assert_includes engine, ".ss-seg[data-ss-ind]::before { content: none; }"
     css = sem_comentarios(TW.join("v1960_indicador_web.css").read)
     assert_match(/\.ss-seg\.is-scroll\[data-ss-ind\] > :is\(\[aria-pressed="true"\], \[aria-current="true"\], \[aria-selected="true"\]\) \{ background: none; box-shadow: none; \}/, css)
+    assert_match(/\.ss-seg\.is-scroll \{ min-width: 0; \}/, css, "a faixa rola dentro do card, sem alargar o pai")
     assert_match(/\.ss-seg\.is-scroll > \.ss-ind \{ background: var\(--surface\); box-shadow: var\(--shadow-card\); \}/, css)
     assert_match(/\[data-theme="dark"\] \.ss-seg\.is-scroll > \.ss-ind \{ background: var\(--surface\); \}/, css)
     assert_match(/\.ss-shell-tabbar\[data-ss-ind\] > \.ss-shell-tab\[aria-current="page"\] \.ss-tab-ico \{ background: none; \}/, css)
