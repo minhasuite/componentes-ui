@@ -767,6 +767,17 @@ es:
       shortcuts: Atajos
       weekdays: Días hábiles
       weekend: Fin de semana
+    weekly_hours:
+      legend: Horario de atención
+      closed: Cerrado
+      open_day: "%{day}: abierto"
+      opens: Abre
+      closes: Cierra
+      add: Agregar horario
+      remove: Quitar horario
+      added: Horario agregado
+      removed: Horario quitado
+      all_closed: Cerrado todos los días
     whats_new:
       new: nuevo
       title: Novedades

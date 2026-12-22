@@ -655,6 +655,87 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.86.0: horário por dia da semana (SsWeeklyHours ↔ Ss::WeeklyHoursComponent)
+
+Pedido de minhasuite/issues#324: o horário de funcionamento da loja do meu-gestor, mas genérico (atendimento, entrega,
+expediente). Mesmo nome nos dois lados: `SsWeeklyHours` ↔ `Ss::WeeklyHoursComponent` (`.ss-weekly-hours`, Stimulus
+`ss-weekly-hours`). **Acréscimo; nada muda para quem não usa.** (A 1.83.0, a 1.84.0 e a 1.85.0 saíram antes; esta é a 1.86.0.)
+
+**O dado** (igual nos dois lados, JSON): Hash com as chaves `"0"`..`"6"` (0 = domingo, o `Date#wday` do Ruby e o
+`DateTime.weekday % 7` do Dart), cada uma uma lista de faixas `{"start": "HH:MM", "end": "HH:MM"}`. Lista vazia =
+fechado no dia; valor `nil`/`null` = horário não cadastrado (a peça mostra tudo fechado). Faixa que passa da
+meia-noite (`18:00`–`02:00`) vale: a peça não valida regra; quem valida é o produto, que devolve os erros por dia.
+
+- Uma linha por dia na ordem da tela (`first_day:`/`firstDay:` 1 = começa na segunda, o padrão; 0 ou 7 = domingo):
+  o nome do dia (`date.weekdays` ↔ `SsStrings.weekdaysLong`), a chave Aberto/Fechado (`Ss::SwitchComponent` ↔
+  `SsSwitch`, nome no leitor de tela "Segunda-feira: aberto") e as faixas: Abre – Fecha (web: dois
+  `<input type="time" class="ss-input">` com `aria-label` "Abre, Segunda-feira"/"Fecha, Segunda-feira"; app: o campo
+  de hora compacto que abre o `showSsTimePicker`, "--:--" quando vazio), o × "Tirar faixa" por faixa e o "Adicionar
+  faixa". Sem rótulo visível em cada campo: o "–" entre os dois e o nome do dia dizem o que é.
+- Dia fechado: as faixas somem (no web os campos saem do POST) e aparece "Fechado". **Abrir** um dia fechado copia as
+  faixas do dia aberto anterior na ordem da tela (atalho para não redigitar; sem dia aberto antes, uma faixa vazia).
+  **Tirar a última faixa** fecha o dia.
+- `errors:` (dia → mensagem, chave inteira ou texto no web): o aviso embaixo do dia no tom de erro, o nome do dia e
+  os campos na borda de perigo; no web `.is-invalid` na linha e `aria-invalid`/`aria-describedby` nos campos dele.
+- Web em tela larga: nome e chave à esquerda e as faixas alinhadas à direita; abaixo de 32rem de largura da própria
+  peça (container query: celular ou card estreito) o dia empilha (nome e chave em cima, faixas embaixo), sem rolagem
+  de lado. Alvo de toque pelo `--ss-target`; CSS em `v1860_horario_web.css`, só tokens. App: alvo 48, texto até
+  1,6× sem estouro a 360 px.
+
+```erb
+<%# form: name[<wday>][closed] = "1"/"0" (hidden "1" + a chave "0"), name[<wday>][ranges][][start] e [end] %>
+<%= render Ss::WeeklyHoursComponent.new(name: "loja[horario]", value: @loja.horario, errors: @erros_horario) %>
+<%# outros: first_day: 0, legend: "Atendimento", hide_legend: true, disabled: true, id:, labels: { closed: "…" } %>
+
+<%# no controller: %>
+@loja.horario = Ss::WeeklyHoursComponent.parse(params[:loja][:horario]) # => { "0" => [], "1" => [{ "start" => "07:00", "end" => "12:00" }], … }
+
+<%# na lista ou na ficha: %>
+<%= ss_weekly_hours_summary(@loja.horario) || "Horário não cadastrado" %> <%# "Seg–Sex 07:00–12:00, 14:00–18:00 · Sáb 08:00–12:00" %>
+```
+
+```dart
+SsWeeklyHours(
+  value: horario, // Map<int, List<SsTimeRange>>?, de SsWeeklyHours.fromJson(loja['horario'])
+  onChanged: (v) => setState(() => horario = v), // sempre com as 7 chaves
+  errors: {6: 'Fecha antes de abrir'},
+  // firstDay: 0, enabled: false, legend: 'Horário', strings: SsWeeklyHoursStrings.pt.copyWith(closed: '…'),
+)
+SsWeeklyHours.toJson(horario) // {"0": [], "1": [{"start": "07:00", "end": "12:00"}], …}
+SsWeeklyHours.summary(horario, SsStrings.of(context)) ?? 'Horário não cadastrado'
+```
+
+- **Rails:** `Ss::WeeklyHoursComponent.new(name:, value: nil, errors: {}, first_day: 1, legend: nil, hide_legend: false,
+  labels: {}, id: nil, disabled: false, **rest)`. `value:` aceita o formato final ou o do POST (passa pelo `parse`).
+  Sem JS: mostra o valor e posta (a chave abre e fecha pelo hidden); só não adiciona nem tira faixa (o "Adicionar
+  faixa" e os × aparecem com o controller). Evento `ss-weekly-hours:change` (`detail: { wday }`) a cada mudança.
+- **`Ss::WeeklyHoursComponent.parse(params)`** (classe): `ActionController::Parameters` ou Hash do POST (com `closed` e
+  `ranges`, em lista ou indexado do `fields_for`) → `{ "0" => [...], …, "6" => [...] }` com as 7 chaves; `closed` "1"
+  = `[]`; faixa com início e fim vazios sai; com um lado só, fica (o produto acusa); "7:00"/"07:00:00" viram "07:00".
+  Aceita também o formato final (Hash com chave texto ou inteira, ou o JSON em texto) e devolve normalizado.
+  `nil`, vazio ou formato errado → `nil`.
+- **`Ss::WeeklyHoursComponent.summary(value, first_day: 1, labels: {})`** (classe) e o helper
+  **`ss_weekly_hours_summary(value, first_day: 1, labels: {})`**: dias seguidos (na ordem da tela) com as mesmas faixas
+  viram um grupo ("Seg–Sex", abreviação de `date.weekdays_short` com a 1ª maiúscula), faixas "07:00–12:00, 14:00–18:00",
+  grupos separados por " · ", dia fechado não entra; todos fechados = "Fechado todos os dias"; `nil` = `nil`.
+  Ex.: `{"1".."6" => [07:00–20:00], "0" => []}` → "Seg–Sáb 07:00–20:00".
+- **Flutter:** `SsTimeRange({required String start, required String end})` (imutável, `==`/`hashCode`, `toJson()`,
+  `SsTimeRange.fromJson(map)`, `SsTimeRange.empty`, `isEmpty`, `copyWith`) e `SsWeeklyHours({required
+  Map<int, List<SsTimeRange>>? value, required ValueChanged<Map<int, List<SsTimeRange>>> onChanged, Map<int, String>
+  errors = const {}, int firstDay = 1, bool enabled = true, String? legend, SsWeeklyHoursStrings? strings})`,
+  controlado. Estáticos: `SsWeeklyHours.fromJson(Object? json)` (Map ou texto JSON; tolerante: `null`/formato errado →
+  `null`, dia ausente → `[]`, faixa vazia sai, aceita também o dia do POST do web), `SsWeeklyHours.toJson(map)` (as 7
+  chaves, sem faixa vazia: o mesmo que o `parse` do web devolve), `SsWeeklyHours.summary(map, SsStrings s, {int
+  firstDay = 1, SsWeeklyHoursStrings? strings})` (a mesma regra do web) e `SsWeeklyHours.order(firstDay)`.
+- **Textos:** `componentes_ui.weekly_hours.*` (`legend`, `closed`, `open_day` "%{day}: aberto", `opens`, `closes`,
+  `add`, `remove`, `added`, `removed`, `all_closed`) em pt-BR, en e es, que o `labels:` troca ↔ `SsWeeklyHoursStrings`
+  (`legend`, `closed`, `openDay` "{day}: aberto", `opens`, `closes`, `add`, `remove`, `allClosed`; `.pt/.en/.es`),
+  pelo `SsStrings.of(context).weeklyHours` (extensão `SsWeeklyHoursText`, derivada do idioma: o construtor do
+  `SsStrings` não mudou). `added`/`removed` são só do web (a região viva do leitor de tela).
+- Catálogo: `ss-weekly-hours` nos dois lados (comercial, fechado no domingo, com erro, não cadastrado). Vitrine web:
+  Formulários › Campos (posta e mostra o que o `parse` leu e o resumo). Paridade: `SsWeeklyHours:
+  "Ss::WeeklyHoursComponent"`.
+- Testes: `flutter/test/v1860_test.dart` e `rails/sample/test/components/v1_86_0_web_test.rb`.
 ## v1.86.0: desfoque de movimento no número que gira (SsOdometer ↔ Ss::OdometerComponent)
 
 Pedido de minhasuite/issues#335: o número que gira dígito a dígito (cascata de 35 ms, mola, casa nova com fade) ganha o
@@ -5550,6 +5631,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.86.0` (22/12/2026): seção "v1.86.0". `SsWeeklyHours` (+ `SsTimeRange`) ↔ `Ss::WeeklyHoursComponent` (+ `parse`, `summary`, helper `ss_weekly_hours_summary`): horário por dia da semana com faixas, abrir que copia o dia anterior e erro por dia (minhasuite/issues#324). Acréscimo.
 - `v1.86.0` (22/12/2026): seção "v1.86.0". Desfoque de movimento só na vertical enquanto o dígito gira no `SsOdometer` ↔ `Ss::OdometerComponent` (e no `SsKpiCard`/`SsStatCard`/`SsAmount` animados, `Ss::KpiCardComponent` e `ss_amount(animate:)`), nítido parado e desligado com Reduzir movimento (minhasuite/issues#335). API igual; o comportamento muda onde já usa.
 - `v1.85.0` (22/12/2026): seção "v1.85.0". Arrastar a linha para a esquerda e mostrar as ações: `SsSwipeAction(endActions:)`/`SsListItem(swipeEndActions:)` ↔ `Ss::RowActionsComponent(swipe: true)` + `ss-row-swipe` (só no toque), linha que para aberta com os botões (Arquivar, Apagar), metade abre, uma aberta por tela, Reduzir movimento sem animação (minhasuite/issues#340). Acréscimo; sem o parâmetro novo, nada muda.
 - `v1.84.0` (22/12/2026): seção "v1.84.0". Troca de tema claro ↔ escuro em círculo a partir do botão: `SsThemeReveal` (novo; envolva o app no `builder` do `MaterialApp`, e o `SsAppearancePanel` e o seletor do `SsMenuView` revelam sozinhos) ↔ `ss-theme` da gem (nada a mudar no web; vem ao subir a tag). Menos movimento troca direto (minhasuite/issues#334). Acréscimo.
