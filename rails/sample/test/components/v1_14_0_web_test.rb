@@ -143,7 +143,7 @@ class V1140WebTest < ComponentTest
   # ── 6 e 12. abas de baixo, ícone que enche, View Transition ─────────
   test "AppShell(tabs:): a barra de baixo com contorno e cheio, a aba atual e a transição" do
     render_inline(Ss::AppShellComponent.new(brand: "X", tabs: [{ label: "Início", icon: "home", href: "/", current: true }, { label: "Pedidos", icon: "shopping-bag", href: "/p", badge: 3 }])) { "c" }
-    assert_selector "nav.ss-shell-tabbar[aria-label=Abas][data-controller=ss-tab-transition]"
+    assert_selector "nav.ss-shell-tabbar[aria-label=Abas][data-controller~=ss-tab-transition]"
     assert_selector "a.ss-shell-tab[aria-current=page][href='/'] .ss-tab-ico svg.is-outline + svg.is-solid"
     assert_selector "a.ss-shell-tab[href='/p'] .ss-shell-tab-badge", text: "3"
     assert_selector "main[data-ss-tab-main]"

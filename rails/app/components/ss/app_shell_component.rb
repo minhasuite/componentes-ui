@@ -204,7 +204,16 @@ module Ss
       tag.span(safe_join([ss_icon(ic, size: nil, css: "is-outline"), ss_icon(ic, variant: :solid, size: nil, css: "is-solid")]), class: "ss-tab-ico")
     end
 
-    def tabbar_data = (@tab_transition ? { controller: "ss-tab-transition", action: "click->ss-tab-transition#mark" } : {})
+    # v1.96.0: a pílula accent-soft atrás do ícone da aba atual é o .ss-ind do ss-indicator, que desliza entre as abas
+    # e continua o deslize na página nova (key "shell-tabs", separada do "shell" do menu lateral). Soma com o
+    # ss-tab-transition (a barra fica parada na View Transition, então o deslize aparece uma vez só).
+    def tabbar_data
+      ind = { controller: "ss-indicator", ss_indicator_kind_value: "pill", ss_indicator_selector_value: ".ss-tab-ico",
+              ss_indicator_active_value: "[aria-current=page] .ss-tab-ico", ss_indicator_key_value: "shell-tabs" }
+      return ind unless @tab_transition
+
+      ind.merge(controller: "ss-tab-transition ss-indicator", action: "click->ss-tab-transition#mark")
+    end
 
     # Nada para a barra de cima do computador: ela some (CSS, a partir de 1024 px).
     def top_bare? = !@search && !top? && !user? && !bell? && !help? && !suite?

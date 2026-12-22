@@ -2,8 +2,11 @@
 <div class="grid gap-6">
   <section class="ss-card ss-card-pad grid gap-3">
     <%= render Ss::CardHeaderComponent.new(title: "Seletor segmentado") %>
-    <%= render Ss::SegmentedComponent.new(label: "Período", items: [{ label: "Dia", href: "#", current: true }, { label: "Semana", href: "#" }, { label: "Mês", href: "#" }]) %>
-    <%= render Ss::SegmentedComponent.new(label: "Andar", scroll: true, items: [{ label: "Térreo", pressed: true }, { label: "1º andar" }, { label: "Garagem" }, { label: "Quintal" }]) %>
+    <%# v1.96.0: a pílula desliza também depois da visita do Turbo (links), com 5+ itens e no scroll: true. %>
+    <% periodo = %w[dia semana mes ano].include?(params[:p]) ? params[:p] : "dia" %>
+    <%= render Ss::SegmentedComponent.new(label: "Período", items: [["Dia", "dia"], ["Semana", "semana"], ["Mês", "mes"], ["Ano", "ano"]].map { |l, v| { label: l, href: url_for(request.query_parameters.merge(p: v)), current: v == periodo } }) %>
+    <%= render Ss::SegmentedComponent.new(label: "Mês", items: %w[Jan Fev Mar Abr Mai].map { |m| { label: m, pressed: m == "Mar" } }, data: { ss_indicator_toggle_value: "aria-pressed" }) %>
+    <%= render Ss::SegmentedComponent.new(label: "Andar", scroll: true, data: { ss_indicator_toggle_value: "aria-pressed" }, items: ["Térreo", "1º andar", "2º andar", "Garagem", "Quintal", "Área externa", "Cobertura"].map { |a| { label: a, pressed: a == "Térreo" } }) %>
   </section>
   <section class="ss-card ss-card-pad grid gap-3">
     <%= render Ss::CardHeaderComponent.new(title: "Chips de marcar e botão sem desenho") %>

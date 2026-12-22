@@ -10,7 +10,8 @@ export default class extends Controller {
   connect() {
     this.onChange = (e) => { const item = e.target.closest("label, a, button"); if (item) this.reveal(item, true) }
     this.element.addEventListener("change", this.onChange)
-    requestAnimationFrame(() => this.reveal(this.element.querySelector(CURRENT), false))
+    // v1.96.0: no segmentado de botões (Ss::SegmentedComponent(scroll: true)) o atual é o aria-pressed="true".
+    requestAnimationFrame(() => this.reveal(this.element.querySelector(CURRENT) || this.element.querySelector('[aria-pressed="true"]'), false))
   }
 
   disconnect() { this.element.removeEventListener("change", this.onChange) }

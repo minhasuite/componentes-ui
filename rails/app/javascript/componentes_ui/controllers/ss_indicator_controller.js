@@ -28,7 +28,12 @@ import { spring, easeOut, table } from "componentes_ui/controllers/ss_motion_con
 //   contêiner acende o rastro de brilho (::after do sublinhado, no CSS).
 // - motion-value="pop": não desliza; o indicador surge no item novo estalando (0,6 → 1,15 → 1)
 //   e marca data-ss-ind-pop no indicador uma vez (o CSS solta uma ondinha). É o do passo a passo.
-// Menos movimento: sem esticar (aqui) e sem transição (regra global do engine.css).
+// - Item que é parte do clicado (selector ".ss-tab-ico" dentro do <a> da aba): o clique em qualquer ponto do link
+//   move na hora; o ativo pode vir de active-value ("[aria-current=page] .ss-tab-ico").
+// - v1.96.0: no preview do Turbo (cache mostrado antes da página nova) não lê nem grava a lembrança, para a página
+//   de verdade continuar o deslize do clique; voltar/avançar reaproveita o .ss-ind do snapshot (nunca duas pílulas).
+// Menos movimento (prefers-reduced-motion ou .ss-reduce-motion no <html>): sem esticar, sem continuar o deslize de
+// outra página (aqui) e sem transição (regra global do engine.css): o destaque aparece direto na opção nova.
 export default class extends Controller {
   static targets = ["ink"]
   static values = {
@@ -54,7 +59,7 @@ export default class extends Controller {
       this.created = ink
     }
     this.current = null
-    this.storeKey = this.computeKey()
+    this.storeKey = document.documentElement.hasAttribute("data-turbo-preview") ? null : this.computeKey()
     this.resume() || this.place(this.activeItem(), false)
     requestAnimationFrame(() => requestAnimationFrame(() => { if (this.element.getAttribute("data-ss-ind") === "still") this.element.setAttribute("data-ss-ind", "") }))
 
@@ -73,6 +78,9 @@ export default class extends Controller {
     el.addEventListener("click", this.onClick)
     el.addEventListener("toggle", this.onToggle, true)
     window.addEventListener("pagehide", this.save)
+    // O disconnect vem depois de o Turbo tirar a página (sem medida): grava antes, ainda com a pílula na tela.
+    document.addEventListener("turbo:before-render", this.save)
+    document.addEventListener("turbo:before-frame-render", this.save)
     document.fonts?.ready.then(() => this.element.isConnected && this.refresh(false))
   }
 
@@ -83,6 +91,8 @@ export default class extends Controller {
     this.element.removeEventListener("click", this.onClick)
     this.element.removeEventListener("toggle", this.onToggle, true)
     window.removeEventListener("pagehide", this.save)
+    document.removeEventListener("turbo:before-render", this.save)
+    document.removeEventListener("turbo:before-frame-render", this.save)
     this.created?.remove()
     clearTimeout(this.moveTimer); clearTimeout(this.popTimer)
     this.element.removeAttribute("data-ss-ind")
@@ -130,13 +140,23 @@ export default class extends Controller {
 
   optimistic(e) {
     if (e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-    const item = e.target.closest?.(this.selectorValue)
-    if (!item || !this.element.contains(item) || item.matches(":disabled, [aria-disabled=true]")) return
+    const item = this.itemAt(e.target)
+    if (!item || item.matches(":disabled, [aria-disabled=true]")) return
     if (this.toggleValue) return this.mark(item, e)
     if (item === this.current) return
     // Rádio/checkbox: espera o change (o clique no label dispara dois eventos).
     if (item.tagName === "LABEL" || e.target.matches("input")) return
     this.place(item, true)
+  }
+
+  // O item que contém o alvo do clique ou, se o item é uma parte do link/botão clicado (o ícone da aba), esse item.
+  // Pelos itens, não pelo closest(selector): ":scope > a" no closest() não casa com nada.
+  itemAt(target) {
+    const items = this.items
+    const hit = items.filter((i) => i.contains(target)).pop() // o mais de dentro, como o closest()
+    if (hit) return hit
+    const host = target.closest?.("a, button, label, [role=tab]")
+    return host && this.element.contains(host) ? items.find((i) => host.contains(i)) || null : null
   }
 
   mark(item, e) {
@@ -202,7 +222,7 @@ export default class extends Controller {
     else this.element.style.removeProperty("--ind-ease")
   }
 
-  get reduced() { return matchMedia("(prefers-reduced-motion: reduce)").matches }
+  get reduced() { return matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("ss-reduce-motion") }
 
   get duration() {
     const v = getComputedStyle(this.element).getPropertyValue("--ss-dur-indicator").trim()
@@ -336,21 +356,43 @@ export default class extends Controller {
 
   remember() {
     if (!this.storeKey || !this.last) return
-    const data = { to: this.last, from: this.from || null, movedAt: this.movedAt ? Date.now() - (performance.now() - this.movedAt) : 0, t: Date.now() }
+    const at = this.livePos()
+    // Já gravou com a pílula na tela (turbo:before-render) e agora, fora da página, não mede: fica o de antes.
+    if (!at && this.savedAt && performance.now() - this.savedAt < 1000) return
+    if (at) this.savedAt = performance.now()
+    const data = { to: this.last, from: this.from || null, at, movedAt: this.movedAt ? Date.now() - (performance.now() - this.movedAt) : 0, t: Date.now() }
     try { sessionStorage.setItem(this.storeKey, JSON.stringify(data)) } catch (_) {}
+  }
+
+  // v1.96.0: onde o indicador está AGORA (no meio do deslize), no sistema do contêiner. Pelo centro do .ss-ind (o
+  // esticar e a folga --ind-out são simétricos); largura e altura pela fração do caminho. A página nova continua daqui,
+  // sem voltar um quadro ao ponto de partida nem pular o trecho que passou durante a visita.
+  livePos() {
+    const ink = this.ink, a = this.from, b = this.last
+    if (!ink || !a || !b || !this.element.isConnected) return null
+    const c = this.element, box = c.getBoundingClientRect(), r = ink.getBoundingClientRect()
+    if (!r.width && !r.height) return null
+    const cx = r.left + r.width / 2 - box.left - c.clientLeft + c.scrollLeft
+    const cy = r.top + r.height / 2 - box.top - c.clientTop + c.scrollTop
+    const span = Math.hypot(b.x + b.w / 2 - a.x - a.w / 2, b.y + b.h / 2 - a.y - a.h / 2)
+    const p = span < 1 ? 1 : Math.min(1, Math.max(0, Math.hypot(cx - a.x - a.w / 2, cy - a.y - a.h / 2) / span))
+    const w = a.w + (b.w - a.w) * p, h = a.h + (b.h - a.h) * p
+    return { x: cx - w / 2, y: cy - h / 2, w, h }
   }
 
   resume() {
     if (!this.storeKey) return false
     let d
     try { d = JSON.parse(sessionStorage.getItem(this.storeKey) || "null"); sessionStorage.removeItem(this.storeKey) } catch (_) { return false }
+    if (this.reduced) return false // menos movimento: direto na opção nova
     const item = this.activeItem()
     const r = item && this.rect(item)
     if (!d || !r || Date.now() - d.t > 4000) return false
     const same = Math.abs(d.to.x - r.x) < 2 && Math.abs(d.to.y - r.y) < 2
     const elapsed = d.movedAt ? Date.now() - d.movedAt : Infinity
     let start, delay = 0
-    if (same && d.from && elapsed < this.duration) { start = d.from; delay = -elapsed } // continua o deslize do clique
+    if (same && d.at && elapsed < this.duration) start = d.at // continua o deslize do clique, de onde a pílula estava
+    else if (same && d.from && elapsed < this.duration) { start = d.from; delay = -elapsed }
     else if (!same) start = d.to // veio de outra página sem clique aqui: desliza do antigo
     else return false
     if (!this.visible(start)) { this.place(item, false); this.pop(); return true } // longe/fora da vista: surge no lugar

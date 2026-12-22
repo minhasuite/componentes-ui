@@ -1,0 +1,21 @@
+/* v1.96.0 (minhasuite/issues#347): o destaque do seletor de abas desliza em todos os casos (par do SsSegmented e do
+   SsNavBar). O Ss::SegmentedComponent liga o ss-indicator sozinho (o ::before do .ss-seg sai com [data-ss-ind], no
+   engine.css) e a barra de baixo da moldura (.ss-shell-tabbar) também; aqui só o que muda de pintura, com o visual
+   parado igual ao de antes:
+   - .ss-seg.is-scroll: o fundo e a sombra saem do item atual e vão para a pílula (.ss-ind), que fica com o de hoje,
+     var(--surface) + var(--shadow-card), também no escuro (não a pílula clara do .ss-seg normal).
+   - .ss-shell-tabbar: a pílula accent-soft de 3.25rem × 1.75rem atrás do ícone da aba atual é o .ss-ind (selector
+     .ss-tab-ico); o fundo fixo do .ss-tab-ico sai. As abas ficam por cima da pílula.
+   Reduzir movimento: a regra global (engine.css, v10_3_web.css) tira a transição e o controller não estica nem
+   continua o deslize de outra página. */
+@layer components {
+  .ss-seg.is-scroll[data-ss-ind] > :is([aria-pressed="true"], [aria-current="true"], [aria-selected="true"]) { background: none; box-shadow: none; }
+  .ss-seg.is-scroll > .ss-ind { background: var(--surface); box-shadow: var(--shadow-card); }
+  [data-theme="dark"] .ss-seg.is-scroll > .ss-ind { background: var(--surface); }
+
+  @media (max-width: 1023px) {
+    .ss-shell-tabbar[data-ss-ind] > .ss-shell-tab { z-index: 1; }
+    .ss-shell-tabbar[data-ss-ind] > .ss-shell-tab[aria-current="page"] .ss-tab-ico { background: none; }
+    .ss-shell-tabbar > .ss-ind { --ind-r: 999px; background: var(--accent-soft); }
+  }
+}
