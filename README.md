@@ -707,7 +707,7 @@ App: sem mudança em `lib/` (a conferência não achou defeito: troca no meio da
 temas claro, escuro e `onDark`, e com `disableAnimations` a pílula já nasce no lugar). Ganhou o teste
 (`flutter/test/v1960_test.dart`) e o catálogo.
 
-**Catálogo:** `ss-seg-desliza` (`flutter/test/catalogo_v1960.dart`, com `SsSegmented` Dia/Semana/Mês/Ano e o
+**Catálogo:** `ss-segmented-desliza` e `ss-nav-bar-desliza` (`flutter/test/catalogo_v1960.dart`, com `SsSegmented` Dia/Semana/Mês/Ano e o
 `SsNavBar`) e, no web (`rails/sample/script/catalogo_v1960.rb` em `rails/catalogo/index.html`), `ss-seg` atualizado e
 `ss-seg-desliza` com Dia/Semana/Mês/Ano por link, 5 itens, `scroll: true` e a barra de baixo. `paridade.yml` sem par
 novo (`SsSegmented` ↔ `Ss::SegmentedComponent` e `SsNavBar` ↔ `Ss::AppShellComponent` já estavam).
