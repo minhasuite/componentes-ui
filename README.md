@@ -655,6 +655,46 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.104.0: arrastar com ações na tabela em cartão (Ss::DataTableComponent#actions(swipe: true))
+
+Pedido de minhasuite/issues#359 (adoção do arrastar da v1.85.0 nos lançamentos do Financeiro): o `ss-row-swipe` saía
+sem fazer nada dentro de `tr`, e as listas grandes do web são `Ss::DataTableComponent`. **Só acréscimo**: sem `swipe:`
+o HTML da tabela é o mesmo, byte a byte; o `Ss::RowActionsComponent(swipe: true)` da v1.85.0 não muda.
+
+- **Uso:** `t.actions(swipe: true) { |row| … }`. A célula das ações ganha `.is-swipe` e o Stimulus `ss-row-swipe`, que
+  liga no `tr` só quando a tabela está em cartão (celular, abaixo de 640 px, sem `stack: false`) **e** no toque
+  (`(hover: none), (pointer: coarse)`). Na tabela larga (tablet com toque, computador) e com o mouse nada muda: as ações
+  ficam como hoje (à vista no toque, no hover do mouse).
+- **No gesto** valem as regras da v1.85.0: arrastar para a esquerda desloca o cartão e mostra as ações como botões de
+  ícone + rótulo (80 px cada); da metade em diante fica aberta, antes volta; passar do limite é elástico e não aciona;
+  uma aberta por página; tocar fora, rolar ou abrir outra fecha; o arraste vertical rola (`pan-y`); Tab num botão
+  abre; Reduzir movimento abre direto. **Tocar no cartão aberto só fecha**: o click não chega ao `tr` (nem ao
+  `row_href:` nem a um `click->…` do produto). Fechado, o toque no cartão clica como antes. A célula sai do fluxo
+  (`display: contents`) e as ações ficam presas ao `tr`.
+- **O que aparece no gesto** (classes nos filhos do bloco; servem também no `Ss::RowActionsComponent(swipe: true)`):
+  `.ss-row-swipe-only` só aparece com o gesto (ex. o Remover que, no mouse, mora no menu ⋮) e
+  `.ss-row-swipe-hide` some com ele (o ⋮ que o gesto já cobre). O controller conta só os botões que aparecem
+  (`--ss-swipe-n`). Rótulo e ícone só do gesto: `.ss-row-swipe-label` (com `aria-hidden`, o nome acessível segue o
+  `aria-label` do botão de ícone) e `.ss-row-swipe-icon`.
+- **Menu ⋮ como botão do gesto:** um `Ss::PopoverComponent` dentro das ações vira botão (na cor da marca, com o
+  `.ss-row-swipe-label` que vier no `trigger:`) e o balão abre por cima de tudo (Popover API), sem o corte da faixa.
+
+  ```erb
+  <% tb.actions(swipe: true) do |t| %>
+    <%= render Ss::IconButtonComponent.new(icon: "pencil", label: "Editar", href: edit_path(t), size: :sm) do %>
+      <span class="ss-row-swipe-label" aria-hidden="true">Editar</span><% end %>
+    <%= form_with url: item_path(t), method: :delete, class: "ss-row-swipe-only" do %>
+      <button type="submit" class="ss-btn ss-btn-danger ss-btn-sm"><%= ss_icon("trash", size: nil, css: "ss-row-swipe-icon") %>Remover</button>
+    <% end %>
+    <%= tag.span(class: ("ss-row-swipe-hide" unless t.recorrente?)) do %><%= render Ss::PopoverComponent.new(…) %><% end %>
+  <% end %>
+  ```
+- `Ss::IconButtonComponent` aceita bloco, que entra depois do ícone (o `.ss-row-swipe-label` acima); sem bloco, o
+  HTML de antes.
+- CSS em `v11030_row_swipe_table_web.css`; o resto é o `v1850_row_swipe_web.css`. App sem mudança (o par segue o
+  `SsListItem(swipeEndActions:)` da v1.85.0). Testes: `rails/sample/test/components/v1_103_0_web_test.rb` e
+  `rails/sample/test/js/ss_row_swipe_table_check.mjs` (Chromium com toque e o Stimulus; comando no arquivo).
+  Catálogo: estados `v11030-tabela-fechada` e `v11030-tabela-aberta` em `ss-row-actions-swipe`.
 ## v1.103.0: o título que se decifra na entrada e no onboarding (scramble_title ↔ scrambleTitle/scrambleTitles)
 
 Pedido de minhasuite/issues#354 (parte 2 da #336). **Acréscimo que muda o comportamento onde já usa** (como a v1.86.0):
@@ -6376,6 +6416,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.104.0` (22/12/2026): seção "v1.104.0". Acréscimo, sem quebra: `Ss::DataTableComponent#actions(swipe: true)` liga o arrastar com ações da v1.85.0 no `tr` da tabela em cartão (celular, toque); na tabela larga e com o mouse nada muda. `.ss-row-swipe-only`/`.ss-row-swipe-hide` escolhem o que aparece no gesto, e o menu ⋮ (`Ss::PopoverComponent`) vira botão dele. Sem `swipe:`, HTML igual. App sem mudança.
 - `v1.103.0` (22/12/2026): seção "v1.103.0". Acréscimo que muda o comportamento onde já usa (como a v1.86.0): o título da tela de entrada (`Ss::AuthLayoutComponent`, 4 variantes ↔ `SsAuthLayout`, `.folhinha`, `.cartaz`) e do onboarding do app (`SsOnboarding`) se decifra uma vez ao abrir, ligado por padrão (`scramble_title: false` / `scrambleTitle: false` / `scrambleTitles: false` desligam). O texto que se decifra ganha o modo que herda a fonte, `SsScrambleText(mono: false, textAlign:)` ↔ `Ss::ScrambleTextComponent(mono: false, once:)` (`.ss-scramble--inherit`), com a reserva feita pelo próprio texto final; o onboarding do web usa esse modo com `tag: :h2` no `.ss-onboarding` (minhasuite/issues#354). Minor; API compatível.
 - `v1.102.0` (22/12/2026): seção "v1.102.0". Peça nova nos dois lados, nada quebra: o botão de curtir com o coração que enche como líquido, `SsLikeButton` ↔ `Ss::LikeButtonComponent` com o Stimulus `ss-like-button` e o token novo `SsColors.heart` ↔ `--ss-heart` (onda ao encher, pulo leve no fim, esvazia sem pulo; Reduzir movimento vai direto ao estado final).
 - `v1.101.0` (22/12/2026): seção "v1.101.0". Acréscimo opcional, nada quebra: a busca que abre a partir da lupa, `SsSearchField(collapsible: true, collapsedAlignment:)` ↔ `Ss::FilterInputComponent(collapsible: true, align:)` com o Stimulus `ss-search-toggle` (fechada, só a lupa; ao tocar, a caixa se alarga no campo já com o cursor; volta à lupa sem foco e vazia; Esc em dois tempos no web; Reduzir movimento sem animar). Sem `collapsible:`, igual ao de antes.

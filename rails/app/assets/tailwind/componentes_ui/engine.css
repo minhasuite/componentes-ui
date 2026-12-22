@@ -190,6 +190,8 @@
 @import "./v11010_busca_lupa_web.css";
 /* v1.102.0: o botão de curtir com o coração que enche como líquido (Ss::LikeButtonComponent, ss-like-button), par do SsLikeButton. */
 @import "./v11020_like_web.css";
+/* v1.103.0: o arrastar com ações na tabela em cartão (Ss::DataTableComponent#actions(swipe: true)), .ss-row-swipe-only/-hide e o menu ⋮ como botão do gesto. */
+@import "./v11030_row_swipe_table_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

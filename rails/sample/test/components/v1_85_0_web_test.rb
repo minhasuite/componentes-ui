@@ -69,7 +69,8 @@ class V1850WebTest < ComponentTest
   test "JS: toque só, tr ignorado, metade abre, uma aberta por página e Reduzir movimento" do
     js = JS.join("ss_row_swipe_controller.js").read
     assert_includes js, 'const TOUCH = "(hover: none), (pointer: coarse)"'
-    assert_includes js, 'if (this.element.closest("tr")) return'
+    # v1.103.0: tr fora da tabela em cartão (.ss-dt sem .is-scroll) continua sem o gesto.
+    assert_includes js, 'if (!dt || dt.classList.contains("is-scroll")) return'
     assert_includes js, 'const ROW = "li, .ss-item, .ss-row, .ss-card, [data-ss-row]"'
     assert_includes js, "-this.raw >= this.openWidth / 2"
     assert_includes js, "let openOne = null"

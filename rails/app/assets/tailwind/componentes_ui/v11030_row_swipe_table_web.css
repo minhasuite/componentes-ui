@@ -1,0 +1,28 @@
+/* v1.103.0 (minhasuite/issues#359): o arrastar da v1.85.0 na tabela, Ss::DataTableComponent#actions(swipe: true).
+   O ss-row-swipe liga no tr só com a tabela em cartão (abaixo de 640 px, sem stack: false) e no toque; aí a célula
+   das ações sai do fluxo (display: contents) e as ações ficam presas ao tr, atrás do cartão, com as regras do
+   v1850_row_swipe_web.css. Na tabela larga ou com o mouse o tr não ganha data-ss-swipe-row e nada muda.
+   Vale também fora da tabela (lista com o Ss::RowActionsComponent(swipe: true)):
+   - .ss-row-swipe-only: filho das ações que só aparece com o gesto (ex. o Remover que, no mouse, mora no menu ⋮);
+   - .ss-row-swipe-hide: filho que some com o gesto (o lápis só de ícone, o menu ⋮ que o gesto já cobre);
+   - o menu ⋮ (Ss::PopoverComponent) dentro das ações vira botão do gesto (ícone e .ss-row-swipe-label), e o
+     balão abre por cima de tudo (Popover API), sem o corte da faixa dos botões. */
+@layer components {
+  .ss-row-actions.is-swipe .ss-row-swipe-only { display: none; }
+
+  @media (hover: none), (pointer: coarse) {
+    [data-ss-swipe-row] .ss-row-actions.is-swipe > .ss-row-swipe-only { display: flex; }
+    [data-ss-swipe-row] .ss-row-actions.is-swipe > .ss-row-swipe-hide { display: none; }
+
+    .ss-dt .ss-table tr[data-ss-swipe-row] > td.ss-dt-actions { display: contents; }
+
+    [data-ss-swipe-row] .ss-row-actions.is-swipe > .ss-popover-host > button {
+      flex: 1 1 auto; min-width: 0; width: 100%; height: auto; min-height: 100%; margin: 0; padding: .25rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem;
+      border: 0; border-radius: 0; box-shadow: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+      font-size: .75rem; font-weight: 800; line-height: 1.2; background: var(--accent-solid); color: #fff;
+    }
+    [data-ss-swipe-row] .ss-row-actions.is-swipe > .ss-popover-host > button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+    [data-ss-swipe-row].is-narrow:not(:has(.ss-row-actions.is-swipe :focus-visible)) .ss-row-actions.is-swipe > .ss-popover-host > button { font-size: 0; }
+  }
+}

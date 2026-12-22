@@ -2,15 +2,19 @@ import { Controller } from "@hotwired/stimulus"
 
 // v1.85.0 · Ss::RowActionsComponent(swipe: true), par do SsSwipeAction(endActions:) do app. Só no toque
 // ((hover: none) ou (pointer: coarse)); com o mouse não faz nada e vale o hover de sempre. A linha (li, .ss-item,
-// .ss-row, .ss-card ou [data-ss-row] mais próximo; dentro de tr, nada) ganha data-ss-swipe-row e --ss-swipe-n (nº
+// .ss-row, .ss-card ou [data-ss-row] mais próximo; dentro de tr, só na tabela em cartão: v1.103.0) ganha data-ss-swipe-row e --ss-swipe-n (nº
 // de botões); o CSS (v1850_row_swipe_web.css) põe as ações atrás da linha. Arrastar para a esquerda desloca a linha
 // (--ss-swipe-x) e revela os botões; soltar da metade da largura aberta em diante deixa aberta (.is-open), antes
 // volta. Passar da largura aberta é elástico e nunca dispara ação. Tocar fora, tocar na linha aberta (o toque não
 // chega à linha), rolar a página ou abrir outra linha fecha: uma aberta por página. Arraste vertical rola a página
 // (touch-action: pan-y). Reduzir movimento: abre e fecha direto (.is-instant, sem transição).
+// v1.103.0 · Ss::DataTableComponent#actions(swipe: true): dentro de tr liga só com a tabela em cartão (.ss-dt sem
+// .is-scroll, abaixo de 640 px, a regra do v09_dados.css) e no toque; na tabela larga fica como sem o gesto. A linha
+// é o tr. Os botões contados (e mostrados) são os filhos sem .ss-row-swipe-hide (o .ss-row-swipe-only só aparece aqui).
 const TOUCH = "(hover: none), (pointer: coarse)"
 const REDUCE = "(prefers-reduced-motion: reduce)"
 const ROW = "li, .ss-item, .ss-row, .ss-card, [data-ss-row]"
+const CARD = "(max-width: 639px)"
 const BTN_REM = 5 // --ss-swipe-btn: 5rem, a largura de cada botão (80 px, igual ao SsSwipeAction.actionWidth)
 const SLOP = 8
 
@@ -28,23 +32,38 @@ export function ssSwipeRubber(raw, limit, width) {
 
 export default class extends Controller {
   connect() {
-    if (this.element.closest("tr")) return
-    this.row = this.element.parentElement?.closest(ROW)
+    const tr = this.element.closest("tr")
+    if (tr) {
+      // Só na tabela que vira cartão no celular (stack: false rola de lado e fica sem o gesto).
+      const dt = tr.closest(".ss-dt")
+      if (!dt || dt.classList.contains("is-scroll")) return
+      this.row = tr
+      this.card = window.matchMedia(CARD)
+    } else {
+      this.row = this.element.parentElement?.closest(ROW)
+    }
     if (!this.row) return
     this.touch = window.matchMedia(TOUCH)
-    this.sync = () => (this.touch.matches ? this.enable() : this.disable())
+    this.sync = () => (this.touch.matches && (!this.card || this.card.matches) ? this.enable() : this.disable())
     this.touch.addEventListener("change", this.sync)
+    this.card?.addEventListener("change", this.sync)
     this.sync()
   }
 
   disconnect() {
     this.touch?.removeEventListener("change", this.sync)
+    this.card?.removeEventListener("change", this.sync)
     this.disable()
+  }
+
+  // Botões do gesto: os filhos sem .ss-row-swipe-hide.
+  get count() {
+    return [...this.element.children].filter((c) => !c.classList.contains("ss-row-swipe-hide")).length
   }
 
   get openWidth() {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
-    return this.element.children.length * BTN_REM * rem
+    return this.count * BTN_REM * rem
   }
 
   get isOpen() { return this.row?.classList.contains("is-open") }
@@ -53,7 +72,7 @@ export default class extends Controller {
     if (this.on) return
     this.on = true
     this.row.setAttribute("data-ss-swipe-row", "")
-    this.row.style.setProperty("--ss-swipe-n", String(this.element.children.length))
+    this.row.style.setProperty("--ss-swipe-n", String(this.count))
     this.down = (e) => this.onDown(e)
     this.move = (e) => this.onMove(e)
     this.up = (e) => this.onUp(e)
