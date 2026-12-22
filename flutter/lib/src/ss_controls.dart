@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -474,6 +475,14 @@ class _FaixaEsmaecidaState extends State<_FaixaEsmaecida> {
 /// cor da marca. Botão de limpar quando há texto. Com [debounce], o
 /// [onChanged] só dispara depois que a pessoa para de digitar (busca no
 /// servidor); limpar dispara na hora. [suffix] fica no fim (filtro, leitor de código).
+///
+/// v1.101.0: [collapsible] (busca secundária, ao lado das ações): fechada, aparece só a lupa, num quadrado
+/// da altura do campo (`d.fieldHeight - 4`, alvo de toque de 48). Ao tocar (ou Enter/Espaço com o foco
+/// nela), a caixa se alarga até a largura que o pai dá, já com o cursor e o teclado; volta a ser só a lupa
+/// quando perde o foco com o texto vazio (com texto, fica aberta; o ✕ limpa e mantém o foco). Cresce para o
+/// lado oposto ao [collapsedAlignment] (padrão: lupa no fim, cresce para o início; o RTL segue a direção).
+/// Sem largura limitada (numa `Row` sem `Expanded`), abre até [collapsibleMaxWidth]. Começa aberta com
+/// texto no [controller] ou [autofocus]. "Reduzir movimento" abre e fecha sem animar.
 class SsSearchField extends StatefulWidget {
   const SsSearchField({
     super.key,
@@ -484,9 +493,17 @@ class SsSearchField extends StatefulWidget {
     this.autofocus = false,
     this.debounce,
     this.suffix,
+    this.collapsible = false,
+    this.collapsedAlignment = AlignmentDirectional.centerEnd,
   });
 
+  /// v1.101.0: teto da largura aberta do [collapsible] quando o pai não limita a largura (`Row` sem
+  /// `Expanded`); com largura limitada, abre até a largura que o pai dá.
+  static const double collapsibleMaxWidth = 320;
+
   final Duration? debounce;
+
+  /// Com [collapsible], só aparece com a busca aberta.
   final Widget? suffix;
 
   final TextEditingController? controller;
@@ -499,6 +516,13 @@ class SsSearchField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
 
+  /// v1.101.0: só a lupa até tocar (busca secundária). Padrão `false`: o campo sempre aberto de antes.
+  final bool collapsible;
+
+  /// v1.101.0: onde a lupa fica encaixada com o [collapsible] (`centerEnd` ou `centerStart`); o campo
+  /// cresce para o lado oposto.
+  final AlignmentDirectional collapsedAlignment;
+
   @override
   State<SsSearchField> createState() => _SsSearchFieldState();
 }
@@ -506,11 +530,17 @@ class SsSearchField extends StatefulWidget {
 class _SsSearchFieldState extends State<SsSearchField> {
   final _focus = FocusNode();
   late final _ctrl = widget.controller ?? TextEditingController();
+  bool _lupaFocada = false;
+
+  /// Tocou na lupa e o foco ainda não chegou ao campo.
+  late bool _abrindo = widget.autofocus;
+
+  bool get _aberto => !widget.collapsible || _abrindo || _focus.hasFocus || _ctrl.text.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() => setState(() {}));
+    _focus.addListener(() => setState(() => _abrindo = false));
     _ctrl.addListener(() => setState(() {}));
   }
 
@@ -521,6 +551,12 @@ class _SsSearchFieldState extends State<SsSearchField> {
     final d = widget.debounce;
     if (d == null || v.isEmpty) return widget.onChanged?.call(v);
     _timer = Timer(d, () => widget.onChanged?.call(v));
+  }
+
+  void _abrir() {
+    setState(() => _abrindo = true);
+    _focus.skipTraversal = false;
+    _focus.requestFocus();
   }
 
   @override
@@ -536,73 +572,139 @@ class _SsSearchFieldState extends State<SsSearchField> {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
     final on = _focus.hasFocus;
-    final caixa = AnimatedContainer(
-      duration: SsMotion.short,
-      // Padrão 48 (campo de 52 menos 4: a busca é mais baixa que o campo).
-      height: d.fieldHeight - 4,
-      decoration: BoxDecoration(
-        color: on ? c.surface : c.field,
-        borderRadius: BorderRadius.circular(d.radiusField),
-        border: Border.all(color: on ? c.accent.withValues(alpha: .45) : Colors.transparent, width: 2),
-        boxShadow: on ? [BoxShadow(color: c.accent.withValues(alpha: .12), spreadRadius: 4)] : const [],
-      ),
-      child: Row(
-        children: [
-          SizedBox(width: d.padX - 4),
-          Icon(Icons.search_rounded, size: d.iconSize + 2, color: on ? c.accent : c.muted),
-          SizedBox(width: d.gap - 4),
-          Expanded(
-            // v1.9.2: o nó do campo no leitor de tela (e no ssA11yAudit) tem 48, não a altura de dentro da
-            // caixa (44; 36 no compacto).
-            child: SsTapTarget(
-              minSize: Size(0, d.minTarget),
-              semantics: true,
-              child: TextField(
-                controller: _ctrl,
-                focusNode: _focus,
-                autofocus: widget.autofocus,
-                onChanged: _changed,
-                onSubmitted: (v) {
-                  _timer?.cancel();
-                  widget.onSubmitted?.call(v);
-                },
-                textInputAction: TextInputAction.search,
-                style: TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w600),
-                // Sem borda nenhuma: o `collapsed` herdava o focusedBorder do tema e
-                // desenhava um contorno dentro da caixa (a caixa já tem o seu).
-                decoration: InputDecoration(
-                  isCollapsed: true,
-                  filled: false,
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  errorBorder: InputBorder.none,
-                  focusedErrorBorder: InputBorder.none,
-                  disabledBorder: InputBorder.none,
-                  hintText: widget.hint ?? SsStrings.of(context).search,
-                  hintStyle: TextStyle(color: c.muted, fontSize: d.font(AppType.body), fontWeight: FontWeight.w500),
-                ),
-              ),
+    final recolhe = widget.collapsible;
+    final aberto = _aberto;
+    // Fechada, o campo sai do Tab e do leitor de tela: quem recebe é a lupa.
+    if (recolhe) _focus.skipTraversal = !aberto;
+    final destaque = on || (recolhe && !aberto && _lupaFocada);
+    // Padrão 48 (campo de 52 menos 4: a busca é mais baixa que o campo).
+    final altura = d.fieldHeight - 4;
+    final icone = Icon(Icons.search_rounded, size: d.iconSize + 2, color: destaque ? c.accent : c.muted);
+
+    Widget lupa = icone;
+    if (recolhe) {
+      // Quadrado da altura do campo (menos a borda de 2 de cada lado), a lupa no meio.
+      lupa = SizedBox(
+        width: altura - 4,
+        child: Center(child: icone),
+      );
+      if (!aberto) {
+        lupa = SsTapTarget(
+          semantics: true,
+          child: Semantics(
+            button: true,
+            label: SsStrings.of(context).search,
+            focusable: true,
+            onTap: _abrir,
+            excludeSemantics: true,
+            child: FocusableActionDetector(
+              onShowFocusHighlight: (v) => setState(() => _lupaFocada = v),
+              actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _abrir())},
+              child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _abrir, child: lupa),
             ),
           ),
-          if (_ctrl.text.isNotEmpty)
-            SsTapTarget(
-              semantics: true,
-              child: IconButton(
-                tooltip: SsStrings.of(context).clear,
-                icon: Icon(Icons.close_rounded, size: 20, color: c.muted),
-                onPressed: () {
-                  _ctrl.clear();
-                  _changed('');
-                },
-              ),
-            )
-          else if (widget.suffix == null)
-            SizedBox(width: d.padX - 4),
-          ?widget.suffix,
-        ],
+        );
+      } else {
+        lupa = GestureDetector(behavior: HitTestBehavior.opaque, onTap: _focus.requestFocus, child: lupa);
+      }
+    }
+
+    Widget campo = SsTapTarget(
+      minSize: Size(0, d.minTarget),
+      semantics: true,
+      child: TextField(
+        controller: _ctrl,
+        focusNode: _focus,
+        autofocus: widget.autofocus,
+        onChanged: _changed,
+        onSubmitted: (v) {
+          _timer?.cancel();
+          widget.onSubmitted?.call(v);
+        },
+        textInputAction: TextInputAction.search,
+        style: TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w600),
+        // Sem borda nenhuma: o `collapsed` herdava o focusedBorder do tema e
+        // desenhava um contorno dentro da caixa (a caixa já tem o seu).
+        decoration: InputDecoration(
+          isCollapsed: true,
+          filled: false,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          hintText: widget.hint ?? SsStrings.of(context).search,
+          hintStyle: TextStyle(color: c.muted, fontSize: d.font(AppType.body), fontWeight: FontWeight.w500),
+        ),
       ),
     );
-    return SsTapTarget(minSize: Size(0, d.minTarget), child: caixa);
+    if (recolhe) campo = ExcludeSemantics(excluding: !aberto, child: campo);
+
+    final linha = Row(
+      children: [
+        if (recolhe) lupa else ...[SizedBox(width: d.padX - 4), lupa, SizedBox(width: d.gap - 4)],
+        // v1.9.2: o nó do campo no leitor de tela (e no ssA11yAudit) tem 48, não a altura de dentro da
+        // caixa (44; 36 no compacto).
+        Expanded(child: campo),
+        if (_ctrl.text.isNotEmpty)
+          SsTapTarget(
+            semantics: true,
+            child: IconButton(
+              tooltip: SsStrings.of(context).clear,
+              icon: Icon(Icons.close_rounded, size: 20, color: c.muted),
+              onPressed: () {
+                _ctrl.clear();
+                _changed('');
+                // v1.101.0: limpar não fecha a busca recolhível (o foco fica no campo).
+                if (recolhe) _focus.requestFocus();
+              },
+            ),
+          )
+        else if (widget.suffix == null || (recolhe && !aberto))
+          SizedBox(width: d.padX - 4),
+        if (!recolhe || aberto) ?widget.suffix,
+      ],
+    );
+
+    BoxDecoration caixaDe() => BoxDecoration(
+      color: on ? c.surface : c.field,
+      borderRadius: BorderRadius.circular(d.radiusField),
+      border: Border.all(color: destaque ? c.accent.withValues(alpha: .45) : Colors.transparent, width: 2),
+      boxShadow: destaque ? [BoxShadow(color: c.accent.withValues(alpha: .12), spreadRadius: 4)] : const [],
+    );
+
+    if (!recolhe) {
+      final caixa = AnimatedContainer(duration: SsMotion.short, height: altura, decoration: caixaDe(), child: linha);
+      return SsTapTarget(minSize: Size(0, d.minTarget), child: caixa);
+    }
+
+    return LayoutBuilder(
+      builder: (context, cons) {
+        final cheia = cons.hasBoundedWidth ? cons.maxWidth : SsSearchField.collapsibleMaxWidth;
+        final largura = aberto ? cheia : math.min(altura, cheia);
+        final caixa = AnimatedContainer(
+          duration: reduceMotion(context) ? Duration.zero : SsMotion.medium,
+          curve: SsMotion.standard,
+          width: largura,
+          height: altura,
+          decoration: caixaDe(),
+          // O conteúdo fica sempre na largura aberta, ancorado no início, e a caixa que anima o recorta: nada
+          // se espreme no meio da animação.
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: AlignmentDirectional.centerStart,
+              minWidth: math.max(0, cheia - 4),
+              maxWidth: math.max(0, cheia - 4),
+              child: linha,
+            ),
+          ),
+        );
+        return Align(
+          alignment: widget.collapsedAlignment,
+          child: SsTapTarget(minSize: Size(0, d.minTarget), child: caixa),
+        );
+      },
+    );
   }
 }

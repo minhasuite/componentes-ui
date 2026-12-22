@@ -128,6 +128,8 @@ import 'catalogo_v1950.dart';
 import 'catalogo_v1960.dart';
 // v1.99.0 o menu ⋮/+ que nasce do botão (comV1990).
 import 'catalogo_v1990.dart';
+// v1.101.0 a busca que abre a partir da lupa (comV11010).
+import 'catalogo_v11010.dart';
 
 class Estado {
   const Estado(
@@ -216,7 +218,7 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1990(
+final catalogo = comV11010(comV1990(
   comV1960(
     comV1950(
       comV1940(
@@ -308,7 +310,7 @@ final _ateV1470 = comV1470(
       ),
     ),
   ),
-);
+));
 
 final _catalogo = comV08(<Componente>[
   Componente(

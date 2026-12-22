@@ -21,6 +21,23 @@
     </div>
   <% end %>
 
+  <%# v1.101.0: a busca que abre a partir da lupa (busca secundária, no cabeçalho do card). %>
+  <%= demo "Ss::FilterInputComponent(collapsible: true)", "v1.101.0: só a lupa até o clique; aí a caixa se alarga no campo, já com o cursor. Vazia e sem foco, volta à lupa; Esc limpa e, vazia, fecha.",
+        uso: 'render Ss::FilterInputComponent.new(label: "Buscar produtos", placeholder: "Buscar produtos…", collapsible: true)' do %>
+    <div class="ss-card ss-card-pad grid gap-3" data-controller="ss-filter" id="v11010-lupa">
+      <div style="display:flex;align-items:center;gap:1rem">
+        <h3 class="ss-card-title" style="flex:none">Produtos</h3>
+        <div style="flex:1;min-width:0;display:flex">
+          <%= render Ss::FilterInputComponent.new(label: "Buscar produtos", placeholder: "Buscar produtos…", id: "v11010-busca", collapsible: true) %>
+        </div>
+      </div>
+      <% %w[Arroz Feijão Café Açúcar].each do |v| %>
+        <%= render Ss::ListItemComponent.new(title: v, subtitle: "Mercearia", data: { ss_filter_target: "item" }) %>
+      <% end %>
+      <%= render Ss::NoteComponent.new(text: "Nenhum produto com isso.", hidden: true, data: { ss_filter_target: "empty" }) %>
+    </div>
+  <% end %>
+
   <%= demo "Ss::BarChartComponent(max:)", "Pequenos múltiplos na mesma escala: comparar a altura de duas barras de gráficos diferentes só é honesto com o mesmo topo.",
         uso: "max: maior_de_todos" do %>
     <div class="grid gap-4 md:grid-cols-2">

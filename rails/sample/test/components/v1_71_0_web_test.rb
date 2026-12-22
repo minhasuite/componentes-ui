@@ -9,8 +9,8 @@ class V1710WebTest < ComponentTest
 
   def picker(**opts) = Ss::PeriodPickerComponent.new(today: HOJE, id: "p", **opts)
 
-  test "versão 1.100.0; seção no README, linha em Versões, CSS, catálogo, vitrine e paridade" do
-    assert_equal "1.100.0", ComponentesUi::VERSION
+  test "versão 1.101.0; seção no README, linha em Versões, CSS, catálogo, vitrine e paridade" do
+    assert_equal "1.101.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.71.0: PeriodPicker com De/Até em pt-BR"
     assert_includes readme, "- `v1.71.0` ("

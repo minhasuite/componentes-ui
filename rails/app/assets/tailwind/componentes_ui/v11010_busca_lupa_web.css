@@ -1,0 +1,45 @@
+/* v1.101.0 (minhasuite/issues#351): a busca que abre a partir da lupa (Ss::FilterInputComponent(collapsible: true) com o
+   Stimulus ss-search-toggle), par do SsSearchField(collapsible: true). Só seletores com .is-collapsible: a busca sempre
+   aberta (o padrão) não muda.
+   - Fechada (data-state="closed"): um quadrado da altura do campo (--ss-control-h, nas três densidades) com a lupa, que
+     é um <button>; o campo fica invisível (fora do Tab) e a caixa usa as cores e o anel do .ss-filter-input (v28_web.css):
+     com o foco na lupa, o :focus-within acende a borda e o var(--ring).
+   - Aberta (data-state="open"): a caixa se alarga até a largura do pai (com o teto de 28rem do .ss-filter-input) por
+     transição de inline-size; a altura não muda, então a linha não pula.
+   - data-align="end" (padrão): a lupa encaixa no fim e o campo cresce para o início; "start" ao contrário. Propriedades
+     lógicas: no RTL o lado segue a direção.
+   Reduzir movimento (sistema ou .ss-reduce-motion no <html>): abre e fecha direto, sem transição. */
+@layer components {
+  .ss-search.ss-filter-input.is-collapsible {
+    inline-size: 100%; min-inline-size: 0; padding-inline-start: 0; overflow: hidden;
+    transition: inline-size var(--ss-dur-medium) var(--ss-ease-standard), background var(--ss-dur-short),
+                border-color var(--ss-dur-short), box-shadow var(--ss-dur-short);
+  }
+  .ss-search.ss-filter-input.is-collapsible[data-align="end"] { margin-inline-start: auto; }
+  .ss-search.ss-filter-input.is-collapsible[data-align="start"] { margin-inline-end: auto; }
+  .ss-search.ss-filter-input.is-collapsible[data-state="closed"] { inline-size: var(--ss-control-h); padding-inline-end: 0; gap: 0; }
+
+  /* A lupa: botão sem desenho próprio, do tamanho da caixa por dentro (a borda é de 1px). */
+  .ss-search.is-collapsible > .ss-search-lupa {
+    display: grid; place-items: center; flex: none; inline-size: calc(var(--ss-control-h) - 2px); block-size: 100%;
+    padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: inherit; outline: none;
+  }
+  .ss-search.is-collapsible > .ss-search-lupa svg { color: inherit; }
+  .ss-search.is-collapsible:focus-within > .ss-search-lupa { color: var(--accent); }
+
+  /* O campo: fechado, invisível e fora do Tab; ao fechar, só some depois que a caixa encolhe. */
+  /* inline-size: 0 (o flex: 1 estica): sem isso a largura intrínseca do <input> alargava a célula no celular. */
+  .ss-search.is-collapsible > input { inline-size: 0; transition: opacity var(--ss-dur-short), visibility 0s; }
+  .ss-search.is-collapsible[data-state="closed"] > input {
+    opacity: 0; visibility: hidden; transition: opacity var(--ss-dur-short), visibility 0s linear var(--ss-dur-medium);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ss-search.ss-filter-input.is-collapsible,
+    .ss-search.is-collapsible > input,
+    .ss-search.is-collapsible[data-state="closed"] > input { transition: none; }
+  }
+  :where(.ss-reduce-motion) .ss-search.ss-filter-input.is-collapsible,
+  :where(.ss-reduce-motion) .ss-search.is-collapsible > input,
+  :where(.ss-reduce-motion) .ss-search.is-collapsible[data-state="closed"] > input { transition: none; }
+}
