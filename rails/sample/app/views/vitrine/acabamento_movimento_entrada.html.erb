@@ -139,7 +139,7 @@
           { target: "mov-t2", title: "Gráficos", text: "Entram quando aparecem na tela." },
           { target: "mov-t3", title: "Cards", text: "Sobem em cascata." }]) %>
   </div>
-  <%# v1.98.0: o menu do vídeo nasce do botão e volta para ele (o ⋮ sem controller fecha por removeAttribute("open")). %>
+  <%# v1.99.0: o menu do vídeo nasce do botão e volta para ele (o ⋮ sem controller fecha por removeAttribute("open")). %>
   <div style="<%= linha %>;justify-content:flex-end" data-v198>
     <%= render Ss::MenuButtonComponent.new(label: "Novo", icon: "plus", variant: :secondary, align: :end, items: [
           { label: "Vídeo", href: "#", icon: "film" }, { label: "Pasta", href: "#", icon: "folder" }]) %>
@@ -147,7 +147,7 @@
           trigger_class: "ss-icon-btn", placement: :bottom_end) do %>
       <p style="color:var(--ink-2)">Enviado hoje às 10:42, 4 min 12 s.</p>
     <% end %>
-    <details class="ss-menu" id="v198-menu">
+    <details class="ss-menu" id="v199-menu">
       <summary aria-label="Mais ações do vídeo">⋮</summary>
       <div>
         <a href="#"><%= ss_icon("pencil", size: nil) %>Renomear</a>

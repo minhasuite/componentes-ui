@@ -126,8 +126,8 @@ import 'catalogo_v1940.dart';
 import 'catalogo_v1950.dart';
 // v1.96.0 o destaque do seletor de abas que desliza (comV1960).
 import 'catalogo_v1960.dart';
-// v1.98.0 o menu ⋮/+ que nasce do botão (comV1980).
-import 'catalogo_v1980.dart';
+// v1.99.0 o menu ⋮/+ que nasce do botão (comV1990).
+import 'catalogo_v1990.dart';
 
 class Estado {
   const Estado(
@@ -216,7 +216,7 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1980(
+final catalogo = comV1990(
   comV1960(
     comV1950(
       comV1940(

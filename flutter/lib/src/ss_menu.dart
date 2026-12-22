@@ -7,7 +7,7 @@ import 'density.dart';
 import 'motion.dart';
 import 'motion_view.dart';
 import 'ss_strings.dart';
-import 'v1980/nasce_do_botao.dart';
+import 'v1990/nasce_do_botao.dart';
 
 /// Uma ação do [SsOverflowMenu]. [destructive] pinta de vermelho (excluir);
 /// [checked] põe um ✓ no fim (ordem, filtro ativo); [subtitle] é uma linha menor.
@@ -49,7 +49,7 @@ class SsMenuAction {
 /// v1.11.0: no iOS (com [adaptive]), tocar no ⋯ abre a folha de ação do iOS (`CupertinoActionSheet`): as
 /// ações, a destrutiva em vermelho, o ✓ das marcadas e o Cancelar separado. O ícone vira o ⋯ do iOS.
 ///
-/// v1.98.0: o menu nasce do botão (o centro do ⋮/+ ou do [child]) crescendo com a mola e o fade juntos e, ao fechar
+/// v1.99.0: o menu nasce do botão (o centro do ⋮/+ ou do [child]) crescendo com a mola e o fade juntos e, ao fechar
 /// (escolha, toque fora, voltar ou Esc), encolhe de volta para ele. Embaixo do botão, alinhado pelo começo ou, na
 /// metade direita da tela, pelo fim; sem espaço embaixo, abre para cima. Reduzir movimento: aparece e some direto.
 class SsOverflowMenu extends StatelessWidget {
@@ -146,7 +146,7 @@ class SsOverflowMenu extends StatelessWidget {
   }
 }
 
-/// v1.98.0: a rota do menu do [SsOverflowMenu] (no lugar do `PopupMenuButton`, que não deixa escolher a origem da
+/// v1.99.0: a rota do menu do [SsOverflowMenu] (no lugar do `PopupMenuButton`, que não deixa escolher a origem da
 /// animação). Fecha no toque fora, no voltar do Android e no Esc; as linhas são botões que o Tab e as setas percorrem
 /// e o Enter escolhe.
 class _MenuRoute extends PopupRoute<int> {

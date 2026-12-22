@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 // Popover (Ss::PopoverComponent, Ss::WhatsNewComponent, Ss::NotificationBellComponent, Ss::HelpMenuComponent): sem CSS
 // anchor positioning, posiciona o painel junto do botão ao abrir (abaixo; vira para cima se faltar espaço).
-// v1.98.0: o painel nasce do centro do botão e volta para ele ao fechar (CSS, v09_feedback.css). Aqui só a origem:
+// v1.99.0: o painel nasce do centro do botão e volta para ele ao fechar (CSS, v09_feedback.css). Aqui só a origem:
 // --ss-pop-ox/--ss-pop-oy, o centro do botão nas coordenadas do painel, nos dois modos (anchor e fixed) e também virado
 // para cima. Antes de abrir vai uma estimativa (o painel ainda não tem caixa); ao abrir, a medida.
 export default class extends Controller {

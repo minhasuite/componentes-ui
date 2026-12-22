@@ -1,4 +1,4 @@
-// v1.98.0 (minhasuite/issues#350): o menu ⋮/+ (SsOverflowMenu) e o balão (SsPopover) nascem do botão e voltam para
+// v1.99.0 (minhasuite/issues#350): o menu ⋮/+ (SsOverflowMenu) e o balão (SsPopover) nascem do botão e voltam para
 // ele ao fechar. A conferência mede o painel no meio da animação e no fim: o ponto que fica parado na escala (a
 // origem) é o centro do botão no menu e a ponta da seta no balão, abrindo para baixo e para cima. Fechar (toque fora,
 // Esc, escolha) anima de volta; com Reduzir movimento aparece e some no 1º quadro.
@@ -224,14 +224,14 @@ void main() {
     });
   });
 
-  test('versão 1.98.0; seção no README, linha em Versões e catálogo', () {
-    expect(ssComponentesUiVersion, '1.98.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.98.0'));
+  test('versão 1.99.0; seção no README, linha em Versões e catálogo', () {
+    expect(ssComponentesUiVersion, '1.99.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.99.0'));
     final readme = File('../README.md').readAsStringSync();
-    expect(readme, contains('## v1.98.0: menu e balão que nascem do botão'));
-    expect(readme, contains('- `v1.98.0` ('));
-    expect(readme, contains('ref: v1.98.0'));
+    expect(readme, contains('## v1.99.0: menu e balão que nascem do botão'));
+    expect(readme, contains('- `v1.99.0` ('));
+    expect(readme, contains('ref: v1.99.0'));
     expect(readme, contains('minhasuite/issues#350'));
-    expect(File('test/catalogo.dart').readAsStringSync(), contains('comV1980('));
+    expect(File('test/catalogo.dart').readAsStringSync(), contains('comV1990('));
   });
 }

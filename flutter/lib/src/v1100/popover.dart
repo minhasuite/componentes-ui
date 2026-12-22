@@ -9,7 +9,7 @@ import '../motion.dart';
 import '../ss_button.dart';
 import '../ss_strings.dart';
 import '../v10/tela_barra.dart';
-import '../v1980/nasce_do_botao.dart';
+import '../v1990/nasce_do_botao.dart';
 
 /// Onde o balão abre em relação ao alvo (o `placement:` do web).
 enum SsPopoverPlacement { bottomStart, bottomEnd, topStart }
@@ -49,7 +49,7 @@ Future<T?> showSsPopover<T>(
 
 /// Balão ancorado (v1.10, par do `Ss::PopoverComponent`): o botão abre um cartão pequeno com seta que
 /// aponta para ele, abaixo e alinhado pelo começo ([placement]); sem espaço embaixo, vira para cima.
-/// Fecha ao tocar fora, no voltar e no Esc. v1.98.0: nasce da ponta da seta (o centro do botão) com a mola e o fade
+/// Fecha ao tocar fora, no voltar e no Esc. v1.99.0: nasce da ponta da seta (o centro do botão) com a mola e o fade
 /// juntos e, ao fechar, encolhe de volta para ela (reduzir movimento: aparece e some direto). O leitor de tela entra no balão como uma rota com o nome do [title].
 ///
 /// ```dart

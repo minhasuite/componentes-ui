@@ -1,4 +1,4 @@
-// v1.98.0 (minhasuite/issues#350): o menu ⋮/+ (SsOverflowMenu) e o balão (SsPopover) nascem do botão e voltam para
+// v1.99.0 (minhasuite/issues#350): o menu ⋮/+ (SsOverflowMenu) e o balão (SsPopover) nascem do botão e voltam para
 // ele ao fechar. Interno: não sai no `componentes_ui.dart` (a API pública dos dois não muda).
 import 'dart:math' as math;
 

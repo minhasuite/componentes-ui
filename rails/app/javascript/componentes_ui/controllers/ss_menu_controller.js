@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Menu de details/summary (Ss::MenuButtonComponent, v1.17): o navegador abre (Enter, Espaço ou clique no summary);
 // aqui ele fecha. Esc fecha e devolve o foco ao gatilho; clique fora, Tab para fora e escolher um item fecham. Antes do
 // cache do Turbo, fecha (a página guardada não volta com o menu aberto). Aberto, a lista fica dentro da tela.
-// v1.98.0: a lista nasce do centro do gatilho e volta para ele ao fechar (CSS, v1980_menu_nasce_web.css); aqui só a
+// v1.99.0: a lista nasce do centro do gatilho e volta para ele ao fechar (CSS, v1990_menu_nasce_web.css); aqui só a
 // origem exata (--ss-menu-ox/--ss-menu-oy), medida depois do deslocamento. Fechar é só tirar o [open]: a saída animada é
 // do CSS, sem esperar animationend (nada fica aberto nem fecha duas vezes). No cache do Turbo a cópia guardada sai já
 // fechada, sem a saída.

@@ -1,28 +1,28 @@
 require "test_helper"
 
-# v1.98.0 · o menu e o balão nascem do botão (minhasuite/issues#350), par do SsOverflowMenu e do SsPopover. O markup do
-# .ss-menu (details/summary) e do .ss-popover não muda: a entrada e a saída são do CSS (v1980_menu_nasce_web.css e
+# v1.99.0 · o menu e o balão nascem do botão (minhasuite/issues#350), par do SsOverflowMenu e do SsPopover. O markup do
+# .ss-menu (details/summary) e do .ss-popover não muda: a entrada e a saída são do CSS (v1990_menu_nasce_web.css e
 # v09_feedback.css) e a origem exata vem do ss-menu e do ss-popover. Reduzir movimento pela regra geral do engine.css.
-class V1980WebTest < ComponentTest
+class V1990WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   TW = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
 
   def sem_comentarios(css) = css.gsub(%r{/\*.*?\*/}m, "")
 
-  test "versão 1.98.0; seção no README, linha em Versões, catálogo e CSS importado" do
-    assert_equal "1.98.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.98.0"
+  test "versão 1.99.0; seção no README, linha em Versões, catálogo e CSS importado" do
+    assert_equal "1.99.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.99.0"
     readme = REPO.join("README.md").read
-    assert_includes readme, "## v1.98.0: menu e balão que nascem do botão"
-    assert_includes readme, "- `v1.98.0` ("
-    assert_includes readme, "ref: v1.98.0"
-    assert_operator readme.index("## v1.98.0"), :<, readme.index("## v1.97.0")
+    assert_includes readme, "## v1.99.0: menu e balão que nascem do botão"
+    assert_includes readme, "- `v1.99.0` ("
+    assert_includes readme, "ref: v1.99.0"
+    assert_operator readme.index("## v1.99.0"), :<, readme.index("## v1.97.0")
     cat = REPO.join("rails/catalogo/index.html").read
-    %w[v198-video-mais v198-video-novo v198-nascendo v198-bottom-start v198-top-start].each { |e| assert_includes cat, %(data-estado="#{e}") }
+    %w[v199-video-mais v199-video-novo v199-nascendo v199-bottom-start v199-top-start].each { |e| assert_includes cat, %(data-estado="#{e}") }
     %w[Renomear Duplicar Mover\ para… Apagar].each { |t| assert_includes cat, t }
     assert_includes cat, %(class="is-danger">)
-    assert_includes TW.join("engine.css").read, %(@import "./v1980_menu_nasce_web.css";)
+    assert_includes TW.join("engine.css").read, %(@import "./v1990_menu_nasce_web.css";)
   end
 
   test "Ss::MenuButtonComponent: o mesmo details.ss-menu com o controller ss-menu e os alvos" do
@@ -51,7 +51,7 @@ class V1980WebTest < ComponentTest
   end
 
   test "CSS: o .ss-menu nasce do summary e fecha animando pelo ::details-content; sem markup novo" do
-    css = sem_comentarios(TW.join("v1980_menu_nasce_web.css").read)
+    css = sem_comentarios(TW.join("v1990_menu_nasce_web.css").read)
     assert_includes css, "details.ss-menu > :not(summary)"
     assert_match(/transform-origin: var\(--ss-menu-ox, calc\(var\(--ss-menu-cx\) - var\(--ss-menu-dx, 0px\)\)\) var\(--ss-menu-oy/, css)
     assert_match(/details\.ss-menu > :not\(summary\) \{[^}]*opacity: 0; scale: \.2/m, css)
@@ -78,7 +78,7 @@ class V1980WebTest < ComponentTest
                  TW.join("engine.css").read)
     # O ::details-content não casa com o `*` da regra geral: a transição dele sai à parte.
     assert_match(/@media \(prefers-reduced-motion: reduce\) \{\s*details\.ss-menu::details-content \{ transition: none; \}/,
-                 TW.join("v1980_menu_nasce_web.css").read)
+                 TW.join("v1990_menu_nasce_web.css").read)
   end
 
   test "JS: ss-popover mede a origem nos dois modos; ss-menu mede a origem e fecha só tirando o open" do

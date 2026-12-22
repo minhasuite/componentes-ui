@@ -1,4 +1,4 @@
-/* v1.98.0 (minhasuite/issues#350): o menu ⋮/+ (<details class="ss-menu">) nasce do botão e volta para ele ao fechar, par
+/* v1.99.0 (minhasuite/issues#350): o menu ⋮/+ (<details class="ss-menu">) nasce do botão e volta para ele ao fechar, par
    do SsOverflowMenu. Sem classe nem atributo novo no markup dos produtos; o .ss-popover está no v09_feedback.css.
    - Origem: o centro do summary. O painel fica embaixo dele (margin-top .25rem), na ponta direita (padrão, .is-end) ou
      na esquerda (--ss-menu-start: 1, no .ss-fb-add e no .ss-menu-btn sem .is-end), deslocado pelo --ss-menu-dx do

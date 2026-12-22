@@ -9,13 +9,13 @@ class V1980WebTest < ComponentTest
 
   def html(component) = render_inline(component).to_html
 
-  test "versão 1.98.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.98.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.98.0"
+  test "versão 1.99.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.99.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.99.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.98.0: o número do KPI gira do zero com desfoque ao entrar"
     assert_includes readme, "- `v1.98.0` ("
-    assert_includes readme, "ref: v1.98.0"
+    assert_includes readme, "ref: v1.99.0"
     assert_includes readme, "O par no Flutter é o `SsKpiCard`"
     assert_includes REPO.join("paridade.yml").read, "v1.98.0: sem par novo"
     cat = REPO.join("rails/catalogo/index.html").read

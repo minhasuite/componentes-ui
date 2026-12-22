@@ -1,4 +1,4 @@
-// v1.98.0 o menu que nasce do botão ([comV1980], minhasuite/issues#350): o SsOverflowMenu com o menu do vídeo
+// v1.99.0 o menu que nasce do botão ([comV1990], minhasuite/issues#350): o SsOverflowMenu com o menu do vídeo
 // (Renomear, Duplicar, Mover para…, Apagar) num ⋮ e num +, aberto para baixo e para cima, e no meio da entrada (o
 // painel ainda pequeno, saindo do botão). Par do .ss-menu e do .ss-popover do web (rails/catalogo/index.html).
 import 'package:componentes_ui/componentes_ui.dart';
@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'catalogo.dart';
 
-List<Componente> comV1980(List<Componente> base) => [...base, _menu, _balao];
+List<Componente> comV1990(List<Componente> base) => [...base, _menu, _balao];
 
 void _nada() {}
 
@@ -73,7 +73,7 @@ class _TocaState extends State<_Toca> {
 final _menu = Componente(
   'ss-overflow-menu-nasce',
   'SsOverflowMenu (nasce do botão)',
-  'O menu ⋮/+ que nasce do botão (v1.98.0, par do .ss-menu e do .ss-popover): abre crescendo a partir do centro do '
+  'O menu ⋮/+ que nasce do botão (v1.99.0, par do .ss-menu e do .ss-popover): abre crescendo a partir do centro do '
       'botão, com fade junto, e fecha encolhendo de volta para ele.',
   comportamentos: const [
     'Entrada: escala de 0,2 a 1 com SsMotion.spring e fade junto, com a origem no centro do botão (⋮, + ou child:).',
@@ -169,7 +169,7 @@ class _AbreBalaoState extends State<_AbreBalao> {
 final _balao = Componente(
   'ss-popover-nasce',
   'SsPopover (nasce da seta)',
-  'O balão que nasce do botão (v1.98.0, par do .ss-popover): cresce a partir da ponta da seta (o centro do botão) e '
+  'O balão que nasce do botão (v1.99.0, par do .ss-popover): cresce a partir da ponta da seta (o centro do botão) e '
       'volta para ela ao fechar.',
   comportamentos: const [
     'Entrada: escala de 0,2 a 1 com SsMotion.spring e fade junto, com a origem na ponta da seta (borda de cima ou de baixo).',
