@@ -636,6 +636,8 @@ class SsStrings {
     this.sessionsRevokeMessage = _v1510SessionsRevokeMessagePt,
     // v1.97.0: texto curto do fim com erro do SsMorphButton(variant: SsMorphVariant.bar).
     this.failedShort = 'Não deu certo',
+    // v1.102.0: rótulo fixo do SsLikeButton (o estado vai no toggled).
+    this.likeLabel = 'Curtir',
   });
 
   /// Idioma destes textos (também o do calendário do [SsDateField]).
@@ -1549,6 +1551,10 @@ class SsStrings {
   /// v1.97.0: texto curto no botão vermelho do fim com erro do `SsMorphButton(variant: SsMorphVariant.bar)`
   /// ("Não deu certo"); o de sucesso é o [done] ("Pronto").
   final String failedShort;
+
+  /// v1.102.0: rótulo padrão do [SsLikeButton] ("Curtir"). É fixo: marcado ou não, o estado vai no
+  /// `toggled` da semântica, sem trocar para "Descurtir" (o leitor anunciaria em dobro).
+  final String likeLabel;
   final String sessionsRevokeOthers;
   final String sessionsRevokeOthersTitle;
   final String sessionsRevokeOthersMessage;
@@ -2827,6 +2833,7 @@ class SsStrings {
     sessionsSince: (w) => 'since $w',
     sessionsRevokeMessage: (d) => '$d will need to sign in again.',
     failedShort: "Didn't work",
+    likeLabel: 'Like',
   );
 
   /// Espanhol.
@@ -3462,6 +3469,7 @@ class SsStrings {
     sessionsSince: (w) => 'desde $w',
     sessionsRevokeMessage: (d) => '$d tendrá que entrar de nuevo.',
     failedShort: 'No funcionó',
+    likeLabel: 'Me gusta',
   );
 
   /// Todos os textos (as funções com argumentos de exemplo), para teste.
@@ -4072,6 +4080,7 @@ class SsStrings {
     'sessionsSince': sessionsSince('06/10/2026'),
     'sessionsRevokeMessage': sessionsRevokeMessage('Moto G'),
     'failedShort': failedShort,
+    'likeLabel': likeLabel,
   };
 
   /// Os idiomas prontos.

@@ -212,6 +212,8 @@ pt-BR:
       volume_up: Aumentar volume
     filter_input:
       label: Buscar na lista
+    like_button:
+      label: "Curtir"
     roster:
       legend: "Legenda"
       person: "Pessoa"

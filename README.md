@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.101.0
+      ref: v1.102.0
 ```
 
 ```dart
@@ -654,6 +654,54 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.102.0: botão de curtir com coração de líquido (SsLikeButton ↔ Ss::LikeButtonComponent)
+
+Pedido de minhasuite/issues#353. **Minor, sem quebra:** peça nova nos dois lados, nada muda nas que já existem. O botão
+de curtir/favoritar: ao marcar, o coração enche de baixo para cima como líquido, com a borda ondulada andando de lado
+(~700 ms, `easeInOutCubic` ↔ `cubic-bezier(.65, 0, .35, 1)`), e termina com um pulo leve (1,0 → 1,15 → 1,0, ~200 ms);
+ao desmarcar esvazia de cima para baixo, sem pulo. Trocar no meio volta do ponto em que está, sem salto. Só o pulo: o
+estouro de risquinhos continua sendo o `SsBurst`/`Ss::BurstComponent`, que o produto põe em volta se quiser. Reduzir
+movimento (`MediaQuery.disableAnimations` / `prefers-reduced-motion`): cheio ou vazio na hora, sem onda e sem pulo, no
+mesmo estado final. Desabilitado também não anima. Quem guarda o estado (e um contador, se houver) é o produto.
+
+```dart
+SsLikeButton(
+  value: produto.favorito,
+  onChanged: (v) => ref.read(favoritos.notifier).marcar(produto.id, v), // null = desabilitado
+  label: 'Favoritar produto', // padrão SsStrings.likeLabel: Curtir / Like / Me gusta
+  // size: 24 (o alvo de toque é no mínimo 48), color: (padrão SsColors.heart)
+)
+```
+
+```erb
+<%= render Ss::LikeButtonComponent.new(checked: produto.favorito?, label: "Favoritar produto") %>
+<%# Num form: o hidden "1"/"0" com o name, que o controller mantém %>
+<%= render Ss::LikeButtonComponent.new(checked: false, name: "produto[favorito]") %>
+<%# Também: size: 24, disabled: true, color: "var(--accent)" %>
+```
+
+- **Web:** `<button type="button" aria-pressed="true|false">` com o coração em SVG inline (o mesmo path e o mesmo
+  viewBox 24 do Flutter) e a onda `aria-hidden`. A cada troca o controller `ss-like-button` dispara o evento
+  **`ss:like-change`** no botão, com `detail: { checked }` (borbulha; use em JS/Turbo:
+  `data-action="ss:like-change->favorito#salvar"`), e, com `name:`, mantém o `<input type="hidden">` em `"1"`/`"0"`.
+  O nível do líquido é a variável `--ss-like-level` (0..1, `@property` com transição), então
+  `style="--ss-like-level: .5"` fixa o meio (o catálogo usa). CSS em `v11020_like_web.css`.
+- **Acessível nos dois:** rótulo fixo (`label:`; padrão `componentes_ui.like_button.label` ↔ `SsStrings.likeLabel`,
+  "Curtir"/"Like"/"Me gusta"), sem trocar para "Descurtir": o estado vai no `aria-pressed` ↔ `Semantics(toggled:)`
+  (trocar o rótulo faria o leitor anunciar em dobro). Teclado (Enter/Espaço) e foco visível; alvo de 48.
+- **Cor: token novo do coração.** `AppColors.heartLight`/`heartDark` ↔ `SsColors.heart` no app e `--ss-heart` no CSS
+  (claro `#e11d48`, escuro e OLED `#f43f5e`): um vermelho próprio, porque o `danger` é só erro e exclusão e as
+  `series` não têm vermelho. ≥ 3:1 sobre a superfície e a página no claro, no escuro e no OLED. `color:` sobrescreve;
+  o contorno vazio é o `muted`; desabilitado com opacidade reduzida.
+- **App:** desenho por `CustomPainter` com recorte no path do coração, num `RepaintBoundary`; o ticker só roda
+  durante a troca (nada em loop parado), então pode ir em lista longa.
+
+**Catálogo:** `ss-like-button` em `flutter/test/catalogo_v11020.dart` (vazio, cheio, meio do enchimento, desabilitado,
+tamanhos, OLED e OLED no meio) e no web (`rails/catalogo/index.html`, gerado por `rails/sample/script/catalogo_v11020.rb`,
+com o meio pelo `--ss-like-level`); vitrine do sample em Acabamento › Movimento. Testes: `flutter/test/v11020_test.dart`
+e `rails/sample/test/components/v1_102_0_web_test.rb`. Usar o botão nos produtos (favoritar produto no Minhas Vendas,
+aparelhos e cenas favoritos no Minha Automação) é a parte 2, no produto.
 
 ## v1.101.0: busca que abre a partir da lupa (SsSearchField(collapsible:) ↔ Ss::FilterInputComponent(collapsible:))
 
@@ -6271,6 +6319,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.102.0` (22/12/2026): seção "v1.102.0". Peça nova nos dois lados, nada quebra: o botão de curtir com o coração que enche como líquido, `SsLikeButton` ↔ `Ss::LikeButtonComponent` com o Stimulus `ss-like-button` e o token novo `SsColors.heart` ↔ `--ss-heart` (onda ao encher, pulo leve no fim, esvazia sem pulo; Reduzir movimento vai direto ao estado final).
 - `v1.101.0` (22/12/2026): seção "v1.101.0". Acréscimo opcional, nada quebra: a busca que abre a partir da lupa, `SsSearchField(collapsible: true, collapsedAlignment:)` ↔ `Ss::FilterInputComponent(collapsible: true, align:)` com o Stimulus `ss-search-toggle` (fechada, só a lupa; ao tocar, a caixa se alarga no campo já com o cursor; volta à lupa sem foco e vazia; Esc em dois tempos no web; Reduzir movimento sem animar). Sem `collapsible:`, igual ao de antes.
 - `v1.100.0` (22/12/2026): seção "v1.100.0". Acréscimo, sem quebra: o balão de valor do slider fica igual nas duas pontas (setinha no seletor, abre também com o foco do teclado, não sai da borda no mínimo e no máximo, Reduzir movimento sem mola). No app o `SsSlider(showBubble:)` continua ligado por padrão; no web o `Ss::RangeComponent(bubble:)` continua desligado (opt-in), e com `bubble: true` o `.ss-range-bubble` passa a ficar dentro de `span.ss-range-bubble-lane`.
 - `v1.99.0` (22/12/2026): seção "v1.99.0". Acréscimo, sem quebra: o menu ⋮/+ (`SsOverflowMenu` ↔ `.ss-menu`) e o balão (`SsPopover` ↔ `.ss-popover`) nascem do centro do botão e voltam para ele ao fechar (escala 0,2 com fade); Reduzir movimento abre e fecha direto. O `SsOverflowMenu` troca o `PopupMenuButton` por rota própria (mesma API, teclado e leitor de tela).

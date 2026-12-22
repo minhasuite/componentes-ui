@@ -188,6 +188,8 @@
 @import "./v1990_menu_nasce_web.css";
 /* v1.101.0: a busca que abre a partir da lupa (Ss::FilterInputComponent(collapsible: true), Stimulus ss-search-toggle), par do SsSearchField(collapsible: true). */
 @import "./v11010_busca_lupa_web.css";
+/* v1.102.0: o botão de curtir com o coração que enche como líquido (Ss::LikeButtonComponent, ss-like-button), par do SsLikeButton. */
+@import "./v11020_like_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
@@ -224,6 +226,8 @@
   --surface: #ffffff; --field: #f6f5fb; --page: #f6f5fb; --head: #faf9fe;
   --side: #17132e; --side-ink: #e9e6f7;
   --success: #0b7a53; --success-soft: #e3f6ee; --danger: #b8324a; --danger-soft: #fbe9ec;
+  /* v1.102.0: o coração cheio do Ss::LikeButtonComponent (AppColors.heart no app): vermelho próprio, não o --danger. */
+  --ss-heart: #e11d48;
   --warn: #9a6200; --warn-soft: #fdf1d9;
   /* --r-card e --r-field vêm da densidade (v11_densidade.css): 20px e 12px no padrão. */
   --shadow-card: 0 1px 2px rgba(30, 26, 56, .04), 0 8px 24px -12px rgba(30, 26, 56, .12);
@@ -240,6 +244,7 @@
     --surface: #16142a; --field: #1d1a35; --page: #0e0d16; --head: #1a1832;
     --side: #0a0912; --side-ink: #d9d5ec;
     --success: #4fd39b; --success-soft: #12301f; --danger: #ff8796; --danger-soft: #3a1820;
+    --ss-heart: #f43f5e;
     --warn: #ffc56b; --warn-soft: #3a2c12;
     --shadow-card: 0 0 0 1px rgba(255, 255, 255, .05), 0 12px 32px -16px rgba(0, 0, 0, .7);
     --shadow-hover: 0 0 0 1px rgba(143, 128, 255, .28), 0 20px 44px -18px rgba(90, 69, 232, .55);
@@ -255,6 +260,7 @@
   --surface: #16142a; --field: #1d1a35; --page: #0e0d16; --head: #1a1832;
   --side: #0a0912; --side-ink: #d9d5ec;
   --success: #4fd39b; --success-soft: #12301f; --danger: #ff8796; --danger-soft: #3a1820;
+  --ss-heart: #f43f5e;
   --warn: #ffc56b; --warn-soft: #3a2c12;
   --shadow-card: 0 0 0 1px rgba(255, 255, 255, .05), 0 12px 32px -16px rgba(0, 0, 0, .7);
   --shadow-hover: 0 0 0 1px rgba(143, 128, 255, .28), 0 20px 44px -18px rgba(90, 69, 232, .55);

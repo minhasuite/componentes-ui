@@ -103,6 +103,28 @@
   </div>
 <% end %>
 
+<%= demo "Ss::LikeButtonComponent", "Curtir/favoritar (v1.102.0): ao marcar, o coração enche como líquido com a onda andando de lado (~700 ms) e dá um pulinho no fim; desmarcar esvazia, sem pulo. Trocar no meio volta de onde está. Cada troca dispara ss:like-change com detail { checked }; com name: mantém um hidden 1/0 no form.",
+      uso: 'render Ss::LikeButtonComponent.new(checked: produto.favorito?, label: "Favoritar produto")  ·  name: "produto[favorito]" (form)  ·  data-action="ss:like-change->favorito#salvar"' do %>
+  <div class="ss-card" style="max-width:28rem" id="mov-curtir">
+    <% [["Tênis de corrida", "R$ 389,90", false], ["Garrafa térmica 1 L", "R$ 129,00", true], ["Mochila de trilha", "R$ 459,00", false]].each_with_index do |(nome, preco, fav), i| %>
+      <div style="display:flex;align-items:center;gap:.75rem;padding:.25rem .5rem .25rem 1rem;<%= 'border-top:1px solid var(--line)' if i.positive? %>">
+        <div style="flex:1;min-width:0"><strong style="display:block"><%= nome %></strong><span class="num" style="color:var(--muted);font-size:.85rem"><%= preco %></span></div>
+        <%= render Ss::LikeButtonComponent.new(checked: fav, label: "Favoritar #{nome}", name: "favorito[#{i}]") %>
+      </div>
+    <% end %>
+    <div style="display:flex;align-items:center;gap:.75rem;padding:.25rem .5rem .25rem 1rem;border-top:1px solid var(--line)">
+      <div style="flex:1;min-width:0"><strong style="display:block">Esgotado</strong><span style="color:var(--muted);font-size:.85rem">disabled: true</span></div>
+      <%= render Ss::LikeButtonComponent.new(checked: false, disabled: true, label: "Favoritar Esgotado") %>
+    </div>
+  </div>
+  <p style="color:var(--muted);font-size:.85rem;margin-top:.75rem">Último evento: <code id="mov-curtir-log">—</code></p>
+  <script>
+    document.getElementById("mov-curtir").addEventListener("ss:like-change", (e) => {
+      document.getElementById("mov-curtir-log").textContent = `ss:like-change { checked: ${e.detail.checked} } · ${e.target.getAttribute("aria-label")}`
+    })
+  </script>
+<% end %>
+
 <%= demo "Ss::OptionCardComponent e Ss::SwatchPickerComponent", "O anel do card vem de fora e trava com mola, o ✓ estala e o ícone pula. Na cor, o anel desliza até a bolinha escolhida.",
       uso: 'render Ss::OptionCardComponent.new(name:, value:, title:, …)  ·  render Ss::SwatchPickerComponent.new(name:, options:, selected:)' do %>
   <div class="ss-option-grid" role="radiogroup" aria-label="Plano (movimento)" style="max-width:52rem">

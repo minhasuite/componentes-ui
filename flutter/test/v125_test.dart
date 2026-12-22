@@ -42,9 +42,9 @@ Future<TestGesture> _mouseEm(WidgetTester t, Finder alvo) async {
 }
 
 void main() {
-  test('versão 1.101.0', () {
-    expect(ssComponentesUiVersion, '1.101.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.101.0'));
+  test('versão 1.102.0', () {
+    expect(ssComponentesUiVersion, '1.102.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.102.0'));
   });
 
   group('SsSparkline', () {
