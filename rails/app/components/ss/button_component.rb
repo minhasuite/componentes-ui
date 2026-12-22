@@ -40,6 +40,9 @@ module Ss
   # "Gerando…", "Ler arquivo e conferir" → "Lendo…"; verbo fora da tabela → "Salvando…"). Texto explícito continua
   # valendo; submitting: false/nil não põe espera. Erro de rede no Turbo devolve o botão do busy: ao normal.
   #   render Ss::ButtonComponent.new(label: "Gerar", type: :submit, busy: true)                 (Gerando…)
+  # v1.88.0: confirm_hold: true troca o OK da caixa pelo segurar (data-turbo-confirm-hold; fora do Turbo, o
+  # ss-submit-confirm com hold); o confirm_button: vira o rótulo do segurar ("Segure para acionar").
+  #   render Ss::ButtonComponent.new(label: "Abrir", href: cmd_path, method: :post, confirm: "Abrir o portão?", confirm_hold: true)
   class ButtonComponent < BaseComponent
     VARIANTS = { primary: "ss-btn ss-btn-primary", outline: "ss-btn ss-btn-outline", ghost: "ss-btn ss-btn-ghost",
                  danger: "ss-btn ss-btn-danger", on_grad: "ss-btn is-on-grad", chip: "ss-chip", item: "ss-item",
@@ -47,7 +50,7 @@ module Ss
     METHODS = %w[post patch put delete].freeze
 
     def initialize(label: nil, icon: nil, trailing_icon: nil, href: nil, method: nil, variant: :primary, size: :md, block: false,
-                   type: :button, confirm: nil, confirm_tone: nil, confirm_button: nil, params: nil, form: nil, submitting: nil,
+                   type: :button, confirm: nil, confirm_tone: nil, confirm_button: nil, confirm_hold: false, params: nil, form: nil, submitting: nil,
                    tone: nil, solid: false, stacked: false, target: nil, rel: nil, busy: nil, **rest)
       super(**rest)
       @target = target.presence&.to_s
@@ -59,7 +62,7 @@ module Ss
       @size = size.to_s == "sm" ? :sm : :md
       @block = block
       @type = type.to_s == "submit" ? "submit" : (type.to_s == "reset" ? "reset" : "button")
-      @confirm, @confirm_tone, @confirm_button = confirm, confirm_tone, confirm_button
+      @confirm, @confirm_tone, @confirm_button, @confirm_hold = confirm, confirm_tone, confirm_button, confirm_hold
       @params, @form, @submitting, @tone = params, form, submitting, tone
       @busy = busy.presence
     end
@@ -89,7 +92,8 @@ module Ss
     def confirm_data
       return {} unless @confirm
 
-      { turbo_confirm: @confirm, turbo_confirm_tone: @confirm_tone&.to_s, turbo_confirm_button: @confirm_button }.compact
+      { turbo_confirm: @confirm, turbo_confirm_tone: @confirm_tone&.to_s, turbo_confirm_button: @confirm_button,
+        turbo_confirm_hold: ("true" if @confirm_hold) }.compact
     end
 
     def no_turbo?(data) = @confirm && [false, "false"].include?(data.to_h.with_indifferent_access[:turbo])
@@ -97,7 +101,7 @@ module Ss
     def submit_confirm_data(data)
       { controller: [data.to_h.with_indifferent_access[:controller], "ss-submit-confirm"].compact.join(" "),
         ss_submit_confirm_message_value: @confirm, ss_submit_confirm_tone_value: @confirm_tone&.to_s,
-        ss_submit_confirm_ok_value: @confirm_button }.compact
+        ss_submit_confirm_ok_value: @confirm_button, ss_submit_confirm_hold_value: (true if @confirm_hold) }.compact
     end
 
     def submitting_data = (@submitting ? { turbo_submits_with: (@submitting == true ? ss_submitting_text(@label) : @submitting) } : {})

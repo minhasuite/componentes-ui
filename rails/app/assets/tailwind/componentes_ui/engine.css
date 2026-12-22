@@ -172,6 +172,8 @@
 @import "./v1850_row_swipe_web.css";
 /* v1.87.0: horário por dia da semana (Ss::WeeklyHoursComponent), par do SsWeeklyHours. */
 @import "./v1870_horario_web.css";
+/* v1.88.0: o segurar no diálogo de confirmação (data-turbo-confirm-hold), par do showSsConfirm(hold: true). */
+@import "./v1880_confirm_hold_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

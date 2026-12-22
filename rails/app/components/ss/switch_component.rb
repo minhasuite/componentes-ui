@@ -15,12 +15,14 @@ module Ss
   # O data-controller do app soma com o ss-switch; os data-ss-switch-* da gem ficam.
   # confirm_title: (v0.10.1) título da caixa de confirmação da suíte (Ss::ConfirmDialogComponent):
   # no Modo B vai em data-turbo-confirm-title; no Modo A, a caixa é usada se estiver na página.
+  # confirm_hold: true (v1.88.0): a caixa confirma pelo segurar (data-turbo-confirm-hold no Modo B; hold no Modo A).
+  # Texto no lugar do true vira o rótulo do segurar (Modo B); confirm_tone: :danger pinta a caixa (Modo B).
   class SwitchComponent < BaseComponent
     attr_reader :name, :url, :label, :value, :params, :http_method, :confirm, :id
 
     def initialize(label:, name: nil, checked: false, url: nil, on: nil, disabled: false, confirm: nil,
                    value: "1", unchecked_value: "0", method: :post, params: {}, show_label: false, label_end: false,
-                   id: nil, form_data: {}, confirm_title: nil, **rest)
+                   id: nil, form_data: {}, confirm_title: nil, confirm_hold: false, confirm_tone: nil, **rest)
       raise ArgumentError, "Ss::SwitchComponent: passe name: (form) ou url: (comando)" if name.nil? && url.nil?
 
       super(**rest)
@@ -30,6 +32,7 @@ module Ss
       @id = id || "ss-sw-#{SecureRandom.hex(3)}"
       @form_data = (form_data || {}).to_h.deep_symbolize_keys
       @confirm_title = confirm_title
+      @confirm_hold, @confirm_tone = confirm_hold, confirm_tone
     end
 
     def command? = url.present?
@@ -47,7 +50,8 @@ module Ss
     def checkbox
       tag.label(class: classes("ss-switch-row", "ss-switch-solo", ("is-label-end" if @label_end)), for: id,
                 **root_attrs(data: { controller: "ss-switch", ss_switch_confirm_value: confirm,
-                                     ss_switch_confirm_title_value: (@confirm_title if confirm) }.compact)) do
+                                     ss_switch_confirm_title_value: (@confirm_title if confirm),
+                                     ss_switch_confirm_hold_value: (true if confirm && @confirm_hold) }.compact)) do
         safe_join([
           tag.span(label, class: ("ss-sr" unless show_label?)),
           (hidden_field_tag(name, @unchecked_value, id: nil) unless @unchecked_value.nil?),
@@ -72,6 +76,9 @@ module Ss
       own = { controller: "ss-switch", ss_switch_on_label_value: turn_off_label, ss_switch_off_label_value: turn_on_label }
       own[:turbo_confirm] = confirm if confirm
       own[:turbo_confirm_title] = @confirm_title if confirm && @confirm_title
+      own[:turbo_confirm_hold] = "true" if confirm && @confirm_hold
+      own[:turbo_confirm_button] = @confirm_hold if confirm && @confirm_hold.is_a?(String)
+      own[:turbo_confirm_tone] = @confirm_tone.to_s if confirm && @confirm_tone
       app = @form_data.except(:data)
       app_data = @form_data[:data].to_h
       own[:controller] = [app_data[:controller], own[:controller]].compact.join(" ")

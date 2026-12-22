@@ -184,6 +184,7 @@ es:
       type: Escribe %{name} para confirmar
     confirm_dialog:
       cancel: Volver
+      hold: Mantén pulsado para confirmar
       ok: Confirmar
       title: "¿Estás seguro?"
     countdown:

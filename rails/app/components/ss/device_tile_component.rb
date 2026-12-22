@@ -19,6 +19,9 @@ module Ss
   #   (a Ss::ConfirmDialogComponent mostra). action_label: (leitor de tela; padrão
   #   device_tile.run "Acionar %{name}").
   # - confirm_title: também vale para a chave (toggle_url:).
+  # - confirm_hold: true (v1.88.0): o confirm: abre a caixa com o segurar (data-turbo-confirm-hold), no aperto e
+  #   na chave; um clique no Confirmar não aciona (ponto crítico: portão, sirene, fechadura). Texto no lugar do
+  #   true vira o rótulo do segurar (confirm_hold: "Segure para acionar"); confirm_tone: :danger pinta a caixa.
   # - link_data: data-* do link de detalhes (ex. { turbo_frame: "_top" }).
   # - Cor real da luz: tone: "rgb(255, 200, 120)" (qualquer cor CSS simples já valia).
   #
@@ -54,12 +57,12 @@ module Ss
                    toggle_method: :post, tone: nil, wide: false, error_text: nil, confirm: nil,
                    unavailable_label: nil, pending_label: nil, error_label: nil, locked_label: nil, details_label: nil,
                    link_data: {}, action_url: nil, action_params: {}, action_method: :post, action_label: nil, confirm_title: nil,
-                   more_url: nil, more_label: nil, more_data: {}, level: nil, **rest)
+                   more_url: nil, more_label: nil, more_data: {}, level: nil, confirm_hold: false, confirm_tone: nil, **rest)
       super(**rest)
       @level = level.is_a?(Numeric) ? level.to_f.clamp(0.0, 1.0).round(3) : nil
       @more_url, @more_label, @more_data = more_url, more_label, more_data.to_h
       @link_data, @action_url, @action_params, @action_method = link_data.to_h, action_url, action_params.to_h, action_method
-      @action_label, @confirm_title = action_label, confirm_title
+      @action_label, @confirm_title, @confirm_hold, @confirm_tone = action_label, confirm_title, confirm_hold, confirm_tone
       @name, @state, @on, @icon, @url = name, state, on, icon, url
       @toggle_url, @toggle_params, @toggle_method, @confirm = toggle_url, toggle_params, toggle_method, confirm
       @status = STATUSES.include?(status.to_s.to_sym) ? status.to_s.to_sym : :ready
@@ -111,9 +114,17 @@ module Ss
 
     # Tile de aperto: o texto vira o botão de um button_to que cobre o tile.
     def press_button(&)
-      data = { turbo_confirm: @confirm, turbo_confirm_title: (@confirm_title if @confirm) }.compact
+      data = { turbo_confirm: @confirm, turbo_confirm_title: (@confirm_title if @confirm) }.compact.merge(confirm_extra)
       button_to(@action_url, method: @action_method, params: @action_params, class: "ss-device-text ss-device-press",
                              disabled: press_disabled?, "aria-label": action_label, form: { class: "ss-device-press-form", data: }, &)
+    end
+
+    # v1.88.0: segurar (e o rótulo dele) e o tom da caixa, só com confirm:.
+    def confirm_extra
+      return {} unless @confirm
+
+      { turbo_confirm_hold: ("true" if @confirm_hold), turbo_confirm_button: (@confirm_hold if @confirm_hold.is_a?(String)),
+        turbo_confirm_tone: @confirm_tone&.to_s }.compact
     end
 
     def toggle_text(key) = I18n.t("componentes_ui.device_tile.#{key}", default: DEFAULTS[key], name:)
@@ -125,6 +136,7 @@ module Ss
       form_data = { controller: "ss-switch", ss_switch_on_label_value: toggle_text(:turn_off), ss_switch_off_label_value: toggle_text(:turn_on) }
       form_data[:turbo_confirm] = @confirm if @confirm
       form_data[:turbo_confirm_title] = @confirm_title if @confirm && @confirm_title
+      form_data.merge!(confirm_extra)
       button_to(toggle_url, method: toggle_method, params: toggle_params, class: "ss-device-ico ss-device-toggle", disabled: toggle_disabled?,
                             form_class: "ss-device-toggle-form", form: { data: form_data }, role: "switch",
                             aria: { checked: on?.to_s, label: name }, title: toggle_text(on? ? :turn_off : :turn_on),

@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.87.0
+      ref: v1.88.0
 ```
 
 ```dart
@@ -654,6 +654,37 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.88.0: segurar para confirmar no diálogo de confirmação (showSsConfirm(hold:) ↔ data-turbo-confirm-hold)
+
+Pedido de minhasuite/issues#364 (Minha Automação: acionar ponto crítico, portão, sirene, fechadura, saía com um toque
+sem querer no Confirmar). **Acréscimo; nada muda para quem não usa.** Sem peça nova: o diálogo de confirmação ganha o
+modo segurar, que troca o botão de confirmar pelo `SsHoldToConfirm` ↔ `Ss::HoldToConfirmComponent` (mesmo visual e
+comportamento: enche enquanto segura, soltar antes volta ao começo, o leitor de tela confirma com um toque).
+
+- **App:** `showSsConfirm(context, title:, message:, confirmLabel: 'Segure para acionar', danger: true, hold: true)`
+  (também `SsConfirmDialog(hold: true)`). Rótulo padrão `SsStrings.holdConfirmLabel` ("Segure para confirmar" / "Hold
+  to confirm" / "Mantén presionado para confirmar"). Com `hold` o diálogo é sempre o da suíte (o alerta do iOS não
+  tem o gesto). Cancelar, voltar do sistema e tocar fora devolvem `false`.
+- **Web:** no elemento que confirma, `data-turbo-confirm-hold="true"` ao lado do `data-turbo-confirm` (o
+  `data-turbo-confirm-button` vira o rótulo do segurar; padrão `componentes_ui.confirm_dialog.hold`). Pelos
+  componentes: `confirm_hold: true` no `Ss::ButtonComponent` (também fora do Turbo, pelo `ss-submit-confirm`), no
+  `Ss::SwitchComponent` (Modo A e B) e no `Ss::DeviceTileComponent` (aperto e chave); nesses dois, um texto no lugar do
+  `true` vira o rótulo do segurar e `confirm_tone: :danger` pinta a caixa (Modo B e tile). Por JS:
+  `dialogo.ssConfirm(msg, { hold: true, ok: "Segure para acionar", tone: "danger" })`. Voltar, Esc e clicar fora =
+  não; Enter/Espaço seguram como o dedo. O `Ss::ConfirmDialogComponent` passa a trazer o segurar escondido no HTML
+  (alvo `hold`); CSS em `v1880_confirm_hold_web.css`.
+- Sem o `Ss::ConfirmDialogComponent` na página, o Turbo cai no `confirm()` do navegador (um clique): o produto que usa
+  o segurar precisa da caixa no layout, como já precisava para o tom e o título.
+
+```erb
+<%= render Ss::DeviceTileComponent.new(name: "Portão", action_url: cmd_path(p), confirm: "Acionar Portão?", confirm_title: "Ponto crítico", confirm_hold: true) %>
+<%= button_to "Abrir", cmd_path(p), form: { data: { turbo_confirm: "Abrir o portão?", turbo_confirm_hold: "true", turbo_confirm_button: "Segure para acionar" } } %>
+```
+
+```dart
+final ok = await showSsConfirm(context, title: 'Acionar Portão?', confirmLabel: 'Segure para acionar', danger: true, hold: true);
+```
 
 ## v1.87.0: horário por dia da semana (SsWeeklyHours ↔ Ss::WeeklyHoursComponent)
 
@@ -5632,6 +5663,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.88.0` (22/12/2026): seção "v1.88.0". `showSsConfirm(hold:)`/`SsConfirmDialog(hold:)` ↔ `data-turbo-confirm-hold` do `Ss::ConfirmDialogComponent` (+ `confirm_hold:` no `ButtonComponent`, `SwitchComponent` e `DeviceTileComponent`, que aceita o rótulo no lugar do true, e `confirm_tone:` nos dois últimos), `SsStrings.holdConfirmLabel` e `confirm_dialog.hold`: o segurar no lugar do OK (minhasuite/issues#364). Acréscimo.
 - `v1.87.0` (22/12/2026): seção "v1.87.0". `SsWeeklyHours` (+ `SsTimeRange`) ↔ `Ss::WeeklyHoursComponent` (+ `parse`, `summary`, helper `ss_weekly_hours_summary`): horário por dia da semana com faixas, abrir que copia o dia anterior e erro por dia (minhasuite/issues#324). Acréscimo.
 - `v1.86.0` (22/12/2026): seção "v1.86.0". Desfoque de movimento só na vertical enquanto o dígito gira no `SsOdometer` ↔ `Ss::OdometerComponent` (e no `SsKpiCard`/`SsStatCard`/`SsAmount` animados, `Ss::KpiCardComponent` e `ss_amount(animate:)`), nítido parado e desligado com Reduzir movimento (minhasuite/issues#335). API igual; o comportamento muda onde já usa.
 - `v1.85.0` (22/12/2026): seção "v1.85.0". Arrastar a linha para a esquerda e mostrar as ações: `SsSwipeAction(endActions:)`/`SsListItem(swipeEndActions:)` ↔ `Ss::RowActionsComponent(swipe: true)` + `ss-row-swipe` (só no toque), linha que para aberta com os botões (Arquivar, Apagar), metade abre, uma aberta por tela, Reduzir movimento sem animação (minhasuite/issues#340). Acréscimo; sem o parâmetro novo, nada muda.

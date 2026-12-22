@@ -241,6 +241,7 @@ class SsStrings {
     required this.shareOf,
     required this.confirmed,
     required this.holdToConfirm,
+    required this.holdConfirmLabel,
     required this.slideToConfirm,
     required this.stateLoading,
     required this.stateDone,
@@ -1006,6 +1007,9 @@ class SsStrings {
   final String Function(String name) shareOf;
   final String confirmed;
   final String holdToConfirm;
+
+  /// v1.88.0: rótulo padrão do botão de segurar no diálogo de confirmação (`showSsConfirm(hold: true)`).
+  final String holdConfirmLabel;
   final String slideToConfirm;
   final String Function(String label) stateLoading;
   final String Function(String label) stateDone;
@@ -1779,6 +1783,7 @@ class SsStrings {
     shareOf: (name) => 'Parte de $name',
     confirmed: 'Confirmado',
     holdToConfirm: 'segure para confirmar',
+    holdConfirmLabel: 'Segure para confirmar',
     slideToConfirm: 'arraste até o fim para confirmar',
     stateLoading: (label) => '$label: carregando',
     stateDone: (label) => '$label: concluído',
@@ -2410,6 +2415,7 @@ class SsStrings {
     shareOf: (name) => 'Share of $name',
     confirmed: 'Confirmed',
     holdToConfirm: 'hold to confirm',
+    holdConfirmLabel: 'Hold to confirm',
     slideToConfirm: 'slide to the end to confirm',
     stateLoading: (label) => '$label: loading',
     stateDone: (label) => '$label: done',
@@ -3042,6 +3048,7 @@ class SsStrings {
     shareOf: (name) => 'Parte de $name',
     confirmed: 'Confirmado',
     holdToConfirm: 'mantén presionado para confirmar',
+    holdConfirmLabel: 'Mantén presionado para confirmar',
     slideToConfirm: 'desliza hasta el final para confirmar',
     stateLoading: (label) => '$label: cargando',
     stateDone: (label) => '$label: completado',
@@ -3661,6 +3668,7 @@ class SsStrings {
     'shareOf': shareOf('X'),
     'confirmed': confirmed,
     'holdToConfirm': holdToConfirm,
+    'holdConfirmLabel': holdConfirmLabel,
     'slideToConfirm': slideToConfirm,
     'stateLoading': stateLoading('X'),
     'stateDone': stateDone('X'),
@@ -4303,6 +4311,7 @@ class SsStrings {
     String Function(String name)? shareOf,
     String? confirmed,
     String? holdToConfirm,
+    String? holdConfirmLabel,
     String? slideToConfirm,
     String Function(String label)? stateLoading,
     String Function(String label)? stateDone,
@@ -4801,6 +4810,7 @@ class SsStrings {
     shareOf: shareOf ?? this.shareOf,
     confirmed: confirmed ?? this.confirmed,
     holdToConfirm: holdToConfirm ?? this.holdToConfirm,
+    holdConfirmLabel: holdConfirmLabel ?? this.holdConfirmLabel,
     slideToConfirm: slideToConfirm ?? this.slideToConfirm,
     stateLoading: stateLoading ?? this.stateLoading,
     stateDone: stateDone ?? this.stateDone,

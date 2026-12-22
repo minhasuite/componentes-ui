@@ -8,7 +8,7 @@ import { Controller } from "@hotwired/stimulus"
 // Segura o envio, pergunta e, no OK, envia de novo pelo mesmo botão (requestSubmit(submitter)); Voltar não envia.
 // Sem a caixa na página, cai no window.confirm (reserva).
 export default class extends Controller {
-  static values = { message: String, title: String, ok: String, tone: String }
+  static values = { message: String, title: String, ok: String, tone: String, hold: Boolean }
 
   connect() {
     this.onSubmit = (e) => this.submit(e)
@@ -25,6 +25,7 @@ export default class extends Controller {
     if (this.titleValue) opts.title = this.titleValue
     if (this.okValue) opts.ok = this.okValue
     if (this.toneValue) opts.tone = this.toneValue
+    if (this.holdValue) opts.hold = true // v1.88.0: segurar para confirmar
     const dialog = document.querySelector('[data-controller~="ss-confirm-dialog"]')
     const ok = dialog?.ssConfirm ? await dialog.ssConfirm(this.messageValue, opts) : window.confirm(this.messageValue)
     if (!ok) return

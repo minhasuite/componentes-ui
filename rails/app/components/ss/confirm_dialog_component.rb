@@ -8,6 +8,10 @@ module Ss
   #
   # No elemento (form, link ou botão que envia) dá para trocar por chamada:
   #   data-turbo-confirm-title="Excluir?"  data-turbo-confirm-button="Excluir"  data-turbo-confirm-tone="danger|warn|default"
+  #   data-turbo-confirm-hold="true" (v1.88.0): troca o botão de confirmar pelo segurar (Ss::HoldToConfirmComponent); um clique
+  #   não confirma. O data-turbo-confirm-button vira o rótulo do segurar (padrão hold_label, "Segure para confirmar").
+  #   Voltar, Esc e clicar fora = não; o leitor de tela confirma com um toque, como no HoldToConfirm. Par do
+  #   showSsConfirm(hold: true). Por JS: ssConfirm(msg, { hold: true, ok: "Segure para excluir" }).
   # A mensagem (data-turbo-confirm) vira o texto. Também por JS:
   #   document.getElementById("confirmar").ssConfirm("Sair sem salvar?", { tone: "warn" }).then((ok) => …)
   #
@@ -37,6 +41,7 @@ module Ss
     def text = @text
     def ok_label = @ok_label || ss_t("confirm_dialog.ok", default: "Confirmar")
     def cancel_label = @cancel_label || ss_t("confirm_dialog.cancel", default: "Voltar")
+    def hold_label = ss_t("confirm_dialog.hold", default: "Segure para confirmar")
 
     def dialog_attrs
       root_attrs(id:, class: classes("ss-dialog", "ss-confirm-dialog", ("is-#{tone}" unless tone == :default)),
