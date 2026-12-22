@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.85.0
+      ref: v1.86.0
 ```
 
 ```dart
@@ -655,6 +655,31 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.86.0: desfoque de movimento no número que gira (SsOdometer ↔ Ss::OdometerComponent)
+
+Pedido de minhasuite/issues#335: o número que gira dígito a dígito (cascata de 35 ms, mola, casa nova com fade) ganha o
+desfoque de movimento só na vertical enquanto o dígito gira, como no vídeo de referência (1.248 → 3.891 → 12.640).
+A 1.85.0 saiu antes com o swipe das ações; esta é a 1.86.0. **API igual nos dois lados**, sem parâmetro novo e sem opção de desligar: `SsOdometer`, `SsKpiCard`/`SsStatCard`
+(`animate`), `SsAmount(animate)`, `Ss::OdometerComponent`, `Ss::KpiCardComponent` e `ss_amount(animate:)` ganham o
+desfoque quando o produto subir a tag, sem mudar a tela parada.
+
+- **App.** Cada coluna de dígito que gira passa por um `ImageFiltered(ImageFilter.blur(sigmaX: 0, sigmaY: σ))`, com σ
+  proporcional à velocidade da coluna (a derivada da curva com o atraso da cascata): 0 no atraso, máximo no meio do
+  giro e 0 ao assentar. Teto de 5% do tamanho (~2 px no `statNum`/40). Com σ = 0 o filtro nem entra na árvore: parado
+  não sobra camada. Vírgula, ponto, "R$" e casas sem giro nunca desfocam; cor e estilo do texto não mudam.
+- **Web.** `filter: blur()` desfoca os dois eixos; o desfoque só vertical é um rastro de `text-shadow` vertical em
+  `color-mix(currentColor)` (sem cor fixa) na `.ss-odo.is-rolling .ss-odo-col.is-moving .ss-odo-reel`, com pico no meio
+  e 0 no fim, na mesma duração (.56s) e atraso (`calc(var(--k) * 35ms)`) do giro. Teto igual ao app:
+  σ de 0,05em no pico, desenhado como gaussiana em camadas (o rastro vai até 2σ = 0,1em). A
+  `.is-moving` marca só as colunas que trocam de dígito (o controller põe e tira); sem `.is-rolling`, nenhuma sombra.
+- **Reduzir movimento.** App: com `reduceMotion(context)` o valor aparece direto, sem giro e sem filtro. Web: o bloco
+  `prefers-reduced-motion` zera também `filter`/`text-shadow` da `.ss-odo-reel`.
+- O helper antigo `ss_odometer` (`.ss-odometer` com `--d`) não muda e não ganha desfoque; código novo usa o
+  `Ss::OdometerComponent`.
+- Testes: `flutter/test/mov_b_test.dart` (grupo "SsOdometer: desfoque") e
+  `rails/sample/test/components/v1_86_0_web_test.rb`. Catálogo: estado `girando-desfoque` em `mov-odometro` (Flutter) e
+  `odo-girando-desfoque` em `ss-odo` (web).
+
 ## v1.85.0: arrastar a linha e mostrar as ações (SsSwipeAction(endActions:) e Ss::RowActionsComponent(swipe: true))
 
 Pedido de minhasuite/issues#340: o `SsSwipeAction` só disparava uma ação a 35% da largura, sem um modo em que a linha
@@ -688,6 +713,7 @@ em cima. **Acréscimo nos dois lados**: sem o parâmetro novo, nada muda (o `end
   `ss-swipe-action-botoes` (Flutter) e `ss-row-actions-swipe` com os estados `v1850-repouso`/`v1850-aberta` (web).
 - Adoção nos produtos (lançamentos do Financeiro, pedidos e títulos do Vendas, avisos da Automação e da Eva) é
   trabalho de tela em cada um (parte 2 do card).
+
 ## v1.84.0: troca de tema em círculo (SsThemeReveal e o ss-theme da gem)
 
 Pedido de minhasuite/issues#334: trocar claro ↔ escuro espalha o novo tema em círculo a partir do botão tocado até
@@ -5524,6 +5550,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.86.0` (22/12/2026): seção "v1.86.0". Desfoque de movimento só na vertical enquanto o dígito gira no `SsOdometer` ↔ `Ss::OdometerComponent` (e no `SsKpiCard`/`SsStatCard`/`SsAmount` animados, `Ss::KpiCardComponent` e `ss_amount(animate:)`), nítido parado e desligado com Reduzir movimento (minhasuite/issues#335). API igual; o comportamento muda onde já usa.
 - `v1.85.0` (22/12/2026): seção "v1.85.0". Arrastar a linha para a esquerda e mostrar as ações: `SsSwipeAction(endActions:)`/`SsListItem(swipeEndActions:)` ↔ `Ss::RowActionsComponent(swipe: true)` + `ss-row-swipe` (só no toque), linha que para aberta com os botões (Arquivar, Apagar), metade abre, uma aberta por tela, Reduzir movimento sem animação (minhasuite/issues#340). Acréscimo; sem o parâmetro novo, nada muda.
 - `v1.84.0` (22/12/2026): seção "v1.84.0". Troca de tema claro ↔ escuro em círculo a partir do botão: `SsThemeReveal` (novo; envolva o app no `builder` do `MaterialApp`, e o `SsAppearancePanel` e o seletor do `SsMenuView` revelam sozinhos) ↔ `ss-theme` da gem (nada a mudar no web; vem ao subir a tag). Menos movimento troca direto (minhasuite/issues#334). Acréscimo.
 - `v1.83.0` (22/12/2026): seção "v1.83.0". Avisos empilhados: `showSsToast`/`showSsUndo` empilham em vez de trocar e a `.ss-toasts` da gem empilha com os antigos acima, menores e mais apagados, no máximo 3, repetido que renova e lista ao tocar/passar o mouse (`SsToastStack`, `SsToastStackSpec` ↔ `--ss-toast-stack-*`; minhasuite/issues#339). API igual; o comportamento muda onde já usa.

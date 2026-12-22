@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +13,10 @@ import 'ss_stat.dart';
 /// assenta com mola (passa um pouco e volta), subindo quando o valor aumentou
 /// e descendo quando caiu. As casas giram em cascata da direita para a
 /// esquerda (35 ms entre elas), como o "vai um". Vírgula, ponto e "R$" ficam
-/// parados; casa nova à esquerda entra com fade. Com [rollIn], os dígitos
+/// parados; casa nova à esquerda entra com fade. Enquanto gira, a coluna fica
+/// desfocada só na vertical, na medida da velocidade (até 5% do [size]), e
+/// chega nítida ao valor (v1.86.0); com "Reduzir movimento" o valor novo
+/// aparece direto, sem giro e sem desfoque. Com [rollIn], os dígitos
 /// partem do 0 quando o número entra na tela.
 /// `SsOdometer(money(total))`.
 class SsOdometer extends StatefulWidget {
@@ -161,6 +165,27 @@ class _CasaState extends State<_Casa> with TickerProviderStateMixin {
   /// Posição na coluna (contínua; 10 é o 0 de novo).
   double get _pos => _from + (_to - _from) * _curva.transform(_roll.value);
 
+  /// Casas por segundo em que a coluna está girando agora (derivada da curva,
+  /// já com o atraso da cascata: parado no atraso e no fim).
+  double get _velocidade {
+    if (!widget.animate || !_roll.isAnimating) return 0;
+    const h = .004;
+    final t = _roll.value;
+    final a = _curva.transform((t - h).clamp(0.0, 1.0));
+    final b = _curva.transform((t + h).clamp(0.0, 1.0));
+    final s = _roll.duration!.inMicroseconds / 1e6;
+    return ((b - a) / (2 * h)) * (_to - _from) / s;
+  }
+
+  /// Desfoque vertical (sigma em px): proporcional à velocidade, com teto de
+  /// 5% do tamanho do texto (~2 px no statNum); satura a 8 casas/s. Abaixo de
+  /// 0,05 px vale 0 (o filtro nem entra na árvore).
+  double _sigma(double size) {
+    final teto = .05 * size;
+    final sigma = math.min(teto, teto * _velocidade.abs() / 8);
+    return sigma < .05 ? 0 : sigma;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -210,22 +235,30 @@ class _CasaState extends State<_Casa> with TickerProviderStateMixin {
         builder: (_, _) {
           final p = _pos;
           final b = p.floor();
-          return ClipRect(
-            child: Stack(
-              children: [
-                Opacity(opacity: 0, child: Text('0', style: st)),
-                for (var k = b - 1; k <= b + 2; k++)
-                  Positioned.fill(
-                    // Só o '0' invisível dá a linha de base: a coluna em movimento não conta.
-                    child: IgnoreBaseline(
-                      child: FractionalTranslation(
-                        translation: Offset(0, (k - p) * 1.2), // 20% de folga entre um dígito e o próximo
-                        child: Text('${k % 10}', style: st),
-                      ),
+          final sigma = _sigma(st.fontSize ?? AppType.statNum);
+          final coluna = Stack(
+            children: [
+              Opacity(opacity: 0, child: Text('0', style: st)),
+              for (var k = b - 1; k <= b + 2; k++)
+                Positioned.fill(
+                  // Só o '0' invisível dá a linha de base: a coluna em movimento não conta.
+                  child: IgnoreBaseline(
+                    child: FractionalTranslation(
+                      translation: Offset(0, (k - p) * 1.2), // 20% de folga entre um dígito e o próximo
+                      child: Text('${k % 10}', style: st),
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
+          );
+          // Desfoque de movimento só na vertical, só enquanto gira (parado, sem camada de filtro).
+          return ClipRect(
+            child: sigma == 0
+                ? coluna
+                : ImageFiltered(
+                    imageFilter: ImageFilter.blur(sigmaX: 0, sigmaY: sigma, tileMode: TileMode.decal),
+                    child: coluna,
+                  ),
           );
         },
       );

@@ -6,6 +6,7 @@ import { ssParseNumber } from "componentes_ui/controllers/ss_intl"
 // --pos é a linha mostrada (em repouso, no 2º rolo: 10 + dígito). Subindo, o rolo vai para a frente (até o 3º
 // rolo se der a volta); descendo, para trás (até o 1º). Assentou: volta ao 2º sem animar. --k é a casa contada
 // da direita (atraso da cascata). Mudou data-ss-odometer-text-value: rola do texto antigo para o novo.
+// v1.85.0: .is-moving marca a coluna que troca de dígito, a única que ganha o desfoque vertical do CSS durante o giro.
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 const DIGIT = /\d/
 
@@ -68,6 +69,7 @@ export default class extends Controller {
         if (o !== undefined && Number(o) !== d) end = up ? (d > Number(o) ? 10 + d : 20 + d) : (d < Number(o) ? 10 + d : d)
         col.style.setProperty("--pos", animate ? start : end)
         if (animate && o === undefined) col.classList.add("is-new")
+        if (animate && start !== end) col.classList.add("is-moving") // só a coluna que gira desfoca (v1.85.0)
         cols.push([col, end, d])
         parent.append(col)
       }
@@ -83,7 +85,7 @@ export default class extends Controller {
     clearTimeout(this.timer)
     this.timer = setTimeout(() => {
       this.element.classList.remove("is-rolling")
-      cols.forEach(([col, , d]) => { col.style.setProperty("--pos", 10 + d); col.classList.remove("is-new") })
+      cols.forEach(([col, , d]) => { col.style.setProperty("--pos", 10 + d); col.classList.remove("is-new", "is-moving") })
     }, 620 + 35 * cols.length)
   }
 }
