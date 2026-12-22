@@ -83,6 +83,7 @@ class V11030WebTest < ComponentTest
     assert_includes css, "[data-ss-swipe-row] .ss-row-actions.is-swipe > .ss-row-swipe-hide { display: none; }"
     assert_includes css, ".ss-dt .ss-table tr[data-ss-swipe-row] > td.ss-dt-actions { display: contents; }"
     assert_includes css, ".ss-popover-host > button"
+    assert_includes css, "[data-ss-swipe-row] .ss-row-actions.is-swipe > :is(a, button) { flex: 1 1 var(--ss-swipe-btn); width: auto;"
     assert_includes css, "background: var(--accent-solid); color: #fff;"
     refute_match(/#[0-9a-f]{3,8}\b/i, css.gsub(%r{/\*.*?\*/}m, "").gsub("#fff", ""))
     # O cartão da tabela continua no mesmo corte do v09_dados.css que o controller usa.
