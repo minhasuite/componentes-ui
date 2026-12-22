@@ -110,15 +110,21 @@ class NasceDoPonto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final escala = CurvedAnimation(parent: animation, curve: SsMotion.spring, reverseCurve: SsMotion.exit);
-    final fade = CurvedAnimation(parent: animation, curve: SsMotion.enter, reverseCurve: SsMotion.exit);
+    // Curvas aplicadas no builder, sem CurvedAnimation: criada aqui, cada rebuild deixaria um listener de status
+    // pendurado no controller da rota até ela fechar.
+    double curva(Curve entrada, double t) {
+      if (t == 0 || t == 1) return t;
+      return (animation.status == AnimationStatus.reverse ? SsMotion.exit : entrada).transform(t);
+    }
+
     return AnimatedBuilder(
       animation: animation,
       child: child,
       builder: (context, child) {
-        final s = inicio + (1 - inicio) * escala.value;
+        final t = animation.value;
+        final s = inicio + (1 - inicio) * curva(SsMotion.spring, t);
         return Opacity(
-          opacity: fade.value.clamp(0.0, 1.0),
+          opacity: curva(SsMotion.enter, t).clamp(0.0, 1.0),
           child: Transform(transform: Matrix4.diagonal3Values(s, s, 1), origin: origin, child: child),
         );
       },
