@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.84.0
+      ref: v1.85.0
 ```
 
 ```dart
@@ -137,7 +137,7 @@ Na migração, troque a cópia local (coluna da direita) pela peça do pacote/ge
 | `SsSwitchRow` | `.ss-switch-row` | `SwitchRow` |
 | `SsStepper` | `.ss-stepper` | `SsStepper` do personal, `NumberStepper` |
 | `showSsPicker`, `foldAccents` | `.ss-command` (busca) | `pickCustomer`, `pickPlace`, `_ProductPicker` |
-| `SsSwipeAction` | — (gesto do app) | `Dismissible` |
+| `SsSwipeAction` | `Ss::RowActionsComponent(swipe: true)` no toque (v1.85.0) | `Dismissible` |
 | `SsLineChart` | `ss_sparkline` | `fl_chart`, `PriceChart`, `MvPriceChart`, `SeriesChart` |
 | `SsMonthSwitcher`, `SsMonthGrid` | `.ss-month` | `MonthSwitcher`, calendários à mão |
 | `SsHeatCalendar` | `ss_heat` / `.ss-heat` | `MvHeatCalendar` |
@@ -655,6 +655,39 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.85.0: arrastar a linha e mostrar as ações (SsSwipeAction(endActions:) e Ss::RowActionsComponent(swipe: true))
+
+Pedido de minhasuite/issues#340: o `SsSwipeAction` só disparava uma ação a 35% da largura, sem um modo em que a linha
+fica aberta mostrando dois botões (Arquivar e Apagar), e no web o `Ss::RowActionsComponent` só aparecia com o mouse
+em cima. **Acréscimo nos dois lados**: sem o parâmetro novo, nada muda (o `end:`/`start:` de hoje, o
+`SsNotificationCenter`, o Vendas e o Gestor seguem iguais; sem `swipe:`, o HTML é o mesmo). A 1.84.0 saiu antes com a troca de tema; esta é a 1.85.0.
+
+- **App:** `SsSwipeAction(endActions: [SsSwipeSide(...), ...])` e `SsListItem(swipeEndActions:)`. Arrastar para a
+  esquerda revela os botões (ícone + rótulo, `SsSwipeAction.actionWidth` = 80 cada; a largura aberta é a soma).
+  Soltar antes da metade volta com a mola; da metade em diante, a linha para aberta. Passar da largura aberta é
+  elástico (`rubber(limit:)`) e **nunca dispara ação**: a ação é no toque no botão, que fecha a linha (o
+  `destructive: true` encolhe como antes e volta se o app não tirar o item). Tocar fora, tocar na linha, rolar a
+  lista ou começar a arrastar outra linha fecha a aberta: uma por tela (grupo por rota, sem o app passar nada).
+  `end:` e `endActions:` juntos é assert; o `start:` continua com a ação única.
+- **Web:** `Ss::RowActionsComponent(swipe: true)` + Stimulus `ss-row-swipe` + `v1850_row_swipe_web.css`. Só no toque
+  (`(hover: none), (pointer: coarse)`): as ações ficam atrás da linha (li, `.ss-item`, `.ss-row`, `.ss-card`,
+  `[data-ss-row]`) e o mesmo gesto do app as mostra, como botões de ícone + rótulo (o Editar/Remover da peça ganham
+  ícone e rótulo; no bloco, ponha `ss_icon(..., css: "ss-row-swipe-icon")` no botão). Metade abre, antes volta,
+  tocar fora/na linha, rolar ou abrir outra fecha, uma aberta por página; o arraste vertical rola
+  (`touch-action: pan-y`); o Remover segue pelo `data-turbo-confirm`; Tab num botão com a linha fechada abre.
+  Com o mouse (`(hover: hover) and (pointer: fine)`) **nada muda** (hover do `v18_web.css`). Dentro de `tr` o swipe
+  é ignorado e as ações ficam à vista no toque, como antes.
+- **Cores do tema:** o neutro na marca (`c.accentSolid` ↔ `--accent-solid` com branco), o destrutivo no perigo
+  (`AppColors.danger` ↔ `--danger`). No app o fundo é escurecido por `ssUntilContrast` até o branco ter 4,5:1; no web
+  o perigo leva a tinta do `--surface` (branco no claro, escura no escuro). AA nos dois temas.
+- **Leitor de tela e teclado:** cada botão é ação personalizada (`CustomSemanticsAction`) do item; aberta, os botões
+  são focáveis, com rótulo, e Enter/Espaço aciona. No web, cada botão tem o texto ou o `aria-label` de sempre.
+- **Reduzir movimento** (`reduceMotion(context)` ↔ `prefers-reduced-motion`): abre e fecha direto, sem a mola.
+- Testes: `flutter/test/v1850_test.dart`, `rails/sample/test/components/v1_85_0_web_test.rb` e
+  `rails/sample/test/js/ss_row_swipe_check.mjs` (Chromium com toque e o Stimulus; comando no arquivo). Catálogo:
+  `ss-swipe-action-botoes` (Flutter) e `ss-row-actions` com os estados `v1850-repouso`/`v1850-aberta` (web).
+- Adoção nos produtos (lançamentos do Financeiro, pedidos e títulos do Vendas, avisos da Automação e da Eva) é
+  trabalho de tela em cada um (parte 2 do card).
 ## v1.84.0: troca de tema em círculo (SsThemeReveal e o ss-theme da gem)
 
 Pedido de minhasuite/issues#334: trocar claro ↔ escuro espalha o novo tema em círculo a partir do botão tocado até
@@ -5491,6 +5524,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.85.0` (22/12/2026): seção "v1.85.0". Arrastar a linha para a esquerda e mostrar as ações: `SsSwipeAction(endActions:)`/`SsListItem(swipeEndActions:)` ↔ `Ss::RowActionsComponent(swipe: true)` + `ss-row-swipe` (só no toque), linha que para aberta com os botões (Arquivar, Apagar), metade abre, uma aberta por tela, Reduzir movimento sem animação (minhasuite/issues#340). Acréscimo; sem o parâmetro novo, nada muda.
 - `v1.84.0` (22/12/2026): seção "v1.84.0". Troca de tema claro ↔ escuro em círculo a partir do botão: `SsThemeReveal` (novo; envolva o app no `builder` do `MaterialApp`, e o `SsAppearancePanel` e o seletor do `SsMenuView` revelam sozinhos) ↔ `ss-theme` da gem (nada a mudar no web; vem ao subir a tag). Menos movimento troca direto (minhasuite/issues#334). Acréscimo.
 - `v1.83.0` (22/12/2026): seção "v1.83.0". Avisos empilhados: `showSsToast`/`showSsUndo` empilham em vez de trocar e a `.ss-toasts` da gem empilha com os antigos acima, menores e mais apagados, no máximo 3, repetido que renova e lista ao tocar/passar o mouse (`SsToastStack`, `SsToastStackSpec` ↔ `--ss-toast-stack-*`; minhasuite/issues#339). API igual; o comportamento muda onde já usa.
 - `v1.82.0` (21/12/2026): seção "v1.82.0". `Ss::ChatComponent::Message(text:)` entende `**negrito**` (par do `ssBoldSpans`), com escape, e `Ss::ChatActionComponent` pendente sem botões fica só de leitura (minhasuite/minha-eva#26). Só web; API igual.
