@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { reduced } from "componentes_ui/controllers/ss_motion_controller"
+import { motionOff, shrink } from "componentes_ui/controllers/ss_collapse"
 import { haptic } from "componentes_ui/controllers/ss_haptics_controller"
 
 // v1.9 · ação otimista com desfazer animado (Ss::UndoableRemovalComponent; par do SsUndoableRemoval).
@@ -13,8 +13,8 @@ import { haptic } from "componentes_ui/controllers/ss_haptics_controller"
 //   4. o aviso some sem desfazer: o form é enviado de verdade (requestSubmit, o Turbo trata a resposta);
 //      deu certo, o item sai do DOM; falhou (turbo:submit-end sem sucesso), ele volta e entra um aviso de
 //      erro (.is-bad). Saindo da página com a remoção pendente, ela vai na hora (fetch keepalive).
-// Vibração (ss_haptics): warning ao remover, selection ao desfazer, error na falha. Menos movimento:
-// some e volta sem animar.
+// Vibração (ss_haptics): warning ao remover, selection ao desfazer, error na falha. Menos movimento (o do sistema
+// ou .ss-reduce-motion no <html>, v1.93.0): some e volta sem animar.
 export default class extends Controller {
   static values = {
     message: String,
@@ -47,30 +47,15 @@ export default class extends Controller {
     this.showToast()
   }
 
-  // ── Movimento ──
-  dur(name, fallback) {
-    const v = getComputedStyle(this.element).getPropertyValue(name).trim()
-    const n = parseFloat(v)
-    return Number.isFinite(n) ? (v.endsWith("ms") ? n : n * 1000) : fallback
-  }
-
-  ease(name, fallback) {
-    const v = getComputedStyle(this.element).getPropertyValue(name).trim()
-    return v && CSS.supports("transition-timing-function", v) ? v : fallback
-  }
-
+  // ── Movimento (v1.93.0: o encolher é o shrink do ss_collapse, comum com o ss-animated-list; numa linha de
+  // tabela, tag: :tr, encolhe o conteúdo das células, porque a altura do tr sozinha não fecha) ──
   collapse() {
     const el = this.element
     el.inert = true
     el.setAttribute("aria-hidden", "true")
     el.classList.add("is-removing")
-    if (reduced() || !el.animate) { el.hidden = true; return }
-    const cs = getComputedStyle(el)
-    const full = { height: `${el.offsetHeight}px`, opacity: 1, transform: "scale(1)", marginTop: cs.marginTop, marginBottom: cs.marginBottom,
-                   paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom }
-    const gone = { height: "0px", opacity: 0, transform: "scale(.94)", marginTop: "0px", marginBottom: "0px", paddingTop: "0px", paddingBottom: "0px" }
-    el.style.overflow = "hidden"
-    this.anim = el.animate([full, gone], { duration: this.dur("--ss-dur-medium", 280), easing: this.ease("--ss-ease-exit", "ease-in"), fill: "forwards" })
+    this.anim = shrink(el)
+    if (!this.anim) el.hidden = true
   }
 
   expand() {
@@ -79,12 +64,11 @@ export default class extends Controller {
     el.removeAttribute("aria-hidden")
     el.classList.remove("is-removing")
     el.hidden = false
-    const done = () => { this.anim?.cancel(); this.anim = null; el.style.overflow = "" }
-    if (!this.anim || reduced()) return done()
     const a = this.anim
-    a.effect.updateTiming({ easing: this.ease("--ss-ease-enter", "ease-out") })
-    a.reverse()
-    a.finished.then(done, done)
+    this.anim = null
+    if (!a) return
+    if (motionOff()) a.cancel()
+    else a.reverse()
   }
 
   // ── Aviso ──

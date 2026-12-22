@@ -67,6 +67,23 @@ class VitrineController < ApplicationController
            layout: "componentes_ui/error"
   end
 
+  # v1.93.0: a lista da vitrine não guarda nada (o nome e a quantidade vêm no form); a resposta é o que o produto
+  # devolveria: a cópia logo depois do original (turbo_stream.after) ou o remove, mais o aviso na pilha.
+  def lista_duplicar
+    item = { id: "#{params[:id].to_s.split('-').first}-#{SecureRandom.hex(3)}", nome: "#{params[:nome]} (cópia)", qtd: params[:qtd].to_s }
+    render turbo_stream: [
+      turbo_stream.after(lista_dom_id, partial: "vitrine/lista_#{lista_tipo}", locals: { item: }),
+      Ss::ToastStackComponent.append(turbo_stream, message: "#{params[:nome]} duplicado", tone: :good)
+    ]
+  end
+
+  def lista_excluir
+    render turbo_stream: [
+      turbo_stream.remove(lista_dom_id),
+      Ss::ToastStackComponent.append(turbo_stream, message: "#{params[:nome]} excluído")
+    ]
+  end
+
   def show
     @pagina = params[:pagina].to_s
     raise ActionController::RoutingError, "não achei" unless paginas.any? { |p| p[:slug] == @pagina }
@@ -75,6 +92,9 @@ class VitrineController < ApplicationController
     # ?tema=claro|escuro|oled, ?paleta=<slug> e ?contraste=alto vão no <html> (layout "tela").
     render @pagina, layout: (params[:tela].present? ? "tela" : "application")
   end
+
+  private def lista_tipo = params[:tipo] == "linha" ? "linha" : "item"
+  private def lista_dom_id = "lista-#{lista_tipo}-#{params[:id].to_s.gsub(/[^a-z0-9-]/, '')}"
 
   # Todas as páginas (uma vez cada), na ordem do grupo principal.
   def self.paginas

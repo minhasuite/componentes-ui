@@ -120,6 +120,8 @@ import 'catalogo_v1880.dart';
 import 'catalogo_v1890.dart';
 // v1.93.0 o ímã (comV1930).
 import 'catalogo_v1930.dart';
+// v1.94.0 a lista que abre e fecha o espaço (comV1940).
+import 'catalogo_v1940.dart';
 
 class Estado {
   const Estado(
@@ -208,20 +210,22 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1930(
-  comV1890(
-    comV1880(
-      comV1870(
-        comV1850(
-          comV1840(
-            comV1830(
-              comV1810(
-                comV1790(
-                  comV1780(
-                    comV1750(
-                      comV1720(
-                        comV1700(
-                          comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))))),
+final catalogo = comV1940(
+  comV1930(
+    comV1890(
+      comV1880(
+        comV1870(
+          comV1850(
+            comV1840(
+              comV1830(
+                comV1810(
+                  comV1790(
+                    comV1780(
+                      comV1750(
+                        comV1720(
+                          comV1700(
+                            comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))))),
+                          ),
                         ),
                       ),
                     ),

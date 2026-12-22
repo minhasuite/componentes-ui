@@ -655,6 +655,63 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.93.0: lista que abre e fecha o espaço (SsAnimatedItem ↔ Ss::AnimatedListComponent + ss-animated-list)
+
+Pedido de minhasuite/issues#343. **Acréscimo; o `SsUndoableRemoval`/`ss-undoable` seguem com a mesma API.** O item
+que entra (duplicar, adicionar) abre o espaço e o que sai fecha, com as linhas vizinhas descendo ou subindo junto, sem
+precisar do desfazer.
+
+- **App, `SsAnimatedItem`:** fica em volta de cada item do `ListView`/`Column` que o app já usa (não troca a lista).
+  `animateIn: true` só no item que acabou de nascer: altura de 0 ao tamanho, opacidade 0 → 1 e escala .94 → 1
+  (`SsMotion.medium`, `SsMotion.enter`). Sem a marca o item monta parado (a lista que carrega não anima); a entrada roda
+  uma vez por `State` e, com `key`, fica no `PageStorage`: o `ListView.builder` que recicla o item ao rolar não repete.
+  `remove()` (pelo `builder: (context, remove)` ou por `GlobalKey<SsAnimatedItemState>`) encolhe sem aviso nem desfazer
+  (`SsMotion.exit`) e só no fim chama `onRemoved`, para o app tirar da lista.
+- **Web, `Ss::AnimatedListComponent(tag: :ul | :ol | :div | :tbody)`** (ou `data-controller="ss-animated-list"` no
+  contêiner): `turbo_stream.append/prepend/before/after` com o alvo na lista fazem o item novo entrar abrindo espaço
+  (altura, margem, padding, opacidade e escala .94 → 1, `--ss-dur-medium` e `--ss-ease-enter`); `turbo_stream.remove`
+  de um item dela faz ele sair encolhendo (`--ss-ease-exit`) e só então tira do DOM. `replace` e `update` não animam,
+  nem o que já estava na página. O ouvinte é um só, no `document` (o `turbo:before-stream-render` nasce no
+  `<turbo-stream>`), e só segura o stream cujo alvo é uma lista marcada ou está dentro dela: os outros passam sem atraso.
+- **Linha de tabela (`tag: :tbody`):** a altura do `<tr>` não encolhe sozinha; o conteúdo de cada célula vai, só durante
+  a animação, para uma `<div>` que encolhe, e a célula anima o padding e a borda. No fim a `<div>` sai e o conteúdo volta
+  à célula. A mesma correção vale para o `ss-undoable` com `tag: :tr`, que antes animava só o `height` do `<tr>`.
+- **Sem pulo no fim:** pai com `gap` (grid, flex em coluna): o vizinho de baixo anima `margin-top` até −gap (no último
+  item, o de cima anima `margin-bottom`), e essa margem sai no mesmo quadro em que o item sai do DOM. Nenhum estilo inline
+  sobra no item que fica. Conferido no Chromium e no Firefox (`rails/sample/test/js/ss_animated_list_check.mjs`).
+- **Com o `ss-undoable`:** o encolher dele virou o `shrink` do `ss_collapse.js` (comum aos dois). O `remove` que volta
+  do servidor depois do commit acha o item já encolhido (`.is-removing`) e tira na hora, sem animar de novo.
+- **Reduzir movimento:** app pelo `reduceMotion(context)` (o do sistema e o `MediaQuery` que o app sobrescrever); web pelo
+  `prefers-reduced-motion` **ou** `.ss-reduce-motion` no `<html>` (o ajuste da página), no controller novo e no
+  `ss-undoable`. O item novo aparece no lugar e o removido some na hora.
+- **Foco e leitor de tela:** o item que sai fica fora do Tab e do leitor (`inert` + `aria-hidden`; `IgnorePointer` +
+  `ExcludeSemantics` no app) e, se o foco estava nele, vai para o vizinho (o próximo item; no fim, o anterior), nunca
+  para o `<body>`. O que entra não pega o foco nem cria região viva: o anúncio fica com o aviso do produto.
+
+```dart
+ListView.builder(
+  itemCount: itens.length,
+  itemBuilder: (context, i) => SsAnimatedItem(
+    key: ValueKey(itens[i].id),
+    animateIn: novos.contains(itens[i].id),
+    onRemoved: () => setState(() => itens.removeAt(i)),
+    builder: (context, remove) => SsListItem(title: itens[i].nome, trailing: SsIconButton(icon: Icons.delete_outline, tooltip: 'Excluir', onPressed: remove)),
+  ),
+)
+```
+
+```erb
+<%= render Ss::AnimatedListComponent.new(id: "itens", tag: :ul, css: "grid gap-2") do %>
+  <% @itens.each do |i| %><%= render "itens/item", item: i %><% end %>
+<% end %>
+<%# no controller: turbo_stream.after(dom_id(original), partial: "itens/item", locals: { item: copia }) %>
+<%#                turbo_stream.remove(dom_id(item)) %>
+
+<table class="ss-table"><thead>…</thead>
+  <%= render Ss::AnimatedListComponent.new(id: "linhas", tag: :tbody) do %>…<% end %>
+</table>
+```
+
 ## v1.93.0: botão ímã (SsMagnetic, SsButton(magnetic:) ↔ ss-magnet, Ss::ButtonComponent(magnet:))
 
 Pedido de minhasuite/issues#346. **Acréscimo; nada quebra:** sem `magnetic:`/`magnet:` o botão é o de sempre (HTML
@@ -4398,7 +4455,7 @@ nenhuma API mudou de forma incompatível. A API completa de cada área está em 
 | Área | Flutter | Web | Doc |
 |---|---|---|---|
 | Peças que os apps repetiam | `SsNotificationCenter` (+ `SsNotificationTile`), `SsAssistantView`, `SsCaptureHub`/`showSsCaptureHub` | `NotificationCenterComponent`, `AssistantComponent` (`ss-assistant`, polling), `CaptureHubComponent` | `docs/v19/produto.md` |
-| Movimento | tokens `SsMotion.short/medium/long`, `standard/enter/exit/spring`, distâncias; `SsHaptics` (selection, limit, success, warning, error); skeleton que vira conteúdo no `SsAsyncBody`; `SsUndoableRemoval`; "Cores do sistema" no `SsAppearanceController(systemColor:)` | `--ss-dur-*`, `--ss-ease-*`, `--ss-dist-*`; `ss-haptics`; `ss-skeleton`; `UndoableRemovalComponent` (`ss-undoable`) | `docs/v19/movimento.md` |
+| Movimento | tokens `SsMotion.short/medium/long`, `standard/enter/exit/spring`, distâncias; `SsHaptics` (selection, limit, success, warning, error); skeleton que vira conteúdo no `SsAsyncBody`; `SsUndoableRemoval`; `SsAnimatedItem` (v1.93); "Cores do sistema" no `SsAppearanceController(systemColor:)` | `--ss-dur-*`, `--ss-ease-*`, `--ss-dist-*`; `ss-haptics`; `ss-skeleton`; `UndoableRemovalComponent` (`ss-undoable`); `AnimatedListComponent` (`ss-animated-list`, v1.93) | `docs/v19/movimento.md` |
 | Transições | `SsOpenContainer`/`SsOpenRoute`/`SsOpenPage` (lista → detalhe), voltar preditivo no `AppTheme.build` (o app põe `android:enableOnBackInvokedCallback="true"`), gráficos que deslizam entre dados, `SsEmptyState(illustration:)`, `SsCelebrate(kind:, gate:)` | View Transitions (`ss_view_transitions_head`, `ss_view_transition_name`), animações por rolagem (`animation-timeline`), `EmptyStateComponent(illustration:)`, `CelebrateComponent` | `docs/v19/transicoes.md` |
 | Peças do web no app | `SsGantt`, `SsTour`, `SsWizard`, `SsDateRangeField`, `SsOtpField`, `SsTagField`, `SsAuditTrail`, `SsReviewCard`, `SsPersonCard`, `SsBentoGrid`, `SsWhatsNew`, `SsSkeleton`, `SsSplitView`/`SsAdaptiveScaffold` | `WizardComponent(with_summary, save_later_label:)` | `docs/v19/paridade_app.md` |
 | Peças do app no web | `SsNavBar(hideOnScroll:)`, `SsSideMenu(search:)` (Ctrl+K), `SsSyncStatus`/`SsSyncPanel`, `SsListItem(contextActions:, swipeStart:, swipeEnd:)`, `ssA11yAudit(tester)` (testing.dart) | `SwipeToConfirm`, `HoldToConfirm`, `SnapCarousel`, `StoryRing`, `Odometer`, `MorphButton`, `Burst`, `HeatCalendar`, `BigRing`, `Rings`, `DateStrip`, `SplitSlider`, `SyncStatus` | `docs/v19/paridade_web.md` |
@@ -5914,6 +5971,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.93.0` (22/12/2026): seção "v1.93.0". `SsAnimatedItem(animateIn:, onRemoved:)` ↔ `Ss::AnimatedListComponent` + Stimulus `ss-animated-list`: o item que entra abre o espaço e o que sai (sem desfazer, ou por `turbo_stream.remove`) fecha, em `li`, `div` e `tr`, com Reduzir movimento (inclusive `.ss-reduce-motion`) e o foco indo ao vizinho; o encolher do `ss-undoable` vira o `ss_collapse.js` comum e passa a fechar a linha de tabela (minhasuite/issues#343). Acréscimo.
 - `v1.93.0` (22/12/2026): seção "v1.93.0". Botão ímã: `SsMagnetic(child:, enabled:, maxOffset:)` e `SsButton(magnetic: true)` ↔ Stimulus `ss-magnet` (+ `v1930_ima_web.css`, `--ss-magnet-x/-y`) e `Ss::ButtonComponent(magnet: true)`: com o mouse sobre o botão, ele é puxado até 6 px para o cursor e volta ao sair; parado no toque, com Reduzir movimento, desabilitado ou carregando. Para o site e o botão principal da tela de entrada; nunca em tela de trabalho, lista, formulário ou botão de largura toda (minhasuite/issues#346). Acréscimo; nada quebra.
 - `v1.92.0` (22/12/2026): seção "v1.92.0". Carregando que vira check: `SsSuccessCheck(loading:, progress:, loadingColor:)` ↔ `Ss::SuccessCheckComponent(loading:, progress:)` (ação `ss-success-check#done`/`#start`, eventos `ss-success-check:done`/`:start`/`:drawn`, `componentes_ui.interface.loading`): o arco gira, fecha de onde parou e o ✓ se desenha; Reduzir movimento sem animar. O `SsMorphButton` ↔ `Ss::MorphButtonComponent` passa do anel ao ✓ sem corte (minhasuite/issues#341). Minor; API compatível; o fim do Morph muda onde já usa.
 - `v1.91.0` (22/12/2026): seção "v1.91.0". `SsSnapCarousel(depth:)` ↔ `Ss::SnapCarouselComponent(depth:)` (`.ss-carousel--depth`, `--dx` no `ss-carousel`): carrossel com profundidade, o central à frente e os vizinhos (até 2 de cada lado) menores, desfocados e por trás; toque no central na área sobreposta; Reduzir movimento com o estado final direto (minhasuite/issues#342). Acréscimo.
