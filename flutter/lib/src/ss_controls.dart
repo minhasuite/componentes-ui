@@ -554,7 +554,10 @@ class _SsSearchFieldState extends State<SsSearchField> {
   }
 
   void _abrir() {
-    setState(() => _abrindo = true);
+    setState(() {
+      _abrindo = true;
+      _lupaFocada = false;
+    });
     _focus.skipTraversal = false;
     _focus.requestFocus();
   }
