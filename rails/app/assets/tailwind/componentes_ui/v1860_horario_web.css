@@ -43,7 +43,8 @@
     .ss-weekly-hours-day { grid-template-columns: minmax(0, 1fr); }
     .ss-weekly-hours-body { justify-items: stretch; }
     .ss-weekly-hours-add { justify-self: start; }
-    .ss-weekly-hours-range .ss-weekly-hours-time { flex: 1 1 0; width: auto; }
+    /* Os campos de hora mantêm a largura do conteúdo (8.5rem) e só encolhem se não couber: esticar até a borda no
+       modal ou no card estreito dava ~200px para um "07:00" (ui-design, largura pelo conteúdo). */
     .ss-weekly-hours-closed { min-height: 0; margin-top: calc(var(--ss-gap) * -.5); }
   }
 }
