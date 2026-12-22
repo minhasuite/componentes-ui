@@ -138,7 +138,7 @@
   .ss-odo.is-rolling .ss-odo-reel { transition: translate .56s var(--ss-bounce); transition-delay: calc(var(--k, 0) * 35ms); }
   .ss-odo.is-rolling .ss-odo-col.is-new { animation: ss-odo-in .28s ease backwards; }
   @keyframes ss-odo-in { from { opacity: 0; } }
-  /* v1.85.0: desfoque de movimento só na vertical (o filter: blur() desfocaria os dois eixos): rastro de text-shadow
+  /* v1.86.0: desfoque de movimento só na vertical (o filter: blur() desfocaria os dois eixos): rastro de text-shadow
      acima e abaixo na cor do texto, com pico no meio do giro e 0 no fim, na mesma duração e atraso da cascata. Só nas
      colunas que trocam de dígito (.is-moving, posta pelo ss-odometer) e só com .is-rolling. É uma gaussiana em
      camadas com σ de .05em no pico (o teto do app, ~2 px no 40), por isso o rastro vai até 2σ = .1em. */
@@ -279,6 +279,6 @@
   .ss-swipe-confirm *, .ss-hold-confirm, .ss-morph, .ss-morph *, .ss-carousel-slide, .ss-carousel-dots i, .ss-story-svg circle,
   .ss-odo-reel, .ss-odo-col, .ss-burst-fx, .ss-bigring *, .ss-date-strip-pill { transition: none !important; animation: none !important; }
   .ss-carousel-slide { transform: none; opacity: 1; }
-  .ss-odo-reel { filter: none !important; text-shadow: none !important; } /* v1.85.0: sem desfoque do giro */
+  .ss-odo-reel { filter: none !important; text-shadow: none !important; } /* v1.86.0: sem desfoque do giro */
   .ss-swipe-spin, .ss-morph-ring .bar { animation: none !important; }
 }
