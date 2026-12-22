@@ -6,6 +6,11 @@ import { haptic } from "componentes_ui/controllers/ss_haptics_controller"
 // Movimento: entra com mola (CSS); arrastar para o lado segue o dedo e, passado
 // o limite (ou num peteleco), sai voando; senão volta com mola. Quando um aviso
 // entra ou sai, os vizinhos deslizam para o lugar novo (FLIP) em vez de pular.
+// v1.83.0: fora do .is-inline a pilha é empilhada (v09_feedback.css): os antigos sobem (descem na pilha do topo),
+// encolhem e desbotam; no máximo 3 visíveis (o 4º fecha o não sticky mais antigo, ou o mais antigo se todos forem
+// sticky, com o ss-toast:closed de sempre); aviso sem ação com o mesmo texto e tom de um que está na tela não duplica:
+// reinicia o tempo dele e o traz para a frente, sem reinserir o nó (o leitor de tela não anuncia de novo). Passar o
+// mouse, focar ou tocar na pilha abre em lista (.is-open) e pausa todos; sair, desfocar ou tocar fora fecha e retoma.
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 const SPRING = "cubic-bezier(.34, 1.56, .64, 1)"
 const spring = () => {
@@ -24,6 +29,156 @@ function reflow(stack, skip) {
     lastTop.set(t, top)
     if (before === undefined || reduced() || Math.abs(before - top) < 1 || !t.animate) return
     t.animate([{ transform: `translateY(${before - top}px)` }, { transform: "translateY(0)" }], { duration: 480, easing: spring(), composite: "add" })
+  })
+}
+
+// ── Pilha empilhada (v1.83.0) ──
+// Os números da pilha (mesmos do SsToastStackSpec do Flutter); o CSS da gem tem os mesmos em --ss-toast-stack-*.
+const STACK = { max: 3, step: 12, gap: 8, scales: [1, 0.94, 0.88], opacities: [1, 0.7, 0.4] }
+const stacked = (stack) => !!stack && stack.classList.contains("ss-toasts") && !stack.classList.contains("is-inline")
+let seq = 0
+// Sem número ainda (inserido, o controller não ligou): conta como o mais novo.
+const order = (t) => (t.dataset.ssSeq ? Number(t.dataset.ssSeq) : Number.MAX_SAFE_INTEGER)
+const isToast = (t) => t.classList?.contains("ss-toast")
+
+function spec(stack) {
+  const cs = getComputedStyle(stack)
+  const n = (name, d) => { const v = parseFloat(cs.getPropertyValue(name)); return Number.isFinite(v) ? v : d }
+  return {
+    max: n("--ss-toast-stack-max", STACK.max),
+    step: n("--ss-toast-stack-step", STACK.step),
+    gap: n("--ss-toast-stack-gap", STACK.gap),
+    scales: [1, n("--ss-toast-stack-scale-1", STACK.scales[1]), n("--ss-toast-stack-scale-2", STACK.scales[2])],
+    opacities: [1, n("--ss-toast-stack-opacity-1", STACK.opacities[1]), n("--ss-toast-stack-opacity-2", STACK.opacities[2])]
+  }
+}
+
+// Os avisos que ficam (sem os que estão saindo), do mais antigo ao mais novo.
+function live(stack) {
+  return [...stack.children].filter((t) => isToast(t) && !t.hasAttribute("data-ss-leaving")).sort((a, b) => order(a) - order(b))
+}
+
+// Põe cada aviso no lugar: fechada, os antigos aparecem `step` acima do da frente (abaixo, na pilha do topo),
+// menores e mais apagados; aberta, em lista com `gap`. O CSS desliza com a mola (direto com menos movimento).
+export function layoutStack(stack) {
+  if (!stacked(stack)) return
+  const top = (stack.dataset.position || "").startsWith("top")
+  const open = stack.classList.contains("is-open")
+  const s = spec(stack)
+  const items = live(stack).reverse() // do mais novo ao mais antigo
+  const h0 = items[0]?.offsetHeight || 0
+  let acc = 0
+  items.forEach((t, d) => {
+    const h = t.offsetHeight
+    let ty
+    let sc = 1
+    let op = 1
+    if (open) {
+      ty = acc
+      acc += h + s.gap
+    } else {
+      const k = Math.min(d, s.scales.length - 1)
+      ty = Math.max(0, h0 + s.step * k - h)
+      sc = s.scales[k]
+      op = d < s.opacities.length ? s.opacities[d] : 0
+    }
+    t.style.setProperty("--ss-ty", `${top ? ty : -ty}px`)
+    t.style.setProperty("--ss-sc", String(sc))
+    t.style.setProperty("--ss-op", String(op))
+    t.style.zIndex = String(100 - d)
+    t.toggleAttribute("data-ss-behind", d > 0)
+  })
+  if (!items.length) stack.classList.remove("is-open")
+}
+
+// Fecha um aviso pelo controller dele (saída animada + ss-toast:closed); sem o controller, tira direto.
+function closeEl(el, app) {
+  const c = app?.getControllerForElementAndIdentifier(el, "ss-toast")
+  if (c) return c.close()
+  el.setAttribute("data-ss-leaving", "")
+  el.dispatchEvent(new CustomEvent("ss-toast:closed", { bubbles: true }))
+  el.remove()
+}
+
+// Limite de avisos visíveis: fecha o não sticky mais antigo (sem contar o que acabou de entrar); só com todos sticky,
+// o mais antigo.
+function enforceLimit(stack, newcomer, app) {
+  const { max } = spec(stack)
+  let guard = 10
+  while (live(stack).length > max && guard--) {
+    const pool = live(stack).filter((t) => t !== newcomer)
+    const victim = pool.find((t) => t.dataset.ssToastStickyValue !== "true") || pool[0]
+    if (!victim) break
+    closeEl(victim, app)
+  }
+}
+
+// Aviso que renova (sem ação: sem desfazer, sem botão de ação, sem o modelo de rede): a chave é o texto e o tom.
+function renewKey(t) {
+  if (!isToast(t) || t.querySelector(".ss-toast-timer, .ss-toast-undo, .ss-toast-undo-btn, .ss-toast-action") || t.hasAttribute("data-ss-net")) return null
+  const tone = t.classList.contains("is-bad") ? "bad" : t.classList.contains("is-good") ? "good" : ""
+  return `${tone}|${(t.querySelector(".ss-toast-msg")?.textContent || "").trim()}`
+}
+
+function duplicateOf(stack, key, except) {
+  if (!key || !stacked(stack)) return null
+  return live(stack).find((t) => t !== except && renewKey(t) === key) || null
+}
+
+function renew(t) {
+  t.dataset.ssSeq = String(++seq)
+  t.dispatchEvent(new CustomEvent("ss-toast:renew"))
+  layoutStack(t.parentElement)
+}
+
+// Pilha aberta: mouse em cima, foco dentro ou toque; fecha ao sair (com folga para cruzar o vão entre avisos),
+// desfocar ou tocar fora. Pausa e retoma todos (ss-toasts:pause / ss-toasts:resume, ouvidos por cada aviso).
+const wired = new WeakSet()
+function wireStack(stack) {
+  if (!stacked(stack) || wired.has(stack)) return
+  wired.add(stack)
+  let timer
+  const open = () => {
+    clearTimeout(timer)
+    if (stack.classList.contains("is-open") || !live(stack).length) return
+    stack.classList.add("is-open")
+    layoutStack(stack)
+    stack.dispatchEvent(new CustomEvent("ss-toasts:pause"))
+  }
+  const close = () => {
+    clearTimeout(timer)
+    if (!stack.classList.contains("is-open")) return
+    stack.classList.remove("is-open")
+    layoutStack(stack)
+    stack.dispatchEvent(new CustomEvent("ss-toasts:resume"))
+  }
+  const later = () => { clearTimeout(timer); timer = setTimeout(close, 250) }
+  stack.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse") open() })
+  stack.addEventListener("pointerout", (e) => { if (e.pointerType === "mouse" && !stack.contains(e.relatedTarget)) later() })
+  stack.addEventListener("focusin", open)
+  stack.addEventListener("focusout", (e) => { if (!stack.contains(e.relatedTarget)) later() })
+  stack.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") open() })
+  const outside = (e) => {
+    if (!stack.isConnected) return document.removeEventListener("pointerdown", outside, true)
+    if (!stack.contains(e.target)) close()
+  }
+  document.addEventListener("pointerdown", outside, true)
+}
+
+// Turbo Stream "append" na pilha com um aviso repetido: renova o que está na tela em vez de inserir outro nó.
+if (typeof document !== "undefined" && !window.__ssToastRenew) {
+  window.__ssToastRenew = true
+  document.addEventListener("turbo:before-stream-render", (e) => {
+    const stream = e.target
+    if (stream?.getAttribute?.("action") !== "append") return
+    const stack = document.getElementById(stream.getAttribute("target") || "")
+    if (!stacked(stack)) return
+    const tpl = stream.querySelector("template")
+    const nodes = [...(tpl?.content?.children || [])]
+    if (nodes.length !== 1) return
+    const dup = duplicateOf(stack, renewKey(nodes[0]))
+    if (!dup) return
+    e.detail.render = () => renew(dup)
   })
 }
 
@@ -52,6 +207,9 @@ export function ssToast(message, { tone = null, sticky = tone === "bad", duratio
     stack.setAttribute("aria-live", "polite")
     document.body.appendChild(stack)
   }
+  // v1.83.0: o mesmo texto e tom de um aviso sem ação na tela renova esse (não insere outro).
+  const dup = duplicateOf(stack, `${tone === "good" || tone === "bad" ? tone : ""}|${String(message).trim()}`)
+  if (dup) { renew(dup); return dup }
   const lang = (document.documentElement.lang || "pt").slice(0, 2).toLowerCase()
   const t = document.createElement("div")
   t.className = ["ss-toast", tone === "good" || tone === "bad" ? `is-${tone}` : null, sticky ? "is-paused" : null].filter(Boolean).join(" ")
@@ -60,6 +218,7 @@ export function ssToast(message, { tone = null, sticky = tone === "bad", duratio
   t.dataset.controller = "ss-toast"
   t.dataset.ssToastDurationValue = String(duration * 1000)
   t.dataset.ssToastStickyValue = String(!!sticky)
+  t.dataset.ssSeq = String(++seq)
   t.dataset.action = "mouseenter->ss-toast#pause mouseleave->ss-toast#resume focusin->ss-toast#pause focusout->ss-toast#resume"
   t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".18"/>${TOAST_ICONS[tone] || TOAST_ICONS.info}</svg>` +
     '<span class="ss-toast-msg"></span><button type="button" class="ss-toast-close" data-action="ss-toast#close">×</button>'
@@ -75,8 +234,29 @@ export default class extends Controller {
 
   connect() {
     this.stack = this.element.parentElement
-    lastTop.set(this.element, this.element.getBoundingClientRect().top)
-    reflow(this.stack, this.element)
+    if (stacked(this.stack)) {
+      // Repetido que chegou por outro caminho (fora do ssToast e do turbo_stream): renova o de antes e sai calado.
+      const dup = duplicateOf(this.stack, renewKey(this.element), this.element)
+      if (dup) {
+        this.element.setAttribute("data-ss-leaving", "")
+        this.element.remove()
+        renew(dup)
+        return
+      }
+      if (!this.element.dataset.ssSeq) this.element.dataset.ssSeq = String(++seq)
+      wireStack(this.stack)
+      this.onStackPause = () => this.pause()
+      this.onStackResume = () => this.resume()
+      this.onRenew = () => this.renew()
+      this.stack.addEventListener("ss-toasts:pause", this.onStackPause)
+      this.stack.addEventListener("ss-toasts:resume", this.onStackResume)
+      this.element.addEventListener("ss-toast:renew", this.onRenew)
+      enforceLimit(this.stack, this.element, this.application)
+      layoutStack(this.stack)
+    } else {
+      lastTop.set(this.element, this.element.getBoundingClientRect().top)
+      reflow(this.stack, this.element)
+    }
     // v1.9: aviso de erro vibra (ss_haptics; só em toque, e só se o app não desligou).
     if (this.element.classList.contains("is-bad")) haptic("error")
     this.onDown = (e) => this.down(e)
@@ -90,6 +270,19 @@ export default class extends Controller {
     clearTimeout(this.timeout)
     clearInterval(this.tick)
     this.element.removeEventListener("pointerdown", this.onDown)
+    this.stack?.removeEventListener("ss-toasts:pause", this.onStackPause)
+    this.stack?.removeEventListener("ss-toasts:resume", this.onStackResume)
+    this.element.removeEventListener("ss-toast:renew", this.onRenew)
+  }
+
+  // v1.83.0: repetido na pilha: o tempo volta ao começo (o anel também) e ele vai para a frente.
+  renew() {
+    if (this.closing || this.stickyValue) return
+    clearTimeout(this.timeout)
+    clearInterval(this.tick)
+    this.started = null
+    this.left = this.durationValue
+    this.resume()
   }
 
   pause() {
@@ -102,7 +295,9 @@ export default class extends Controller {
   }
 
   resume() {
-    if (this.stickyValue || this.started || this.dragging) return
+    if (this.stickyValue || this.started || this.dragging || this.closing) return
+    // Pilha aberta em lista: todos ficam pausados até ela fechar.
+    if (this.stack?.classList.contains("is-open")) return this.pause()
     this.element.classList.remove("is-paused")
     this.started = Date.now()
     this.timeout = setTimeout(() => this.close(), Math.max(this.left, 0))
@@ -119,6 +314,9 @@ export default class extends Controller {
     this.closing = true
     clearTimeout(this.timeout)
     clearInterval(this.tick)
+    // Os que ficam já tomam o lugar enquanto este sai.
+    this.element.setAttribute("data-ss-leaving", "")
+    layoutStack(this.stack)
     if (reduced()) return this.remove()
     this.element.classList.add("is-leaving")
     this.element.addEventListener("animationend", () => this.remove(), { once: true })
@@ -131,7 +329,8 @@ export default class extends Controller {
     this.element.dispatchEvent(new CustomEvent("ss-toast:closed", { bubbles: true }))
     const stack = this.stack
     this.element.remove()
-    reflow(stack)
+    if (stacked(stack)) layoutStack(stack)
+    else reflow(stack)
   }
 
   // ── Arrastar para dispensar ──
@@ -181,6 +380,8 @@ export default class extends Controller {
       const dir = this.dx + v * 100 < 0 ? -1 : 1
       this.closing = true
       clearTimeout(this.timeout)
+      this.element.setAttribute("data-ss-leaving", "")
+      layoutStack(this.stack)
       const a = this.element.animate([from, { transform: `translateX(${dir * (w + 80)}px) rotate(${dir * 6}deg)`, opacity: 0 }],
                                      { duration: 220, easing: "cubic-bezier(.2, .6, .4, 1)", fill: "forwards" })
       a.finished.then(() => this.remove(), () => this.remove())

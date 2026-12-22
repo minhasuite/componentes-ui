@@ -10,8 +10,8 @@ class V1780WebTest < ComponentTest
                                 rows: [["Itens", "3"]], confirm_url: "/c", edit_url: "/e", cancel_url: "/x", **o)
   end
 
-  test "versão 1.82.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.82.0", ComponentesUi::VERSION
+  test "versão 1.83.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.83.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.78.0: cartão de aprovação no chat (Editar, produto, validade, Venceu)"
     assert_includes readme, "- `v1.78.0` ("
