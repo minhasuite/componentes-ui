@@ -208,3 +208,5 @@ export 'src/v1750/strings.dart';
 export 'src/v1780/strings.dart';
 // v1.84.0: troca de tema claro ↔ escuro em círculo a partir do toque (SsThemeReveal no builder do MaterialApp).
 export 'src/v1840/theme_reveal.dart' show SsThemeReveal, SsThemeRevealState;
+// v1.93.0: o ímã, que puxa de leve o filho para o mouse (SsMagnetic; no botão, SsButton(magnetic: true)).
+export 'src/v1930/magnetic.dart' show SsMagnetic;
