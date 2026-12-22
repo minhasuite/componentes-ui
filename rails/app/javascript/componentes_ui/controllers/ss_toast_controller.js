@@ -357,8 +357,16 @@ export default class extends Controller {
     const w = this.element.offsetWidth
     // Para a esquerda (para dentro da tela) resiste; para a direita segue o dedo.
     const x = this.dx < 0 ? this.dx * 0.35 : this.dx
-    this.element.style.transform = `translateX(${x}px) rotate(${(x / w) * 4}deg)`
+    this.element.style.transform = `${this.place()} translateX(${x}px) rotate(${(x / w) * 4}deg)`
     this.element.style.opacity = String(Math.max(0.2, 1 - Math.abs(x) / (w * 1.1)))
+  }
+
+  // Lugar do aviso na pilha (--ss-ty/--ss-sc do layoutStack), para o arrasto e a volta partirem dele, e não de y=0.
+  place() {
+    const cs = getComputedStyle(this.element)
+    const ty = cs.getPropertyValue("--ss-ty").trim() || "0px"
+    const sc = cs.getPropertyValue("--ss-sc").trim() || "1"
+    return `translateY(${ty}) scale(${sc})`
   }
 
   up() {
@@ -371,7 +379,8 @@ export default class extends Controller {
     const [t1, x1] = this.samples[this.samples.length - 1]
     const v = (x1 - x0) / Math.max(t1 - t0, 1) // px/ms
     const w = this.element.offsetWidth
-    const from = { transform: this.element.style.transform || "none", opacity: this.element.style.opacity || 1 }
+    const rest = this.place()
+    const from = { transform: this.element.style.transform || rest, opacity: this.element.style.opacity || 1 }
     this.element.style.transform = ""
     this.element.style.opacity = ""
     if (Math.abs(this.dx) < 3) return this.resume()
@@ -382,12 +391,12 @@ export default class extends Controller {
       clearTimeout(this.timeout)
       this.element.setAttribute("data-ss-leaving", "")
       layoutStack(this.stack)
-      const a = this.element.animate([from, { transform: `translateX(${dir * (w + 80)}px) rotate(${dir * 6}deg)`, opacity: 0 }],
+      const a = this.element.animate([from, { transform: `${rest} translateX(${dir * (w + 80)}px) rotate(${dir * 6}deg)`, opacity: 0 }],
                                      { duration: 220, easing: "cubic-bezier(.2, .6, .4, 1)", fill: "forwards" })
       a.finished.then(() => this.remove(), () => this.remove())
     } else {
       // Não passou do limite: volta com mola.
-      this.element.animate([from, { transform: "none", opacity: 1 }], { duration: 520, easing: spring() })
+      this.element.animate([from, { transform: rest, opacity: 1 }], { duration: 520, easing: spring() })
       this.resume()
     }
   }

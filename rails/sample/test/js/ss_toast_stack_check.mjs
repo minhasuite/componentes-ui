@@ -196,6 +196,30 @@ const settle = (page, ms = 700) => page.waitForTimeout(ms)
   await ctx.close()
 }
 
+// 5b. Pilha aberta: arrastar um aviso de trás o leva para o lado sem descer até o da frente; solto antes do limite,
+// volta ao lugar dele na lista.
+{
+  const { page, ctx } = await abre("bottom-right")
+  await page.evaluate(() => { window.ssToast("Upload concluído"); window.ssToast("Novo comentário"); window.ssToast("Alterações salvas") })
+  await settle(page)
+  const frente = await page.locator("#ss-toasts .ss-toast", { hasText: "Alterações salvas" }).boundingBox()
+  await page.mouse.move(frente.x + frente.width / 2, frente.y + frente.height / 2)
+  await settle(page)
+  const antes = (await rects(page))["Upload concluído"]
+  const atras = await page.locator("#ss-toasts .ss-toast", { hasText: "Upload concluído" }).boundingBox()
+  const y = atras.y + atras.height / 2
+  await page.mouse.move(atras.x + 20, y)
+  await page.mouse.down()
+  for (const dx of [30, 40, 50, 50, 50, 50, 50]) { await page.mouse.move(atras.x + dx, y); await page.waitForTimeout(40) }
+  const durante = (await rects(page))["Upload concluído"]
+  ok("arrasto aberto mantém a altura", Math.abs(durante.top - antes.top) < 6, JSON.stringify({ antes, durante }))
+  await page.mouse.up()
+  await settle(page)
+  const depois = (await rects(page))["Upload concluído"]
+  ok("solto volta ao lugar", Math.abs(depois.top - antes.top) < 1.5, JSON.stringify({ antes, depois }))
+  await ctx.close()
+}
+
 // 6. Menos movimento: a pilha continua, sem transição nem animação.
 {
   const { page, ctx } = await abre("bottom-right", { reducedMotion: "reduce" })
