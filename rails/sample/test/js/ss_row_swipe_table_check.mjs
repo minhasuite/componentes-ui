@@ -1,11 +1,11 @@
-// v1.103.0: o arrastar com ações na tabela (Ss::DataTableComponent#actions(swipe: true): ss_row_swipe_controller.js +
-// v1850_row_swipe_web.css + v11030_row_swipe_table_web.css, com o cartão do v09_dados.css) num navegador de verdade
+// v1.104.0: o arrastar com ações na tabela (Ss::DataTableComponent#actions(swipe: true): ss_row_swipe_controller.js +
+// v1850_row_swipe_web.css + v11040_row_swipe_table_web.css, com o cartão do v09_dados.css) num navegador de verdade
 // (Chromium do Playwright, toque pelo CDP) com o Stimulus de verdade: no celular e no toque o tr em cartão abre da
 // metade em diante e volta antes, o .ss-row-swipe-only aparece e o .ss-row-swipe-hide some, o menu ⋮ vira botão e abre
 // o balão, tocar na linha aberta só fecha (o click da linha não sai), tocar na fechada clica como antes, Tab abre,
 // Reduzir movimento sem transição; a tabela com stack: false, a tabela larga no tablet com toque e o mouse ficam como
 // antes (sem o gesto, o lápis e o ⋮ à vista).
-// Roda onde há os pacotes playwright e @hotwired/stimulus (o v1_103_0_web_test.rb chama quando acha; à mão):
+// Roda onde há os pacotes playwright e @hotwired/stimulus (o v1_104_0_web_test.rb chama quando acha; à mão):
 //   podman run --rm -v "$PWD:/w:z" mcr.microsoft.com/playwright:v1.56.1-noble bash -c 'mkdir /tmp/x && cd /tmp/x &&
 //     npm i -s --no-save playwright@1.56.1 @hotwired/stimulus@3 >/dev/null &&
 //     ln -s /tmp/x/node_modules /node_modules && cd /w && node rails/sample/test/js/ss_row_swipe_table_check.mjs'
@@ -18,7 +18,7 @@ import { chromium } from "playwright"
 const here = dirname(fileURLToPath(import.meta.url))
 const controllers = join(here, "../../../app/javascript/componentes_ui/controllers")
 const tw = join(here, "../../../app/assets/tailwind/componentes_ui")
-const css = ["v09_dados.css", "v18_web.css", "v1850_row_swipe_web.css", "v11030_row_swipe_table_web.css"]
+const css = ["v09_dados.css", "v18_web.css", "v1850_row_swipe_web.css", "v11040_row_swipe_table_web.css"]
   .map((f) => readFileSync(join(tw, f), "utf8")).join("\n")
 const require = createRequire(join(process.cwd(), "x.js"))
 const pkg = (name) => dirname(require.resolve(`${name}/package.json`))

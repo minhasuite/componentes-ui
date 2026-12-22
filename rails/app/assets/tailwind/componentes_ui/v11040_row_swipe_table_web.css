@@ -1,4 +1,4 @@
-/* v1.103.0 (minhasuite/issues#359): o arrastar da v1.85.0 na tabela, Ss::DataTableComponent#actions(swipe: true).
+/* v1.104.0 (minhasuite/issues#359): o arrastar da v1.85.0 na tabela, Ss::DataTableComponent#actions(swipe: true).
    O ss-row-swipe liga no tr só com a tabela em cartão (abaixo de 640 px, sem stack: false) e no toque; aí a célula
    das ações sai do fluxo (display: contents) e as ações ficam presas ao tr, atrás do cartão, com as regras do
    v1850_row_swipe_web.css. Na tabela larga ou com o mouse o tr não ganha data-ss-swipe-row e nada muda.

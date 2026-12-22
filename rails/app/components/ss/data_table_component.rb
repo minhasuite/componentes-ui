@@ -194,7 +194,7 @@ module Ss
     def expansion(&block) = (@expansion = block) && nil
 
     # Coluna de ações da linha (v0.18): cabeçalho só para leitor de tela, células à direita.
-    # v1.103.0, swipe: true (minhasuite/issues#359): no celular com a tabela em cartão (stack, abaixo de 640 px) e no
+    # v1.104.0, swipe: true (minhasuite/issues#359): no celular com a tabela em cartão (stack, abaixo de 640 px) e no
     # toque, a linha arrasta para a esquerda e mostra as ações como botões (o gesto do Ss::RowActionsComponent(swipe:
     # true), Stimulus ss-row-swipe). Na tabela larga ou com o mouse, nada muda. No bloco: .ss-row-swipe-only no que só
     # aparece com o gesto (o Remover que o mouse acha no menu ⋮), .ss-row-swipe-hide no que some com ele, e

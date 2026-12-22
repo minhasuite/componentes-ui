@@ -1,10 +1,10 @@
 require "test_helper"
 
-# v1.103.0 · o arrastar com ações da v1.85.0 na tabela (minhasuite/issues#359): Ss::DataTableComponent#actions(swipe:
+# v1.104.0 · o arrastar com ações da v1.85.0 na tabela (minhasuite/issues#359): Ss::DataTableComponent#actions(swipe:
 # true) liga o Stimulus ss-row-swipe na célula das ações; no navegador ele só marca o tr com a tabela em cartão
 # (celular, sem stack: false) e no toque. .ss-row-swipe-only/.ss-row-swipe-hide escolhem o que aparece com o gesto e o
 # menu ⋮ vira botão dele. O comportamento roda pelo rails/sample/test/js/ss_row_swipe_table_check.mjs.
-class V11030WebTest < ComponentTest
+class V11040WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   TW = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
@@ -25,18 +25,18 @@ class V11030WebTest < ComponentTest
     end
   end
 
-  test "versão 1.103.0; seção no README, linha em Versões, catálogo e CSS importado" do
-    assert_equal "1.103.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.103.0"
+  test "versão 1.104.0; seção no README, linha em Versões, catálogo e CSS importado" do
+    assert_equal "1.104.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.104.0"
     readme = REPO.join("README.md").read
-    assert_includes readme, "## v1.103.0: arrastar com ações na tabela em cartão (Ss::DataTableComponent#actions(swipe: true))"
-    assert_operator readme.index("## v1.103.0"), :<, readme.index("## v1.102.0")
-    assert_includes readme, "- `v1.103.0` ("
-    assert_includes readme, "ref: v1.103.0"
+    assert_includes readme, "## v1.104.0: arrastar com ações na tabela em cartão (Ss::DataTableComponent#actions(swipe: true))"
+    assert_operator readme.index("## v1.104.0"), :<, readme.index("## v1.102.0")
+    assert_includes readme, "- `v1.104.0` ("
+    assert_includes readme, "ref: v1.104.0"
     cat = REPO.join("rails/catalogo/index.html").read
-    assert_includes cat, 'data-estado="v11030-tabela-fechada"'
-    assert_includes cat, 'data-estado="v11030-tabela-aberta"'
-    assert_includes TW.join("engine.css").read, %(@import "./v11030_row_swipe_table_web.css";)
+    assert_includes cat, 'data-estado="v11040-tabela-fechada"'
+    assert_includes cat, 'data-estado="v11040-tabela-aberta"'
+    assert_includes TW.join("engine.css").read, %(@import "./v11040_row_swipe_table_web.css";)
   end
 
   test "sem swipe: o HTML da tabela é o mesmo de antes" do
@@ -76,7 +76,7 @@ class V11030WebTest < ComponentTest
   end
 
   test "CSS: só no toque, célula fora do fluxo no cartão, só/sem gesto e o menu ⋮ como botão" do
-    css = TW.join("v11030_row_swipe_table_web.css").read
+    css = TW.join("v11040_row_swipe_table_web.css").read
     assert_includes css, ".ss-row-actions.is-swipe .ss-row-swipe-only { display: none; }"
     assert_includes css, "@media (hover: none), (pointer: coarse)"
     assert_includes css, "[data-ss-swipe-row] .ss-row-actions.is-swipe > .ss-row-swipe-only { display: flex; }"

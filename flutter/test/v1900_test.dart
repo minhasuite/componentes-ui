@@ -61,13 +61,13 @@ Future<TestGesture> _mouse(WidgetTester t) async {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  test('versão 1.103.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.103.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.103.0'));
+  test('versão 1.104.0; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.104.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.104.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.90.0: pilha de avatares que abre em leque'));
     expect(readme, contains('- `v1.90.0` ('));
-    expect(readme, contains('ref: v1.103.0'));
+    expect(readme, contains('ref: v1.104.0'));
     expect(readme.indexOf('## v1.90.0'), lessThan(readme.indexOf('## v1.89.0')));
     expect(
       File('../paridade.yml').readAsStringSync(),

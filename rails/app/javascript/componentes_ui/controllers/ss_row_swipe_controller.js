@@ -2,13 +2,13 @@ import { Controller } from "@hotwired/stimulus"
 
 // v1.85.0 · Ss::RowActionsComponent(swipe: true), par do SsSwipeAction(endActions:) do app. Só no toque
 // ((hover: none) ou (pointer: coarse)); com o mouse não faz nada e vale o hover de sempre. A linha (li, .ss-item,
-// .ss-row, .ss-card ou [data-ss-row] mais próximo; dentro de tr, só na tabela em cartão: v1.103.0) ganha data-ss-swipe-row e --ss-swipe-n (nº
+// .ss-row, .ss-card ou [data-ss-row] mais próximo; dentro de tr, só na tabela em cartão: v1.104.0) ganha data-ss-swipe-row e --ss-swipe-n (nº
 // de botões); o CSS (v1850_row_swipe_web.css) põe as ações atrás da linha. Arrastar para a esquerda desloca a linha
 // (--ss-swipe-x) e revela os botões; soltar da metade da largura aberta em diante deixa aberta (.is-open), antes
 // volta. Passar da largura aberta é elástico e nunca dispara ação. Tocar fora, tocar na linha aberta (o toque não
 // chega à linha), rolar a página ou abrir outra linha fecha: uma aberta por página. Arraste vertical rola a página
 // (touch-action: pan-y). Reduzir movimento: abre e fecha direto (.is-instant, sem transição).
-// v1.103.0 · Ss::DataTableComponent#actions(swipe: true): dentro de tr liga só com a tabela em cartão (.ss-dt sem
+// v1.104.0 · Ss::DataTableComponent#actions(swipe: true): dentro de tr liga só com a tabela em cartão (.ss-dt sem
 // .is-scroll, abaixo de 640 px, a regra do v09_dados.css) e no toque; na tabela larga fica como sem o gesto. A linha
 // é o tr. Os botões contados (e mostrados) são os filhos sem .ss-row-swipe-hide (o .ss-row-swipe-only só aparece aqui).
 const TOUCH = "(hover: none), (pointer: coarse)"
@@ -157,7 +157,7 @@ export default class extends Controller {
       this.swallow = false
       return
     }
-    // v1.103.0 (como no app): o toque num botão da linha aberta aciona e fecha a linha, depois da ação (o submit ou
+    // v1.104.0 (como no app): o toque num botão da linha aberta aciona e fecha a linha, depois da ação (o submit ou
     // a visita saem antes). O botão do menu (popovertarget) e o que está dentro do balão não fecham.
     const btn = e.target.closest?.("a, button, input[type=submit]")
     if (this.isOpen && btn && this.element.contains(btn) && !btn.matches("[popovertarget]") && !btn.closest("[popover]")) {

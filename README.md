@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.103.0
+      ref: v1.104.0
 ```
 
 ```dart
@@ -695,10 +695,10 @@ o HTML da tabela é o mesmo, byte a byte; o `Ss::RowActionsComponent(swipe: true
   ```
 - `Ss::IconButtonComponent` aceita bloco, que entra depois do ícone (o `.ss-row-swipe-label` acima); sem bloco, o
   HTML de antes.
-- CSS em `v11030_row_swipe_table_web.css`; o resto é o `v1850_row_swipe_web.css`. App sem mudança (o par segue o
-  `SsListItem(swipeEndActions:)` da v1.85.0). Testes: `rails/sample/test/components/v1_103_0_web_test.rb` e
+- CSS em `v11040_row_swipe_table_web.css`; o resto é o `v1850_row_swipe_web.css`. App sem mudança (o par segue o
+  `SsListItem(swipeEndActions:)` da v1.85.0). Testes: `rails/sample/test/components/v1_104_0_web_test.rb` e
   `rails/sample/test/js/ss_row_swipe_table_check.mjs` (Chromium com toque e o Stimulus; comando no arquivo).
-  Catálogo: estados `v11030-tabela-fechada` e `v11030-tabela-aberta` em `ss-row-actions-swipe`.
+  Catálogo: estados `v11040-tabela-fechada` e `v11040-tabela-aberta` em `ss-row-actions-swipe`.
 ## v1.103.0: o título que se decifra na entrada e no onboarding (scramble_title ↔ scrambleTitle/scrambleTitles)
 
 Pedido de minhasuite/issues#354 (parte 2 da #336). **Acréscimo que muda o comportamento onde já usa** (como a v1.86.0):

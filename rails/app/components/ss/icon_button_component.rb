@@ -13,7 +13,7 @@ module Ss
   # (padrão = label:, ex. "Esconder valores (P)").
   # v0.19: type: :submit envia o form (com name:/value:/form: no botão, ex. "marcar como pago" numa
   # agenda); o resto dos atributos (data:, aria:, popovertarget:, style:) vai no elemento.
-  # v1.103.0: bloco opcional depois do ícone, ex. o rótulo que só o arrastar mostra:
+  # v1.104.0: bloco opcional depois do ícone, ex. o rótulo que só o arrastar mostra:
   #   render(Ss::IconButtonComponent.new(icon: "pencil", label: "Editar", href: …)) { tag.span("Editar", class: "ss-row-swipe-label", "aria-hidden": true) }
   class IconButtonComponent < BaseComponent
     VARIANTS = %i[ghost tonal outline danger].freeze
@@ -39,7 +39,7 @@ module Ss
              else
                svg(@icon)
              end
-      # v1.103.0: o bloco entra depois do ícone (ex. o .ss-row-swipe-label do arrastar); sem bloco, o HTML de antes.
+      # v1.104.0: o bloco entra depois do ícone (ex. o .ss-row-swipe-label do arrastar); sem bloco, o HTML de antes.
       body = safe_join([body, content]) if content?
       @href ? link_to(@href, **attrs) { body } : tag.button(type: @type, **attrs) { body }
     end
