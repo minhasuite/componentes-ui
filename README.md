@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.97.0
+      ref: v1.98.0
 ```
 
 ```dart
@@ -654,6 +654,35 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.98.0: o número do KPI gira do zero com desfoque ao entrar (KpiCardComponent(roll_in:) e KpiStripComponent(roll_in:) ↔ SsKpiCard e SsOdometer(rollIn:))
+
+Pedido de minhasuite/issues#355 (parte 3, Meu Gestor: minhasuite/meu-gestor#243). **Minor, sem quebra:** `roll_in:` é
+opcional e desligado por padrão; sem ele o HTML fica igual ao de antes.
+
+No app o `SsKpiCard` já parte do zero ao entrar e o `SsOdometer(rollIn: true)` gira com o desfoque da v1.86.0. No web o
+`Ss::KpiCardComponent` só girava quando o valor mudava (morph do Turbo), o que sem recarregar não acontece, e a
+`Ss::KpiStripComponent` contava pelo `Ss::CountUpComponent` (sem desfoque) ou deixava parado o texto que não é número puro.
+
+- **`Ss::KpiCardComponent.new(..., roll_in: true)`**: com `animate: true` (o padrão), o valor é o
+  `Ss::OdometerComponent(roll_in: true)`, que gira do zero até o número quando o card aparece na tela, com o desfoque do
+  giro. `animate: false` vence (texto parado). Valor sem dígito ("—") continua texto parado.
+- **`Ss::KpiStripComponent.new(items:, roll_in: true)`** e **`item[:roll_in]`** (o do item vale mais que o do
+  componente): todo valor com dígito vira `Ss::OdometerComponent(text: value, size: "1em", cents: money, roll_in: true)`
+  dentro do `.ss-kpi-value`, no lugar do CountUp, inclusive o texto que o CountUp deixava parado ("5 dias", "14h",
+  "3/5"): só os dígitos giram, o resto fica parado. `roll_in` vale mais que `count:` (`count: false` com `roll_in: true`
+  gira). Sem `roll_in`, nada muda: CountUp, ou texto parado com `count: false`.
+- **Parado, igual ao de antes:** o número fica no mesmo tamanho (`1em` do `.ss-kpi-value`/`.ss-kpi-card-value`), peso
+  500 (`.num`) e cor (`--ink`, ou o `value_tone:`) no claro e no escuro, nítido (o desfoque é só durante o giro).
+- **Leitor de tela:** lê o valor final (`.ss-sr` do odômetro), nunca os dígitos do rolo.
+- **Reduzir movimento** (`prefers-reduced-motion` ou `.ss-reduce-motion`): o valor aparece direto, sem giro e sem
+  desfoque (o `ss-odometer` já fazia).
+- A cascata do `ss-in-view` continua: o card entra subindo e o número gira quando ele aparece.
+
+**Paridade:** sem par novo. O par no Flutter é o `SsKpiCard` (já parte do zero ao entrar) e o `SsOdometer(rollIn:)`; o
+Flutter não muda nesta versão (só a versão do pacote sobe).
+
+**Catálogo:** a seção `ss-kpi-odometer` e a `ss-kpis` ganharam o comportamento do `roll_in:`.
 
 ## v1.97.0: botão que vira barra (SsMorphButton(variant:) ↔ Ss::MorphButtonComponent(variant:))
 
@@ -6141,6 +6170,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.98.0` (22/12/2026): seção "v1.98.0". O número do KPI gira do zero com desfoque ao entrar: `Ss::KpiCardComponent(roll_in: true)` e `Ss::KpiStripComponent(roll_in: true)` (no componente ou por item, valendo mais que `count:`) usam o `Ss::OdometerComponent(roll_in: true)`; na faixa, todo valor com dígito gira (inclusive "5 dias", "14h"), e "—" fica parado. Desligado por padrão, HTML igual sem o argumento. Par no Flutter: `SsKpiCard` e `SsOdometer(rollIn:)`, sem mudança em `lib/` (minhasuite/issues#355, meu-gestor#243). Minor; nada quebra.
 - `v1.97.0` (22/12/2026): seção "v1.97.0". Acréscimo, sem quebra: variante barra do botão que vira carregando, `SsMorphButton(variant: SsMorphVariant.bar, doneLabel:, failedLabel:)` ↔ `Ss::MorphButtonComponent(variant: :bar, done_label:, failed_label:)`: a pílula vira uma barra fina que enche e termina em botão verde "Pronto ✓" ou vermelho com ✗ e texto curto, com texto AA no claro, escuro e OLED. `SsStrings.failedShort` e as chaves `morph_button.done_short`/`failed_short`. Sem `variant:`, o anel de antes.
 - `v1.96.0` (22/12/2026): seção "v1.96.0". O destaque do seletor de abas desliza em todos os casos: `Ss::SegmentedComponent` liga o `ss-indicator` sozinho (soma com o `data: { controller: }` do produto), com `key:` automática nos itens com `href:` (`key:` troca, `key: false` desliga) para continuar o deslize depois da visita do Turbo, 5+ itens e `scroll: true`; a barra de baixo do `Ss::AppShellComponent(tabs:)` ganha a pílula que desliza (soma com o `ss-tab-transition`); Reduzir movimento põe o destaque direto na opção nova. A animação chega quando o produto subir a tag, sem mudar a tela; o `.ss-seg.is-scroll` muda de pintura (o fundo sai do item e vai para a pílula, com o mesmo desenho). App sem mudança em `lib/`, só teste e catálogo (minhasuite/issues#347). Minor; nada quebra.
 - `v1.95.0` (22/12/2026): seção "v1.95.0". Saindo do esqueleto, o conteúdo se revela com uma varredura (`SsSkeletonSwitch(skeletonKey:, reveal:)`, `SsAsyncBody(reveal:)`, `SsSweepReveal` ↔ `ss-skeleton` com `data-ss-skeleton-reveal-value` e a classe `.ss-skel-reveal`), o padrão do `SsAsyncBody`/`SsSkeletonSwitch` e do frame do `Ss::SkeletonComponent`; `SsSkeletonReveal.fade`/`"fade"` volta ao crossfade; o `SsAsyncSliver`, o `SsInlineAsync` e o `.ss-skel-in` não mudam (minhasuite/issues#348). Muda a animação padrão; a API não quebra.
