@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.83.0
+      ref: v1.84.0
 ```
 
 ```dart
@@ -654,6 +654,44 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.84.0: troca de tema em círculo (SsThemeReveal e o ss-theme da gem)
+
+Pedido de minhasuite/issues#334: trocar claro ↔ escuro espalha o novo tema em círculo a partir do botão tocado até
+cobrir a tela, nos dois lados. Paleta, OLED e densidade não mudam. **Só acréscimo; API igual.** (A aprovação pediu
+1.83.0, que saiu antes com a pilha de avisos; esta é a 1.84.0.)
+
+- **Uso no Flutter:** envolva o app com `SsThemeReveal` no `builder` do `MaterialApp`. O `SsAppearancePanel` (e o
+  `SsMenuView(appearanceController:)`, que o usa) e o seletor de tema do `SsMenuView(onThemeMode:)` passam a revelar
+  sozinhos quando ele está acima; sem ele, trocam como antes.
+
+  ```dart
+  MaterialApp(
+    theme: c.theme(Brightness.light), darkTheme: c.theme(Brightness.dark), themeMode: c.value.themeMode,
+    builder: (context, child) => SsThemeReveal(child: child!),
+  )
+  ```
+
+  Botão próprio: `SsThemeReveal.maybeOf(context)?.revealFrom(context, change: () => ...)` (origem no centro do botão)
+  ou `.reveal(origin: <ponto global>, change: ...)`; sem o `SsThemeReveal`, chame a troca direto. O `reveal` captura a
+  tela (`toImageSync` com o `devicePixelRatio`) **antes** de chamar `change`, pinta a captura do tema antigo por cima
+  (atrás de `IgnorePointer`) e abre o novo num círculo que cresce da origem até o canto mais distante
+  (`SsMotion.long`, `SsMotion.standard`); solta a imagem no fim. Captura que falha troca direto.
+- **Uso no web: nada a mudar** (vem com o `ss-theme` ao subir a tag). `ss-theme#set` e `ss-theme#toggle` usam o botão
+  clicado (`event.currentTarget`, também pelo teclado) como origem; chamada por script sem evento sai do centro da
+  janela. A troca marca o `<html>` com `data-ss-theme-reveal` (só durante ela, a regra nova do `v09_acabamento.css`
+  para os quadros de root) e anima o `clip-path: circle()` do `::view-transition-new(root)` em `--ss-dur-long` com
+  `--ss-ease-standard`. A navegação, as abas e os cartões seguem com as transições de antes.
+- **Só quando o brilho na tela muda.** "Auto"/Sistema com o sistema no mesmo brilho, paleta e OLED ficam com o
+  cruzamento de sempre no web e trocam direto no app. Escuro → claro faz o mesmo círculo.
+- **Clique repetido:** no web a marca guarda o número da vez e só a última a tira; no app um toque no meio recomeça da
+  tela atual e solta a captura anterior.
+- **Menos movimento** (`reduceMotion(context)` ↔ `prefers-reduced-motion`): troca direto, sem captura, círculo nem
+  cruzamento. Navegador sem View Transitions: troca direto, sem erro. `aria-pressed` e `ss-theme:change` como antes.
+- Par: `SsThemeReveal: "js:ss-theme"` (paridade.yml). Testes: `flutter/test/v1840_test.dart`,
+  `rails/sample/test/components/v1_84_0_web_test.rb` e `rails/sample/test/js/ss_theme_reveal_check.mjs` (Chromium com o
+  Stimulus; comando no arquivo). Catálogo: `ss-theme-reveal` (Flutter) e os estados `v1840-interruptor`/`v1840-meio`
+  em `ss-theme-switcher` (web).
 
 ## v1.83.0: avisos empilhados (showSsToast/showSsUndo e a .ss-toasts da gem)
 
@@ -5453,6 +5491,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.84.0` (22/12/2026): seção "v1.84.0". Troca de tema claro ↔ escuro em círculo a partir do botão: `SsThemeReveal` (novo; envolva o app no `builder` do `MaterialApp`, e o `SsAppearancePanel` e o seletor do `SsMenuView` revelam sozinhos) ↔ `ss-theme` da gem (nada a mudar no web; vem ao subir a tag). Menos movimento troca direto (minhasuite/issues#334). Acréscimo.
 - `v1.83.0` (22/12/2026): seção "v1.83.0". Avisos empilhados: `showSsToast`/`showSsUndo` empilham em vez de trocar e a `.ss-toasts` da gem empilha com os antigos acima, menores e mais apagados, no máximo 3, repetido que renova e lista ao tocar/passar o mouse (`SsToastStack`, `SsToastStackSpec` ↔ `--ss-toast-stack-*`; minhasuite/issues#339). API igual; o comportamento muda onde já usa.
 - `v1.82.0` (21/12/2026): seção "v1.82.0". `Ss::ChatComponent::Message(text:)` entende `**negrito**` (par do `ssBoldSpans`), com escape, e `Ss::ChatActionComponent` pendente sem botões fica só de leitura (minhasuite/minha-eva#26). Só web; API igual.
 - `v1.81.0` (19/12/2026): seção "v1.81.0". `SsSoilMoisture` ↔ helper `ss_soil_moisture`: umidade do solo com planta (vaso, terra, água até o valor, planta viçosa/meio caída/murcha, "—" sem leitura, esmaecida com dado velho), transição curta sem loop (minhasuite/issues#310). Acréscimo.

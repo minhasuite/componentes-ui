@@ -10,6 +10,7 @@ import '../density.dart';
 import '../ss_controls.dart' show SsSegmented;
 import '../ss_fields.dart' show SsFieldLabel, SsSwitchRow;
 import '../ss_palette_picker.dart';
+import '../v1840/theme_reveal.dart' show ThemeRevealArea;
 import '../ss_strings.dart';
 
 /// O que a pessoa escolheu. [paleta] nulo = a cor do app (a marca do produto).
@@ -221,14 +222,18 @@ class SsAppearancePanel extends StatelessWidget {
           children: [
             SsFieldLabel(s.appearanceTheme, icon: Icons.brightness_6_outlined),
             const SizedBox(height: 8),
-            SsSegmented<ThemeMode>(
-              segments: [
-                (ThemeMode.light, s.themeLight),
-                (ThemeMode.dark, s.themeDark),
-                (ThemeMode.system, s.themeSystem),
-              ],
-              value: v.themeMode,
-              onChanged: (t) => controller.set(v.copyWith(themeMode: t)),
+            // v1.84.0: com um SsThemeReveal acima, claro ↔ escuro se espalha em círculo a partir do toque.
+            ThemeRevealArea(
+              change: (t) => controller.set(controller.value.copyWith(themeMode: t)),
+              builder: (context, onChanged) => SsSegmented<ThemeMode>(
+                segments: [
+                  (ThemeMode.light, s.themeLight),
+                  (ThemeMode.dark, s.themeDark),
+                  (ThemeMode.system, s.themeSystem),
+                ],
+                value: v.themeMode,
+                onChanged: onChanged,
+              ),
             ),
             if (v.themeMode != ThemeMode.light) ...[
               const SizedBox(height: 8),

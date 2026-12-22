@@ -204,3 +204,5 @@ export 'src/v1700/strings.dart';
 export 'src/v1750/lock_gate.dart';
 export 'src/v1750/strings.dart';
 export 'src/v1780/strings.dart';
+// v1.84.0: troca de tema claro ↔ escuro em círculo a partir do toque (SsThemeReveal no builder do MaterialApp).
+export 'src/v1840/theme_reveal.dart' show SsThemeReveal, SsThemeRevealState;
