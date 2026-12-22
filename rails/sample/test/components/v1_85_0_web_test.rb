@@ -8,12 +8,12 @@ class V1850WebTest < ComponentTest
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
 
-  test "versão 1.103.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.103.0", ComponentesUi::VERSION
+  test "versão 1.104.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.104.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.85.0: arrastar a linha e mostrar as ações"
     assert_includes readme, "- `v1.85.0` ("
-    assert_includes readme, "ref: v1.103.0"
+    assert_includes readme, "ref: v1.104.0"
     par = REPO.join("paridade.yml").read
     assert_includes par, 'SsSwipeAction: ["Ss::RowActionsComponent", "js:ss-row-swipe"]'
     assert_includes par, "v1.85.0: SsSwipeAction sai de so_app"
@@ -69,7 +69,8 @@ class V1850WebTest < ComponentTest
   test "JS: toque só, tr ignorado, metade abre, uma aberta por página e Reduzir movimento" do
     js = JS.join("ss_row_swipe_controller.js").read
     assert_includes js, 'const TOUCH = "(hover: none), (pointer: coarse)"'
-    assert_includes js, 'if (this.element.closest("tr")) return'
+    # v1.104.0: tr fora da tabela em cartão (.ss-dt sem .is-scroll) continua sem o gesto.
+    assert_includes js, 'if (!dt || dt.classList.contains("is-scroll")) return'
     assert_includes js, 'const ROW = "li, .ss-item, .ss-row, .ss-card, [data-ss-row]"'
     assert_includes js, "-this.raw >= this.openWidth / 2"
     assert_includes js, "let openOne = null"

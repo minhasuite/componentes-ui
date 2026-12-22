@@ -194,11 +194,17 @@ module Ss
     def expansion(&block) = (@expansion = block) && nil
 
     # Coluna de ações da linha (v0.18): cabeçalho só para leitor de tela, células à direita.
-    def actions(label: nil, reveal: true, &block)
+    # v1.104.0, swipe: true (minhasuite/issues#359): no celular com a tabela em cartão (stack, abaixo de 640 px) e no
+    # toque, a linha arrasta para a esquerda e mostra as ações como botões (o gesto do Ss::RowActionsComponent(swipe:
+    # true), Stimulus ss-row-swipe). Na tabela larga ou com o mouse, nada muda. No bloco: .ss-row-swipe-only no que só
+    # aparece com o gesto (o Remover que o mouse acha no menu ⋮), .ss-row-swipe-hide no que some com ele, e
+    # .ss-row-swipe-icon/.ss-row-swipe-label no ícone e no rótulo que só o gesto mostra. Sem swipe:, o HTML é o mesmo.
+    def actions(label: nil, reveal: true, swipe: false, &block)
       label ||= tt("actions", default: "Ações")
       reveal_block = lambda do |row|
         inner = capture_block(block, row)
-        tag.div(inner, class: ["ss-row-actions", ("is-reveal" if reveal)].compact.join(" "))
+        css = ["ss-row-actions", ("is-reveal" if reveal), ("is-swipe" if swipe)].compact.join(" ")
+        swipe ? tag.div(inner, class: css, data: { controller: "ss-row-swipe" }) : tag.div(inner, class: css)
       end
       @columns << Column.new(key: "_actions", label:, align: :right, sortable: false, format: :actions, hideable: false, block: reveal_block)
       nil
