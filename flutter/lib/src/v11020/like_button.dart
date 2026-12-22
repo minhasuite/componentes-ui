@@ -67,7 +67,7 @@ class _SsLikeButtonState extends State<SsLikeButton> with TickerProviderStateMix
     } else if (widget.value) {
       // O pulo só quando o enchimento chega ao fim (se for interrompido, o TickerFuture não completa).
       _fill.forward().then((_) {
-        if (mounted && widget.value) _pop.forward(from: 0);
+        if (mounted && widget.value && _fill.isCompleted) _pop.forward(from: 0);
       });
     } else {
       _pop.value = 0;
