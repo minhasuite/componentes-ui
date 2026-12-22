@@ -35,12 +35,18 @@ module Ss
       style = ["--ss-like-size: #{@size}px", ("--ss-like-color: #{@color}" if @color), @attrs[:style]].compact.join("; ")
       tag.button(type: "button", **root_attrs(class: classes("ss-like"), style:, disabled: @disabled || nil,
                                                 "aria-pressed": @checked.to_s, "aria-label": @label, title: @label,
-                                                data: { controller: "ss-like-button", action: "click->ss-like-button#toggle" })) do
+                                                data: { controller: own_data(:controller, "ss-like-button"),
+                                                        action: own_data(:action, "click->ss-like-button#toggle") })) do
         safe_join([heart(clip), hidden_input].compact)
       end
     end
 
     private
+
+    # Soma ao controller/action que o produto passar em data: (o merge do root_attrs é raso e trocaria um pelo outro).
+    def own_data(key, own)
+      [own, @attrs.dig(:data, key)].compact_blank.join(" ")
+    end
 
     def hidden_input
       return unless @name

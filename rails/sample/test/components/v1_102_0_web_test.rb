@@ -29,6 +29,12 @@ class V11020WebTest < ComponentTest
     assert_includes TW.join("engine.css").read, %(@import "./v11020_like_web.css";)
   end
 
+  test "data: do produto soma controller e action aos do botão, sem trocar um pelo outro" do
+    render_inline(Ss::LikeButtonComponent.new(data: { controller: "favorito", action: "ss:like-change->favorito#salvar", id: "7" }))
+    assert_selector "button.ss-like[data-controller='ss-like-button favorito']"
+    assert_selector "button.ss-like[data-action='click->ss-like-button#toggle ss:like-change->favorito#salvar'][data-id='7']"
+  end
+
   test "button type=button com aria-pressed conforme checked:, o controller e o SVG com a onda aria-hidden" do
     render_inline(Ss::LikeButtonComponent.new(checked: false))
     assert_selector "button.ss-like[type=button][aria-pressed=false][data-controller=ss-like-button][data-action='click->ss-like-button#toggle']"
