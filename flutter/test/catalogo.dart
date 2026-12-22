@@ -116,6 +116,8 @@ import 'catalogo_v1850.dart';
 import 'catalogo_v1870.dart';
 // v1.88.0 segurar no diálogo de confirmação (comV1880).
 import 'catalogo_v1880.dart';
+// v1.89.0 o texto que se decifra (comV1890).
+import 'catalogo_v1890.dart';
 
 class Estado {
   const Estado(
@@ -199,17 +201,21 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1880(
-  comV1870(
-    comV1850(
-      comV1840(
-        comV1830(
-          comV1810(
-            comV1790(
-              comV1780(
-                comV1750(
-                  comV1720(
-                    comV1700(comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470))))))))),
+final catalogo = comV1890(
+  comV1880(
+    comV1870(
+      comV1850(
+        comV1840(
+          comV1830(
+            comV1810(
+              comV1790(
+                comV1780(
+                  comV1750(
+                    comV1720(
+                      comV1700(
+                        comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))))),
+                      ),
+                    ),
                   ),
                 ),
               ),

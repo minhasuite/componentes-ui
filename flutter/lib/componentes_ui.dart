@@ -57,6 +57,7 @@ export 'src/ss_plans_layout.dart';
 export 'src/ss_money_text.dart';
 export 'src/ss_progress.dart';
 export 'src/ss_rows.dart';
+export 'src/ss_scramble_text.dart';
 export 'src/ss_screen_header.dart';
 export 'src/ss_section_header.dart';
 export 'src/ss_selection.dart';

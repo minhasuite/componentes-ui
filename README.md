@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.88.0
+      ref: v1.89.0
 ```
 
 ```dart
@@ -654,6 +654,39 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.89.0: texto que se decifra (SsScrambleText ↔ Ss::ScrambleTextComponent)
+
+Pedido de minhasuite/issues#336. Mesmo nome nos dois lados: `SsScrambleText` ↔ `Ss::ScrambleTextComponent`
+(`.ss-scramble`, Stimulus `ss-scramble-text`). **Acréscimo; nada muda para quem não usa.** Efeito decorativo para
+site, onboarding e tela de entrada; não use em tela de trabalho.
+
+- A frase, em DM Mono, começa em caracteres aleatórios (letras, dígitos e `#%&*@$!?<>/=+`) coloridos com a marca e as
+  cores semânticas (app: `accentText`, `successText`, `aquecText`, `dangerText`; web: `var(--accent)`, `--success`,
+  `--warn`, `--danger`) e se resolve letra a letra da esquerda para a direita: o 1º quarto do tempo é só embaralhado,
+  depois uma letra por vez até a última no fim. Letra resolvida não muda mais; espaço fica espaço.
+- Uma frase: resolve uma vez e para. Várias: depois da pausa embaralha de novo e resolve a próxima, em ciclo (`loop`
+  falso para na última). Tempos iguais nos dois lados: resolver em 1,2 s, pausa de 2,4 s, glifos trocam a cada 60 ms.
+- Largura da frase mais longa reservada desde o começo (app: reserva invisível na mesma fonte; web: `min-width` em
+  `ch`): trocar de frase não empurra o que está em volta.
+- **Reduzir movimento** (`MediaQuery.disableAnimations` / `prefers-reduced-motion`): a frase final aparece direto e,
+  com várias, a troca é direta depois da mesma pausa.
+- **Leitor de tela:** só a frase atual (app: `Semantics(label:)` com os glifos em `ExcludeSemantics`; web: `.ss-sr` e
+  a camada animada `aria-hidden`), **sem** `aria-live`/`liveRegion`: o ciclo é automático e anunciaria a cada pausa.
+- Web: o HTML do servidor já traz a 1ª frase (funciona sem JS e para a busca); a animação começa quando a peça entra
+  na tela (`inView`, como o odômetro) e timer, quadro e observador são limpos no `disconnect` (Turbo). CSS em
+  `v1890_scramble_web.css`.
+
+```dart
+SsScrambleText('Detalhe faz o produto', style: const TextStyle(fontSize: 28))
+const SsScrambleText.cycle(['Detalhe faz o produto', 'Cuidado vira hábito']) // duration:, pause:, loop:, style:
+```
+
+```erb
+<%= render Ss::ScrambleTextComponent.new(text: "Detalhe faz o produto") %>
+<%= render Ss::ScrambleTextComponent.new(phrases: ["Detalhe faz o produto", "Cuidado vira hábito"], tag: :h1, class: "...") %>
+<%# outros: loop: false, duration: 1200, pause: 2400 (ms) %>
+```
 
 ## v1.88.0: segurar para confirmar no diálogo de confirmação (showSsConfirm(hold:) ↔ data-turbo-confirm-hold)
 
@@ -5664,6 +5697,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.89.0` (22/12/2026): seção "v1.89.0". `SsScrambleText`/`SsScrambleText.cycle` ↔ `Ss::ScrambleTextComponent` (`.ss-scramble`, Stimulus `ss-scramble-text`): texto que se decifra, uma frase ou várias em ciclo, com Reduzir movimento e sem anúncio ao leitor de tela (minhasuite/issues#336). Acréscimo.
 - `v1.88.0` (22/12/2026): seção "v1.88.0". `showSsConfirm(hold:)`/`SsConfirmDialog(hold:)` ↔ `data-turbo-confirm-hold` do `Ss::ConfirmDialogComponent` (+ `confirm_hold:` no `ButtonComponent`, `SwitchComponent` e `DeviceTileComponent`, que aceita o rótulo no lugar do true, e `confirm_tone:` nos dois últimos), `SsStrings.holdConfirmLabel` e `confirm_dialog.hold`: o segurar no lugar do OK (minhasuite/issues#364). Acréscimo.
 - `v1.87.0` (22/12/2026): seção "v1.87.0". `SsWeeklyHours` (+ `SsTimeRange`) ↔ `Ss::WeeklyHoursComponent` (+ `parse`, `summary`, helper `ss_weekly_hours_summary`): horário por dia da semana com faixas, abrir que copia o dia anterior e erro por dia (minhasuite/issues#324). Acréscimo.
 - `v1.86.0` (22/12/2026): seção "v1.86.0". Desfoque de movimento só na vertical enquanto o dígito gira no `SsOdometer` ↔ `Ss::OdometerComponent` (e no `SsKpiCard`/`SsStatCard`/`SsAmount` animados, `Ss::KpiCardComponent` e `ss_amount(animate:)`), nítido parado e desligado com Reduzir movimento (minhasuite/issues#335). API igual; o comportamento muda onde já usa.

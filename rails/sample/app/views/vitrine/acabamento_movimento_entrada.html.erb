@@ -257,3 +257,18 @@
     toast(tipo) { document.getElementById("ss-toasts").append(document.getElementById("mov-toast-" + tipo).content.cloneNode(true)) }
   }
 </script>
+
+<%= demo "Ss::ScrambleTextComponent", "v1.89.0: texto que se decifra. A frase começa em caracteres aleatórios coloridos e se resolve letra a letra; com várias, embaralha de novo e passa para a próxima. A largura é a da frase mais longa (o texto em volta não mexe).",
+      uso: 'render Ss::ScrambleTextComponent.new(text: "Detalhe faz o produto")  ·  phrases: ["…", "…"], loop: false, duration: 1200, pause: 2400, tag: :h2' do %>
+  <div style="<%= linha %>"><%= tag.button("Repetir", type: "button", class: "ss-btn ss-btn-ghost ss-btn-sm", onclick: "document.querySelectorAll('#vt-scramble [data-controller=ss-scramble-text]').forEach(e=>{e.removeAttribute('data-controller');requestAnimationFrame(()=>e.setAttribute('data-controller','ss-scramble-text'))})") %></div>
+  <div id="vt-scramble" style="display:grid;gap:1.25rem">
+    <div class="ss-card ss-card-pad">
+      <p class="ss-kicker">Frase única</p>
+      <p style="font-size:1.6rem;margin:.4rem 0 0"><%= render Ss::ScrambleTextComponent.new(text: "Detalhe faz o produto") %></p>
+    </div>
+    <div class="ss-card ss-card-pad">
+      <p class="ss-kicker">Duas frases em ciclo</p>
+      <p style="font-size:1.6rem;margin:.4rem 0 0"><%= render Ss::ScrambleTextComponent.new(phrases: ["Detalhe faz o produto", "Cuidado vira hábito"]) %> <span style="color:var(--muted);font-size:1rem">← o texto ao lado não se mexe</span></p>
+    </div>
+  </div>
+<% end %>
