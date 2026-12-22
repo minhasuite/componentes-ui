@@ -145,7 +145,7 @@ export default class extends Controller {
       const o = this.layer.getBoundingClientRect()
       const node = this.outTarget.firstChild
       const range = document.createRange()
-      this.boxes = [...phrase].map((ch, k) => {
+      this.boxes = Array.prototype.map.call(phrase, (ch, k) => {
         if (/\s/.test(ch) || !node) return null
         range.setStart(node, k)
         range.setEnd(node, k + 1)
