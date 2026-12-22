@@ -16,12 +16,12 @@ class V1790WebTest < ComponentTest
 
   def voto = vc_test_controller.view_context.render(Ss::FeedbackVoteComponent.new(url: "/avisos/a1/feedback", question: false))
 
-  test "versão 1.102.0; seção no README, linha em Versões, catálogo, paridade e CSS" do
-    assert_equal "1.102.0", ComponentesUi::VERSION
+  test "versão 1.103.0; seção no README, linha em Versões, catálogo, paridade e CSS" do
+    assert_equal "1.103.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.79.0: rodapé no aviso da central de notificações"
     assert_includes readme, "- `v1.79.0` ("
-    assert_includes readme, "ref: v1.102.0"
+    assert_includes readme, "ref: v1.103.0"
     assert_includes REPO.join("paridade.yml").read, "v1.79.0: sem par novo, só o footer do SsNotificationItem"
     cat = REPO.join("rails/catalogo/index.html").read
     assert_includes cat, 'data-comp="ss-notification-footer"'

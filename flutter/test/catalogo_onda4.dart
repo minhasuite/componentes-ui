@@ -202,12 +202,14 @@ final catalogoOnda4 = <Componente>[
         'primeira página',
         (_) => SsOnboarding(pages: _paginas, onDone: _nada),
         tamanho: _tela,
+        aguarde: 1400, // v1.103.0: o título já decifrado
       ),
       Estado(
         'ultima',
         'última página',
         (_) => SsOnboarding(pages: _paginas, onDone: _nada, initialPage: 2),
         tamanho: _tela,
+        aguarde: 1400, // v1.103.0: o título já decifrado
       ),
     ],
   ),

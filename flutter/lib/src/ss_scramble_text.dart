@@ -18,15 +18,28 @@ import 'motion.dart';
 /// direta depois da mesma pausa. Leitor de tela: só a frase atual (nunca os
 /// caracteres aleatórios) e sem anúncio automático a cada troca.
 ///
+/// v1.103.0: [mono] falso herda a fonte de quem está em volta (o `DefaultTextStyle` mesclado com o [style]), para
+/// títulos na fonte de exibição: a reserva passa a ser uma cópia invisível da frase mais longa na mesma fonte, e a
+/// camada animada fica por cima, com as mesmas quebras de linha da frase final (sem quebra extra) e sem mudar o
+/// tamanho. [textAlign] alinha as duas (título centralizado).
+///
 /// ```dart
 /// SsScrambleText('Detalhe faz o produto')
 /// const SsScrambleText.cycle(['Detalhe faz o produto', 'Cuidado vira hábito'])
+/// SsScrambleText('Entrar', mono: false, textAlign: TextAlign.center, style: AppTheme.display(context))
 /// ```
 class SsScrambleText extends StatefulWidget {
   /// Uma frase: resolve uma vez e para.
-  SsScrambleText(String text, {super.key, this.duration = defaultDuration, this.pause = defaultPause, this.style})
-    : phrases = [text],
-      loop = false;
+  SsScrambleText(
+    String text, {
+    super.key,
+    this.duration = defaultDuration,
+    this.pause = defaultPause,
+    this.style,
+    this.mono = true,
+    this.textAlign,
+  }) : phrases = [text],
+       loop = false;
 
   /// Várias frases em ciclo. Com [loop] falso, para na última.
   const SsScrambleText.cycle(
@@ -36,6 +49,8 @@ class SsScrambleText extends StatefulWidget {
     this.pause = defaultPause,
     this.loop = true,
     this.style,
+    this.mono = true,
+    this.textAlign,
   });
 
   /// As frases, na ordem; vazia não mostra nada.
@@ -50,8 +65,15 @@ class SsScrambleText extends StatefulWidget {
   /// Com várias frases: volta à primeira depois da última.
   final bool loop;
 
-  /// Mesclado por cima do `AppTheme.number` (DM Mono, 16, tinta do tema).
+  /// Mesclado por cima do `AppTheme.number` (DM Mono, 16, tinta do tema) ou, com [mono] falso, do
+  /// `DefaultTextStyle` de quem está em volta.
   final TextStyle? style;
+
+  /// v1.103.0: verdadeiro (padrão) usa DM Mono e reserva a largura pela contagem; falso herda a fonte (ver acima).
+  final bool mono;
+
+  /// v1.103.0: alinhamento do texto (ex. [TextAlign.center] num título centralizado).
+  final TextAlign? textAlign;
 
   static const defaultDuration = Duration(milliseconds: 1200);
   static const defaultPause = Duration(milliseconds: 2400);
@@ -145,7 +167,9 @@ class _SsScrambleTextState extends State<SsScrambleText> with SingleTickerProvid
   @override
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
-    final base = AppTheme.number(context, color: c.ink).merge(widget.style);
+    final base = widget.mono
+        ? AppTheme.number(context, color: c.ink).merge(widget.style)
+        : DefaultTextStyle.of(context).style.merge(widget.style);
     final tons = [c.accentText, c.successText, c.aquecText, c.dangerText];
     if (_frases.isEmpty) return const SizedBox.shrink();
     final frase = _frases[_i];
@@ -154,30 +178,121 @@ class _SsScrambleTextState extends State<SsScrambleText> with SingleTickerProvid
       label: frase,
       container: true,
       child: ExcludeSemantics(
-        child: Stack(
-          alignment: AlignmentDirectional.topStart,
-          children: [
-            // Reserva a largura (e as quebras) da frase mais longa: mono, então só a contagem importa.
-            Visibility(
-              visible: false,
-              maintainSize: true,
-              maintainAnimation: true,
-              maintainState: true,
-              child: Text(maior.replaceAll(RegExp(r'\S'), '0'), style: base),
-            ),
-            AnimatedBuilder(
-              animation: _c,
-              builder: (context, _) =>
-                  Text.rich(TextSpan(children: _spans(frase, _progresso, _passo, tons)), style: base),
-            ),
-          ],
-        ),
+        child: widget.mono ? _mono(base, frase, maior, tons) : _herdada(base, frase, maior, tons),
       ),
     );
   }
 
-  List<InlineSpan> _spans(String frase, double p, int passo, List<Color> tons) {
-    if (p >= 1) return [TextSpan(text: frase)];
+  Widget _mono(TextStyle base, String frase, String maior, List<Color> tons) => Stack(
+    alignment: AlignmentDirectional.topStart,
+    children: [
+      // Reserva a largura (e as quebras) da frase mais longa: mono, então só a contagem importa.
+      Visibility(
+        visible: false,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: Text(maior.replaceAll(RegExp(r'\S'), '0'), style: base, textAlign: widget.textAlign),
+      ),
+      AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) => Text.rich(
+          TextSpan(children: _spans(frase, _progresso, _passo, tons)),
+          style: base,
+          textAlign: widget.textAlign,
+        ),
+      ),
+    ],
+  );
+
+  /// Fonte herdada: a frase mais longa, medida na mesma fonte e largura (a "cópia invisível", sem widget de texto a
+  /// mais na árvore), dá o tamanho; por cima, a frase com as quebras da final e sem quebrar sozinha (glifo mais largo
+  /// passa um pouco da linha, sem cortar e sem empurrar nada). Pronta, é igual a um `Text` comum.
+  Widget _herdada(TextStyle base, String frase, String maior, List<Color> tons) => LayoutBuilder(
+    builder: (context, box) {
+      final m = _medida(context, base, frase, maior, box.maxWidth);
+      final altura = DefaultTextStyle.of(context).textHeightBehavior;
+      return SizedBox.fromSize(
+        size: box.constrain(m.tamanho),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: AnimatedBuilder(
+                animation: _c,
+                builder: (context, _) => Text.rich(
+                  TextSpan(
+                    children: _spans(frase, _progresso, _passo, tons, quebras: m.quebras, omitir: m.omitir),
+                  ),
+                  style: base,
+                  textAlign: widget.textAlign,
+                  textHeightBehavior: altura,
+                  softWrap: false,
+                  overflow: TextOverflow.visible,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+
+  Object? _medidaChave;
+  _Medida? _medidaCache;
+
+  /// Tamanho da frase mais longa (como o `RenderParagraph` de um `Text` mediria) e, da frase atual, onde cada linha
+  /// começa (fora a 1ª) e os espaços do fim de cada linha (que somem na quebra).
+  _Medida _medida(BuildContext context, TextStyle base, String frase, String maior, double largura) {
+    final escala = MediaQuery.textScalerOf(context);
+    final dir = Directionality.of(context);
+    final altura = DefaultTextStyle.of(context).textHeightBehavior;
+    final alinha = widget.textAlign ?? TextAlign.start;
+    final chave = (frase, maior, base, escala, dir, altura, alinha, largura);
+    if (_medidaChave == chave && _medidaCache != null) return _medidaCache!;
+    TextPainter mede(String t) => TextPainter(
+      text: TextSpan(text: t, style: base),
+      textAlign: alinha,
+      textDirection: dir,
+      textScaler: escala,
+      textHeightBehavior: altura,
+    )..layout(maxWidth: largura);
+    final grande = mede(maior);
+    final tamanho = grande.size;
+    grande.dispose();
+    final tp = mede(frase);
+    final quebras = <int>{};
+    final omitir = <int>{};
+    var off = 0;
+    while (off < frase.length) {
+      final linha = tp.getLineBoundary(TextPosition(offset: off));
+      if (linha.end <= off) break;
+      var fim = linha.end;
+      while (fim < frase.length && frase[fim].trim().isEmpty) {
+        fim++;
+      }
+      if (fim < frase.length) {
+        quebras.add(fim);
+        for (var k = fim - 1; k >= off && frase[k].trim().isEmpty; k--) {
+          omitir.add(k);
+        }
+      }
+      off = fim;
+    }
+    tp.dispose();
+    _medidaChave = chave;
+    return _medidaCache = _Medida(tamanho, quebras, omitir);
+  }
+
+  List<InlineSpan> _spans(
+    String frase,
+    double p,
+    int passo,
+    List<Color> tons, {
+    Set<int> quebras = const {},
+    Set<int> omitir = const {},
+  }) {
+    if (p >= 1 && quebras.isEmpty) return [TextSpan(text: frase)];
     final n = frase.length;
     final out = <InlineSpan>[];
     final resolvido = StringBuffer();
@@ -188,6 +303,8 @@ class _SsScrambleTextState extends State<SsScrambleText> with SingleTickerProvid
     }
 
     for (var k = 0; k < n; k++) {
+      if (omitir.contains(k)) continue;
+      if (quebras.contains(k)) resolvido.write('\n');
       final ch = frase[k];
       final limite = SsScrambleText.scrambleHead + (1 - SsScrambleText.scrambleHead) * (k + 1) / n;
       if (ch.trim().isEmpty || p >= limite) {
@@ -213,4 +330,11 @@ int _hash(int k, int passo, int frase) {
   var x = (k * 73856093) ^ (passo * 19349663) ^ (frase * 83492791);
   x = (x ^ (x >> 13)) * 1274126177;
   return (x ^ (x >> 16)) & 0x7fffffff;
+}
+
+class _Medida {
+  const _Medida(this.tamanho, this.quebras, this.omitir);
+  final Size tamanho;
+  final Set<int> quebras;
+  final Set<int> omitir;
 }

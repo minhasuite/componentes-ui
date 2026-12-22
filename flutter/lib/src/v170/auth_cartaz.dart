@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../ss_strings.dart';
+import '../v11030/titulo.dart';
 
 /// Arranjo da tela de entrada "Cartaz" (v1.7, par do `layout:` do `Ss::AuthLayoutComponent(variant: :cartaz)`).
 enum SsCartazLayout {
@@ -32,7 +33,11 @@ class SsAuthCartaz extends StatefulWidget {
     this.icon,
     this.brand = const ('Minha', 'Suite'),
     this.footer = const [],
+    this.scrambleTitle = true,
   });
+
+  /// v1.103.0: o [title] se decifra uma vez ao abrir, na fonte de exibição; falso: o `Text` de antes.
+  final bool scrambleTitle;
 
   final String product;
   final String title;
@@ -346,12 +351,10 @@ class _SsAuthCartazState extends State<SsAuthCartaz> with SingleTickerProviderSt
             style: AppTheme.number(context, size: AppType.set, color: c.muted),
           ),
           const SizedBox(height: 12),
-          Semantics(
-            header: true,
-            child: Text(
-              widget.title,
-              style: AppTheme.display(context, size: largo ? 56 : 48, color: c.ink).copyWith(height: .9),
-            ),
+          ssTituloQueDecifra(
+            widget.title,
+            style: AppTheme.display(context, size: largo ? 56 : 48, color: c.ink).copyWith(height: .9),
+            scramble: widget.scrambleTitle,
           ),
           if (widget.subtitle != null) ...[
             const SizedBox(height: 4),

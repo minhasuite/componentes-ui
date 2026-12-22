@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.102.0
+      ref: v1.103.0
 ```
 
 ```dart
@@ -654,6 +654,63 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.103.0: o título que se decifra na entrada e no onboarding (scramble_title ↔ scrambleTitle/scrambleTitles)
+
+Pedido de minhasuite/issues#354 (parte 2 da #336). **Acréscimo que muda o comportamento onde já usa** (como a v1.86.0):
+ao subir a tag, o título da tela de entrada e do onboarding do app passam a se decifrar sozinhos. A API não quebra; os
+parâmetros novos são opcionais.
+
+- **Modo que herda a fonte** do texto que se decifra: `SsScrambleText(texto, mono: false, textAlign:)` ↔
+  `Ss::ScrambleTextComponent(text:, mono: false)` (classe `.ss-scramble--inherit`). Sem DM Mono e sem largura em `ch`:
+  o texto fica na fonte, no tamanho e na cor de quem está em volta (o título na fonte de exibição). A reserva é o
+  próprio texto final: no app, a frase medida na mesma fonte e largura dá o tamanho, e a camada animada quebra nas
+  mesmas linhas da frase final; no web, o texto final fica intacto no fluxo, só transparente, e uma camada fora do
+  fluxo (`.ss-scramble-layer`, só durante a animação) desenha cada letra, resolvida ou sorteada, na caixa dela. Nada pula, não aparece linha a mais e a altura não muda do 1º quadro
+  ao fim. `textAlign:` (app) alinha o título centralizado. `mono: true` continua o padrão: quem usa a v1.89.0 não muda.
+- **Tela de entrada**, ligada por padrão: `Ss::AuthLayoutComponent(scramble_title: true)` nas 4 variantes (`:sheet`,
+  `:wall`, `:pad`, `:cartaz`) ↔ `SsAuthLayout(scrambleTitle: true)`, `SsAuthLayout.folhinha(scrambleTitle:)` e
+  `SsAuthLayout.cartaz(scrambleTitle:)`. O `h1.ss-auth-title` continua `h1` com a classe e leva dentro o
+  `Ss::ScrambleTextComponent(mono: false, once: true)`; no app o título continua `Semantics(header: true)` com um rótulo
+  só, o texto final. Toca **uma vez** ao abrir: no app não repete ao reconstruir com o mesmo título (senha errada); no
+  web, `once: true` marca o envio do formulário e o 422 do login com erro mostra o título pronto. Não mexe no foco do
+  e-mail nem no envio; a queda da folhinha da `:wall` (`motion: true`) segue igual. `scramble_title: false` /
+  `scrambleTitle: false` devolvem o título de antes (o HTML e o widget de antes).
+- **Onboarding do app:** `SsOnboarding(scrambleTitles: true)`: a página inicial se decifra ao abrir e cada outra quando
+  fica atual (`onPageChanged`) pela **primeira** vez; voltar a uma página já vista mostra o título pronto. Não atrasa o
+  Continuar/Começar, o Pular nem o deslize; fonte 24/w800, cor e `header: true` de antes.
+- **Onboarding do web:** o `.ss-onboarding` é só CSS e o HTML é do produto; para o mesmo efeito, ponha o título com o
+  modo que herda a fonte e `tag: :h2` (pega o `.ss-onboarding h2`):
+
+```erb
+<div class="ss-onboarding">
+  …
+  <%= render Ss::ScrambleTextComponent.new(text: "Venda na rua, mesmo sem sinal", mono: false, tag: :h2) %>
+  <p>O pedido fica na fila e sobe quando a conexão voltar.</p>
+  …
+</div>
+```
+
+- **Reduzir movimento** (`MediaQuery.disableAnimations`, pelo `reduceMotion(context)`, ↔ `prefers-reduced-motion`): o
+  título aparece pronto. Sem JS ou antes dele, o HTML já traz o título (`.ss-sr` para o leitor de tela e a camada
+  `aria-hidden` com o texto final); no cache do Turbo fica o texto final.
+
+```dart
+SsAuthLayout.folhinha(product: 'Meu Gestor', title: 'Entrar', children: [...])              // se decifra
+SsAuthLayout.cartaz(product: 'Minhas Vendas', title: 'Entrar', scrambleTitle: false, ...)    // como antes
+SsOnboarding(pages: pages, onDone: feito, scrambleTitles: true)
+SsScrambleText('Entrar', mono: false, textAlign: TextAlign.center, style: AppTheme.display(context))
+```
+
+```erb
+<%= render Ss::AuthLayoutComponent.new(product: "Meu Gestor", title: "Entrar") { … } %>      <%# se decifra %>
+<%= render Ss::AuthLayoutComponent.new(product: "Meu Gestor", title: "Entrar", scramble_title: false) { … } %>
+```
+
+Testes: `flutter/test/v11030_test.dart` e `rails/sample/test/components/v1_103_0_web_test.rb`. Catálogo: seção
+`ss-scramble-title` (web: as 4 variantes e o onboarding, no meio e pronto) e `ss-scramble-title` (Flutter: entrada nos
+três construtores e o onboarding). O site (minhasuite-site) tem uma cópia em JS puro do mesmo comportamento
+(`site/decifra.js`), sem a gem.
 
 ## v1.102.0: botão de curtir com coração de líquido (SsLikeButton ↔ Ss::LikeButtonComponent)
 
@@ -6319,6 +6376,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.103.0` (22/12/2026): seção "v1.103.0". Acréscimo que muda o comportamento onde já usa (como a v1.86.0): o título da tela de entrada (`Ss::AuthLayoutComponent`, 4 variantes ↔ `SsAuthLayout`, `.folhinha`, `.cartaz`) e do onboarding do app (`SsOnboarding`) se decifra uma vez ao abrir, ligado por padrão (`scramble_title: false` / `scrambleTitle: false` / `scrambleTitles: false` desligam). O texto que se decifra ganha o modo que herda a fonte, `SsScrambleText(mono: false, textAlign:)` ↔ `Ss::ScrambleTextComponent(mono: false, once:)` (`.ss-scramble--inherit`), com a reserva feita pelo próprio texto final; o onboarding do web usa esse modo com `tag: :h2` no `.ss-onboarding` (minhasuite/issues#354). Minor; API compatível.
 - `v1.102.0` (22/12/2026): seção "v1.102.0". Peça nova nos dois lados, nada quebra: o botão de curtir com o coração que enche como líquido, `SsLikeButton` ↔ `Ss::LikeButtonComponent` com o Stimulus `ss-like-button` e o token novo `SsColors.heart` ↔ `--ss-heart` (onda ao encher, pulo leve no fim, esvazia sem pulo; Reduzir movimento vai direto ao estado final).
 - `v1.101.0` (22/12/2026): seção "v1.101.0". Acréscimo opcional, nada quebra: a busca que abre a partir da lupa, `SsSearchField(collapsible: true, collapsedAlignment:)` ↔ `Ss::FilterInputComponent(collapsible: true, align:)` com o Stimulus `ss-search-toggle` (fechada, só a lupa; ao tocar, a caixa se alarga no campo já com o cursor; volta à lupa sem foco e vazia; Esc em dois tempos no web; Reduzir movimento sem animar). Sem `collapsible:`, igual ao de antes.
 - `v1.100.0` (22/12/2026): seção "v1.100.0". Acréscimo, sem quebra: o balão de valor do slider fica igual nas duas pontas (setinha no seletor, abre também com o foco do teclado, não sai da borda no mínimo e no máximo, Reduzir movimento sem mola). No app o `SsSlider(showBubble:)` continua ligado por padrão; no web o `Ss::RangeComponent(bubble:)` continua desligado (opt-in), e com `bubble: true` o `.ss-range-bubble` passa a ficar dentro de `span.ss-range-bubble-lane`.
