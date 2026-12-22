@@ -32,7 +32,9 @@ module Ss
       data = { controller: "ss-scramble-text", ss_scramble_text_phrases_value: phrases.to_json,
                ss_scramble_text_duration_value: @duration, ss_scramble_text_pause_value: @pause,
                ss_scramble_text_loop_value: (phrases.size > 1 && @loop).to_s }
-      content_tag(@tag, **root_attrs(class: classes("ss-scramble"), style: "--ss-scramble-ch:#{width_ch}", data:)) do
+      # style: do chamador soma com a largura reservada, sem apagá-la.
+      style = ["--ss-scramble-ch:#{width_ch}", @attrs[:style].presence].compact.join(";")
+      content_tag(@tag, **root_attrs(class: classes("ss-scramble"), style:, data:)) do
         safe_join([
           tag.span(phrases.first, class: "ss-sr", data: { ss_scramble_text_target: "sr" }),
           tag.span(phrases.first, class: "ss-scramble-out", "aria-hidden": "true", data: { ss_scramble_text_target: "out" })

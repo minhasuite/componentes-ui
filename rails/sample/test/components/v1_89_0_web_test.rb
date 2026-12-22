@@ -55,6 +55,9 @@ class V1890WebTest < ComponentTest
     assert_equal F2, raiz.at_css(".ss-sr").text, "começa pela 1ª frase"
     html = render_inline(Ss::ScrambleTextComponent.new(phrases: [F1, F2], loop: false))
     assert_equal "false", html.at_css(".ss-scramble")["data-ss-scramble-text-loop-value"]
+    estilo = render_inline(Ss::ScrambleTextComponent.new(text: F1, style: "margin:0")).at_css(".ss-scramble")["style"]
+    assert_includes estilo, "--ss-scramble-ch:#{F1.length}", "style: do chamador não apaga a largura reservada"
+    assert_includes estilo, "margin:0"
   end
 
   test "aria: sem aria-live nem role de região viva em lugar nenhum (a troca não é anunciada sozinha)" do
@@ -85,5 +88,8 @@ class V1890WebTest < ComponentTest
     assert_includes disconnect, "cancelAnimationFrame(this.frame)"
     assert_includes disconnect, "clearTimeout(this.timer)"
     assert_includes JS, "if (reduced() || this.durationValue <= 0) { this.show(phrase); return this.next() }"
+    play = JS[/  play\(i\) \{(.*?)\n  \}/m, 1].to_s
+    assert_includes play, "cancelAnimationFrame(this.frame)", "ss:replay no meio do ciclo não abre um 2º ciclo"
+    assert_includes play, "clearTimeout(this.timer)"
   end
 end

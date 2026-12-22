@@ -36,6 +36,9 @@ export default class extends Controller {
   }
 
   play(i) {
+    // ss:replay pode chegar no meio da animação ou da pausa: um ciclo só por vez.
+    cancelAnimationFrame(this.frame)
+    clearTimeout(this.timer)
     this.index = i
     const phrase = this.phrasesValue[i]
     if (this.hasSrTarget) this.srTarget.textContent = phrase
