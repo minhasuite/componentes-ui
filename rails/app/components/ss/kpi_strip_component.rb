@@ -4,7 +4,7 @@ module Ss
   # Ao aparecer na tela, o número conta (Ss::CountUpComponent, quando o texto é um
   # número pt-BR: "R$ 48.320,00", "214", "92,4%") e o minigráfico se desenha em cascata.
   # count: false no item (ou no componente) deixa o número parado.
-  # v1.97.0: roll_in: true (no componente ou no item, que vale mais) troca o CountUp pelo odômetro que gira do zero
+  # v1.98.0: roll_in: true (no componente ou no item, que vale mais) troca o CountUp pelo odômetro que gira do zero
   # até o valor ao aparecer, com desfoque (Ss::OdometerComponent(roll_in: true)), par do SsKpiCard/SsOdometer(rollIn:).
   # Vale para todo valor com dígito, inclusive o texto que o CountUp não conta ("5 dias", "14h", "3/5"): só os dígitos
   # giram. roll_in vale mais que count. Sem dígito ("—"), texto parado. Reduzir movimento: o valor aparece direto.

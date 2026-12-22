@@ -20,7 +20,7 @@ module Ss
   # data-controller="ss-in-view" data-ss-in-view-stagger-value="true" dá o --i a cada filho (e segura quem está fora
   # da tela até aparecer). enter: false tira a entrada. Com url:, o hover dá a sombra e sobe 2 px (par do SsKpiCard
   # com onTap). Movimento reduzido: aparece sem deslocar e o hover fica só com a sombra.
-  # v1.97.0: roll_in: true (com animate: true) faz o valor girar do zero até o número ao aparecer na tela, com o
+  # v1.98.0: roll_in: true (com animate: true) faz o valor girar do zero até o número ao aparecer na tela, com o
   # desfoque do giro (Ss::OdometerComponent(roll_in: true)), par do SsKpiCard, que já parte do zero ao entrar. Desligado
   # por padrão (o HTML fica igual ao de antes). Valor sem dígito ("—") continua texto parado. Reduzir movimento: o valor
   # aparece direto.
