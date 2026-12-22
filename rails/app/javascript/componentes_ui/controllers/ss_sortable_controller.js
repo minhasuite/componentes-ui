@@ -80,7 +80,7 @@ export default class extends Controller {
   // Assentar: sem .is-dragging, o translate do arrasto volta a 0 pela transição do item (--ss-bounce) e a
   // escala e a sombra voltam ao normal. .is-settling deixa o item por cima dos vizinhos até chegar.
   settle(li) {
-    const moving = !this.reduce && li.style.translate && li.style.translate !== "0px 0px"
+    const moving = !this.reduce && li.style.translate && !/^0(px)?(\s+0(px)?)?$/.test(li.style.translate)
     if (moving) li.classList.add("is-settling")
     li.classList.remove("is-dragging")
     li.style.translate = ""
