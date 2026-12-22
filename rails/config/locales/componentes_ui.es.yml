@@ -1312,6 +1312,7 @@ es:
       sheet_collapse: "Contraer"
       sheet_size: "%{percent}% de la pantalla"
       success: "Listo"
+      loading: "Cargando"
       selection_range_hint: "Mayús + clic marca el intervalo"
     # v1.40.0: aviso de erro de rede no Turbo (Ss::ToastStackComponent + ss_net_controller.js).
     net:

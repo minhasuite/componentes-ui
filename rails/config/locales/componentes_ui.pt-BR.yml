@@ -1314,6 +1314,7 @@ pt-BR:
       sheet_collapse: "Recolher"
       sheet_size: "%{percent}% da tela"
       success: "Concluído"
+      loading: "Carregando"
       selection_range_hint: "Shift + clique marca o intervalo"
     # v1.40.0: aviso de erro de rede no Turbo (Ss::ToastStackComponent + ss_net_controller.js).
     net:

@@ -224,13 +224,13 @@ void main() {
     expect(novo, isNot(matches(RegExp(r'Color\(0x|Colors\.|fromARGB|fromRGBO'))));
   });
 
-  test('versão 1.91.0; seção no README, linha em Versões e catálogo', () {
-    expect(ssComponentesUiVersion, '1.91.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.91.0'));
+  test('versão 1.92.0; seção no README, linha em Versões e catálogo', () {
+    expect(ssComponentesUiVersion, '1.92.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.92.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.91.0: carrossel com profundidade'));
     expect(readme, contains('- `v1.91.0` ('));
-    expect(readme, contains('ref: v1.91.0'));
+    expect(readme, contains('ref: v1.92.0'));
     expect(readme.indexOf('## v1.91.0'), lessThan(readme.indexOf('## v1.90.0')));
     final cat = File('test/catalogo_v09_b.dart').readAsStringSync();
     expect(cat, contains("'profundidade'"));

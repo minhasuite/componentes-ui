@@ -127,6 +127,7 @@ class Estado {
     this.tamanho = const Size(360, 96),
     this.aguarde = 400,
     this.plataforma,
+    this.quadros = 1,
   });
   final String slug;
   final String titulo;
@@ -138,6 +139,10 @@ class Estado {
 
   /// ms entre montar e capturar (menor = pega uma animação no meio).
   final int aguarde;
+
+  /// v1.92.0: em quantos quadros o [aguarde] anda (1 = um salto só). Mais de um pega o meio de uma animação que
+  /// começa depois de montar (ex.: o fechamento do arco do SsSuccessCheck quando o loading vira false).
+  final int quadros;
 
   /// Área da captura, em pixels lógicos.
   final Size tamanho;

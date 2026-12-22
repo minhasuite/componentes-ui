@@ -1120,6 +1120,8 @@ class _SsSwipeToConfirmState extends State<SsSwipeToConfirm> with SingleTickerPr
 /// pílula depois de 1,6 s. Com [progress] (0 a 1, ex.: envio de arquivo) o
 /// anel é determinado. Diferente do `SsActionButton`, que fica do tamanho do
 /// botão e só sacode no erro: use este quando o resultado precisa ficar visível.
+/// v1.92.0: o anel do carregando é um [SsSuccessCheck] com `loading`, que fecha o círculo de onde parou e desenha
+/// o ✓ (sem fade); a volta à pílula espera o desenho, nunca antes de 1,6 s.
 class SsMorphButton extends StatefulWidget {
   const SsMorphButton({super.key, required this.label, required this.onPressed, this.icon, this.progress});
 
@@ -1139,6 +1141,7 @@ enum _MorphFase { idle, running, ok, erro }
 class _SsMorphButtonState extends State<SsMorphButton> {
   var _fase = _MorphFase.idle;
   Timer? _volta;
+  bool _desenhado = true, _tempo = false;
 
   Future<void> _run() async {
     if (_fase != _MorphFase.idle || widget.onPressed == null) return;
@@ -1151,11 +1154,32 @@ class _SsMorphButtonState extends State<SsMorphButton> {
     }
     if (!mounted) return;
     ok ? SsHaptics.success() : SsHaptics.error();
+    _desenhado = !ok;
+    _tempo = false;
     setState(() => _fase = ok ? _MorphFase.ok : _MorphFase.erro);
     _volta = Timer(const Duration(milliseconds: 1600), () {
-      if (mounted) setState(() => _fase = _MorphFase.idle);
+      _tempo = true;
+      _voltar();
     });
   }
+
+  // v1.92.0: a volta à pílula espera o 1,6 s e o ✓ desenhado (o tempo não corta o desenho).
+  void _voltar() {
+    if (mounted && _tempo && _desenhado && _fase != _MorphFase.idle) setState(() => _fase = _MorphFase.idle);
+  }
+
+  Widget _check(SsColors c, SsDensity d, double? v) => SsSuccessCheck(
+    size: d.controlHeight * .6,
+    loading: _fase == _MorphFase.running,
+    progress: v,
+    loadingColor: c.accent,
+    color: AppColors.onDark,
+    haptic: false,
+    onDone: () {
+      _desenhado = true;
+      _voltar();
+    },
+  );
 
   @override
   void dispose() {
@@ -1243,25 +1267,16 @@ class _SsMorphButtonState extends State<SsMorphButton> {
                           ],
                         ),
                       ),
-                      _MorphFase.running => Padding(
-                        key: const ValueKey('run'),
-                        padding: EdgeInsets.all(d.controlHeight / 4),
+                      // v1.92.0: um SsSuccessCheck só do carregando ao ✓: o anel que gira fecha o círculo de onde
+                      // parou e o ✓ se desenha em seguida, sem fade (a vibração de sucesso vem do _run).
+                      _MorphFase.running || _MorphFase.ok => ExcludeSemantics(
+                        key: const ValueKey('check'),
                         child: widget.progress == null
-                            ? CircularProgressIndicator(strokeWidth: 3, color: c.accent)
+                            ? _check(c, d, null)
                             : ValueListenableBuilder<double>(
                                 valueListenable: widget.progress!,
-                                builder: (_, v, _) => CircularProgressIndicator(
-                                  value: v.clamp(0.0, 1.0),
-                                  strokeWidth: 3,
-                                  color: c.accent,
-                                  backgroundColor: c.accent.withValues(alpha: .18),
-                                ),
+                                builder: (_, v, _) => _check(c, d, v),
                               ),
-                      ),
-                      // v1.14.0: o ✓ se desenha no fim (a vibração de sucesso já veio).
-                      _MorphFase.ok => const ExcludeSemantics(
-                        key: ValueKey('ok'),
-                        child: SsSuccessCheck(size: 30, color: AppColors.onDark, haptic: false),
                       ),
                       _MorphFase.erro => const Icon(
                         Icons.close_rounded,

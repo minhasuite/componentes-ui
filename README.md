@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.91.0
+      ref: v1.92.0
 ```
 
 ```dart
@@ -654,6 +654,58 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.92.0: carregando que vira check (SsSuccessCheck(loading:) ↔ Ss::SuccessCheckComponent(loading:))
+
+Pedido de minhasuite/issues#341. **Minor, API compatível:** sem os parâmetros novos o check é o mesmo; o fim do
+`SsMorphButton` ↔ `Ss::MorphButtonComponent` muda para quem subir a tag (o anel não some mais num fade).
+
+- **Carregando:** um arco gira no lugar do círculo, com a mesma cor, o mesmo traço e o mesmo raio do círculo final.
+  `progress:` (0 a 1) deixa o arco determinado, sobre um trilho apagado. Enquanto carrega não vibra, não toca som e
+  não chama `onDone`; o leitor de tela ouve "Carregando" (`SsStrings.loading` ↔ `componentes_ui.interface.loading`).
+- **Conclusão:** o próprio arco fecha o círculo de onde parou (`SsMotion.medium` ↔ `--ss-dur-medium`) e só depois o ✓
+  se desenha, com o pulinho de mola. Com `filled: true` o disco se enche depois que o arco fecha. Vibração e som
+  disparam uma vez, na conclusão; `onDone` ↔ evento `ss-success-check:drawn` uma vez, no fim do desenho. O rótulo
+  passa a ser o `label` (padrão "Concluído").
+- **Reduzir movimento:** nada gira nem se desenha: o carregando fica parado (30% do círculo, ou o `progress`) e o check
+  aparece pronto. A vibração continua e o `onDone` é chamado uma vez.
+
+App (o `loading` vem do estado da tela; `loadingColor` é a cor do arco enquanto carrega, e no fechamento ela passa
+para a `color`):
+
+```dart
+SsSuccessCheck(loading: _salvando, onDone: () => context.pop())
+SsSuccessCheck(loading: _enviando, progress: _envio, filled: true, sound: true)
+```
+
+Web (`loading: true` põe `aria-busy="true"` e o rótulo de carregando; o check não toca sozinho ao aparecer). O produto
+conclui pela ação `ss-success-check#done` ou pelo evento `ss-success-check:done` no elemento; `ss-success-check#start`
+ou `ss-success-check:start` volta ao carregando. No determinado, o `--v` (0..1) no elemento é o progresso:
+
+```erb
+<%= render Ss::SuccessCheckComponent.new(loading: true, id: "pagamento-ok") %>
+<%= render Ss::SuccessCheckComponent.new(loading: true, progress: 0.4, size: "2.5rem") %>
+```
+
+```js
+const el = document.getElementById("pagamento-ok")
+el.dispatchEvent(new CustomEvent("ss-success-check:done"))       // fecha o arco e desenha o ✓
+el.addEventListener("ss-success-check:drawn", () => fecharModal()) // o par do onDone
+```
+
+No web, a conclusão lê a fase do giro pela Web Animations API (`getAnimations()`/`currentTime`), congela a rotação
+nesse ângulo e anima o traço até 360°.
+
+**MorphButton:** o anel e o ✓ são a mesma peça. No app, um único `SsSuccessCheck(loading:)` vai do carregando ao ✓
+(sem `AnimatedSwitcher` entre os dois); no web, a `.ss-morph-ring .bar` congela no ângulo em que está (ou no `--v`) e
+fecha. O arco vai da cor da marca para o branco enquanto o fundo vai de `accentSoft` para o verde. A volta à pílula
+espera o ✓ desenhado e nunca acontece antes de 1,6 s. Erro (✗), API, eventos e `el.ssMorph` iguais. O
+`SsSwipeToConfirm` e o `SsPixCard` não mudam.
+
+**Catálogo:** o `ss-success-check` ganhou os quadros carregando, fechando e concluído (contorno, cheio e determinado),
+em claro e escuro, nos dois lados; a vitrine `pecas_v1140` tem o check carregando com o botão "Concluir". O `Estado`
+do catálogo Flutter ganhou `quadros:` (a espera anda em vários quadros para pegar o meio de uma animação que começa
+depois de montar).
 
 ## v1.91.0: carrossel com profundidade (SsSnapCarousel(depth:) ↔ Ss::SnapCarouselComponent(depth:))
 
@@ -5804,6 +5856,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.92.0` (22/12/2026): seção "v1.92.0". Carregando que vira check: `SsSuccessCheck(loading:, progress:, loadingColor:)` ↔ `Ss::SuccessCheckComponent(loading:, progress:)` (ação `ss-success-check#done`/`#start`, eventos `ss-success-check:done`/`:start`/`:drawn`, `componentes_ui.interface.loading`): o arco gira, fecha de onde parou e o ✓ se desenha; Reduzir movimento sem animar. O `SsMorphButton` ↔ `Ss::MorphButtonComponent` passa do anel ao ✓ sem corte (minhasuite/issues#341). Minor; API compatível; o fim do Morph muda onde já usa.
 - `v1.91.0` (22/12/2026): seção "v1.91.0". `SsSnapCarousel(depth:)` ↔ `Ss::SnapCarouselComponent(depth:)` (`.ss-carousel--depth`, `--dx` no `ss-carousel`): carrossel com profundidade, o central à frente e os vizinhos (até 2 de cada lado) menores, desfocados e por trás; toque no central na área sobreposta; Reduzir movimento com o estado final direto (minhasuite/issues#342). Acréscimo.
 - `v1.90.0` (22/12/2026): seção "v1.90.0". `SsAvatarStack(fan:, open:)` ↔ `.ss-avatars--fan` + Stimulus `ss-avatar-fan`: a pilha de avatares que abre em leque com o mouse, o toque e o foco do Tab, o avatar sob o cursor que sobe 4 e passa à frente, Reduzir movimento sem animação, e o "+N" lido como "mais N pessoas" (`SsStrings.morePeople`) (minhasuite/issues#338). Acréscimo.
 - `v1.89.1` (22/12/2026): seção "v1.89.1". Levantar e assentar da lista de arrastar iguais nos dois lados: `SsReorderableList` ↔ `Ss::SortableListComponent` com escala 1,02, sombra maior na cor da marca, item que acompanha o ponteiro sem atraso e assenta com a mola ao soltar; Reduzir movimento sem escala nem deslize (no app, o deslizar dos vizinhos do `ReorderableListView` fica; ver a seção). API igual; o movimento muda onde já usa (minhasuite/issues#337).

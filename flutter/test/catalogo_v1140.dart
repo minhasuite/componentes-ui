@@ -2,6 +2,8 @@
 // expande, a folha com 3 alturas, o ícone que anima na barra, o fundo de manchas, o odômetro no KPI, o cabeçalho
 // que ganha cor, o check que se desenha, o cartão que inclina, a troca de aba e o esqueleto no formato real.
 // Dados de exemplo, sem pessoas reais (os mesmos da vitrine web).
+import 'dart:async';
+
 import 'package:componentes_ui/componentes_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +23,51 @@ Widget _linhaPedido() => SsListItem(
   value: r'R$ 214,90',
   icon: Icons.shopping_cart_outlined,
 );
+
+/// v1.92.0: o carregando que vira check, contorno e cheio lado a lado. [virar] (ms) tira o `loading` (nulo: fica
+/// carregando); a captura anda em quadros ([Estado.quadros]) para pegar o meio do fechamento.
+class _Passagem extends StatefulWidget {
+  const _Passagem({this.virar});
+
+  final int? virar;
+
+  @override
+  State<_Passagem> createState() => _PassagemState();
+}
+
+class _PassagemState extends State<_Passagem> {
+  bool _carregando = true;
+  Timer? _t;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.virar != null) {
+      _t = Timer(Duration(milliseconds: widget.virar!), () {
+        if (mounted) setState(() => _carregando = false);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _pad(
+    Row(
+      spacing: 24,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        SsSuccessCheck(loading: _carregando, haptic: false),
+        SsSuccessCheck(loading: _carregando, filled: true, haptic: false),
+        SsSuccessCheck(loading: _carregando, progress: .62, haptic: false),
+      ],
+    ),
+  );
+}
 
 List<Componente> comV1140(List<Componente> base) => [...base, ..._v1140];
 
@@ -309,6 +356,9 @@ final _v1140 = <Componente>[
       'haptic: true (padrão) vibra com SsHaptics.success; sound: true chama SsSounds.player (o app fornece o player; o pacote só o gancho; no web, o evento ss:sound).',
       'filled: disco cheio com o ✓ claro. É o fim do SsMorphButton, do SsSwipeToConfirm e do SsPixCard pago.',
       'O leitor de tela ouve "Concluído" (região viva); label: troca.',
+      'v1.92.0, loading: true: um arco (mesma cor, traço e raio do círculo) gira até a ação acabar; progress: (0 a 1) deixa o arco determinado sobre um trilho apagado. Sem vibração, som nem onDone enquanto carrega; o leitor de tela ouve "Carregando".',
+      'v1.92.0, loading → false: o próprio arco fecha o círculo de onde parou (SsMotion.medium) e só depois o ✓ se desenha com o pulinho (com filled, o disco se enche antes). Vibra e toca uma vez; onDone uma vez, no fim. loading de volta a true recomeça.',
+      'v1.92.0, reduzir movimento: o carregando fica parado (30% do círculo, ou o progress) e o check aparece pronto.',
     ],
     estados: [
       Estado(
@@ -323,6 +373,29 @@ final _v1140 = <Componente>[
         ),
         tamanho: const Size(360, 110),
         aguarde: 900,
+      ),
+      // v1.92.0: carregando → fechando → concluído (contorno, cheio e determinado em 62%).
+      Estado(
+        'carregando',
+        'carregando: o arco gira (o 3º em 62%)',
+        (_) => const _Passagem(),
+        tamanho: const Size(360, 110),
+      ),
+      Estado(
+        'fechando',
+        'fechando: o arco fecha de onde parou',
+        (_) => const _Passagem(virar: 300),
+        tamanho: const Size(360, 110),
+        aguarde: 450,
+        quadros: 30,
+      ),
+      Estado(
+        'concluido',
+        'concluído: o ✓ desenhado',
+        (_) => const _Passagem(virar: 300),
+        tamanho: const Size(360, 110),
+        aguarde: 1400,
+        quadros: 70,
       ),
     ],
   ),

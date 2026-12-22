@@ -85,6 +85,18 @@
         <strong>Pagamento confirmado</strong>
         <%= render Ss::MorphButtonComponent.new(label: "Salvar", type: :button, block: false, id: "vt-morph") %>
       </div>
+      <%# v1.92.0: o carregando que vira check; "Concluir" dispara ss-success-check:done, "Recomeçar" ss-success-check:start. %>
+      <div class="ss-card ss-card-pad grid justify-items-center gap-2 text-center" id="vt-passagem">
+        <div class="flex items-center gap-6">
+          <%= render Ss::SuccessCheckComponent.new(loading: true, label: "Pagamento confirmado", id: "vt-sc-loading") %>
+          <%= render Ss::SuccessCheckComponent.new(loading: true, progress: 0.62, label: "Arquivo enviado", id: "vt-sc-progress") %>
+        </div>
+        <strong>Carregando que vira check</strong>
+        <div class="flex gap-2">
+          <button type="button" class="ss-btn ss-btn-primary ss-btn-sm" id="vt-sc-done" onclick="document.querySelectorAll('#vt-passagem .ss-success-check').forEach((e)=>e.dispatchEvent(new CustomEvent('ss-success-check:done')))">Concluir</button>
+          <button type="button" class="ss-btn ss-btn-outline ss-btn-sm" onclick="document.querySelectorAll('#vt-passagem .ss-success-check').forEach((e)=>e.dispatchEvent(new CustomEvent('ss-success-check:start')))">Recomeçar</button>
+        </div>
+      </div>
       <%= render(Ss::TiltCardComponent.new(href: "#plano", css: "ss-card-pad")) do %>
         <div class="grid gap-1">
           <span class="ss-badge ss-badge-accent justify-self-start">Plano</span>
