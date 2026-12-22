@@ -13,7 +13,7 @@ void _nada() {}
 
 Widget _lista(BuildContext ctx, {double? fracao, bool solta = false}) {
   final c = SsColors.of(ctx);
-  SsListItem item(String t, String s, String v, {bool arrasta = false}) => SsListItem(
+  SsListItem item(String t, String s, String v) => SsListItem(
     key: ValueKey(t),
     icon: Icons.receipt_long_rounded,
     title: t,

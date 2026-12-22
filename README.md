@@ -685,7 +685,7 @@ em cima. **Acréscimo nos dois lados**: sem o parâmetro novo, nada muda (o `end
 - **Reduzir movimento** (`reduceMotion(context)` ↔ `prefers-reduced-motion`): abre e fecha direto, sem a mola.
 - Testes: `flutter/test/v1850_test.dart`, `rails/sample/test/components/v1_85_0_web_test.rb` e
   `rails/sample/test/js/ss_row_swipe_check.mjs` (Chromium com toque e o Stimulus; comando no arquivo). Catálogo:
-  `ss-swipe-action-botoes` (Flutter) e `ss-row-actions` com os estados `v1850-repouso`/`v1850-aberta` (web).
+  `ss-swipe-action-botoes` (Flutter) e `ss-row-actions-swipe` com os estados `v1850-repouso`/`v1850-aberta` (web).
 - Adoção nos produtos (lançamentos do Financeiro, pedidos e títulos do Vendas, avisos da Automação e da Eva) é
   trabalho de tela em cada um (parte 2 do card).
 ## v1.84.0: troca de tema em círculo (SsThemeReveal e o ss-theme da gem)
