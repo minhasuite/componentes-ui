@@ -1,6 +1,6 @@
 import { reduced } from "componentes_ui/controllers/ss_motion_controller"
 
-// v1.93.0 · encolher e abrir um item de lista no lugar, com os vizinhos subindo ou descendo junto. Usado pelo
+// v1.94.0 · encolher e abrir um item de lista no lugar, com os vizinhos subindo ou descendo junto. Usado pelo
 // ss-undoable (remover com desfazer) e pelo ss-animated-list (item que entra ou sai por Turbo Stream).
 //
 //   shrink(el)  o item encolhe até zero (altura, margem, padding, borda, opacidade e escala .94) e fica assim

@@ -1,4 +1,4 @@
-// v1.93.0 · movimento: item de lista que entra abrindo espaço e sai encolhendo (par do controller `ss-animated-list` do
+// v1.94.0 · movimento: item de lista que entra abrindo espaço e sai encolhendo (par do controller `ss-animated-list` do
 // web, Ss::AnimatedListComponent). Origem: minhasuite/issues#343.
 import 'dart:ui' show lerpDouble;
 

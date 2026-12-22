@@ -11,7 +11,7 @@ Rails.application.routes.draw do
   post "demo/continuar" => "vitrine#continuar", as: :demo_continuar
   # v1.34.0: a página de erro do produto (Ss::ErrorPageComponent) no layout componentes_ui/error, de tela cheia.
   get "erro/:status" => "vitrine#erro", as: :demo_erro, constraints: { status: /404|500/ }
-  # v1.93.0: Duplicar e Excluir da lista que abre e fecha o espaço (Ss::AnimatedListComponent), por Turbo Stream de verdade.
+  # v1.94.0: Duplicar e Excluir da lista que abre e fecha o espaço (Ss::AnimatedListComponent), por Turbo Stream de verdade.
   post "demo/lista/:id/duplicar" => "vitrine#lista_duplicar", as: :demo_lista_duplicar
   delete "demo/lista/:id" => "vitrine#lista_excluir", as: :demo_lista_excluir
   get "up" => "rails/health#show", as: :rails_health_check

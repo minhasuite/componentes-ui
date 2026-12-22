@@ -1,10 +1,10 @@
-// v1.93.0: a lista que anima o item que entra ou sai por Turbo Stream (ss_animated_list_controller.js + ss_collapse.js)
+// v1.94.0: a lista que anima o item que entra ou sai por Turbo Stream (ss_animated_list_controller.js + ss_collapse.js)
 // num navegador de verdade, no Chromium e no Firefox do Playwright, com o Turbo 8 e o Stimulus de verdade: append,
 // prepend, before e after abrem espaço; remove encolhe (inert, aria-hidden) e só depois tira; nada salta no fim e não
 // sobra estilo inline; vale em <li> (pai com gap), <div> e <tr>; replace não anima; stream de outra lista passa
 // direto; item que o ss-undoable já encolheu sai na hora; foco vai ao vizinho e quem entra não pega o foco; com
 // prefers-reduced-motion ou .ss-reduce-motion no <html>, entra e sai na hora. O ss-undoable em <tr> também fecha.
-// Roda onde há os pacotes playwright, @hotwired/turbo e @hotwired/stimulus (o v1_93_0_web_test.rb chama quando acha;
+// Roda onde há os pacotes playwright, @hotwired/turbo e @hotwired/stimulus (o v1_94_0_web_test.rb chama quando acha;
 // à mão, no container da suíte):
 //   podman run --rm -v "$PWD:/w:z" mcr.microsoft.com/playwright:v1.56.1-noble bash -c 'mkdir /tmp/x && cd /tmp/x &&
 //     npm i -s --no-save playwright@1.56.1 @hotwired/turbo@8 @hotwired/stimulus@3 >/dev/null &&

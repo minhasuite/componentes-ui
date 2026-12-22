@@ -67,7 +67,7 @@ class VitrineController < ApplicationController
            layout: "componentes_ui/error"
   end
 
-  # v1.93.0: a lista da vitrine não guarda nada (o nome e a quantidade vêm no form); a resposta é o que o produto
+  # v1.94.0: a lista da vitrine não guarda nada (o nome e a quantidade vêm no form); a resposta é o que o produto
   # devolveria: a cópia logo depois do original (turbo_stream.after) ou o remove, mais o aviso na pilha.
   def lista_duplicar
     item = { id: "#{params[:id].to_s.split('-').first}-#{SecureRandom.hex(3)}", nome: "#{params[:nome]} (cópia)", qtd: params[:qtd].to_s }

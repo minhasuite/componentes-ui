@@ -15,12 +15,12 @@ class V1870WebTest < ComponentTest
                     "5" => [r("07:00", "12:00"), r("14:00", "18:00")], "6" => [r("08:00", "12:00")] }
   def view = vc_test_controller.view_context
 
-  test "versão 1.93.0; seção no README, linha em Versões, catálogo, paridade, CSS e controller" do
-    assert_equal "1.93.0", ComponentesUi::VERSION
+  test "versão 1.94.0; seção no README, linha em Versões, catálogo, paridade, CSS e controller" do
+    assert_equal "1.94.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.87.0: horário por dia da semana"
     assert_includes readme, "- `v1.87.0` ("
-    assert_includes readme, "ref: v1.93.0"
+    assert_includes readme, "ref: v1.94.0"
     assert_includes REPO.join("paridade.yml").read, 'SsWeeklyHours: "Ss::WeeklyHoursComponent"'
     cat = REPO.join("rails/catalogo/index.html").read
     assert_includes cat, 'data-comp="ss-weekly-hours"'

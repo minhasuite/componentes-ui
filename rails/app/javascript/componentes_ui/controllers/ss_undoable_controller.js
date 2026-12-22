@@ -14,7 +14,7 @@ import { haptic } from "componentes_ui/controllers/ss_haptics_controller"
 //      deu certo, o item sai do DOM; falhou (turbo:submit-end sem sucesso), ele volta e entra um aviso de
 //      erro (.is-bad). Saindo da página com a remoção pendente, ela vai na hora (fetch keepalive).
 // Vibração (ss_haptics): warning ao remover, selection ao desfazer, error na falha. Menos movimento (o do sistema
-// ou .ss-reduce-motion no <html>, v1.93.0): some e volta sem animar.
+// ou .ss-reduce-motion no <html>, v1.94.0): some e volta sem animar.
 export default class extends Controller {
   static values = {
     message: String,
@@ -47,7 +47,7 @@ export default class extends Controller {
     this.showToast()
   }
 
-  // ── Movimento (v1.93.0: o encolher é o shrink do ss_collapse, comum com o ss-animated-list; numa linha de
+  // ── Movimento (v1.94.0: o encolher é o shrink do ss_collapse, comum com o ss-animated-list; numa linha de
   // tabela, tag: :tr, encolhe o conteúdo das células, porque a altura do tr sozinha não fecha) ──
   collapse() {
     const el = this.element

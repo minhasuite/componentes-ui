@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { grow, motionOff, shrink } from "componentes_ui/controllers/ss_collapse"
 
-// v1.93.0 · lista que anima o item que entra ou sai por Turbo Stream (Ss::AnimatedListComponent; par do
+// v1.94.0 · lista que anima o item que entra ou sai por Turbo Stream (Ss::AnimatedListComponent; par do
 // SsAnimatedItem). Vai no contêiner da lista (<ul>, <ol>, <div>, <tbody>): data-controller="ss-animated-list".
 //
 //   append / prepend / before / after  com o alvo no contêiner (ou dentro dele): o item novo entra abrindo espaço

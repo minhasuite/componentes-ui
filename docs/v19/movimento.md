@@ -154,7 +154,7 @@ SsUndoableRemoval(
   `componentes_ui.undoable_removal.{undo,close,error}` (pt-BR/en/es).
 - O servidor não precisa de rota de restaurar, porque nada é apagado antes do fim do aviso.
 
-## 7. Item que entra e sai abrindo e fechando o espaço (v1.93.0)
+## 7. Item que entra e sai abrindo e fechando o espaço (v1.94.0)
 
 Sem desfazer: duplicar, adicionar, excluir direto ou o `turbo_stream.remove` do servidor.
 
@@ -193,9 +193,9 @@ item que sai vai para o vizinho; o que entra não pega o foco nem cria região v
   `ss-async-sliver`.
 - Catálogo web: `rails/catalogo/index.html`, com as seções `ss-motion-tokens`, `ss-undoable`, `ss-skel-in` e `ss-haptics`.
 - Vitrine Rails: página "Movimento e vibração (v1.9)" (grupo Acabamento, `movimento_v190`), com os tokens, o
-  campo com o botão logo abaixo, o frame com skeleton, a lista com desfazer e (v1.93.0) a lista e a tabela com
+  campo com o botão logo abaixo, o frame com skeleton, a lista com desfazer e (v1.94.0) a lista e a tabela com
   Duplicar e Excluir por Turbo Stream.
-- v1.93.0: catálogo Flutter `flutter/test/catalogo_v1930.dart` (`ss-animated-item`), seção `ss-animated-list` no
-  catálogo web, teste `flutter/test/v1930_test.dart`, `rails/sample/test/components/v1_93_0_web_test.rb` e
+- v1.94.0: catálogo Flutter `flutter/test/catalogo_v1940.dart` (`ss-animated-item`), seção `ss-animated-list` no
+  catálogo web, teste `flutter/test/v1940_test.dart`, `rails/sample/test/components/v1_94_0_web_test.rb` e
   `rails/sample/test/js/ss_animated_list_check.mjs` (Chromium e Firefox).
 - Testes: `flutter/test/v19_movimento_test.dart` e `rails/sample/test/components/v19_movimento_web_test.rb`.

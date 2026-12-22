@@ -1,25 +1,25 @@
 require "test_helper"
 
-# v1.93.0 · a lista que abre e fecha o espaço (Ss::AnimatedListComponent + Stimulus ss-animated-list + ss_collapse.js),
+# v1.94.0 · a lista que abre e fecha o espaço (Ss::AnimatedListComponent + Stimulus ss-animated-list + ss_collapse.js),
 # par do SsAnimatedItem. O comportamento (entrar, sair, li/div/tr, sem salto, foco, Reduzir movimento, Chromium e
 # Firefox) roda no navegador pelo rails/sample/test/js/ss_animated_list_check.mjs. Origem: minhasuite/issues#343.
-class V1930WebTest < ComponentTest
+class V1940WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   JS_DIR = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
   LIST = JS_DIR.join("ss_animated_list_controller.js").read
   COLLAPSE = JS_DIR.join("ss_collapse.js").read
   UNDO = JS_DIR.join("ss_undoable_controller.js").read
 
-  test "versão 1.93.0; seção no README, linha em Versões, catálogo, paridade e docs" do
-    assert_equal "1.93.0", ComponentesUi::VERSION
+  test "versão 1.94.0; seção no README, linha em Versões, catálogo, paridade e docs" do
+    assert_equal "1.94.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
-    assert_includes readme, "## v1.93.0: lista que abre e fecha o espaço"
-    assert_includes readme, "- `v1.93.0` ("
-    assert_includes readme, "ref: v1.93.0"
-    assert_operator readme.index("## v1.93.0"), :<, readme.index("## v1.90.0")
-    assert_includes readme, "`AnimatedListComponent` (`ss-animated-list`, v1.93)"
+    assert_includes readme, "## v1.94.0: lista que abre e fecha o espaço"
+    assert_includes readme, "- `v1.94.0` ("
+    assert_includes readme, "ref: v1.94.0"
+    assert_operator readme.index("## v1.94.0"), :<, readme.index("## v1.90.0")
+    assert_includes readme, "`AnimatedListComponent` (`ss-animated-list`, v1.94)"
     assert_includes REPO.join("paridade.yml").read, 'SsAnimatedItem: ["Ss::AnimatedListComponent", "js:ss-animated-list"]'
-    assert_includes REPO.join("docs/v19/movimento.md").read, "## 7. Item que entra e sai abrindo e fechando o espaço (v1.93.0)"
+    assert_includes REPO.join("docs/v19/movimento.md").read, "## 7. Item que entra e sai abrindo e fechando o espaço (v1.94.0)"
     cat = REPO.join("rails/catalogo/index.html").read[/<section data-comp="ss-animated-list".*?<\/section>/m]
     assert cat, "seção ss-animated-list no catálogo web"
     %w[lista entrando saindo tabela].each { |e| assert_includes cat, %(data-estado="#{e}") }
@@ -94,7 +94,7 @@ class V1930WebTest < ComponentTest
 end
 
 # A vitrine responde Duplicar e Excluir por Turbo Stream de verdade, na lista e na tabela.
-class V1930VitrineTest < ActionDispatch::IntegrationTest
+class V1940VitrineTest < ActionDispatch::IntegrationTest
   TS = "text/vnd.turbo-stream.html".freeze
 
   test "a página mostra a lista e a tabela animadas" do

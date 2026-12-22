@@ -1,4 +1,4 @@
-// v1.93.0 (minhasuite/issues#343): SsAnimatedItem, o item de lista que entra abrindo espaço (animateIn) e sai
+// v1.94.0 (minhasuite/issues#343): SsAnimatedItem, o item de lista que entra abrindo espaço (animateIn) e sai
 // encolhendo sem desfazer (remove() → onRemoved), par do Ss::AnimatedListComponent (ss-animated-list). Altura no meio
 // e no fim da animação, o vizinho descendo e subindo, sem animar com Reduzir movimento, item montado sem a marca
 // parado, a entrada que não repete quando o ListView.builder recicla o item, semântica e foco.
@@ -80,14 +80,14 @@ AnimationController _fator(WidgetTester t, String s) =>
 double _y(WidgetTester t, Key k) => t.getTopLeft(find.byKey(k)).dy;
 
 void main() {
-  test('versão 1.93.0; seção no README, linha em Versões, paridade e exportado', () {
-    expect(ssComponentesUiVersion, '1.93.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.93.0'));
+  test('versão 1.94.0; seção no README, linha em Versões, paridade e exportado', () {
+    expect(ssComponentesUiVersion, '1.94.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.94.0'));
     final readme = File('../README.md').readAsStringSync();
-    expect(readme, contains('## v1.93.0: lista que abre e fecha o espaço'));
-    expect(readme, contains('- `v1.93.0` ('));
-    expect(readme, contains('ref: v1.93.0'));
-    expect(readme.indexOf('## v1.93.0'), lessThan(readme.indexOf('## v1.90.0')));
+    expect(readme, contains('## v1.94.0: lista que abre e fecha o espaço'));
+    expect(readme, contains('- `v1.94.0` ('));
+    expect(readme, contains('ref: v1.94.0'));
+    expect(readme.indexOf('## v1.94.0'), lessThan(readme.indexOf('## v1.90.0')));
     expect(
       File('../paridade.yml').readAsStringSync(),
       contains('SsAnimatedItem: ["Ss::AnimatedListComponent", "js:ss-animated-list"]'),
@@ -96,7 +96,7 @@ void main() {
       File('lib/componentes_ui.dart').readAsStringSync(),
       contains("export 'src/v19/movimento/animated_item.dart';"),
     );
-    expect(File('test/catalogo.dart').readAsStringSync(), contains('comV1930('));
+    expect(File('test/catalogo.dart').readAsStringSync(), contains('comV1940('));
     expect(File('example/lib/categorias.dart').readAsStringSync(), contains("'ss-animated-item'"));
   });
 

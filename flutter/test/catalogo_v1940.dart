@@ -1,4 +1,4 @@
-// v1.93.0 a lista que abre e fecha o espaço ([comV1930], minhasuite/issues#343): SsAnimatedItem (animateIn: e
+// v1.94.0 a lista que abre e fecha o espaço ([comV1940], minhasuite/issues#343): SsAnimatedItem (animateIn: e
 // remove() → onRemoved), par do Ss::AnimatedListComponent (Stimulus ss-animated-list). A demonstração é uma lista com
 // Duplicar (a cópia entra abrindo espaço) e Excluir (o item sai encolhendo e os de baixo sobem).
 import 'package:componentes_ui/componentes_ui.dart';
@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'catalogo.dart';
 
-List<Componente> comV1930(List<Componente> base) => [...base, _animatedItem];
+List<Componente> comV1940(List<Componente> base) => [...base, _animatedItem];
 
 const _tamanho = Size(390, 380);
 
@@ -86,7 +86,7 @@ Widget _caixa(Widget child) => Padding(padding: const EdgeInsets.all(16), child:
 final _animatedItem = Componente(
   'ss-animated-item',
   'SsAnimatedItem',
-  'Item de lista que entra abrindo espaço e sai encolhendo (v1.93.0, par do Ss::AnimatedListComponent / '
+  'Item de lista que entra abrindo espaço e sai encolhendo (v1.94.0, par do Ss::AnimatedListComponent / '
       'ss-animated-list): fica em volta de cada item do ListView/Column que o app já usa.',
   comportamentos: const [
     'animateIn: true (só no item que acabou de nascer: duplicar, adicionar): altura de 0 ao tamanho, opacidade 0 → 1 e escala .94 → 1, SsMotion.medium na curva SsMotion.enter; os de baixo descem junto.',

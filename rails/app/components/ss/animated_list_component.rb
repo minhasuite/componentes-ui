@@ -1,5 +1,5 @@
 module Ss
-  # Lista que anima o item que entra ou sai por Turbo Stream (v1.93.0, par do SsAnimatedItem): embrulha os itens e
+  # Lista que anima o item que entra ou sai por Turbo Stream (v1.94.0, par do SsAnimatedItem): embrulha os itens e
   # liga o controller ss-animated-list. append/prepend/before/after com o alvo nela fazem o item novo entrar abrindo
   # espaço; remove de um item dela faz ele sair encolhendo, com as linhas de baixo subindo. replace e update não
   # animam, nem o que já estava na página. Reduzir movimento: entra e sai na hora.
