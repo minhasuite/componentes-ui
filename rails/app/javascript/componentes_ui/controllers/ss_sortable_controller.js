@@ -72,10 +72,23 @@ export default class extends Controller {
     window.removeEventListener("pointermove", this.onMove)
     window.removeEventListener("pointerup", this.onUp)
     window.removeEventListener("pointercancel", this.onUp)
-    d.li.classList.remove("is-dragging")
-    d.li.style.translate = ""
+    this.settle(d.li)
     this.drag = null
     if (commit && this.ids.join() !== d.start) this.changed(d.li)
+  }
+
+  // Assentar: sem .is-dragging, o translate do arrasto volta a 0 pela transição do item (--ss-bounce) e a
+  // escala e a sombra voltam ao normal. .is-settling deixa o item por cima dos vizinhos até chegar.
+  settle(li) {
+    const moving = !this.reduce && li.style.translate && !/^0(px)?(\s+0(px)?)?$/.test(li.style.translate)
+    if (moving) li.classList.add("is-settling")
+    li.classList.remove("is-dragging")
+    li.style.translate = ""
+    if (!moving) return
+    const done = () => { clearTimeout(timer); li.classList.remove("is-settling"); li.removeEventListener("transitionend", end) }
+    const end = (e) => { if (e.target === li && e.propertyName === "translate") done() }
+    const timer = setTimeout(done, 500)
+    li.addEventListener("transitionend", end)
   }
 
   // ── Depois de mudar ──

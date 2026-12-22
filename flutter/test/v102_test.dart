@@ -313,6 +313,70 @@ void main() {
       expect(movido!.$1, 0);
       expect(itens.first, isNot('Sala'));
     });
+
+    Widget lista({bool disableAnimations = false}) {
+      final itens = ['Sala', 'Cozinha', 'Quarto'];
+      return _app(
+        disableAnimations: disableAnimations,
+        StatefulBuilder(
+          builder: (context, set) => SsReorderableList(
+            itemCount: itens.length,
+            onReorder: (from, to) => set(() => itens.insert(to, itens.removeAt(from))),
+            itemBuilder: (context, i) => SsCard(
+              key: ValueKey(itens[i]),
+              child: Row(
+                children: [
+                  SsDragHandle(index: i),
+                  Text(itens[i]),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final proxy = find.byKey(const ValueKey('ss-reorderable-proxy'));
+    double escala(WidgetTester t) => t.widget<Transform>(proxy).transform.getMaxScaleOnAxis();
+    List<BoxShadow> sombra(WidgetTester t) {
+      final box = t.widget<DecoratedBox>(find.descendant(of: proxy, matching: find.byType(DecoratedBox)).first);
+      return (box.decoration as BoxDecoration).boxShadow!;
+    }
+
+    testWidgets('levanta com escala 1,02 e sombra na marca e assenta ao soltar', (t) async {
+      await t.pumpWidget(lista());
+      final g = await t.startGesture(t.getCenter(find.byType(SsDragHandle).first));
+      await t.pump(const Duration(milliseconds: 20));
+      await g.moveBy(const Offset(0, 30));
+      await t.pump(const Duration(milliseconds: 40));
+      final inicio = escala(t);
+      await t.pump(const Duration(milliseconds: 400));
+      expect(escala(t), closeTo(1.02, .0001));
+      expect(inicio, lessThan(escala(t)), reason: 'a escala cresce animando');
+      final c = SsColors.of(t.element(proxy));
+      expect(sombra(t).first.color, c.accent.withValues(alpha: .45));
+      await g.up();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 120));
+      expect(escala(t), allOf(greaterThan(1), lessThan(1.02)), reason: 'assenta voltando a 1');
+      await t.pumpAndSettle();
+      expect(proxy, findsNothing);
+    });
+
+    testWidgets('Reduzir movimento: não escala e a sombra aparece sem animar', (t) async {
+      await t.pumpWidget(lista(disableAnimations: true));
+      final g = await t.startGesture(t.getCenter(find.byType(SsDragHandle).first));
+      await t.pump(const Duration(milliseconds: 20));
+      await g.moveBy(const Offset(0, 30));
+      await t.pump();
+      expect(escala(t), 1);
+      final c = SsColors.of(t.element(proxy));
+      expect(sombra(t).first.color, c.accent.withValues(alpha: .45));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(escala(t), 1);
+      await g.up();
+      await t.pumpAndSettle();
+    });
   });
 
   group('peças de linha', () {

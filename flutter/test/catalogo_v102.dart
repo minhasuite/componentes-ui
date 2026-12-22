@@ -291,7 +291,9 @@ final catalogoV102 = <Componente>[
     'Lista de arrastar para mudar a ordem (seções do painel, favoritos, passos).',
     comportamentos: [
       'Arrasta pela alça (SsDragHandle, alvo de 48 e dica); longPress: true arrasta segurando a linha.',
-      'A linha levantada ganha sombra na cor da marca e cresce 2% (sem crescer com reduzir movimento); vibra leve ao pegar.',
+      'Levantar: a linha cresce 2% e ganha a sombra grande na cor da marca (a mesma do .ss-sortable-item.is-dragging do web), na curva padrão; vibra leve ao pegar.',
+      'Os vizinhos abrem espaço deslizando; ao soltar, a linha assenta no lugar e volta ao tamanho e à sombra normais, sem piscar.',
+      'Reduzir movimento: não cresce e a sombra aparece sem animar (o deslizar dos vizinhos e a volta ao lugar são do ReorderableListView e continuam).',
       'onReorder(de, para) já com o destino ajustado.',
       'Leitor de tela: "mover para cima/baixo" em cada linha.',
     ],
