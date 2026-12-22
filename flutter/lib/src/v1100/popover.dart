@@ -9,6 +9,7 @@ import '../motion.dart';
 import '../ss_button.dart';
 import '../ss_strings.dart';
 import '../v10/tela_barra.dart';
+import '../v1980/nasce_do_botao.dart';
 
 /// Onde o balão abre em relação ao alvo (o `placement:` do web).
 enum SsPopoverPlacement { bottomStart, bottomEnd, topStart }
@@ -48,8 +49,8 @@ Future<T?> showSsPopover<T>(
 
 /// Balão ancorado (v1.10, par do `Ss::PopoverComponent`): o botão abre um cartão pequeno com seta que
 /// aponta para ele, abaixo e alinhado pelo começo ([placement]); sem espaço embaixo, vira para cima.
-/// Fecha ao tocar fora, no voltar e no Esc. Entra crescendo do lado da seta com a mola (reduzir
-/// movimento: aparece direto). O leitor de tela entra no balão como uma rota com o nome do [title].
+/// Fecha ao tocar fora, no voltar e no Esc. v1.98.0: nasce da ponta da seta (o centro do botão) com a mola e o fade
+/// juntos e, ao fechar, encolhe de volta para ela (reduzir movimento: aparece e some direto). O leitor de tela entra no balão como uma rota com o nome do [title].
 ///
 /// ```dart
 /// SsPopover(label: 'Detalhes', title: 'Como calculamos', child: Text('Média dos últimos 3 meses.'))
@@ -139,8 +140,16 @@ class _PopoverRoute<T> extends PopupRoute<T> {
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
     final mq = MediaQuery.of(context);
     return CustomSingleChildLayout(
-      delegate: _Posicao(anchor: anchor, placement: placement, padding: mq.padding, onPlace: _lugar),
-      child: ValueListenableBuilder<_Lugar>(
+      delegate: AncoraLayout(
+        anchor: anchor,
+        end: placement == SsPopoverPlacement.bottomEnd,
+        preferUp: placement == SsPopoverPlacement.topStart,
+        padding: mq.padding,
+        gap: _gap,
+        margin: _margem,
+        onPlace: _lugar,
+      ),
+      child: ValueListenableBuilder<LugarAncora>(
         valueListenable: _lugar,
         builder: (context, l, _) => _Balao(
           lugar: l,
@@ -154,7 +163,7 @@ class _PopoverRoute<T> extends PopupRoute<T> {
     );
   }
 
-  final _lugar = ValueNotifier(const _Lugar(up: false, arrowX: 24, end: false));
+  final _lugar = ValueNotifier(const LugarAncora(up: false, arrowX: 24, end: false));
 
   @override
   void dispose() {
@@ -163,55 +172,9 @@ class _PopoverRoute<T> extends PopupRoute<T> {
   }
 }
 
-/// Para onde a seta aponta (x dentro do balão) e se o balão abriu para cima.
-@immutable
-class _Lugar {
-  const _Lugar({required this.up, required this.arrowX, required this.end});
-  final bool up;
-  final double arrowX;
-  final bool end;
-
-  @override
-  bool operator ==(Object other) => other is _Lugar && other.up == up && other.arrowX == arrowX && other.end == end;
-
-  @override
-  int get hashCode => Object.hash(up, arrowX, end);
-}
-
 const _gap = 10.0;
 const _seta = 8.0;
 const _margem = 12.0;
-
-class _Posicao extends SingleChildLayoutDelegate {
-  _Posicao({required this.anchor, required this.placement, required this.padding, required this.onPlace});
-  final Rect anchor;
-  final SsPopoverPlacement placement;
-  final EdgeInsets padding;
-  final ValueNotifier<_Lugar> onPlace;
-
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) => BoxConstraints.loose(
-    Size(constraints.maxWidth - 2 * _margem, constraints.maxHeight - padding.vertical - 2 * _margem),
-  );
-
-  @override
-  Offset getPositionForChild(Size size, Size child) {
-    final end = placement == SsPopoverPlacement.bottomEnd;
-    var x = end ? anchor.right - child.width : anchor.left;
-    x = x.clamp(_margem, math.max(_margem, size.width - child.width - _margem));
-    final cabeEmbaixo = anchor.bottom + _gap + child.height <= size.height - padding.bottom - _margem;
-    final cabeEmCima = anchor.top - _gap - child.height >= padding.top + _margem;
-    final up = placement == SsPopoverPlacement.topStart ? (cabeEmCima || !cabeEmbaixo) : (!cabeEmbaixo && cabeEmCima);
-    final y = up ? anchor.top - _gap - child.height : anchor.bottom + _gap;
-    final seta = (anchor.center.dx - x).clamp(18.0, math.max(18.0, child.width - 18)).toDouble();
-    final l = _Lugar(up: up, arrowX: seta, end: end);
-    if (onPlace.value != l) WidgetsBinding.instance.addPostFrameCallback((_) => onPlace.value = l);
-    return Offset(x, y);
-  }
-
-  @override
-  bool shouldRelayout(_Posicao old) => old.anchor != anchor || old.placement != placement || old.padding != padding;
-}
 
 class _Balao extends StatelessWidget {
   const _Balao({
@@ -222,7 +185,7 @@ class _Balao extends StatelessWidget {
     required this.title,
     required this.child,
   });
-  final _Lugar lugar;
+  final LugarAncora lugar;
   final Animation<double> animation;
   final double maxWidth;
   final String? label;
@@ -270,7 +233,8 @@ class _Balao extends StatelessWidget {
         ),
       ),
     );
-    final anim = CurvedAnimation(parent: animation, curve: SsMotion.spring, reverseCurve: SsMotion.exit);
+    // A ponta da seta (o centro do botão, na borda de cima ou de baixo): de onde o balão nasce e para onde volta.
+    final ponta = Offset(lugar.arrowX, lugar.up ? lugar.size.height + _seta : -_seta);
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: Semantics(
@@ -278,14 +242,7 @@ class _Balao extends StatelessWidget {
         namesRoute: true,
         explicitChildNodes: true,
         label: label,
-        child: FadeTransition(
-          opacity: CurvedAnimation(parent: animation, curve: SsMotion.enter),
-          child: ScaleTransition(
-            scale: Tween(begin: .9, end: 1.0).animate(anim),
-            alignment: Alignment(lugar.end ? 1 : -1, lugar.up ? 1 : -1),
-            child: corpo,
-          ),
-        ),
+        child: NasceDoPonto(animation: animation, origin: ponta, child: corpo),
       ),
     );
   }

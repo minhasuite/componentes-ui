@@ -139,6 +139,25 @@
           { target: "mov-t2", title: "Gráficos", text: "Entram quando aparecem na tela." },
           { target: "mov-t3", title: "Cards", text: "Sobem em cascata." }]) %>
   </div>
+  <%# v1.98.0: o menu do vídeo nasce do botão e volta para ele (o ⋮ sem controller fecha por removeAttribute("open")). %>
+  <div style="<%= linha %>;justify-content:flex-end" data-v198>
+    <%= render Ss::MenuButtonComponent.new(label: "Novo", icon: "plus", variant: :secondary, align: :end, items: [
+          { label: "Vídeo", href: "#", icon: "film" }, { label: "Pasta", href: "#", icon: "folder" }]) %>
+    <%= render Ss::PopoverComponent.new(label: "Detalhes do vídeo", title: "Aula 3 · Cadastro", trigger: ss_icon("information-circle"),
+          trigger_class: "ss-icon-btn", placement: :bottom_end) do %>
+      <p style="color:var(--ink-2)">Enviado hoje às 10:42, 4 min 12 s.</p>
+    <% end %>
+    <details class="ss-menu" id="v198-menu">
+      <summary aria-label="Mais ações do vídeo">⋮</summary>
+      <div>
+        <a href="#"><%= ss_icon("pencil", size: nil) %>Renomear</a>
+        <button type="button"><%= ss_icon("document-duplicate", size: nil) %>Duplicar</button>
+        <button type="button"><%= ss_icon("folder", size: nil) %>Mover para…</button>
+        <hr>
+        <button type="button" class="is-danger" onclick="this.closest('details').removeAttribute('open')"><%= ss_icon("trash", size: nil) %>Apagar</button>
+      </div>
+    </details>
+  </div>
   <div class="ss-toasts is-inline" data-tour-step="mov-t1" style="gap:.6rem">
     <%= render Ss::ToastComponent.new(message: "Arraste este para o lado →", sticky: true) %>
   </div>

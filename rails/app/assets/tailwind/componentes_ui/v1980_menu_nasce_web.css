@@ -1,0 +1,34 @@
+/* v1.98.0 (minhasuite/issues#350): o menu ⋮/+ (<details class="ss-menu">) nasce do botão e volta para ele ao fechar, par
+   do SsOverflowMenu. Sem classe nem atributo novo no markup dos produtos; o .ss-popover está no v09_feedback.css.
+   - Origem: o centro do summary. O painel fica embaixo dele (margin-top .25rem), na ponta direita (padrão, .is-end) ou
+     na esquerda (--ss-menu-start: 1, no .ss-fb-add e no .ss-menu-btn sem .is-end), deslocado pelo --ss-menu-dx do
+     Ss::MenuButtonComponent. Sem JS, o gatilho é estimado (--ss-menu-trig-w/-h: o ⋮ tem o tamanho do controle); o
+     ss-menu (MenuButtonComponent) mede e põe a origem exata em --ss-menu-ox/--ss-menu-oy.
+   - Entrada: escala de .2 com a mola e fade junto (o texto nunca aparece pequeno e opaco).
+   - Saída: ao tirar o [open] (o navegador, o ss-menu ou o removeAttribute("open") dos produtos), o ::details-content
+     segura o conteúdo à vista pelo content-visibility com allow-discrete enquanto o painel encolhe e some. Navegador sem
+     ::details-content: fecha direto, como antes.
+   - Reduzir movimento: a regra geral do engine.css tira animação e transição do painel; o ::details-content (que o `*`
+     não pega) perde a transição aqui. Abre e fecha direto. */
+@layer components {
+  details.ss-menu { --ss-menu-trig-w: var(--ss-control-h); --ss-menu-trig-h: var(--ss-control-h); }
+  details.ss-menu.ss-fb-add { --ss-menu-trig-w: 6rem; --ss-menu-trig-h: calc(var(--ss-chip-h) + 2px); }
+  details.ss-menu:has(> summary.ss-menu-btn) { --ss-menu-trig-w: 7rem; }
+
+  details.ss-menu > :not(summary) {
+    /* O centro do gatilho: a meia largura dele do fim do painel (ou do começo, com --ss-menu-start: 1). */
+    --ss-menu-cx: calc(var(--ss-menu-start, 0) * var(--ss-menu-trig-w) / 2 + (1 - var(--ss-menu-start, 0)) * (100% - var(--ss-menu-trig-w) / 2));
+    opacity: 0; scale: .2; animation: none;
+    transform-origin: var(--ss-menu-ox, calc(var(--ss-menu-cx) - var(--ss-menu-dx, 0px))) var(--ss-menu-oy, calc(-.25rem - var(--ss-menu-trig-h) / 2));
+    transition: opacity var(--ss-dur-short) var(--ss-ease-exit), scale var(--ss-dur-short) var(--ss-ease-exit);
+  }
+  details.ss-menu:not([open]) > :not(summary) { pointer-events: none; }
+  details.ss-menu[open] > :not(summary) { opacity: 1; scale: 1; transition: none;
+                                         animation: ss-menu-in .46s var(--ss-bounce), ss-menu-fade var(--ss-dur-short) var(--ss-ease-enter); }
+  details.ss-menu::details-content { transition: content-visibility var(--ss-dur-short) allow-discrete; }
+}
+@keyframes ss-menu-in { from { scale: .2; } }
+@keyframes ss-menu-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  details.ss-menu::details-content { transition: none; }
+}

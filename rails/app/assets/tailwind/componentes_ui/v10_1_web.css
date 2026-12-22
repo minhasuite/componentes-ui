@@ -38,8 +38,8 @@
   .ss-menu > summary.ss-menu-btn svg { width: calc(var(--ss-icon) * .95); height: calc(var(--ss-icon) * .95); color: var(--muted); transition: rotate var(--ss-dur-medium) var(--ss-bounce); }
   .ss-menu[open] > summary.ss-menu-btn svg:last-child { rotate: 180deg; }
   .ss-menu > summary.ss-menu-btn:hover, .ss-menu[open] > summary.ss-menu-btn { background: var(--field); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
-  .ss-menu > summary.ss-menu-btn + * { left: 0; right: auto; transform-origin: top left; }
-  .ss-menu.is-end > summary.ss-menu-btn + * { left: auto; right: 0; transform-origin: top right; }
+  .ss-menu > summary.ss-menu-btn + * { left: 0; right: auto; --ss-menu-start: 1; }
+  .ss-menu.is-end > summary.ss-menu-btn + * { left: auto; right: 0; --ss-menu-start: 0; }
   .ss-menu > :not(summary) > form { display: block; margin: 0; }
   .ss-menu > :not(summary) > form > :is(button, input[type="submit"]) { display: flex; align-items: center; gap: .6rem; width: 100%; padding: calc(var(--ss-row-py) * .73) calc(var(--ss-pad-x) * .7); border: 0;
                                    border-radius: calc(var(--r-field) - 2px); background: none; color: var(--ink); font: 600 calc(.88rem * var(--ss-font-scale)) var(--font-sans); text-align: left; cursor: pointer; }
