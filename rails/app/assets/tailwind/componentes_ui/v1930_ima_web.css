@@ -1,0 +1,28 @@
+/* v1.93.0 (minhasuite/issues#346): o ímã (Stimulus ss-magnet; Ss::ButtonComponent(magnet: true)), par do SsMagnetic e
+   do SsButton(magnetic: true). O controller põe --ss-magnet-x/--ss-magnet-y (até 6 px) no elemento e a regra abaixo
+   aplica no translate, a propriedade de transform independente: soma com o transform do elemento (o scale(.96) do
+   .ss-btn:active, o tilt) sem brigar com ele, e não muda layout, tamanho nem área de clique.
+   Enquanto o mouse anda (.is-magnet), transição curta para seguir sem tremer; ao sair, volta ao centro em
+   --ss-dur-medium com --ss-ease-enter (sai rápido e desacelera). Em elemento que não é .ss-btn e já tem transition
+   própria, inclua translate na lista dele.
+   Reduzir movimento (sistema ou .ss-reduce-motion no <html>) e botão desabilitado ou ocupado: fica parado (o
+   controller não move; aqui o translate também é zerado, por segurança). */
+@layer components {
+  [data-controller~="ss-magnet"] { translate: var(--ss-magnet-x, 0px) var(--ss-magnet-y, 0px);
+                                   transition: translate var(--ss-dur-medium) var(--ss-ease-enter); }
+  [data-controller~="ss-magnet"].is-magnet { transition: translate .1s linear; }
+  .ss-btn[data-controller~="ss-magnet"] {
+    transition: translate var(--ss-dur-medium) var(--ss-ease-enter), transform var(--ss-dur-indicator) var(--ss-bounce),
+                box-shadow var(--ss-dur-short) ease, background-color var(--ss-dur-short) ease, color var(--ss-dur-short) ease; }
+  .ss-btn[data-controller~="ss-magnet"].is-magnet {
+    transition: translate .1s linear, transform var(--ss-dur-indicator) var(--ss-bounce),
+                box-shadow var(--ss-dur-short) ease, background-color var(--ss-dur-short) ease, color var(--ss-dur-short) ease; }
+  .ss-btn[data-controller~="ss-magnet"]:active:not(:disabled) {
+    transition: translate .1s linear, transform 80ms ease-out, box-shadow var(--ss-dur-short) ease,
+                background-color var(--ss-dur-short) ease, color var(--ss-dur-short) ease; }
+  [data-controller~="ss-magnet"]:is(:disabled, [aria-disabled="true"], [aria-busy="true"]),
+  :where(.ss-reduce-motion) [data-controller~="ss-magnet"] { translate: none; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-controller~="ss-magnet"] { translate: none; }
+  }
+}

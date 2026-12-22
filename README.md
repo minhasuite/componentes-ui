@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.92.0
+      ref: v1.93.0
 ```
 
 ```dart
@@ -654,6 +654,63 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.93.0: botão ímã (SsMagnetic, SsButton(magnetic:) ↔ ss-magnet, Ss::ButtonComponent(magnet:))
+
+Pedido de minhasuite/issues#346. **Acréscimo; nada quebra:** sem `magnetic:`/`magnet:` o botão é o de sempre (HTML
+idêntico). (A issue pedia a 1.83.0, que já tinha sido tomada pela pilha de avisos; esta é a próxima minor livre.)
+
+Com o mouse sobre o botão, ele é puxado de leve na direção do cursor, proporcional à distância do centro e no máximo
+6 px em cada eixo; o cursor saiu, ele volta ao centro. A área de atração é o próprio botão (nada de área invisível em
+volta nem listener no documento). O deslocamento é só desenho: layout, tamanho e área de clique ficam onde estavam.
+
+- **Só com mouse:** no toque e na caneta o botão não anda, e o clique/toque funciona igual, sem atraso nem
+  `preventDefault`. Foco pelo teclado não move (o anel de foco segue visível).
+- **Reduzir movimento** (sistema, `MediaQuery.disableAnimations` no app; `prefers-reduced-motion` ou
+  `.ss-reduce-motion` no `<html>` no web, conferidos a cada movimento): fica parado e funciona normal.
+- **Desabilitado ou ocupado** (`onPressed: null`/`loading: true`; `[disabled]`, `aria-disabled="true"`,
+  `aria-busy="true"`): parado.
+- **Volta:** no app, com a mola (`SsMotion.bounce`); no web, em `--ss-dur-medium` com `--ss-ease-enter`. Enquanto o
+  mouse anda, a transição é curta (0,1 s) para seguir sem tremer. No web, `pointerleave`, `pointercancel`, a rolagem da
+  página, a janela perder o foco e a aba escondida zeram o ímã.
+
+**Onde usar:** o site e o botão principal da tela de entrada ("Começar →", "Criar conta"), um por tela.
+**Onde não usar:** telas de trabalho, listas, formulários e botão de largura toda (`expand: true` ↔ `block: true`):
+lá o movimento distrai e, no botão largo, passa da borda do contêiner.
+
+App (`SsMagnetic` envolve qualquer filho; `maxOffset:` padrão 6, `enabled:` padrão true). O `magnetic:` existe no
+`SsButton`, `SsButton.ghost` e `SsButton.onGradient` (não no `SsButton.text`) e liga o `SsMagnetic` com
+`enabled: onPressed != null && !loading`:
+
+```dart
+SsButton(label: 'Começar', trailingIcon: Icons.arrow_forward, expand: false, magnetic: true, onPressed: entrar)
+SsMagnetic(child: MeuCartaoDeChamada())
+```
+
+No app o deslocamento é `Transform.translate` sem `transformHitTests` (o toque fica no lugar) e o filho mantém o
+estado ao ligar e desligar o ímã (o cruzamento do carregando não se perde).
+
+Web: `magnet: true` no `Ss::ButtonComponent` (variantes de `.ss-btn`: primary, outline, ghost, danger, on_grad; em
+`:chip`, `:item` e `:bare` é ignorado) junta `ss-magnet` ao `data-controller`, sem perder o de quem chama nem o
+`ss-busy` do `busy:`. Em HTML puro (o site), `data-controller="ss-magnet"` no próprio `.ss-btn`:
+
+```erb
+<%= render Ss::ButtonComponent.new(label: "Começar", trailing_icon: "arrow-right", href: entrar_path, magnet: true) %>
+<%= render Ss::ButtonComponent.new(label: "Ver os planos", variant: :outline, href: planos_path, magnet: true) %>
+```
+
+```html
+<a class="ss-btn ss-btn-primary" data-controller="ss-magnet" href="/entrar">Começar →</a>
+```
+
+O controller põe `--ss-magnet-x`/`--ss-magnet-y` no elemento e o CSS (`v1930_ima_web.css`) aplica no `translate`, a
+propriedade de transform independente, que soma com o `scale(.96)` do `:active` sem brigar. Em elemento que não é
+`.ss-btn` e já tem `transition` própria, inclua `translate` na lista dele. O `disconnect()` tira todos os listeners e
+limpa as variáveis.
+
+**Catálogo:** `ss-magnetic` (`flutter/test/catalogo_v1930.dart`) e `ss-magnet` (`rails/sample/script/catalogo_v1930.rb`
+em `rails/catalogo/index.html`), com "Começar →" primário e um secundário, parado e puxado (o deslocamento fixo que o
+cursor no canto daria), em claro e escuro. `paridade.yml`: `SsMagnetic: "js:ss-magnet"`.
 
 ## v1.92.0: carregando que vira check (SsSuccessCheck(loading:) ↔ Ss::SuccessCheckComponent(loading:))
 
@@ -5856,6 +5913,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.93.0` (22/12/2026): seção "v1.93.0". Botão ímã: `SsMagnetic(child:, enabled:, maxOffset:)` e `SsButton(magnetic: true)` ↔ Stimulus `ss-magnet` (+ `v1930_ima_web.css`, `--ss-magnet-x/-y`) e `Ss::ButtonComponent(magnet: true)`: com o mouse sobre o botão, ele é puxado até 6 px para o cursor e volta ao sair; parado no toque, com Reduzir movimento, desabilitado ou carregando. Para o site e o botão principal da tela de entrada; nunca em tela de trabalho, lista, formulário ou botão de largura toda (minhasuite/issues#346). Acréscimo; nada quebra.
 - `v1.92.0` (22/12/2026): seção "v1.92.0". Carregando que vira check: `SsSuccessCheck(loading:, progress:, loadingColor:)` ↔ `Ss::SuccessCheckComponent(loading:, progress:)` (ação `ss-success-check#done`/`#start`, eventos `ss-success-check:done`/`:start`/`:drawn`, `componentes_ui.interface.loading`): o arco gira, fecha de onde parou e o ✓ se desenha; Reduzir movimento sem animar. O `SsMorphButton` ↔ `Ss::MorphButtonComponent` passa do anel ao ✓ sem corte (minhasuite/issues#341). Minor; API compatível; o fim do Morph muda onde já usa.
 - `v1.91.0` (22/12/2026): seção "v1.91.0". `SsSnapCarousel(depth:)` ↔ `Ss::SnapCarouselComponent(depth:)` (`.ss-carousel--depth`, `--dx` no `ss-carousel`): carrossel com profundidade, o central à frente e os vizinhos (até 2 de cada lado) menores, desfocados e por trás; toque no central na área sobreposta; Reduzir movimento com o estado final direto (minhasuite/issues#342). Acréscimo.
 - `v1.90.0` (22/12/2026): seção "v1.90.0". `SsAvatarStack(fan:, open:)` ↔ `.ss-avatars--fan` + Stimulus `ss-avatar-fan`: a pilha de avatares que abre em leque com o mouse, o toque e o foco do Tab, o avatar sob o cursor que sobe 4 e passa à frente, Reduzir movimento sem animação, e o "+N" lido como "mais N pessoas" (`SsStrings.morePeople`) (minhasuite/issues#338). Acréscimo.

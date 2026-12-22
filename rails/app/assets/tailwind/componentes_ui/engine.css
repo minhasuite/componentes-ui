@@ -178,6 +178,8 @@
 @import "./v1890_scramble_web.css";
 /* v1.90.0: a pilha de avatares que abre em leque (.ss-avatars--fan, Stimulus ss-avatar-fan), par do SsAvatarStack(fan: true). */
 @import "./v1900_avatar_fan_web.css";
+/* v1.93.0: o ímã (Stimulus ss-magnet, Ss::ButtonComponent(magnet: true)), par do SsMagnetic e do SsButton(magnetic: true). */
+@import "./v1930_ima_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

@@ -7,12 +7,12 @@ class V1820WebTest < ComponentTest
 
   def bolha(text, **opts) = render_inline(Ss::ChatComponent::Message.new(from: :ai, text: text, **opts)).at_css(".ss-bubble").inner_html
 
-  test "versão 1.92.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.92.0", ComponentesUi::VERSION
+  test "versão 1.93.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.93.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.82.0: **negrito** na bolha do chat do web"
     assert_includes readme, "- `v1.82.0` ("
-    assert_includes readme, "ref: v1.92.0"
+    assert_includes readme, "ref: v1.93.0"
     assert_includes REPO.join("paridade.yml").read, "v1.82.0: sem par novo"
     assert_includes REPO.join("rails/catalogo/index.html").read, 'data-estado="negrito"'
   end

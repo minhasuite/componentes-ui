@@ -246,6 +246,7 @@ final _porSlug = <String, Categoria>{
     'ss-predictive-back', 'ss-celebrate',
     'ss-shared-axis', 'ss-mesh-background', 'ss-tilt-card', // v1.14
     'ss-scramble-text', // v1.89
+    'ss-magnetic', // v1.93
   ])
     s: movimento,
   // Conversa, IA e avisos

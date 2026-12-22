@@ -43,6 +43,12 @@ module Ss
   # v1.88.0: confirm_hold: true troca o OK da caixa pelo segurar (data-turbo-confirm-hold; fora do Turbo, o
   # ss-submit-confirm com hold); o confirm_button: vira o rótulo do segurar ("Segure para acionar").
   #   render Ss::ButtonComponent.new(label: "Abrir", href: cmd_path, method: :post, confirm: "Abrir o portão?", confirm_hold: true)
+  # v1.93.0 (par do SsButton(magnetic: true)): magnet: true liga o ímã (Stimulus ss-magnet): com o mouse sobre o
+  # botão, ele é puxado de leve para o cursor e volta ao sair; parado no toque, com reduzir movimento, desabilitado
+  # ou ocupado. Junta o ss-magnet ao data: { controller: } de quem chama e ao ss-busy do busy:. Vale nas variantes
+  # de .ss-btn (primary, outline, ghost, danger, on_grad); em :chip, :item e :bare é ignorado. Só no site e no botão
+  # principal da tela de entrada; nunca em tela de trabalho, lista, formulário nem com block: true.
+  #   render Ss::ButtonComponent.new(label: "Começar", trailing_icon: "arrow-right", href: "/entrar", magnet: true)
   class ButtonComponent < BaseComponent
     VARIANTS = { primary: "ss-btn ss-btn-primary", outline: "ss-btn ss-btn-outline", ghost: "ss-btn ss-btn-ghost",
                  danger: "ss-btn ss-btn-danger", on_grad: "ss-btn is-on-grad", chip: "ss-chip", item: "ss-item",
@@ -51,7 +57,7 @@ module Ss
 
     def initialize(label: nil, icon: nil, trailing_icon: nil, href: nil, method: nil, variant: :primary, size: :md, block: false,
                    type: :button, confirm: nil, confirm_tone: nil, confirm_button: nil, confirm_hold: false, params: nil, form: nil, submitting: nil,
-                   tone: nil, solid: false, stacked: false, target: nil, rel: nil, busy: nil, **rest)
+                   tone: nil, solid: false, stacked: false, target: nil, rel: nil, busy: nil, magnet: false, **rest)
       super(**rest)
       @target = target.presence&.to_s
       @rel = rel.presence || ("noopener" if @target && @target != "_self")
@@ -65,6 +71,7 @@ module Ss
       @confirm, @confirm_tone, @confirm_button, @confirm_hold = confirm, confirm_tone, confirm_button, confirm_hold
       @params, @form, @submitting, @tone = params, form, submitting, tone
       @busy = busy.presence
+      @magnet = magnet && !%i[chip item bare].include?(@variant)
     end
 
     def call
@@ -86,7 +93,15 @@ module Ss
     end
 
     def attrs(extra_data = {})
-      root_attrs(class: css, data: extra_data)
+      root_attrs(class: css, data: magnet_data(extra_data))
+    end
+
+    # v1.93.0: o ss-magnet entra no fim do data-controller, junto com o de quem chama e o ss-busy.
+    def magnet_data(data)
+      return data unless @magnet
+
+      atual = data[:controller] || @attrs.dig(:data, :controller) || @attrs.dig(:data, "controller")
+      data.merge(controller: [ atual, "ss-magnet" ].compact_blank.join(" "))
     end
 
     def confirm_data

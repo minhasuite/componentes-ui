@@ -4,6 +4,7 @@ import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
 import 'ss_badge.dart' show SsTone;
+import 'v1930/magnetic.dart';
 
 enum SsButtonVariant { primary, ghost, success, danger }
 
@@ -28,6 +29,8 @@ enum SsButtonVariant { primary, ghost, success, danger }
 ///
 /// v0.20: `tone:` no ghost ([SsButton.ghost]) pinta o texto no tom
 /// ([SsTone.danger] no "Excluir" discreto); nas outras variantes não muda nada.
+///
+/// v1.93.0: [magnetic] liga o ímã ([SsMagnetic]) com o mouse.
 class SsButton extends StatelessWidget {
   const SsButton({
     super.key,
@@ -41,6 +44,7 @@ class SsButton extends StatelessWidget {
     this.trailingIcon,
     this.stacked = false,
     SsTone? tone,
+    this.magnetic = false,
   }) : _text = false,
        _danger = false,
        // ignore: prefer_initializing_formals
@@ -64,6 +68,7 @@ class SsButton extends StatelessWidget {
     this.trailingIcon,
     this.stacked = false,
     SsTone? tone,
+    this.magnetic = false,
   }) : variant = SsButtonVariant.ghost,
        _text = false,
        _danger = false,
@@ -86,6 +91,7 @@ class SsButton extends StatelessWidget {
     this.trailingIcon,
     this.stacked = false,
     bool solid = false,
+    this.magnetic = false,
   }) : variant = SsButtonVariant.primary,
        _text = false,
        _danger = false,
@@ -112,6 +118,7 @@ class SsButton extends StatelessWidget {
     bool onDark = false,
   }) : variant = SsButtonVariant.ghost,
        stacked = false,
+       magnetic = false,
        _onGradient = false,
        _solid = false,
        _text = true,
@@ -135,6 +142,12 @@ class SsButton extends StatelessWidget {
 
   /// v0.16: ícone depois do rótulo (seta de "ver mais", abrir fora).
   final IconData? trailingIcon;
+
+  /// v1.93.0: o ímã ([SsMagnetic], par do `Ss::ButtonComponent(magnet: true)`): com o mouse sobre o botão, ele é
+  /// puxado de leve (até 6 px) para o cursor e volta ao sair. Parado se desabilitado, carregando, no toque ou com
+  /// "reduzir movimento". Só no site e no botão principal da tela de entrada; nunca em tela de trabalho, lista,
+  /// formulário nem com [expand]. Não existe no [SsButton.text].
+  final bool magnetic;
 
   final String label;
   final VoidCallback? onPressed;
@@ -264,7 +277,12 @@ class SsButton extends StatelessWidget {
         container: true,
         button: true,
         enabled: enabled,
-        child: _box(context, enabled, height, radius, shadow, bg, content, d, border),
+        child: magnetic
+            ? SsMagnetic(
+                enabled: enabled,
+                child: _box(context, enabled, height, radius, shadow, bg, content, d, border),
+              )
+            : _box(context, enabled, height, radius, shadow, bg, content, d, border),
       ),
     );
   }
