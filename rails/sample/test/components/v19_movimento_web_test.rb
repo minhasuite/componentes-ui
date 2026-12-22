@@ -96,9 +96,13 @@ class V19MovimentoWebTest < ComponentTest
   test "ss-undoable: encolhe, desfaz no mesmo lugar, envia depois do aviso e volta na falha" do
     u = js("ss_undoable")
     assert_includes u, "event.preventDefault()"
-    assert_includes u, 'this.dur("--ss-dur-medium", 280)'
-    assert_includes u, 'this.ease("--ss-ease-exit", "ease-in")'
-    assert_includes u, 'this.ease("--ss-ease-enter", "ease-out")'
+    # v1.94.0: o encolher e o voltar vieram para o ss_collapse.js (comum com o ss-animated-list), com os mesmos tokens.
+    assert_includes u, 'import { motionOff, shrink } from "componentes_ui/controllers/ss_collapse"'
+    assert_includes u, "this.anim = shrink(el)"
+    c = JS.join("ss_collapse.js").read
+    assert_includes c, 'export function duration(el, name = "--ss-dur-medium", fallback = 280)'
+    assert_includes c, 'easing(el, "--ss-ease-exit", "ease-in")'
+    assert_includes c, 'easing(this.el, "--ss-ease-enter", "ease-out")'
     assert_includes u, "a.reverse()"
     assert_includes u, '"ss-toast:closed"'
     assert_includes u, "this.form.requestSubmit(this.submitter)"

@@ -1,5 +1,7 @@
-<%# titulo: Movimento e vibração: remover com desfazer | grupo: Movimento e transições | ordem: 80 | tambem: Retorno e estados | versao: 1.9 %>
-<%# v1.9 · movimento: tokens --ss-dur/ease/dist, erro do campo sem salto, skeleton que vira conteúdo, remoção com desfazer e o mapa de vibração. %>
+<%# titulo: Movimento e vibração: remover com desfazer | grupo: Movimento e transições | ordem: 80 | tambem: Retorno e estados; Listas e tabelas | versao: 1.9 %>
+<%# v1.9 · movimento: tokens --ss-dur/ease/dist, erro do campo sem salto, skeleton que vira conteúdo, remoção com desfazer e o mapa de vibração.
+    v1.94.0 · a lista e a tabela que abrem e fecham o espaço (Ss::AnimatedListComponent), com Duplicar e Excluir por Turbo Stream. %>
+<%= render Ss::ToastStackComponent.new(position: :bottom_center, net: false) %>
 <div class="grid gap-6">
   <section class="ss-card ss-card-pad grid gap-3">
     <%= render Ss::CardHeaderComponent.new(title: "Tokens de movimento", subtitle: "A mesma tabela do SsMotion: passe o mouse nas barras") %>
@@ -45,6 +47,27 @@
         <% end %>
       <% end %>
     </ul>
+  </section>
+
+  <section class="ss-card ss-card-pad grid gap-3" id="lista-animada">
+    <%= render Ss::CardHeaderComponent.new(title: "Lista que abre e fecha o espaço", subtitle: "Duplicar abre o espaço; Excluir fecha o vão") %>
+    <%= render Ss::AnimatedListComponent.new(id: "lista-itens", tag: :ul, css: "grid gap-2", style: "list-style: none; padding: 0; margin: 0; max-width: 32rem") do %>
+      <% [["arroz", "Arroz integral", "5 kg"], ["feijao", "Feijão carioca", "1 kg"], ["cafe", "Café torrado", "500 g"]].each do |id, nome, qtd| %>
+        <%= render "vitrine/lista_item", item: { id:, nome:, qtd: } %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <section class="ss-card ss-card-pad grid gap-3" id="tabela-animada">
+    <%= render Ss::CardHeaderComponent.new(title: "Numa tabela", subtitle: "A linha abre e fecha pelo conteúdo das células") %>
+    <table class="ss-table" style="max-width: 40rem">
+      <thead><tr><th>Item</th><th class="text-right">Qtd.</th><th><span class="sr-only">Ações</span></th></tr></thead>
+      <%= render Ss::AnimatedListComponent.new(id: "tabela-linhas", tag: :tbody) do %>
+        <% [["leite", "Leite integral", "1 L"], ["pao", "Pão francês", "6 un"], ["ovos", "Ovos", "12 un"]].each do |id, nome, qtd| %>
+          <%= render "vitrine/lista_linha", item: { id:, nome:, qtd: } %>
+        <% end %>
+      <% end %>
+    </table>
   </section>
 </div>
 <style>

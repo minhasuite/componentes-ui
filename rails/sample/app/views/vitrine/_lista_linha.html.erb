@@ -1,0 +1,13 @@
+<%# v1.94.0: uma linha da tabela da vitrine (Ss::AnimatedListComponent, tag: :tbody); Duplicar e Excluir respondem por Turbo Stream. %>
+<tr id="lista-linha-<%= item[:id] %>">
+  <td><%= item[:nome] %></td>
+  <td class="num whitespace-nowrap text-right"><%= item[:qtd] %></td>
+  <td>
+    <span class="flex justify-end gap-2">
+      <%= button_to "Duplicar", demo_lista_duplicar_path(item[:id]), params: { nome: item[:nome], qtd: item[:qtd], tipo: "linha" },
+                    class: "ss-btn ss-btn-ghost ss-btn-sm", "aria-label": "Duplicar #{item[:nome]}" %>
+      <%= button_to "Excluir", demo_lista_excluir_path(item[:id]), method: :delete, params: { nome: item[:nome], tipo: "linha" },
+                    class: "ss-btn ss-btn-ghost ss-btn-sm", "aria-label": "Excluir #{item[:nome]}" %>
+    </span>
+  </td>
+</tr>
