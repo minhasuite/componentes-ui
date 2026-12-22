@@ -5,7 +5,7 @@ class V1650WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
   test "versão 1.65.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.85.0", ComponentesUi::VERSION
+    assert_equal "1.86.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.65.0: asterisco do obrigatório no combobox (Ss::ComboboxComponent(required:))"
     assert_includes readme, "- `v1.65.0` ("

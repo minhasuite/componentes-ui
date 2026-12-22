@@ -58,6 +58,47 @@ class _RepetirState extends State<_Repetir> {
   }
 }
 
+/// Percorre [valores] no SsOdometer: o 1º quadro mostra o 1º e logo depois gira
+/// para o 2º (a captura pega o giro no meio); "Próximo" segue a sequência.
+class _Sequencia extends StatefulWidget {
+  const _Sequencia(this.valores, {this.inicio = 0});
+  final List<String> valores;
+
+  /// Índice do valor do 1º quadro (o giro vai dele para o seguinte).
+  final int inicio;
+
+  @override
+  State<_Sequencia> createState() => _SequenciaState();
+}
+
+class _SequenciaState extends State<_Sequencia> {
+  late int i = widget.inicio;
+
+  void _proximo() => setState(() => i = (i + 1) % widget.valores.length);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && i == widget.inicio) _proximo();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SsOdometer(widget.valores[i], size: 40),
+      const SizedBox(height: 12),
+      TextButton.icon(
+        onPressed: _proximo,
+        icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+        label: const Text('Próximo'),
+      ),
+    ],
+  );
+}
+
 /// Um valor em centavos com "−" e "+" (o número rola para o lado da mudança).
 class _MaisMenos extends StatefulWidget {
   const _MaisMenos(this.inicio, this.passo, this.build);
@@ -280,8 +321,23 @@ final catalogoMovB = <Componente>[
       'Mais casas a girar, um pouco mais de tempo; trocar no meio parte de onde a coluna está.',
       'Vírgula, ponto e "R\$" ficam parados; casa nova à esquerda entra com fade.',
       'rollIn: true faz os dígitos partirem do 0 quando o número entra na tela.',
+      'Desfoque vertical enquanto gira (na medida da velocidade, até 5% do tamanho); nítido parado; sem desfoque com Reduzir movimento.',
     ],
     estados: [
+      Estado(
+        'girando-desfoque',
+        'Girando com desfoque: 1.248 → 3.891 → 12.640',
+        (_) => _pad(const _Sequencia(['1.248', '3.891', '12.640'])),
+        tamanho: const Size(360, 170),
+        aguarde: 170,
+      ),
+      Estado(
+        'girando-casa-nova',
+        'Girando: 3.891 → 12.640 (casa nova com fade)',
+        (_) => _pad(const _Sequencia(['1.248', '3.891', '12.640'], inicio: 1)),
+        tamanho: const Size(360, 170),
+        aguarde: 200,
+      ),
       Estado(
         'mais-menos',
         '"+" e "−" mudam o valor',

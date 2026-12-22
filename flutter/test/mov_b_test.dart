@@ -237,6 +237,68 @@ void main() {
       expect(tester.hasRunningAnimations, isFalse);
     });
 
+    // v1.86.0: desfoque de movimento só na vertical enquanto o dígito gira.
+    group('SsOdometer: desfoque', () {
+      Iterable<ImageFiltered> filtros(WidgetTester t) => t.widgetList<ImageFiltered>(
+        find.descendant(of: find.byType(SsOdometer), matching: find.byType(ImageFiltered)),
+      );
+      Finder rotulo(String v) => find.byWidgetPredicate((x) => x is Semantics && x.properties.label == v);
+      Widget w(String t, {bool semAnimacao = false}) =>
+          _app(Center(child: SsOdometer(t, size: 40)), semAnimacao: semAnimacao);
+
+      testWidgets('no meio do giro desfoca só na vertical; no fim, nítido no valor novo', (tester) async {
+        await tester.pumpWidget(w('1.248'));
+        expect(filtros(tester), isEmpty, reason: 'parado não tem filtro');
+        await tester.pumpWidget(w('3.891'));
+        await tester.pump(const Duration(milliseconds: 150));
+        final meio = filtros(tester).toList();
+        expect(meio, isNotEmpty);
+        for (final f in meio) {
+          final s = f.imageFilter.toString();
+          expect(s, contains('ImageFilter.blur'));
+          final sigmas = RegExp(r'ImageFilter\.blur\(([\d.]+), ([\d.]+)').firstMatch(s)!;
+          expect(double.parse(sigmas[1]!), 0, reason: 'sigmaX = 0');
+          final y = double.parse(sigmas[2]!);
+          expect(y, greaterThan(0));
+          expect(y, lessThanOrEqualTo(40 * .05 + 1e-9), reason: 'teto de 5% do tamanho');
+        }
+        // Ponto e casas sem giro nunca desfocam: só as colunas que giram (4 dígitos mudaram).
+        expect(meio.length, lessThanOrEqualTo(4));
+        await tester.pumpAndSettle();
+        expect(filtros(tester), isEmpty);
+        expect(rotulo('3.891'), findsOneWidget);
+
+        // Cresce uma casa (12.640): também nítido no fim.
+        await tester.pumpWidget(w('12.640'));
+        await tester.pump(const Duration(milliseconds: 150));
+        expect(filtros(tester), isNotEmpty);
+        await tester.pumpAndSettle();
+        expect(filtros(tester), isEmpty);
+        expect(rotulo('12.640'), findsOneWidget);
+      });
+
+      testWidgets('durante o atraso da cascata a casa da esquerda ainda não desfoca', (tester) async {
+        await tester.pumpWidget(w('1.111'));
+        await tester.pumpWidget(w('2.222'));
+        await tester.pump(const Duration(milliseconds: 1));
+        await tester.pump(const Duration(milliseconds: 20));
+        // A unidade já gira; o milhar espera 3 × 35 ms.
+        expect(filtros(tester).length, lessThan(4));
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('com Reduzir movimento, nenhum filtro em momento nenhum', (tester) async {
+        await tester.pumpWidget(w('1.248', semAnimacao: true));
+        await tester.pumpWidget(w('3.891', semAnimacao: true));
+        for (var i = 0; i < 12; i++) {
+          expect(filtros(tester), isEmpty);
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+        expect(tester.hasRunningAnimations, isFalse);
+        expect(rotulo('3.891'), findsOneWidget);
+      });
+    });
+
     testWidgets('SsOdometer(rollIn): parte do 0 e chega no valor', (tester) async {
       await tester.pumpWidget(_app(const Center(child: SsOdometer('987', rollIn: true))));
       await tester.pump(const Duration(milliseconds: 50));
