@@ -186,6 +186,7 @@ pt-BR:
       type: Digite %{name} para confirmar
     confirm_dialog:
       cancel: Voltar
+      hold: Segure para confirmar
       ok: Confirmar
       title: Tem certeza?
     countdown:

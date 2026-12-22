@@ -11,7 +11,7 @@ import { reduced } from "componentes_ui/controllers/ss_motion_controller"
 // Escuta turbo:submit-start/end; com data-turbo="false", vira no submit e a página recarrega.
 export default class extends Controller {
   static targets = ["button"]
-  static values = { confirm: String, confirmTitle: String, onLabel: String, offLabel: String }
+  static values = { confirm: String, confirmTitle: String, confirmHold: Boolean, onLabel: String, offLabel: String }
 
   connect() {
     if (this.element.tagName !== "FORM") return
@@ -39,7 +39,9 @@ export default class extends Controller {
     if (!box?.ssConfirm) { if (!window.confirm(this.confirmValue)) e.target.checked = !e.target.checked; return }
     const input = e.target, want = input.checked
     input.checked = !want
-    box.ssConfirm(this.confirmValue, this.confirmTitleValue ? { title: this.confirmTitleValue } : {}).then((ok) => {
+    const opts = this.confirmTitleValue ? { title: this.confirmTitleValue } : {}
+    if (this.confirmHoldValue) opts.hold = true // v1.88.0: segurar para confirmar
+    box.ssConfirm(this.confirmValue, opts).then((ok) => {
       if (!ok) return
       input.checked = want
       this.confirmed = true

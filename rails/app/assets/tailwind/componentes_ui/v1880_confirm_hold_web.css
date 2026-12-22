@@ -1,0 +1,7 @@
+/* v1.88.0 (minhasuite/issues#364): o modo segurar do Ss::ConfirmDialogComponent (data-turbo-confirm-hold), par do
+   showSsConfirm(hold: true). O JS esconde o OK e mostra o Ss::HoldToConfirmComponent no mesmo lugar (ou o contrário);
+   o [hidden] precisa vencer o display das duas peças. O segurar ocupa a linha do OK, acima do Voltar. */
+@layer components {
+  .ss-confirm-dialog .ss-dialog-actions > [hidden] { display: none; }
+  .ss-confirm-dialog .ss-dialog-actions > .ss-hold-confirm { width: 100%; }
+}

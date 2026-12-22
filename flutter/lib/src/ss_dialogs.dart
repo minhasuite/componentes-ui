@@ -11,6 +11,7 @@ import 'ss_list.dart';
 import 'ss_sheet.dart';
 import 'ss_strings.dart';
 import 'v1110/cupertino.dart';
+import 'v09/b_inputs.dart' show SsHoldToConfirm;
 import 'v1110/platform.dart';
 
 /// Pergunta sim/não e devolve `true` só se confirmou. Botões empilhados na
@@ -19,6 +20,11 @@ import 'v1110/platform.dart';
 /// v1.11.0: no iOS (com [adaptive]), o alerta do iOS (`CupertinoAlertDialog`): Cancelar à esquerda e a
 /// confirmação à direita; com [danger], a confirmação é a destrutiva (vermelha) e o Cancelar fica em
 /// negrito. Mesma volta (`true` só se confirmou). `adaptive: false` fica com o diálogo da suíte.
+///
+/// v1.88.0: [hold] troca o botão de confirmar pelo [SsHoldToConfirm] (segurar até encher; um toque não
+/// confirma). [confirmLabel] vira o rótulo do segurar (padrão [SsStrings.holdConfirmLabel]). Cancelar, voltar
+/// e tocar fora devolvem `false`; o leitor de tela confirma com um toque, como no [SsHoldToConfirm]. Com
+/// [hold] o diálogo é sempre o da suíte (o alerta do iOS não tem o gesto). Par do `data-turbo-confirm-hold`.
 Future<bool> showSsConfirm(
   BuildContext context, {
   required String title,
@@ -28,7 +34,8 @@ Future<bool> showSsConfirm(
   bool danger = false,
   IconData? icon,
   bool adaptive = true,
-}) async => SsPlatform.cupertino(context, adaptive: adaptive)
+  bool hold = false,
+}) async => !hold && SsPlatform.cupertino(context, adaptive: adaptive)
     ? ssCupertinoConfirm(
         context,
         title: title,
@@ -48,6 +55,7 @@ Future<bool> showSsConfirm(
               cancelLabel: cancelLabel,
               danger: danger,
               icon: icon,
+              hold: hold,
             ),
           ) ??
           false;
@@ -89,6 +97,7 @@ class SsConfirmDialog extends StatefulWidget {
     this.danger = false,
     this.icon,
     this.word,
+    this.hold = false,
   });
 
   final String title;
@@ -104,6 +113,9 @@ class SsConfirmDialog extends StatefulWidget {
 
   /// Com ela, a confirmação só libera depois de digitar a palavra.
   final String? word;
+
+  /// v1.88.0: confirmar pelo [SsHoldToConfirm] (segurar até encher) no lugar do botão.
+  final bool hold;
 
   @override
   State<SsConfirmDialog> createState() => _SsConfirmDialogState();
@@ -153,7 +165,10 @@ class _SsConfirmDialogState extends State<SsConfirmDialog> {
       ),
       actions: [
         _Empilhados(
-          confirmLabel: widget.confirmLabel ?? SsStrings.of(context).confirm,
+          hold: widget.hold,
+          confirmLabel:
+              widget.confirmLabel ??
+              (widget.hold ? SsStrings.of(context).holdConfirmLabel : SsStrings.of(context).confirm),
           cancelLabel: widget.cancelLabel ?? SsStrings.of(context).cancel,
           danger: widget.danger,
           onConfirm: liberado
@@ -616,8 +631,10 @@ class _Empilhados extends StatelessWidget {
     required this.onConfirm,
     required this.onCancel,
     this.danger = false,
+    this.hold = false,
   });
 
+  final bool hold;
   final String confirmLabel;
   final String cancelLabel;
   final VoidCallback? onConfirm;
@@ -628,11 +645,14 @@ class _Empilhados extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SsButton(
-        label: confirmLabel,
-        variant: danger ? SsButtonVariant.danger : SsButtonVariant.primary,
-        onPressed: onConfirm,
-      ),
+      if (hold)
+        SsHoldToConfirm(label: confirmLabel, danger: danger, onConfirmed: onConfirm)
+      else
+        SsButton(
+          label: confirmLabel,
+          variant: danger ? SsButtonVariant.danger : SsButtonVariant.primary,
+          onPressed: onConfirm,
+        ),
       SizedBox(height: SsDensity.of(context).gap - 4),
       SsButton(label: cancelLabel, variant: SsButtonVariant.ghost, onPressed: onCancel),
     ],

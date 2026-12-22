@@ -7,6 +7,7 @@
     </div>
     <div class="ss-dialog-actions">
       <button type="submit" value="ok" class="ss-btn ss-btn-primary" data-ss-confirm-dialog-target="ok"><%= ok_label %></button>
+      <%= render(Ss::HoldToConfirmComponent.new(label: hold_label, danger: tone != :default, hidden: true, data: { ss_confirm_dialog_target: "hold" })) %>
       <button type="submit" value="cancel" class="ss-btn ss-btn-ghost" autofocus data-ss-confirm-dialog-target="cancel"><%= cancel_label %></button>
     </div>
   </form>

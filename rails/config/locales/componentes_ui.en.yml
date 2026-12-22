@@ -184,6 +184,7 @@ en:
       type: Type %{name} to confirm
     confirm_dialog:
       cancel: Cancel
+      hold: Hold to confirm
       ok: Confirm
       title: Are you sure?
     countdown:
