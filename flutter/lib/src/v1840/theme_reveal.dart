@@ -65,7 +65,13 @@ class SsThemeRevealState extends State<SsThemeReveal> with SingleTickerProviderS
       _origin = box != null && box.hasSize ? box.globalToLocal(origin) : origin;
     });
     // A captura já está por cima: a troca reconstrói o app por baixo dela.
-    await change();
+    try {
+      await change();
+    } catch (_) {
+      // Sem a troca não há o que revelar: tira a captura para não deixar a tela congelada.
+      if (mounted && _image == image) setState(_clear);
+      rethrow;
+    }
     if (!mounted || _image != image) return;
     try {
       await _anim.forward(from: 0).orCancel;

@@ -186,6 +186,25 @@ void main() {
     expect(_brilho(t), Brightness.dark);
   });
 
+  testWidgets('change que lança erro: a captura sai da tela e o erro chega a quem chamou', (t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        builder: (_, child) => SsThemeReveal(child: child!),
+        home: const Scaffold(body: SizedBox.expand()),
+      ),
+    );
+    await t.pumpAndSettle();
+    final s = _estado(t);
+    Object? erro;
+    await s.reveal(origin: const Offset(10, 10), change: () => throw StateError('falhou')).catchError((Object e) {
+      erro = e;
+    });
+    await t.pump();
+    expect(erro, isA<StateError>());
+    expect(s.revealing, isFalse);
+    expect(_captura, findsNothing);
+  });
+
   testWidgets('SsMenuView(onThemeMode:) com o SsThemeReveal: revela; sem ele, troca como antes', (t) async {
     final c = _controlador();
     await t.pumpWidget(
