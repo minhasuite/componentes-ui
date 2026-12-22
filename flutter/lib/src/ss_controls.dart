@@ -705,7 +705,8 @@ class _SsSearchFieldState extends State<SsSearchField> {
         );
         return Align(
           alignment: widget.collapsedAlignment,
-          child: SsTapTarget(minSize: Size(0, d.minTarget), child: caixa),
+          // Fechada no compacto a caixa tem 40 de largura: o alvo de 48 vale também na horizontal.
+          child: SsTapTarget(minSize: Size(aberto ? 0 : d.minTarget, d.minTarget), child: caixa),
         );
       },
     );

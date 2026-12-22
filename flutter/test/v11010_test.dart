@@ -226,6 +226,16 @@ void main() {
     }
   });
 
+  testWidgets('compacta fechada: o toque vale 48 também na horizontal (a caixa tem 40)', (t) async {
+    await t.pumpWidget(_app(const SsSearchField(collapsible: true), density: SsDensity.compact));
+    final caixa = t.getRect(_caixa);
+    expect(caixa.width, lessThan(SsDensity.compact.minTarget));
+    // 3 px antes da borda inicial da caixa, dentro da sobra de (48 − 40) / 2 = 4
+    await t.tapAt(Offset(caixa.left - 3, caixa.center.dy));
+    await t.pump();
+    expect(_foco(t).hasFocus, isTrue);
+  });
+
   testWidgets('sem collapsible: o campo de sempre (sem botão de lupa, o TextField no Tab)', (t) async {
     await t.pumpWidget(_app(const SsSearchField()));
     expect(_foco(t).skipTraversal, isFalse);
