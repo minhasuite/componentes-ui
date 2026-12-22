@@ -27,6 +27,29 @@ class _HolderState<T> extends State<_Holder<T>> {
   Widget build(BuildContext context) => widget.builder(v, (n) => setState(() => v = n));
 }
 
+/// v1.100.0: dá o foco (como o Tab) ao primeiro controle de dentro depois do 1º quadro: o balão do
+/// [SsSlider] abre pelo foco, sem parâmetro só para o catálogo.
+class _FocoNoPrimeiro extends StatefulWidget {
+  const _FocoNoPrimeiro({required this.child});
+  final Widget child;
+
+  @override
+  State<_FocoNoPrimeiro> createState() => _FocoNoPrimeiroState();
+}
+
+class _FocoNoPrimeiroState extends State<_FocoNoPrimeiro> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) FocusScope.of(context).nextFocus();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 /// Tile de luz que liga e desliga de verdade (com o comando "demorando" 600 ms).
 class _LuzDemo extends StatefulWidget {
   const _LuzDemo({this.on = false, this.status = SsDeviceStatus.ready, this.wide = false, this.footer = false});
@@ -219,6 +242,10 @@ final List<Componente> catalogoV10Controles = [
     comportamentos: [
       'Arrastar ou tocar muda o valor no passo (step), com tique de haptic; onChangeEnd vem ao soltar (a hora de mandar o comando).',
       'Arrastando, o seletor cresce com a mola (SsMotion.bounce) e a bolha com o valor sobe; ao soltar, somem.',
+      'v1.100.0: o balão segue o polegar, com a setinha no centro dele, e some ao soltar.',
+      'v1.100.0: o balão aparece também com o foco do teclado (Tab), como o :focus-visible do web, e some ao perder o foco.',
+      'v1.100.0: no mínimo e no máximo o balão não sai da borda: o corpo é empurrado para dentro e a setinha fica no polegar. Com showValue, a linha de cima (rótulo e valor) apaga enquanto ele está aberto.',
+      'v1.100.0: com Reduzir movimento o balão aparece e some direto, sem mola. showBubble: false desliga (no web o bubble: é opt-in).',
       'Trilha em gradiente: o seletor pega a cor do ponto (a cor da lâmpada no kelvin e no matiz).',
       'Teclado: setas sobem e descem um passo, Home e End vão às pontas; leitor de tela também.',
       'Sem onChanged fica apagado. Menos movimento tira a mola e o deslizar.',
@@ -286,6 +313,62 @@ final List<Componente> catalogoV10Controles = [
           ),
         ),
         tamanho: const Size(360, 330),
+      ),
+      Estado(
+        'bolha',
+        'balão aberto no meio (foco do teclado)',
+        (_) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 56, 16, 16),
+          child: _FocoNoPrimeiro(
+            child: _Holder<double>(
+              40,
+              (v, set) => SsSlider(value: v, label: 'Volume', format: (x) => '${x.round()}%', onChanged: set),
+            ),
+          ),
+        ),
+        tamanho: const Size(360, 120),
+        aguarde: 900,
+      ),
+      Estado(
+        'bolha-max',
+        'balão no máximo com texto largo (6500 K) e showValue: não sai da borda, a linha (rótulo e valor) apaga',
+        (_) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 56, 16, 16),
+          child: _FocoNoPrimeiro(
+            child: _Holder<double>(
+              6500,
+              (v, set) => SsSlider(
+                value: v,
+                min: 2000,
+                max: 6500,
+                step: 100,
+                label: 'Temperatura de cor',
+                showValue: true,
+                track: SsSliderTrack.kelvin,
+                format: (x) => '${x.round()} K',
+                onChanged: set,
+              ),
+            ),
+          ),
+        ),
+        tamanho: const Size(360, 140),
+        aguarde: 900,
+      ),
+      Estado(
+        'bolha-min',
+        'balão no mínimo (0%) com showValue: não sai da borda nem cobre o rótulo (a linha apaga)',
+        (_) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 56, 16, 16),
+          child: _FocoNoPrimeiro(
+            child: _Holder<double>(
+              0,
+              (v, set) =>
+                  SsSlider(value: v, label: 'Volume', showValue: true, format: (x) => '${x.round()}%', onChanged: set),
+            ),
+          ),
+        ),
+        tamanho: const Size(360, 140),
+        aguarde: 900,
       ),
       Estado(
         'fill',

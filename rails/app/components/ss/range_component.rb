@@ -8,7 +8,9 @@ module Ss
   # v0.10 (casa), tudo opcional:
   # - track: :brightness | :kelvin | :hue (trilha em gradiente; o seletor pega a cor do ponto) ou
   #   gradient: "linear-gradient(...)" próprio; tone: cor da parte cheia/brilho (:warn, :heat, "#f59e0b").
-  # - bubble: true mostra a bolha com o valor em cima do seletor enquanto arrasta.
+  # - bubble: true mostra a bolha com o valor em cima do seletor enquanto arrasta (e, v1.100.0, com o foco do teclado),
+  #   com a setinha no seletor e sem sair da largura do slider nas pontas. Desligado por padrão (opt-in), ao contrário do
+  #   SsSlider(showBubble: true) do app: ligar aqui mudaria os ranges que os produtos já têm ao subir a tag.
   # - variant: :fill vira a barra grossa de tile (a parte cheia é o valor), com icon: e o rótulo dentro.
   # - disabled: true; hide_label: true (rótulo só para o leitor de tela).
   # - v0.14.1: icon: também na variante padrão, antes do rótulo (o SsFieldLabel(icon:) do app).

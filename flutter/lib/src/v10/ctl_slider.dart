@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
@@ -91,7 +92,10 @@ class SsSlider extends StatefulWidget {
   final bool fill;
   final IconData? icon;
 
-  /// Bolha com o valor em cima do seletor enquanto arrasta.
+  /// Bolha com o valor em cima do seletor enquanto arrasta ou com o foco do teclado (v1.100.0), com a
+  /// setinha para o seletor e sem sair da largura do slider nas pontas. Ligada por padrão; no web o
+  /// `Ss::RangeComponent(bubble:)` vem desligado (opt-in) para não mudar os ranges que já existem.
+  /// Só na linha: na variante [fill] o valor já vem escrito na barra.
   final bool showBubble;
 
   /// Rótulo e valor numa linha acima da trilha (fora da variante [fill]).
@@ -251,23 +255,29 @@ class _SsSliderState extends State<SsSlider> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          ExcludeSemantics(
-            child: Row(
-              children: [
-                if (widget.label != null)
-                  Expanded(
-                    child: Text(
-                      widget.label!,
-                      style: TextStyle(color: c.ink2, fontSize: dn.font(AppType.meta), fontWeight: FontWeight.w700),
-                    ),
-                  )
-                else
-                  const Spacer(),
-                Text(
-                  _fmt(widget.value),
-                  style: AppTheme.number(context, size: dn.font(AppType.md), color: c.accentText),
-                ),
-              ],
+          // v1.100.0: com o balão aberto a linha inteira (rótulo e valor) apaga: o balão mostra o mesmo número e,
+          // perto das pontas, ficaria por cima do rótulo ou do valor (igual ao web). A altura não muda.
+          AnimatedOpacity(
+            opacity: widget.showBubble && (_drag || _focus) ? 0 : 1,
+            duration: reduceMotion(context) ? Duration.zero : SsMotion.fast,
+            child: ExcludeSemantics(
+              child: Row(
+                children: [
+                  if (widget.label != null)
+                    Expanded(
+                      child: Text(
+                        widget.label!,
+                        style: TextStyle(color: c.ink2, fontSize: dn.font(AppType.meta), fontWeight: FontWeight.w700),
+                      ),
+                    )
+                  else
+                    const Spacer(),
+                  Text(
+                    _fmt(widget.value),
+                    style: AppTheme.number(context, size: dn.font(AppType.md), color: c.accentText),
+                  ),
+                ],
+              ),
             ),
           ),
           corpo,
@@ -370,19 +380,22 @@ class _SsSliderState extends State<SsSlider> {
             ),
           ),
         ),
+        // v1.100.0: o balão abre arrastando e também com o foco do teclado (o :focus-visible do web), fica
+        // inteiro dentro da largura do slider nas pontas e a setinha continua no centro do seletor. A escala
+        // nasce da ponta da setinha. Reduzir movimento: `dur` é zero, aparece e some direto.
         if (widget.showBubble)
           Positioned(
-            left: x - 32,
+            left: 0,
+            right: 0,
             bottom: 40,
-            width: 64,
             child: IgnorePointer(
               child: ExcludeSemantics(
                 child: AnimatedScale(
-                  scale: _drag ? 1 : 0,
-                  alignment: Alignment.bottomCenter,
+                  scale: _drag || _focus ? 1 : 0,
+                  alignment: Alignment(w <= 0 ? 0 : (2 * x / w - 1).clamp(-1.0, 1.0), 1),
                   duration: dur,
                   curve: SsMotion.bounce,
-                  child: _Bolha(texto: _fmt(widget.value), cor: cores == null ? cor : c.ink),
+                  child: _Bolha(texto: _fmt(widget.value), cor: cores == null ? cor : c.ink, x: x),
                 ),
               ),
             ),
@@ -512,31 +525,104 @@ class _SsSliderState extends State<SsSlider> {
   }
 }
 
+/// Balão com o valor e a setinha para o seletor. O corpo fica centrado em [x] e é empurrado para dentro
+/// das bordas; a setinha fica sempre em [x] (o centro do seletor), na cor do corpo.
 class _Bolha extends StatelessWidget {
-  const _Bolha({required this.texto, required this.cor});
+  const _Bolha({required this.texto, required this.cor, required this.x});
   final String texto;
   final Color cor;
+  final double x;
+
+  static const double seta = 5;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(
-          color: cor,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: const [BoxShadow(color: Color(0x33141628), blurRadius: 8, offset: Offset(0, 3))],
-        ),
-        child: Text(
-          texto,
-          maxLines: 1,
-          style: AppTheme.number(
-            context,
-            size: AppType.sub,
-            color: ThemeData.estimateBrightnessForColor(cor) == Brightness.dark ? Colors.white : AppColors.inkLight,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _DentroDaLargura(
+          x: x,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            decoration: BoxDecoration(
+              color: cor,
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: const [BoxShadow(color: Color(0x33141628), blurRadius: 8, offset: Offset(0, 3))],
+            ),
+            child: Text(
+              texto,
+              maxLines: 1,
+              softWrap: false,
+              style: AppTheme.number(
+                context,
+                size: AppType.sub,
+                color: ThemeData.estimateBrightnessForColor(cor) == Brightness.dark ? Colors.white : AppColors.inkLight,
+              ),
+            ),
           ),
         ),
-      ),
+        _DentroDaLargura(
+          x: x,
+          child: CustomPaint(size: const Size(seta * 2, seta), painter: _Seta(cor)),
+        ),
+      ],
     );
   }
+}
+
+/// Põe o filho centrado em [x], sem sair da largura que recebeu (empurra para dentro nas pontas).
+class _DentroDaLargura extends SingleChildRenderObjectWidget {
+  const _DentroDaLargura({required this.x, super.child});
+  final double x;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderDentroDaLargura(x);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderDentroDaLargura renderObject) => renderObject.x = x;
+}
+
+class _RenderDentroDaLargura extends RenderShiftedBox {
+  _RenderDentroDaLargura(this._x) : super(null);
+  double _x;
+  set x(double v) {
+    if (v == _x) return;
+    _x = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final w = constraints.maxWidth.isFinite ? constraints.maxWidth : 0.0;
+    final filho = child;
+    if (filho == null) {
+      size = constraints.constrain(Size(w, 0));
+      return;
+    }
+    filho.layout(BoxConstraints(maxWidth: w), parentUsesSize: true);
+    final cw = filho.size.width;
+    final double dx = (_x - cw / 2).clamp(0.0, math.max(0.0, w - cw));
+    (filho.parentData! as BoxParentData).offset = Offset(dx, 0);
+    size = constraints.constrain(Size(w, filho.size.height));
+  }
+}
+
+class _Seta extends CustomPainter {
+  const _Seta(this.cor);
+  final Color cor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Sobe 1 px para dentro do corpo (como o translate -1px do ::after do web), sem fresta.
+    final p = Path()
+      ..moveTo(0, -1)
+      ..lineTo(size.width, -1)
+      ..lineTo(size.width / 2, size.height)
+      ..close();
+    canvas.drawPath(p, Paint()..color = cor);
+  }
+
+  @override
+  bool shouldRepaint(_Seta old) => old.cor != cor;
 }
