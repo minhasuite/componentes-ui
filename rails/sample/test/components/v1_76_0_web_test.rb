@@ -24,8 +24,8 @@ class V1760WebTest < ComponentTest
 
   def nomes = page.all("form input:not([type=hidden])", visible: :all).map { _1[:name] }
 
-  test "versão 1.83.0; seção no README, linha em Versões, catálogo, paridade e CSS no engine" do
-    assert_equal "1.83.0", ComponentesUi::VERSION
+  test "versão 1.84.0; seção no README, linha em Versões, catálogo, paridade e CSS no engine" do
+    assert_equal "1.84.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.76.0: criar conta igual nos produtos (Ss::SignupFormComponent)"
     assert_includes readme, "- `v1.76.0` ("

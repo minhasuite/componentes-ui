@@ -108,6 +108,8 @@ import 'catalogo_v1790.dart';
 import 'catalogo_v1810.dart';
 // v1.83.0 a pilha de avisos (comV1830).
 import 'catalogo_v1830.dart';
+// v1.84.0 a troca de tema em círculo (comV1840).
+import 'catalogo_v1840.dart';
 
 class Estado {
   const Estado(
@@ -191,12 +193,16 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV1830(
-  comV1810(
-    comV1790(
-      comV1780(
-        comV1750(
-          comV1720(comV1700(comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))))))),
+final catalogo = comV1840(
+  comV1830(
+    comV1810(
+      comV1790(
+        comV1780(
+          comV1750(
+            comV1720(
+              comV1700(comV1610(comV1590(comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470))))))))),
+            ),
+          ),
         ),
       ),
     ),

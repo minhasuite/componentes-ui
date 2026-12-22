@@ -154,7 +154,8 @@ class V102WebTest < ComponentTest
     %w[filter poll reload autosubmit privacy check_all sortable prompt_dialog].each do |n|
       assert dir.join("ss_#{n}_controller.js").exist?, "falta ss_#{n}_controller.js"
     end
-    assert_includes dir.join("ss_theme_controller.js").read, "toggle()"
+    # v1.84.0: o toggle recebe o evento (a origem do círculo da troca de tema é o botão).
+    assert_includes dir.join("ss_theme_controller.js").read, "toggle(event)"
     assert_includes dir.join("ss_copy_controller.js").read, '"source"'
   end
 end

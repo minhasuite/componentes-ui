@@ -8,6 +8,7 @@ import 'ss_fields.dart' show SsSwitch;
 import 'ss_async.dart' show SsSelfScrolling;
 import 'ss_strings.dart';
 import 'v130/appearance.dart' show SsAppearanceController, SsAppearancePanel;
+import 'v1840/theme_reveal.dart' show ThemeRevealArea;
 
 // Aba "Mais" padrão da suíte (o modelo é o menu do meu-financeiro).
 // Arquivo idêntico em todos os apps: só usa o ColorScheme, então não depende
@@ -295,15 +296,19 @@ class _SsMenuViewState extends State<SsMenuView> {
               SsMenuCard(
                 padding: const EdgeInsets.all(12),
                 // O segmented da suíte (pílula que desliza com mola).
-                child: SsSegmented<ThemeMode>(
-                  segments: [
-                    (ThemeMode.system, str.themeSystem),
-                    (ThemeMode.light, str.themeLight),
-                    (ThemeMode.dark, str.themeDark),
-                  ],
-                  icons: const [Icons.brightness_auto_rounded, Icons.light_mode_rounded, Icons.dark_mode_rounded],
-                  value: w.themeMode,
-                  onChanged: w.onThemeMode!,
+                // v1.84.0: com um SsThemeReveal acima, claro ↔ escuro se espalha em círculo a partir do toque.
+                child: ThemeRevealArea(
+                  change: w.onThemeMode!,
+                  builder: (context, onChanged) => SsSegmented<ThemeMode>(
+                    segments: [
+                      (ThemeMode.system, str.themeSystem),
+                      (ThemeMode.light, str.themeLight),
+                      (ThemeMode.dark, str.themeDark),
+                    ],
+                    icons: const [Icons.brightness_auto_rounded, Icons.light_mode_rounded, Icons.dark_mode_rounded],
+                    value: w.themeMode,
+                    onChanged: onChanged,
+                  ),
                 ),
               ),
             ...w.appearance,

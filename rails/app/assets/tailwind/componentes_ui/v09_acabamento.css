@@ -13,6 +13,11 @@
 ::view-transition-new(root) { animation: ss-vt-in .28s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes ss-vt-out { to { opacity: 0; } }
 @keyframes ss-vt-in { from { opacity: 0; translate: 0 6px; } }
+/* v1.84.0 · troca de tema claro ↔ escuro (ss_theme_controller.js): o novo tema se espalha em círculo a partir do
+   botão. Só com a marca no <html> durante a troca: a navegação segue com o ss-vt-in/out acima, e paleta e OLED com o
+   cruzamento. Quem anima é o JS (clip-path do ::view-transition-new(root)); aqui os dois quadros ficam parados. */
+html[data-ss-theme-reveal]::view-transition-old(root),
+html[data-ss-theme-reveal]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }

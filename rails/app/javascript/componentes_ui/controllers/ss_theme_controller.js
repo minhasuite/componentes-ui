@@ -33,13 +33,17 @@ export default class extends Controller {
 
   // v0.10.2: alterna claro/escuro a partir do que está na tela (botão "Tema" do menu).
   //   <button data-action="ss-theme#toggle">
-  toggle() {
-    const t = document.documentElement.dataset.theme
-    const dark = t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)
-    this.set({ params: { theme: dark ? "light" : "dark" } })
+  // v1.84.0: o novo tema se espalha em círculo a partir do botão (veja set).
+  toggle(event) {
+    this.set({ params: { theme: this.shownDark() ? "light" : "dark" }, currentTarget: event?.currentTarget })
   }
 
-  set({ params }) {
+  // v1.84.0: quando o brilho que aparece na tela muda (claro ↔ escuro), o novo tema se espalha em
+  // círculo a partir do botão clicado (event.currentTarget; sem ele, do centro da janela) até cobrir
+  // a página, no tempo de --ss-dur-long com --ss-ease-standard. Paleta, OLED e "Auto" que não muda o
+  // brilho ficam com o cruzamento de sempre. Menos movimento ou navegador sem View Transitions: troca direto.
+  set(event = {}) {
+    const params = event.params || {}
     const run = () => {
       if (params.theme) {
         this.write("theme", params.theme === "system" ? null : params.theme)
@@ -55,9 +59,59 @@ export default class extends Controller {
     // A troca vai num view transition (cruzamento suave); o callback roda depois, então
     // as marcas (aria-pressed) só são refeitas quando o DOM já mudou.
     const changed = () => window.dispatchEvent(new CustomEvent("ss-theme:change"))
-    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { run(); changed(); return }
+    const before = this.shownDark()
+    const after = params.theme ? params.theme === "dark" || (params.theme === "system" && this.systemDark()) : before
+    if (after === before) {
       document.startViewTransition(run).updateCallbackDone.then(changed, changed)
-    } else { run(); changed() }
+      return
+    }
+    this.reveal(run, event.currentTarget).updateCallbackDone.then(changed, changed)
+  }
+
+  // O círculo: a marca data-ss-theme-reveal no <html> tira a animação de root (v09_acabamento.css) e o
+  // clip-path do ::view-transition-new(root) cresce da origem até o canto mais distante. A marca guarda um
+  // número da vez: um clique no meio da animação começa outra e só a última tira a marca.
+  reveal(run, el) {
+    const root = document.documentElement
+    const w = window.innerWidth, h = window.innerHeight
+    let x = w / 2, y = h / 2
+    if (el && typeof el.getBoundingClientRect === "function") {
+      const r = el.getBoundingClientRect()
+      x = r.left + r.width / 2; y = r.top + r.height / 2
+    }
+    const radius = Math.hypot(Math.max(x, w - x), Math.max(y, h - y))
+    const id = String((Number(root.dataset.ssThemeReveal) || 0) + 1)
+    root.dataset.ssThemeReveal = id
+    const clear = () => { if (root.dataset.ssThemeReveal === id) delete root.dataset.ssThemeReveal }
+    let transition
+    try { transition = document.startViewTransition(run) } catch (_) { clear(); run(); return { updateCallbackDone: Promise.resolve() } }
+    transition.ready.then(() => {
+      const css = getComputedStyle(root)
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: this.ms(css.getPropertyValue("--ss-dur-long"), 400),
+          easing: css.getPropertyValue("--ss-ease-standard").trim() || "cubic-bezier(.2, 0, 0, 1)",
+          pseudoElement: "::view-transition-new(root)" }
+      )
+    }).catch(() => {})
+    transition.finished.then(clear, clear)
+    return transition
+  }
+
+  // Duração CSS (".4s", "400ms") em ms; sem token, o reserva.
+  ms(value, fallback) {
+    const v = String(value || "").trim(), n = parseFloat(v)
+    if (!Number.isFinite(n)) return fallback
+    return v.endsWith("ms") ? n : n * 1000
+  }
+
+  systemDark() { return matchMedia("(prefers-color-scheme: dark)").matches }
+
+  // O brilho que aparece na tela: o data-theme do <html> ou, sem ele, o do sistema.
+  shownDark() {
+    const t = document.documentElement.dataset.theme
+    return t === "dark" || (!t && this.systemDark())
   }
 
   setOled(on) { this.write("oled", on ? "" : null); this.store("oled", on ? "true" : "false") }
