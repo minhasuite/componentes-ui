@@ -27,9 +27,11 @@ export default class extends Controller {
     panel.style.margin = "0"
     const pw = panel.offsetWidth
     const ph = panel.offsetHeight
-    let top = r.bottom + 8
-    const up = top + ph > innerHeight - 8 && r.top - ph - 8 > 8
-    if (up) top = r.top - ph - 8
+    // Como o anchor (position-area + flip-block): top-start abre em cima e só desce se faltar espaço; o resto, ao contrário.
+    const cabeEmCima = r.top - ph - 8 > 8
+    const cabeEmbaixo = r.bottom + 8 + ph <= innerHeight - 8
+    const up = (panel.dataset.placement || "").startsWith("top") ? cabeEmCima || !cabeEmbaixo : !cabeEmbaixo && cabeEmCima
+    const top = up ? r.top - ph - 8 : r.bottom + 8
     let left = end ? r.right - pw : r.left
     left = Math.max(8, Math.min(left, innerWidth - pw - 8))
     panel.style.top = `${top}px`

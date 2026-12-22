@@ -88,6 +88,7 @@ class V1980WebTest < ComponentTest
     assert_includes pop, "--ss-pop-oy"
     assert_includes pop, "measure(r)"
     assert_no_match(/transformOrigin =/, pop)
+    assert_includes pop, %q{(panel.dataset.placement || "").startsWith("top") ? cabeEmCima || !cabeEmbaixo}
     menu = JS.join("ss_menu_controller.js").read
     assert_includes menu, "--ss-menu-ox"
     assert_includes menu, "--ss-menu-oy"
