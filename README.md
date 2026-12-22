@@ -710,7 +710,8 @@ limpa as variáveis.
 
 **Catálogo:** `ss-magnetic` (`flutter/test/catalogo_v1930.dart`) e `ss-magnet` (`rails/sample/script/catalogo_v1930.rb`
 em `rails/catalogo/index.html`), com "Começar →" primário e um secundário, parado e puxado (o deslocamento fixo que o
-cursor no canto daria), em claro e escuro. `paridade.yml`: `SsMagnetic: "js:ss-magnet"`.
+cursor no canto daria), em claro e escuro. Vitrine: "Botões" (`pecas_v019`), com o ímã ao vivo. `paridade.yml`:
+`SsMagnetic: "js:ss-magnet"`.
 
 ## v1.92.0: carregando que vira check (SsSuccessCheck(loading:) ↔ Ss::SuccessCheckComponent(loading:))
 

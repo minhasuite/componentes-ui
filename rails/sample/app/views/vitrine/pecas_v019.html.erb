@@ -15,6 +15,15 @@
     </div>
   <% end %>
 
+  <%# v1.93.0 (minhasuite/issues#346): o botão ímã. %>
+  <%= demo "Ss::ButtonComponent(magnet: true)", "Botão ímã (v1.93.0): com o mouse sobre ele, é puxado de leve (até 6 px) para o cursor e volta ao sair; parado no toque, com Reduzir movimento, desabilitado ou ocupado. Só no site e no botão principal da tela de entrada. Em HTML puro: data-controller=\"ss-magnet\" no .ss-btn. Par: SsButton(magnetic: true).",
+           uso: 'render Ss::ButtonComponent.new(label: "Começar", trailing_icon: "arrow-right", href: entrar_path, magnet: true)' do %>
+    <div class="ss-card ss-card-pad" id="ima" style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:center;padding-block:2rem">
+      <%= render Ss::ButtonComponent.new(label: "Começar", trailing_icon: "arrow-right", href: "#", magnet: true, id: "ima-comecar") %>
+      <%= render Ss::ButtonComponent.new(label: "Ver os planos", variant: :outline, href: "#", magnet: true, id: "ima-planos") %>
+    </div>
+  <% end %>
+
   <%= demo "Ss::GoogleButtonComponent", "Entrar com o Google: o G de quatro cores (marca do Google, fica na gem), POST sem Turbo para o OmniAuth. Par: SsGoogleButton.",
            uso: 'render Ss::GoogleButtonComponent.new(href: user_google_oauth2_omniauth_authorize_path)' do %>
     <div class="ss-card ss-card-pad"><%= render Ss::GoogleButtonComponent.new(href: "#", method: :get) %></div>
