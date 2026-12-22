@@ -136,6 +136,9 @@ class SsReorderableList extends StatelessWidget {
   final Widget? header;
   final Widget? footer;
 
+  /// Escala da linha levantada: a mesma do `scale` do `.ss-sortable-item.is-dragging`.
+  static const double _liftScale = 1.02;
+
   Widget _linha(BuildContext context, int i) {
     final w = itemBuilder(context, i);
     assert(w.key != null, 'SsReorderableList: a linha $i precisa de key');
@@ -170,19 +173,30 @@ class SsReorderableList extends StatelessWidget {
       proxyDecorator: (child, index, animation) => AnimatedBuilder(
         animation: animation,
         builder: (context, child) {
-          final t = Curves.easeOut.transform(animation.value);
+          // Levantar e assentar iguais ao .ss-sortable-item.is-dragging do web: escala
+          // [_liftScale] e a sombra grande na cor da marca, na curva padrão. A animação é a
+          // do ReorderableListView (sobe ao pegar, volta ao soltar enquanto o proxy assenta
+          // no lugar). Com Reduzir movimento não escala e a sombra aparece inteira, sem animar.
+          final t = parado ? 1.0 : SsMotion.standard.transform(animation.value);
           final c = SsColors.of(context);
           return Transform.scale(
-            scale: parado ? 1 : 1 + .02 * t,
+            key: const ValueKey('ss-reorderable-proxy'),
+            scale: parado ? 1 : 1 + (_liftScale - 1) * t,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(SsDensity.of(context).radiusCard),
                 boxShadow: [
                   BoxShadow(
-                    color: c.accent.withValues(alpha: .28 * t),
-                    blurRadius: 24,
-                    offset: Offset(0, 10 * t),
-                    spreadRadius: -8,
+                    color: c.accent.withValues(alpha: .45 * t),
+                    blurRadius: 40,
+                    offset: Offset(0, 20 * t),
+                    spreadRadius: -16,
+                  ),
+                  BoxShadow(
+                    color: c.accent.withValues(alpha: .25 * t),
+                    blurRadius: 12,
+                    offset: Offset(0, 4 * t),
+                    spreadRadius: -6,
                   ),
                 ],
               ),

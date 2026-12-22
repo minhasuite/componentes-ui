@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.89.0
+      ref: v1.89.1
 ```
 
 ```dart
@@ -654,6 +654,28 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.89.1: levantar e assentar da lista de arrastar (SsReorderableList ↔ Ss::SortableListComponent)
+
+Pedido de minhasuite/issues#337. **API igual; o movimento muda onde já usa** (Meu Gestor e Minha Automação no web veem
+ao subir a tag). O item levantado agora é o mesmo nos dois lados:
+
+- **Levantar:** escala 1,02 e sombra grande na cor da marca (duas camadas, `--accent` a 45% e 25% ↔ `SsColors.accent`
+  com a mesma intensidade), na curva padrão (`--ss-ease-standard` ↔ `SsMotion.standard`) em `--ss-dur-short`. No web
+  saiu a opacidade de 0,92 (o item levantado fica opaco, como no app).
+- **Acompanhar (web):** com `.is-dragging` o item não tem transição de `translate`; ele fica sob o ponteiro sem atraso.
+  A transição só vale para escala e sombra.
+- **Assentar (web):** ao soltar, cancelar (`pointercancel`) ou desligar o controller, `.is-dragging` sai e o
+  `translate` volta a 0 pela transição do item (`--ss-dur-medium` com `--ss-bounce`); escala e sombra voltam ao normal.
+  A classe `.is-settling` deixa o item por cima dos vizinhos até chegar. O PATCH e o `ss-sortable:change` saem uma vez,
+  depois de soltar, e só se a ordem mudou (como antes). Vizinhos (`flipOther`) e ↑/↓ (`flip`) não mudaram.
+- **Assentar (app):** o proxy volta à escala 1 e perde a sombra pela animação do `ReorderableListView` enquanto assenta
+  no lugar.
+- **Reduzir movimento:** no web, `.is-dragging` fica com `scale: none` e sem transição; nada desliza e o assentar é
+  direto (a sombra aparece sem animar). No app o proxy não escala e a sombra aparece inteira, sem animar.
+- **Limite no app:** o `ReorderableListView` do Flutter não lê o Reduzir movimento: o deslizar dos vizinhos e a volta do
+  proxy ao lugar (250 ms cada) continuam mesmo com ele ligado. Fica assim de propósito (decisão da issue: não
+  reimplementar a lista); o que é nosso (escala e sombra) respeita a preferência.
 
 ## v1.89.0: texto que se decifra (SsScrambleText ↔ Ss::ScrambleTextComponent)
 
@@ -5697,6 +5719,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.89.1` (22/12/2026): seção "v1.89.1". Levantar e assentar da lista de arrastar iguais nos dois lados: `SsReorderableList` ↔ `Ss::SortableListComponent` com escala 1,02, sombra maior na cor da marca, item que acompanha o ponteiro sem atraso e assenta com a mola ao soltar; Reduzir movimento sem escala nem deslize (no app, o deslizar dos vizinhos do `ReorderableListView` fica; ver a seção). API igual; o movimento muda onde já usa (minhasuite/issues#337).
 - `v1.89.0` (22/12/2026): seção "v1.89.0". `SsScrambleText`/`SsScrambleText.cycle` ↔ `Ss::ScrambleTextComponent` (`.ss-scramble`, Stimulus `ss-scramble-text`): texto que se decifra, uma frase ou várias em ciclo, com Reduzir movimento e sem anúncio ao leitor de tela (minhasuite/issues#336). Acréscimo.
 - `v1.88.0` (22/12/2026): seção "v1.88.0". `showSsConfirm(hold:)`/`SsConfirmDialog(hold:)` ↔ `data-turbo-confirm-hold` do `Ss::ConfirmDialogComponent` (+ `confirm_hold:` no `ButtonComponent`, `SwitchComponent` e `DeviceTileComponent`, que aceita o rótulo no lugar do true, e `confirm_tone:` nos dois últimos), `SsStrings.holdConfirmLabel` e `confirm_dialog.hold`: o segurar no lugar do OK (minhasuite/issues#364). Acréscimo.
 - `v1.87.0` (22/12/2026): seção "v1.87.0". `SsWeeklyHours` (+ `SsTimeRange`) ↔ `Ss::WeeklyHoursComponent` (+ `parse`, `summary`, helper `ss_weekly_hours_summary`): horário por dia da semana com faixas, abrir que copia o dia anterior e erro por dia (minhasuite/issues#324). Acréscimo.

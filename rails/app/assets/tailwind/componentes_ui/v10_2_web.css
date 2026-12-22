@@ -212,13 +212,20 @@
 
   /* ── Lista de arrastar para ordenar (Ss::SortableListComponent, ss-sortable) ── */
   .ss-sortable { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ss-sortable-gap, calc(var(--ss-gap) * .67)); }
-  .ss-sortable-item { position: relative; display: flex; align-items: center; gap: .5rem; transition: translate var(--ss-dur-medium) var(--ss-bounce), box-shadow var(--ss-dur-short) ease, opacity var(--ss-dur-short) ease; }
+  .ss-sortable-item { position: relative; display: flex; align-items: center; gap: .5rem;
+                      transition: translate var(--ss-dur-medium) var(--ss-bounce), scale var(--ss-dur-short) var(--ss-ease-standard, ease), box-shadow var(--ss-dur-short) var(--ss-ease-standard, ease); }
   .ss-sortable-item > .ss-sortable-main { flex: 1; min-width: 0; }
   .ss-sortable-handle { display: grid; place-items: center; flex: none; width: var(--ss-control-h-sm); height: var(--ss-control-h); border: 0; border-radius: calc(var(--r-field) - 2px); background: none; color: var(--muted);
                         cursor: grab; touch-action: none; }
   .ss-sortable-handle:hover, .ss-sortable-handle:focus-visible { background: var(--field); color: var(--accent); }
   .ss-sortable-handle svg { width: 1.1rem; height: 1.1rem; }
-  .ss-sortable-item.is-dragging { z-index: 2; opacity: .92; box-shadow: 0 18px 36px -18px color-mix(in srgb, var(--accent) 60%, transparent); border-radius: var(--r-card); }
+  /* Levantado: sobe 2% e ganha a sombra grande na cor da marca (a mesma do SsReorderableList). Sem transição de
+     translate enquanto arrasta: o item acompanha o ponteiro sem atraso. Ao soltar, .is-dragging sai e o translate
+     volta a 0 pela transição do item (--ss-bounce): ele assenta no lugar; .is-settling o mantém por cima até lá. */
+  .ss-sortable-item.is-dragging { z-index: 2; scale: 1.02; border-radius: var(--r-card);
+                                  box-shadow: 0 20px 40px -16px color-mix(in srgb, var(--accent) 45%, transparent), 0 4px 12px -6px color-mix(in srgb, var(--accent) 25%, transparent);
+                                  transition: scale var(--ss-dur-short) var(--ss-ease-standard, ease), box-shadow var(--ss-dur-short) var(--ss-ease-standard, ease); }
+  .ss-sortable-item.is-settling { z-index: 2; border-radius: var(--r-card); }
   .ss-sortable-item.is-dragging .ss-sortable-handle { cursor: grabbing; color: var(--accent); }
   .ss-sortable-item.is-moved { animation: ss-sortable-moved .6s ease; }
   .ss-sortable.is-busy { cursor: progress; }
@@ -290,6 +297,7 @@ turbo-frame.ss-live[busy]::after { content: ""; position: absolute; left: 14px; 
 @media (prefers-reduced-motion: reduce) {
   .ss-spinner { animation: none; }
   .ss-splash-wait, .ss-sortable-item, .ss-sortable-item.is-moved, turbo-frame.ss-live[busy]::after { animation: none; transition: none; }
+  .ss-sortable-item.is-dragging { scale: none; transition: none; }
   .ss-go > svg:last-child, .ss-summary::before, .ss-subnav-chevron, .ss-icon-btn, .ss-fab, .ss-skip,
   :where(.ss-inputs) :where(input[type="checkbox"], input[type="radio"]), :where(.ss-inputs) :where(input[type="checkbox"], input[type="radio"])::before { transition: none; }
 }
