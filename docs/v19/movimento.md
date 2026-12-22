@@ -111,6 +111,29 @@ Com menos movimento, tudo continua desligado (`MediaQuery.disableAnimations` / `
   Num Turbo Stream que substitui o `.ss-skel`, ponha `.ss-skel-in` no conteúdo novo.
 - Com menos movimento, troca direto. O `SsInlineAsync` (seção dentro de lista) continua trocando seco.
 
+### 5.1 Esqueleto que se revela com varredura (v1.95.0)
+
+Saindo do esqueleto, o conteúdo agora aparece por uma varredura em gradiente que entra pelo começo da linha (pela
+esquerda; em RTL, pela direita), em `SsMotion.medium`/`--ss-dur-medium` com `SsMotion.enter`/`--ss-ease-enter`. A
+máscara mexe só na transparência (sem cor: claro, escuro e OLED iguais), com borda suave.
+
+- **Flutter:** `SsSkeletonSwitch(skeletonKey:, reveal:)` e `SsAsyncBody(reveal:)`. A varredura (`SsSkeletonReveal.sweep`, o
+  padrão) só vale quando quem sai é o `skeletonKey` (padrão `'carregando'`, a chave do `SsAsyncBody`), para o dado ou
+  o vazio; o esqueleto esmaece no mesmo ritmo e fica fora da semântica. Erro → dado, dado → vazio e
+  `reveal: SsSkeletonReveal.fade` fazem o crossfade com a subida de antes. A máscara é o `SsSweepReveal` (um `ShaderMaskLayer`
+  só enquanto o progresso é < 1): no fim o filho pinta direto, sem camada, sem trocar de lugar na árvore (o estado
+  dele não se perde). O `SsAsyncSliver` segue esmaecendo (o Flutter não tem máscara de sliver) e o `SsInlineAsync`
+  segue trocando seco.
+- **Web:** o `ss-skeleton` do frame põe `.ss-skel-reveal` no conteúdo que chega e a cópia do esqueleto
+  (`.ss-skel-ghost.is-sweep`) sai com a máscara ao contrário e esmaecendo. `data-ss-skeleton-reveal-value="fade"`
+  (`frame: { data: { ss_skeleton_reveal_value: "fade" } }`) volta ao `.ss-skel-in`. A máscara só existe nos keyframes
+  (`fill-mode: backwards`): no fim não sobra, e o controller ainda tira a classe no `animationend` do próprio filho
+  (com o `setTimeout` de segurança). Num Turbo Stream, `.ss-skel-reveal` solta faz a mesma varredura; `.ss-skel-in`
+  segue sendo o crossfade. A falha com "Tentar de novo" e a navegação dentro do frame não animam.
+- **Reduzir movimento:** app pelo `reduceMotion(context)` (duração zero, sem máscara); web pelo `reduced()` ou
+  `.ss-reduce-motion` no `<html>` (o controller não liga nada) e o `@media (prefers-reduced-motion: reduce)` que tira a
+  animação e a máscara da `.ss-skel-reveal`.
+
 ## 6. Ação otimista com desfazer animado
 
 **Flutter, `SsUndoableRemoval`:**
@@ -198,4 +221,8 @@ item que sai vai para o vizinho; o que entra não pega o foco nem cria região v
 - v1.94.0: catálogo Flutter `flutter/test/catalogo_v1940.dart` (`ss-animated-item`), seção `ss-animated-list` no
   catálogo web, teste `flutter/test/v1940_test.dart`, `rails/sample/test/components/v1_94_0_web_test.rb` e
   `rails/sample/test/js/ss_animated_list_check.mjs` (Chromium e Firefox).
+- v1.95.0: catálogo Flutter `flutter/test/catalogo_v1950.dart` (`ss-skeleton-reveal`, com "Recarregar"), seção
+  `ss-skeleton-reveal` no catálogo web (`rails/sample/script/catalogo_v1950.rb`), a seção "Esqueleto que se revela" na
+  vitrine `movimento_v190` (varredura e crossfade lado a lado, com "Recarregar"), testes `flutter/test/v1950_test.dart`,
+  `rails/sample/test/components/v1_95_0_web_test.rb` e `rails/sample/test/js/ss_skeleton_reveal_check.mjs`.
 - Testes: `flutter/test/v19_movimento_test.dart` e `rails/sample/test/components/v19_movimento_web_test.rb`.

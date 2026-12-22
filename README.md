@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.94.0
+      ref: v1.95.0
 ```
 
 ```dart
@@ -654,6 +654,53 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.95.0: esqueleto que se revela com varredura (SsSkeletonSwitch(reveal:) ↔ ss-skeleton + .ss-skel-reveal)
+
+Pedido de minhasuite/issues#348. **Muda a troca padrão do esqueleto, sem quebrar a API.** Quando o dado chega, o
+conteúdo aparece por uma varredura em gradiente que entra pelo começo da linha (pela esquerda; em RTL, pela direita),
+em vez do esmaecimento com a subida curta. `SsMotion.medium`/`--ss-dur-medium` na curva `SsMotion.enter`/
+`--ss-ease-enter`; a máscara mexe só na transparência (sem cor fixa: claro, escuro e OLED iguais), com borda suave.
+
+- **Chega sozinha ao subir a tag** onde já há `SsAsyncBody`, `SsSkeletonSwitch` ou `Ss::SkeletonComponent(frame:)`.
+  Confira a captura da tela em claro e escuro.
+- **App:** `SsSkeletonSwitch(skeletonKey:, reveal:)` e `SsAsyncBody(reveal:)` (que repassa). A varredura só vale quando
+  quem sai é o `skeletonKey` (padrão `'carregando'`, a chave do `SsAsyncBody`), para o dado ou o vazio; o esqueleto
+  esmaece no mesmo ritmo e sai da semântica (o leitor não o anuncia de novo). Erro → dado, dado → vazio e o mesmo
+  estado com dado novo seguem como antes. A máscara é o `SsSweepReveal(progress:)` (o `ShaderMaskLayer` do
+  `ShaderMask`, só enquanto o progresso é < 1): no fim o filho pinta direto, sem camada nem máscara, sem trocar de lugar
+  na árvore, e continua clicável e com o estado dele.
+- **Web:** o frame do `Ss::SkeletonComponent` (Stimulus `ss-skeleton`) põe `.ss-skel-reveal` no conteúdo que chega e a
+  cópia do esqueleto (`.ss-skel-ghost.is-sweep`) sai no mesmo ritmo. No fim saem a classe, a cópia e o
+  `is-ss-revealing` (no `animationend` do próprio filho e num `setTimeout` de segurança), e a máscara só existe dentro da
+  animação. A falha com "Tentar de novo" (v1.41) e a navegação dentro do frame depois da 1ª carga não animam.
+- **Turbo Stream solto:** `.ss-skel-reveal` no conteúdo novo faz a mesma varredura e não deixa máscara no fim (mesmo se a
+  classe ficar). Quem já usa `.ss-skel-in` continua com o crossfade, sem mudança.
+- **Voltar ao crossfade:** `SsAsyncBody(reveal: SsSkeletonReveal.fade)` / `SsSkeletonSwitch(reveal: SsSkeletonReveal.fade)` no app e
+  `frame: { id:, src:, data: { ss_skeleton_reveal_value: "fade" } }` no web. O enum se chama `SsSkeletonReveal`
+  (`sweep`, `fade`) porque `SsReveal` já é a entrada escalonada da v1.14.
+- **Reduzir movimento:** o conteúdo aparece direto nas duas pontas (app: `reduceMotion(context)`; web: `reduced()` ou
+  `.ss-reduce-motion` no `<html>`, e o `@media (prefers-reduced-motion: reduce)` tira a animação e a máscara da
+  `.ss-skel-reveal`).
+- **Fica de fora:** o `SsAsyncSliver` mantém o esmaecimento (o Flutter não tem máscara de sliver; o `SsSliverEntrance`
+  segue com o `SliverFadeTransition`), o `SsInlineAsync` continua trocando seco e o `.ss-skel-in` continua crossfade.
+  Detalhes em `docs/v19/movimento.md` (seção 5.1).
+- **Catálogo e vitrine:** `ss-skeleton-reveal` nos dois catálogos (esqueleto, meio da varredura, dado e Reduzir
+  movimento; o do Flutter com "Recarregar") e, na vitrine `movimento_v190`, o cartão com varredura e o com crossfade
+  lado a lado, com "Recarregar" dentro do frame.
+
+```dart
+SsAsyncBody(value: ref.watch(horta), data: (h) => HortaCard(h)); // varre ao sair do esqueleto
+SsAsyncBody(value: ref.watch(horta), data: (h) => HortaCard(h), reveal: SsSkeletonReveal.fade); // o crossfade de antes
+SsSkeletonSwitch(stateKey: carregando ? 'carregando' : 'dado', child: carregando ? const SkeletonList() : Lista(l));
+```
+
+```erb
+<%= render Ss::SkeletonComponent.new(shape: :card, frame: { id: "horta", src: horta_path }) %>
+<%= render Ss::SkeletonComponent.new(shape: :card, frame: { id: "horta", src: horta_path, data: { ss_skeleton_reveal_value: "fade" } }) %>
+<%# Turbo Stream: %>
+<%= turbo_stream.replace "horta" do %><div id="horta" class="ss-skel-reveal">…</div><% end %>
+```
 
 ## v1.94.0: lista que abre e fecha o espaço (SsAnimatedItem ↔ Ss::AnimatedListComponent + ss-animated-list)
 
@@ -5971,6 +6018,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.95.0` (22/12/2026): seção "v1.95.0". Saindo do esqueleto, o conteúdo se revela com uma varredura (`SsSkeletonSwitch(skeletonKey:, reveal:)`, `SsAsyncBody(reveal:)`, `SsSweepReveal` ↔ `ss-skeleton` com `data-ss-skeleton-reveal-value` e a classe `.ss-skel-reveal`), o padrão do `SsAsyncBody`/`SsSkeletonSwitch` e do frame do `Ss::SkeletonComponent`; `SsSkeletonReveal.fade`/`"fade"` volta ao crossfade; o `SsAsyncSliver`, o `SsInlineAsync` e o `.ss-skel-in` não mudam (minhasuite/issues#348). Muda a animação padrão; a API não quebra.
 - `v1.94.0` (22/12/2026): seção "v1.94.0". `SsAnimatedItem(animateIn:, onRemoved:)` ↔ `Ss::AnimatedListComponent` + Stimulus `ss-animated-list`: o item que entra abre o espaço e o que sai (sem desfazer, ou por `turbo_stream.remove`) fecha, em `li`, `div` e `tr`, com Reduzir movimento (inclusive `.ss-reduce-motion`) e o foco indo ao vizinho; o encolher do `ss-undoable` vira o `ss_collapse.js` comum e passa a fechar a linha de tabela (minhasuite/issues#343). Acréscimo.
 - `v1.93.0` (22/12/2026): seção "v1.93.0". Botão ímã: `SsMagnetic(child:, enabled:, maxOffset:)` e `SsButton(magnetic: true)` ↔ Stimulus `ss-magnet` (+ `v1930_ima_web.css`, `--ss-magnet-x/-y`) e `Ss::ButtonComponent(magnet: true)`: com o mouse sobre o botão, ele é puxado até 6 px para o cursor e volta ao sair; parado no toque, com Reduzir movimento, desabilitado ou carregando. Para o site e o botão principal da tela de entrada; nunca em tela de trabalho, lista, formulário ou botão de largura toda (minhasuite/issues#346). Acréscimo; nada quebra.
 - `v1.92.0` (22/12/2026): seção "v1.92.0". Carregando que vira check: `SsSuccessCheck(loading:, progress:, loadingColor:)` ↔ `Ss::SuccessCheckComponent(loading:, progress:)` (ação `ss-success-check#done`/`#start`, eventos `ss-success-check:done`/`:start`/`:drawn`, `componentes_ui.interface.loading`): o arco gira, fecha de onde parou e o ✓ se desenha; Reduzir movimento sem animar. O `SsMorphButton` ↔ `Ss::MorphButtonComponent` passa do anel ao ✓ sem corte (minhasuite/issues#341). Minor; API compatível; o fim do Morph muda onde já usa.

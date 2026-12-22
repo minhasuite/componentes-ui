@@ -16,6 +16,9 @@ module Ss
   #     a linha de KPIs do painel). css: com min-h-* segura a altura do bloco final.
   #   - Com bloco, o recheio do frame é o bloco num .ss-skel-group (vários esqueletos na grade do conteúdo final):
   #       render(Ss::SkeletonComponent.new(css: "grid gap-4 lg:grid-cols-3", frame: { ... })) { esqueletos }
+  #   - v1.95.0: o conteúdo que chega no frame se revela com uma varredura da esquerda para a direita (.ss-skel-reveal,
+  #     da direita em RTL) enquanto o esqueleto sai no mesmo ritmo. Para o crossfade de antes:
+  #       frame: { id: "ultimos", src: ultimos_path, data: { ss_skeleton_reveal_value: "fade" } }
   #   - Frame que troca de conteúdo depois (painel lateral): classe .ss-frame-busy; com o [busy] do Turbo o
   #     conteúdo esmaece e não recebe clique enquanto a próxima carga chega.
   class SkeletonComponent < BaseComponent
@@ -52,7 +55,8 @@ module Ss
       end
     end
 
-    # v1.9: o ss-skeleton troca o esqueleto pelo conteúdo com crossfade e subida curta; v1.41: e mostra a nota com
+    # v1.9: o ss-skeleton troca o esqueleto pelo conteúdo com crossfade e subida curta (v1.95.0: com a varredura, e o
+    # crossfade com data: { ss_skeleton_reveal_value: "fade" }); v1.41: e mostra a nota com
     # "Tentar de novo" quando a carga falha (textos pelo idioma da página).
     def frame_attrs
       extra = @frame.except(:id, :src, :loading, :target, :class, :data)

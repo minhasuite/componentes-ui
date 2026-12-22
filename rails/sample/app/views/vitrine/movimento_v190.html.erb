@@ -1,6 +1,7 @@
 <%# titulo: Movimento e vibração: remover com desfazer | grupo: Movimento e transições | ordem: 80 | tambem: Retorno e estados; Listas e tabelas | versao: 1.9 %>
 <%# v1.9 · movimento: tokens --ss-dur/ease/dist, erro do campo sem salto, skeleton que vira conteúdo, remoção com desfazer e o mapa de vibração.
-    v1.94.0 · a lista e a tabela que abrem e fecham o espaço (Ss::AnimatedListComponent), com Duplicar e Excluir por Turbo Stream. %>
+    v1.94.0 · a lista e a tabela que abrem e fecham o espaço (Ss::AnimatedListComponent), com Duplicar e Excluir por Turbo Stream.
+    v1.95.0 · o cartão que se revela com varredura saindo do esqueleto (o padrão do frame) ao lado do crossfade, com Recarregar. %>
 <%= render Ss::ToastStackComponent.new(position: :bottom_center, net: false) %>
 <div class="grid gap-6">
   <section class="ss-card ss-card-pad grid gap-3">
@@ -24,7 +25,7 @@
   </section>
 
   <section class="ss-card ss-card-pad grid gap-3">
-    <%= render Ss::CardHeaderComponent.new(title: "Skeleton que vira conteúdo", subtitle: "O frame troca o esqueleto pelo conteúdo com crossfade e subida curta") %>
+    <%= render Ss::CardHeaderComponent.new(title: "Skeleton que vira conteúdo", subtitle: "O frame troca o esqueleto pelo conteúdo com a varredura (v1.95.0, o padrão)") %>
     <% if params[:parte] == "lista" %>
       <turbo-frame id="v19-skel">
         <ul class="grid gap-2" style="list-style: none; padding: 0; margin: 0">
@@ -34,6 +35,20 @@
     <% else %>
       <%= render Ss::SkeletonComponent.new(shape: :list, rows: 3, frame: { id: "v19-skel", src: vitrine_path("movimento_v190", parte: "lista") }) %>
     <% end %>
+  </section>
+
+  <section class="ss-card ss-card-pad grid gap-3" id="revelar">
+    <%= render Ss::CardHeaderComponent.new(title: "Esqueleto que se revela", subtitle: "O cartão chega por uma varredura da esquerda para a direita; Recarregar põe o esqueleto de volta") %>
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="grid gap-2 content-start">
+        <p class="ss-card-sub" style="margin: 0">Varredura (padrão)</p>
+        <%= render Ss::SkeletonComponent.new(shape: :card, lines: 2, frame: { id: "cartao-varre", src: demo_cartao_path("cartao-varre") }) %>
+      </div>
+      <div class="grid gap-2 content-start">
+        <p class="ss-card-sub" style="margin: 0">Crossfade (reveal "fade")</p>
+        <%= render Ss::SkeletonComponent.new(shape: :card, lines: 2, frame: { id: "cartao-fade", src: demo_cartao_path("cartao-fade"), data: { ss_skeleton_reveal_value: "fade" } }) %>
+      </div>
+    </div>
   </section>
 
   <section class="ss-card ss-card-pad grid gap-3">
@@ -74,4 +89,6 @@
   .ss-v19-token { display: grid; gap: .25rem; font-size: .78rem; color: var(--muted); }
   .ss-v19-token i { display: block; height: .5rem; width: 20%; border-radius: 999px; background: var(--accent); transition: width var(--d) var(--e); }
   .ss-v19-token:hover i { width: 100%; }
+  .ss-v195-capa { display: grid; place-items: center; height: 8.75rem; background: var(--accent-soft); color: var(--accent); }
+  .ss-v195-capa-ico { width: 3rem; height: 3rem; }
 </style>

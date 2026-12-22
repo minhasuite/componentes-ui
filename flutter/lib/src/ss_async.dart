@@ -58,6 +58,7 @@ class SsAsyncBody<T> extends StatelessWidget {
     this.isOffline,
     this.errorMessage,
     this.showRefreshing = true,
+    this.reveal = SsSkeletonReveal.sweep,
   });
 
   final AsyncValue<T> value;
@@ -76,12 +77,16 @@ class SsAsyncBody<T> extends StatelessWidget {
   /// Texto do erro; sem ele, uma mensagem genérica.
   final String Function(Object error)? errorMessage;
 
-  // v1.9: do skeleton (ou do erro) para o conteúdo com crossfade e subida curta
-  // ([SsSkeletonSwitch]); revalidar com o dado na tela não anima.
+  /// v1.95.0: como o dado (ou o vazio) aparece saindo do esqueleto: [SsSkeletonReveal.sweep] (varredura, o padrão) ou
+  /// [SsSkeletonReveal.fade] (o crossfade com subida curta de antes). Repassado ao [SsSkeletonSwitch].
+  final SsSkeletonReveal reveal;
+
+  // v1.9: do skeleton (ou do erro) para o conteúdo sem trocar seco ([SsSkeletonSwitch]); revalidar com o dado na
+  // tela não anima. v1.95.0: saindo do esqueleto ('carregando'), varredura; do erro, crossfade com subida curta.
   @override
   Widget build(BuildContext context) {
     final (Object estado, Widget corpo) = _corpo(context);
-    return SsSkeletonSwitch(stateKey: estado, child: corpo);
+    return SsSkeletonSwitch(stateKey: estado, skeletonKey: 'carregando', reveal: reveal, child: corpo);
   }
 
   (Object, Widget) _corpo(BuildContext context) {

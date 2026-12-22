@@ -27,9 +27,51 @@
   .ss-skel-ghost { position: absolute; z-index: 1; pointer-events: none; margin: 0;
                    animation: ss-skel-ghost var(--ss-dur-medium) var(--ss-ease-exit) forwards; }
 
+  /* v1.95.0 · varredura: o conteúdo se revela por uma máscara em gradiente (só transparência: black/transparent, serve
+     no claro, no escuro e no OLED) que anda do começo ao fim da linha. É a troca padrão do frame do
+     Ss::SkeletonComponent (ss-skeleton, reveal "sweep") e serve solta num Turbo Stream. A máscara só existe dentro da
+     animação (keyframes; fill backwards): no fim não sobra máscara, mesmo se a classe ficar. RTL: da direita. */
+  .ss-skel-reveal { animation: ss-skel-reveal var(--ss-dur-medium) var(--ss-ease-enter) backwards; }
+  [dir="rtl"] .ss-skel-reveal, .ss-skel-reveal:dir(rtl) { animation-name: ss-skel-reveal-rtl; }
+  /* A cópia do esqueleto (por cima) sai no mesmo ritmo: a máscara ao contrário (some por onde o conteúdo aparece) e
+     esmaecendo, na mesma curva. */
+  .ss-skel-ghost.is-sweep { animation: ss-skel-unveil var(--ss-dur-medium) var(--ss-ease-enter) forwards; }
+  [dir="rtl"] .ss-skel-ghost.is-sweep, .ss-skel-ghost.is-sweep:dir(rtl) { animation-name: ss-skel-unveil-rtl; }
+
   /* Remoção com desfazer (ss-undoable): a altura e a opacidade vêm do controller; aqui o que não anima. */
   .is-removing { pointer-events: none; }
 }
 
 @keyframes ss-skel-in { from { opacity: 0; transform: translateY(var(--ss-dist-medium)); } }
 @keyframes ss-skel-ghost { to { opacity: 0; } }
+/* A imagem tem 2,5× a largura: preta até 40%, borda suave até 60% (meia largura do conteúdo), transparente depois.
+   mask-position 100% → 0 leva a borda de antes do começo até depois do fim. */
+@keyframes ss-skel-reveal {
+  from, to { -webkit-mask-image: linear-gradient(to right, black 40%, transparent 60%); mask-image: linear-gradient(to right, black 40%, transparent 60%);
+             -webkit-mask-size: 250% 100%; mask-size: 250% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+@keyframes ss-skel-reveal-rtl {
+  from, to { -webkit-mask-image: linear-gradient(to left, black 40%, transparent 60%); mask-image: linear-gradient(to left, black 40%, transparent 60%);
+             -webkit-mask-size: 250% 100%; mask-size: 250% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  from { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  to { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+}
+@keyframes ss-skel-unveil {
+  from, to { -webkit-mask-image: linear-gradient(to right, transparent 40%, black 60%); mask-image: linear-gradient(to right, transparent 40%, black 60%);
+             -webkit-mask-size: 250% 100%; mask-size: 250% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; opacity: 0; }
+}
+@keyframes ss-skel-unveil-rtl {
+  from, to { -webkit-mask-image: linear-gradient(to left, transparent 40%, black 60%); mask-image: linear-gradient(to left, transparent 40%, black 60%);
+             -webkit-mask-size: 250% 100%; mask-size: 250% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  from { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  to { -webkit-mask-position: 100% 0; mask-position: 100% 0; opacity: 0; }
+}
+/* Reduzir movimento: o conteúdo direto, sem animação nem máscara. */
+@media (prefers-reduced-motion: reduce) {
+  .ss-skel-reveal { animation: none; -webkit-mask-image: none; mask-image: none; }
+}
+:where(.ss-reduce-motion) .ss-skel-reveal { animation: none; -webkit-mask-image: none; mask-image: none; }

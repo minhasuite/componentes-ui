@@ -1,0 +1,14 @@
+<%# v1.95.0: o recheio do frame do cartão (imagem, título e texto) que se revela com varredura. O "Recarregar" fica dentro
+    do frame (no alcance do ss-skeleton): põe o esqueleto de volta e busca de novo, e o conteúdo chega com a revelação. %>
+<turbo-frame id="<%= frame %>">
+  <article class="ss-card" style="padding: 0; overflow: hidden">
+    <div class="ss-v195-capa" aria-hidden="true"><%= ss_icon("photo", size: nil, css: "ss-v195-capa-ico") %></div>
+    <div class="grid gap-1" style="padding: 1rem">
+      <h3 class="ss-card-title">Horta da varanda</h3>
+      <p class="text-sm text-ink-2" style="margin: 0">Manjericão, alecrim e cebolinha. Rega pela manhã, a cada dois dias.</p>
+    </div>
+  </article>
+  <div style="margin-top: 1rem">
+    <button type="button" class="ss-btn ss-btn-ghost ss-btn-sm" data-action="ss-skeleton#reload">Recarregar</button>
+  </div>
+</turbo-frame>

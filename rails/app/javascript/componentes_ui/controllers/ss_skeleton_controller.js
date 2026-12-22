@@ -13,12 +13,20 @@ import { reduced } from "componentes_ui/controllers/ss_motion_controller"
 // rede (turbo:fetch-request-error) não troca a página nem mostra "Content missing". O recheio vira uma nota
 // curta (.ss-note com .ss-frame-failed) com "Tentar de novo": o botão põe o esqueleto do começo de volta e
 // chama frame.reload(). O resto da página continua usável.
+//
+// v1.95.0 · varredura (par do SsSkeletonSwitch(reveal: SsSkeletonReveal.sweep)): o padrão passa a ser revelar o conteúdo que
+// chega com uma máscara em gradiente que anda da esquerda para a direita (da direita em RTL), a classe .ss-skel-reveal
+// (--ss-dur-medium, --ss-ease-enter), enquanto a cópia do esqueleto esmaece no mesmo ritmo. data-ss-skeleton-reveal-value
+// "fade" (frame: { data: { ss_skeleton_reveal_value: "fade" } }) volta ao crossfade de antes (.ss-skel-in). No fim
+// (animationend do próprio filho, ou o setTimeout de segurança) saem a classe, a cópia e o is-ss-revealing: não sobra
+// máscara. Menos movimento (sistema ou .ss-reduce-motion no <html>): troca direto, sem classe.
 // O esqueleto do frame: um .ss-skel ou o .ss-skel-group (vários esqueletos na grade do bloco, v1.41).
 const SKEL = ":scope > :is(.ss-skel, .ss-skel-group)"
 
 export default class extends Controller {
   static values = { failed: { type: String, default: "Não deu para carregar este bloco." },
-                    retry: { type: String, default: "Tentar de novo" } }
+                    retry: { type: String, default: "Tentar de novo" },
+                    reveal: { type: String, default: "sweep" } }
 
   connect() {
     const skel = this.element.querySelector(SKEL)
@@ -86,25 +94,34 @@ export default class extends Controller {
   wrap(event) {
     const frame = this.element
     const skel = frame.querySelector(SKEL)
-    if (!skel || reduced() || !event.detail?.render) return
+    if (!skel || reduced() || document.documentElement.classList.contains("ss-reduce-motion") || !event.detail?.render) return
+    const cls = this.revealValue === "fade" ? "ss-skel-in" : "ss-skel-reveal"
     const original = event.detail.render
     event.detail.render = async (current, next) => {
       const f = frame.getBoundingClientRect(), r = skel.getBoundingClientRect()
       const ghost = skel.cloneNode(true)
       ghost.classList.add("ss-skel-ghost")
+      if (cls === "ss-skel-reveal") ghost.classList.add("is-sweep")
       ghost.removeAttribute("role")
       ghost.removeAttribute("aria-busy")
       ghost.setAttribute("aria-hidden", "true")
       Object.assign(ghost.style, { left: `${r.left - f.left}px`, top: `${r.top - f.top}px`, width: `${r.width}px` })
       await original(current, next)
       frame.classList.add("is-ss-revealing")
-      ;[...frame.children].forEach((c) => {
-        c.classList.add("ss-skel-in")
-        c.addEventListener("animationend", () => c.classList.remove("ss-skel-in"), { once: true })
+      const kids = [...frame.children]
+      kids.forEach((c) => {
+        c.classList.add(cls)
+        // Só a animação do próprio filho (a de um descendente sobe até aqui e não pode tirar a classe antes da hora).
+        const end = (e) => { if (e.target !== c) return; c.classList.remove(cls); c.removeEventListener("animationend", end) }
+        c.addEventListener("animationend", end)
       })
       frame.append(ghost)
-      const done = () => { ghost.remove(); frame.classList.remove("is-ss-revealing") }
-      ghost.addEventListener("animationend", done, { once: true })
+      const done = () => {
+        ghost.remove()
+        frame.classList.remove("is-ss-revealing")
+        kids.forEach((c) => c.classList.remove(cls))
+      }
+      ghost.addEventListener("animationend", (e) => { if (e.target === ghost) done() }, { once: true })
       setTimeout(done, 1000)
     }
   }

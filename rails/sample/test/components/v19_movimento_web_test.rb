@@ -66,7 +66,9 @@ class V19MovimentoWebTest < ComponentTest
     s = js("ss_skeleton")
     assert_includes s, '"turbo:before-frame-render"'
     assert_includes s, 'ghost.classList.add("ss-skel-ghost")'
-    assert_includes s, 'c.classList.add("ss-skel-in")'
+    # v1.95.0: a classe vem do reveal ("sweep" → .ss-skel-reveal, "fade" → .ss-skel-in, o crossfade de antes).
+    assert_includes s, 'const cls = this.revealValue === "fade" ? "ss-skel-in" : "ss-skel-reveal"'
+    assert_includes s, "c.classList.add(cls)"
     assert_includes s, "reduced()"
     assert_includes css, ".ss-skel-in { animation: ss-skel-in var(--ss-dur-medium) var(--ss-ease-enter) both; }"
     assert_includes css, "@keyframes ss-skel-in { from { opacity: 0; transform: translateY(var(--ss-dist-medium)); } }"
