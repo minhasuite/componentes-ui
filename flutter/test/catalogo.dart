@@ -254,7 +254,7 @@ final catalogo = comV11010(comV1990(
       ),
     ),
   ),
-);
+));
 
 final _ateV1470 = comV1470(
   comV1300(
@@ -310,7 +310,7 @@ final _ateV1470 = comV1470(
       ),
     ),
   ),
-));
+);
 
 final _catalogo = comV08(<Componente>[
   Componente(
