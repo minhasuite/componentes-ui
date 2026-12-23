@@ -22,7 +22,9 @@
     [data-ss-swipe-row] .ss-row-actions.is-swipe > :is(a, button) { flex: 1 1 var(--ss-swipe-btn); width: auto; box-sizing: border-box; }
 
     /* O menu pode vir solto ou num invólucro (o span com .ss-row-swipe-hide): o host ocupa a faixa do botão. */
-    [data-ss-swipe-row] .ss-row-actions.is-swipe .ss-popover-host { display: flex; flex: 1 1 0; min-width: 0; }
+    /* v1.109.0: com a base var(--ss-swipe-btn), como os outros botões (com 0, o host solto ao lado de um link ficava com
+       a sobra e o rótulo do balão cortava: 120 px para o link e 40 para o "Receber"). */
+    [data-ss-swipe-row] .ss-row-actions.is-swipe .ss-popover-host { display: flex; flex: 1 1 var(--ss-swipe-btn); min-width: 0; box-sizing: border-box; }
     [data-ss-swipe-row] .ss-row-actions.is-swipe .ss-popover-host > button {
       flex: 1 1 auto; min-width: 0; width: 100%; height: auto; min-height: 100%; margin: 0; padding: .25rem;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem;

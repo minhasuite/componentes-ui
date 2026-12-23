@@ -5,6 +5,9 @@ import { Controller } from "@hotwired/stimulus"
 // v1.99.0: o painel nasce do centro do botão e volta para ele ao fechar (CSS, v09_feedback.css). Aqui só a origem:
 // --ss-pop-ox/--ss-pop-oy, o centro do botão nas coordenadas do painel, nos dois modos (anchor e fixed) e também virado
 // para cima. Antes de abrir vai uma estimativa (o painel ainda não tem caixa); ao abrir, a medida.
+// v1.109.0: com o botão dentro da linha do arrastar (ss-row-swipe, [data-ss-swipe-row]) o CSS anchor não serve: ele
+// posiciona pela caixa sem o translate da linha aberta, e o painel saía da tela à direita. Ali o painel vai pela conta
+// do fixed (getBoundingClientRect já tem o translate), também com anchor; fora dela, o anchor de sempre.
 export default class extends Controller {
   static targets = ["trigger", "panel"]
 
@@ -21,7 +24,9 @@ export default class extends Controller {
     if (event.newState !== "open") return
     const panel = this.panelTarget
     const r = this.triggerTarget.getBoundingClientRect()
-    if (CSS.supports("anchor-name: --a")) return this.measure(r)
+    const swipe = !!this.triggerTarget.closest("[data-ss-swipe-row]")
+    if (CSS.supports("anchor-name: --a") && !swipe) { this.unfix(); return this.measure(r) }
+    if (swipe) { panel.style.positionArea = "none"; panel.style.positionTryFallbacks = "none" }
     const end = (panel.dataset.placement || "").endsWith("end")
     panel.style.position = "fixed"
     panel.style.margin = "0"
@@ -37,6 +42,11 @@ export default class extends Controller {
     panel.style.top = `${top}px`
     panel.style.left = `${left}px`
     this.origin(r.left + r.width / 2 - left, r.top + r.height / 2 - top)
+  }
+
+  // De volta ao CSS anchor (o painel já abriu pela conta do fixed, numa linha do arrastar).
+  unfix() {
+    for (const k of ["position", "margin", "top", "left", "positionArea", "positionTryFallbacks"]) this.panelTarget.style[k] = ""
   }
 
   // Antes de abrir: o painel ainda sem caixa; a origem pelo lado do placement (começo, fim ou em cima).
