@@ -20,13 +20,13 @@ class V1960WebTest < ComponentTest
   def links(atual = "Semana") = %w[Dia Semana Mês Ano].map { |p| { label: p, href: "?p=#{p}", current: p == atual } }
   def botoes = [{ label: "Lista", pressed: true }, { label: "Quadro" }]
 
-  test "versão 1.104.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.104.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.104.0"
+  test "versão 1.105.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.105.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.105.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.96.0: o destaque do seletor de abas desliza em todos os casos"
     assert_includes readme, "- `v1.96.0` ("
-    assert_includes readme, "ref: v1.104.0"
+    assert_includes readme, "ref: v1.105.0"
     assert_includes readme, "minhasuite/issues#347"
     assert_includes readme, "sem mudar a tela"
     assert_includes readme, "`.ss-seg.is-scroll` mudou de pintura"

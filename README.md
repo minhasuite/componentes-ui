@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.104.0
+      ref: v1.105.0
 ```
 
 ```dart
@@ -654,6 +654,38 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.105.0: o ✓ de sucesso no cartão de ação do chat (successCheck do SsChatActionCard)
+
+Pedido de minha-eva-app#16 (parte 4 da minhasuite/issues#358). **Acréscimo opcional, nada quebra:** sem
+`successCheck:` o cartão é o de antes, pixel a pixel (o `SsAssistantView` e os produtos não mudam ao subir a tag).
+
+- `SsChatActionCard(successCheck: true)`: quando o Confirmar ocupado (`busy: true`) dá certo **neste** cartão (pendente
+  e ocupado → `SsChatActionState.confirmed`, com o `busy` ainda ligado ou já solto, ou o cartão que monta já
+  confirmado e ainda ocupado, quando a resposta chega antes do quadro do ocupado), a área dos botões dá lugar a uma
+  linha com o `SsSuccessCheck` (20 px, cor de sucesso) e a frase (`result` ou "Feito", em
+  `successText`). O ✓ monta carregando (o arco da v1.92.0, na cor da marca) e no quadro seguinte o arco fecha e o ✓ se
+  desenha: não há quadro sem indicador entre o carregando do botão e o do ✓. Vibração de sucesso uma vez, na conclusão;
+  sem som. A troca dos botões (até três linhas) pela linha do resultado anima a altura (`AnimatedSize`,
+  `SsMotion.medium`/`standard`): o cartão não pula.
+- O cartão que **já abre** confirmado (lido da API, resolvido em outro canal, lista recarregada) mostra o ✓ parado,
+  sem animar e sem vibrar. É o mesmo desenho do fim da animação.
+- Cancelado, Não deu certo, Venceu e Substituído ficam só com a frase. O pendente que volta do erro (sem rede) segue
+  sem ✓; o "Tentar de novo" que dá certo desenha o ✓ normalmente.
+- Reduzir movimento: o ✓ aparece pronto e a troca é imediata (ainda vibra). Leitor de tela: "Carregando" no botão
+  ocupado e depois a frase, uma vez (região viva); o ✓ fica fora da semântica.
+- `SsSuccessCheck(done: true)`, parâmetro novo: o ✓ já desenhado, parado, sem animar, sem vibrar, sem som e sem
+  `onDone` (vale mais que `play:` e `loading:`); não é região viva.
+- **Lacuna no web:** o `Ss::ChatActionComponent` ainda não tem o ✓ (lá o Confirmar é um `button_to` que recarrega a
+  página, outra passagem); fica para a parte da #358 que levar o check ao web.
+
+```dart
+SsChatActionCard(title: 'Criar pedido', state: estado, busy: ocupado, successCheck: true, onConfirm: confirmar)
+const SsSuccessCheck(size: 20, done: true)
+```
+
+Testes: `flutter/test/v11050_test.dart`. Catálogo: seção `ss-chat-action-success` (confirmando, confirmado e o que já
+abre confirmado).
 
 ## v1.104.0: arrastar com ações na tabela em cartão (Ss::DataTableComponent#actions(swipe: true))
 
@@ -6420,6 +6452,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.105.0` (22/12/2026): seção "v1.105.0". Acréscimo opcional, nada quebra: `SsChatActionCard(successCheck: true)` põe o ✓ de sucesso ao lado da frase do confirmado (nasce do carregando ao confirmar, com a vibração uma vez e a altura animada; parado no cartão que já abre confirmado) e `SsSuccessCheck(done: true)` mostra o ✓ pronto, sem animar nem vibrar (minha-eva-app#16). Só Flutter: o `Ss::ChatActionComponent` ainda não tem o ✓.
 - `v1.104.0` (22/12/2026): seção "v1.104.0". Acréscimo, sem quebra: `Ss::DataTableComponent#actions(swipe: true)` liga o arrastar com ações da v1.85.0 no `tr` da tabela em cartão (celular, toque); na tabela larga e com o mouse nada muda. `.ss-row-swipe-only`/`.ss-row-swipe-hide` escolhem o que aparece no gesto, e o menu ⋮ (`Ss::PopoverComponent`) vira botão dele. Sem `swipe:`, HTML igual. App sem mudança.
 - `v1.103.0` (22/12/2026): seção "v1.103.0". Acréscimo que muda o comportamento onde já usa (como a v1.86.0): o título da tela de entrada (`Ss::AuthLayoutComponent`, 4 variantes ↔ `SsAuthLayout`, `.folhinha`, `.cartaz`) e do onboarding do app (`SsOnboarding`) se decifra uma vez ao abrir, ligado por padrão (`scramble_title: false` / `scrambleTitle: false` / `scrambleTitles: false` desligam). O texto que se decifra ganha o modo que herda a fonte, `SsScrambleText(mono: false, textAlign:)` ↔ `Ss::ScrambleTextComponent(mono: false, once:)` (`.ss-scramble--inherit`), com a reserva feita pelo próprio texto final; o onboarding do web usa esse modo com `tag: :h2` no `.ss-onboarding` (minhasuite/issues#354). Minor; API compatível.
 - `v1.102.0` (22/12/2026): seção "v1.102.0". Peça nova nos dois lados, nada quebra: o botão de curtir com o coração que enche como líquido, `SsLikeButton` ↔ `Ss::LikeButtonComponent` com o Stimulus `ss-like-button` e o token novo `SsColors.heart` ↔ `--ss-heart` (onda ao encher, pulo leve no fim, esvazia sem pulo; Reduzir movimento vai direto ao estado final).

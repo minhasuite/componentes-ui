@@ -14,13 +14,13 @@ class V1930WebTest < ComponentTest
     el && el["data-controller"]
   end
 
-  test "versão 1.104.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.104.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.104.0"
+  test "versão 1.105.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.105.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.105.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.93.0: botão ímã (SsMagnetic, SsButton(magnetic:) ↔ ss-magnet, Ss::ButtonComponent(magnet:))"
     assert_includes readme, "- `v1.93.0` ("
-    assert_includes readme, "ref: v1.104.0"
+    assert_includes readme, "ref: v1.105.0"
     assert_includes readme, "minhasuite/issues#346"
     assert_includes readme, "**Onde usar:**"
     assert_includes readme, "**Onde não usar:**"

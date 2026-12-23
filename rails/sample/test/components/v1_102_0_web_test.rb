@@ -11,13 +11,13 @@ class V11020WebTest < ComponentTest
   HEART = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 " \
           "14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z".freeze
 
-  test "versão 1.104.0; seção no README, paridade, catálogo, vitrine e CSS importado" do
-    assert_equal "1.104.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.104.0"
+  test "versão 1.105.0; seção no README, paridade, catálogo, vitrine e CSS importado" do
+    assert_equal "1.105.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.105.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.102.0: botão de curtir com coração de líquido (SsLikeButton ↔ Ss::LikeButtonComponent)"
     assert_operator readme.index("## v1.102.0"), :<, readme.index("## v1.100.0")
-    assert_includes readme, "ref: v1.104.0"
+    assert_includes readme, "ref: v1.105.0"
     assert_includes REPO.join("paridade.yml").read, %(SsLikeButton: "Ss::LikeButtonComponent")
     cat = REPO.join("rails/catalogo/index.html").read
     assert_includes cat, %(data-comp="ss-like-button")

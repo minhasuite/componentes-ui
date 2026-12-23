@@ -18,13 +18,13 @@ class V11010WebTest < ComponentTest
           %(placeholder="Buscar produtos…" autocomplete="off" data-ss-filter-target="input" ) +
           %(data-action="input-&gt;ss-filter#apply keydown.esc-&gt;ss-filter#clear"></div>)
 
-  test "versão 1.104.0; seção no README, linha em Versões e na paridade, catálogo e CSS importado" do
-    assert_equal "1.104.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.104.0"
+  test "versão 1.105.0; seção no README, linha em Versões e na paridade, catálogo e CSS importado" do
+    assert_equal "1.105.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.105.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.101.0: busca que abre a partir da lupa"
     assert_includes readme, "- `v1.101.0` ("
-    assert_includes readme, "ref: v1.104.0"
+    assert_includes readme, "ref: v1.105.0"
     assert_operator readme.index("## v1.101.0"), :<, readme.index("## v1.98.0")
     assert_includes readme, "`Ss::FilterInputComponent(collapsible: true"
     paridade = REPO.join("paridade.yml").read

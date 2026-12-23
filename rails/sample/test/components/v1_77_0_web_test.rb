@@ -6,8 +6,8 @@ class V1770WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   WHATS = { label: "Ajuda no WhatsApp", text: "Fale com o suporte", href: "https://wa.me/5511999990000", icon: "chat", external: true }.freeze
 
-  test "versão 1.104.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.104.0", ComponentesUi::VERSION
+  test "versão 1.105.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.105.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.77.0: Aprenda opcional no HelpMenuComponent"
     assert_includes readme, "- `v1.77.0` ("
