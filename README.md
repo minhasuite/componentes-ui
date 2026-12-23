@@ -658,7 +658,8 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 ## v1.107.0: a busca pela lupa vai ao servidor (Ss::FilterInputComponent(collapsible:, name:)) e o "/" abre a lupa
 
 Pedido de minhasuite/minhas-vendas#188 (parte 3 da meu-gestor#247, a busca pela lupa no Minhas Vendas). **Acréscimo
-opcional, nada quebra:** sem `name:` o HTML do `Ss::FilterInputComponent` é o de antes, byte a byte. Só web.
+opcional, nada quebra:** sem `name:` o HTML do `Ss::FilterInputComponent` é o de antes, byte a byte. No Flutter, só a
+correção do alvo da lupa (último item).
 
 - **`name:` (com `collapsible: true`):** para a busca secundária que filtra no servidor (lista paginada), dentro de um
   `<form>` GET do produto, sem `ss-filter` em volta. O `<input>` ganha o `name` e perde o `data-ss-filter-target` e as
@@ -682,6 +683,11 @@ opcional, nada quebra:** sem `name:` o HTML do `Ss::FilterInputComponent` é o d
 Numa página com refresh por morph (`turbo_refreshes_with :morph`), o servidor desenha a caixa fechada quando não há
 texto; para o refresh não fechar a caixa que a pessoa abriu, ponha o componente num wrapper com `id` e
 `data-turbo-permanent` (o Minhas Vendas usa um `id` que muda com o `q`, para a busca enviada desenhar a caixa nova).
+
+- **Flutter, a lupa fechada com o alvo de 48:** o botão "Buscar" do `SsSearchField(collapsible: true)` fechado era um nó
+  dentro da caixa, e o recorte dela (48 menos a borda) o deixava com 44 × 44 no leitor de tela (a `ssA11yAudit` do app
+  acusava). O nó passa para a caixa de fora, com os 48 × 48 do alvo; abrir e fechar mantêm os mesmos widgets (o campo não
+  perde o foco nem o texto). Teste: `flutter/test/v11070_test.dart` (as três densidades, `androidTapTargetGuideline`).
 
 Testes: `rails/sample/test/components/v1_107_0_web_test.rb` (marcação com e sem `name:`, controllers) e
 `rails/sample/test/js/ss_search_toggle_check.mjs` (no navegador: Enter envia, Esc limpa e envia só se nasceu com
@@ -6514,7 +6520,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.107.0` (23/12/2026): seção "v1.107.0". Acréscimo opcional, nada quebra: `Ss::FilterInputComponent(collapsible: true, name:)` põe a busca pela lupa num `<form>` GET (o `<input>` com o `name`, sem o `ss-filter`; Enter envia; Esc com texto limpa e, se o campo nasceu com valor, envia; vazio fecha) e o "/" da moldura (`ss-shell#slash`) abre a lupa fechada com `data-ss-search` e põe o foco no campo (minhas-vendas#188). Sem `name:`, HTML igual. Só web.
+- `v1.107.0` (23/12/2026): seção "v1.107.0". Acréscimo opcional, nada quebra: `Ss::FilterInputComponent(collapsible: true, name:)` põe a busca pela lupa num `<form>` GET (o `<input>` com o `name`, sem o `ss-filter`; Enter envia; Esc com texto limpa e, se o campo nasceu com valor, envia; vazio fecha) e o "/" da moldura (`ss-shell#slash`) abre a lupa fechada com `data-ss-search` e põe o foco no campo (minhas-vendas#188). Sem `name:`, HTML igual. No Flutter, o botão "Buscar" da lupa fechada do `SsSearchField(collapsible: true)` passa a ter o alvo de 48 × 48 no leitor de tela (antes 44).
 - `v1.106.0` (22/12/2026): seção "v1.106.0". Acréscimo opcional, nada quebra: `SsNotificationItem(swipeActions:)` mostra os botões do aviso ao arrastar para a esquerda (modo de botões do `SsSwipeAction`); com o `archive:` da central, o Arquivar vira o último botão; `SsNotificationCenterController.replace(item)` troca o aviso carregado sem reler (minha-eva-app#18). Só Flutter: no web os `actions:`/`mute:` do item já ficam à vista.
 - `v1.105.0` (22/12/2026): seção "v1.105.0". Acréscimo opcional, nada quebra: `SsChatActionCard(successCheck: true)` põe o ✓ de sucesso ao lado da frase do confirmado (nasce do carregando ao confirmar, com a vibração uma vez e a altura animada; parado no cartão que já abre confirmado) e `SsSuccessCheck(done: true)` mostra o ✓ pronto, sem animar nem vibrar (minha-eva-app#16). Só Flutter: o `Ss::ChatActionComponent` ainda não tem o ✓.
 - `v1.104.0` (22/12/2026): seção "v1.104.0". Acréscimo, sem quebra: `Ss::DataTableComponent#actions(swipe: true)` liga o arrastar com ações da v1.85.0 no `tr` da tabela em cartão (celular, toque); na tabela larga e com o mouse nada muda. `.ss-row-swipe-only`/`.ss-row-swipe-hide` escolhem o que aparece no gesto, e o menu ⋮ (`Ss::PopoverComponent`) vira botão dele. Sem `swipe:`, HTML igual. App sem mudança.
