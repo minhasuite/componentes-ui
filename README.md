@@ -675,6 +675,8 @@ HTML é o mesmo, byte a byte).
   desfazer do `ss-undoable`), com ícone e rótulo; nas arquivadas, o Desarquivar. Com `mute: { options: [...] }`, o Silenciar do
   gesto é um `Ss::PopoverComponent` com as horas (o balão abre por cima e a linha não fecha); com `mute: { href: }`, silencia
   direto. **Com o mouse nada muda** (o Silenciar do gesto e os rótulos ficam escondidos, o vão entre os botões é o de antes).
+  `read_swipe_only: true` no item deixa o Lida só no gesto (o produto em que abrir o aviso já marca como lido e a faixa do
+  mouse não tinha o ✓); sem `swipe:`, esse Lida não aparece.
   Os forms da faixa usam `.ss-row-actions-form` com o `swipe:` (o `contents` do Tailwind venceria a regra do gesto).
   Tab num botão da linha fechada abre (`:focus-visible`). CSS em `v11100_ncenter_swipe_web.css`. Texto novo:
   `notification_center.swipe_read`.

@@ -105,6 +105,16 @@ class V11100WebTest < ComponentTest
     assert_nil doc.at_css("li#nc-item-1 .ss-ncenter-actions [popover]")
   end
 
+  test "read_swipe_only: o Lida só no gesto (.ss-row-swipe-only); sem swipe:, sem o Lida" do
+    item = { id: 9, title: "Aviso", at: AT, unread: true, read_href: "/n/9/lida", read_swipe_only: true, archive_href: "/n/9/arquivar" }
+    render_inline(Ss::NotificationCenterComponent.new(id: "r", items: [item], now: AT, swipe: true))
+    assert_selector "li#r-item-9 .ss-ncenter-actions > form.ss-row-actions-form.ss-row-swipe-only[action='/n/9/lida']"
+    assert_selector "li#r-item-9 .ss-ncenter-actions > form.ss-row-actions-form:not(.ss-row-swipe-only)[action='/n/9/arquivar']"
+    render_inline(Ss::NotificationCenterComponent.new(id: "r", items: [item], now: AT))
+    assert_no_selector "form[action='/n/9/lida']"
+    assert_selector "form[action='/n/9/arquivar']"
+  end
+
   test "arquivadas com swipe: o Desarquivar na faixa do gesto" do
     doc = Nokogiri::HTML.fragment(central(swipe: true, archived: true).to_html)
     faixa = doc.at_css("li#nc-item-1 > div.ss-ncenter-actions.ss-row-actions.is-swipe[data-controller='ss-row-swipe']")

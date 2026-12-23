@@ -64,7 +64,7 @@ module Ss
   #   botão abre as horas num balão, o Ss::PopoverComponent, e a linha não fecha; com href:, silencia direto) e Arquivar
   #   (sempre o último, na borda, com o desfazer do archive_undo:). Nas arquivadas, o Desarquivar. Com o mouse nada
   #   muda (o Silenciar do gesto é .ss-row-swipe-only e o de baixo do aviso fica onde está). Sem swipe:, o HTML é o
-  #   mesmo de antes.
+  #   mesmo de antes. read_swipe_only: true no item põe o Lida só no gesto (com o mouse, sem o ✓).
   class NotificationCenterComponent < BaseComponent
     TONES = %i[accent success warn danger muted].freeze
     LEVELS = { warning: ["warn", "exclamation-triangle", "ss-badge-warning"], critical: ["danger", "exclamation-circle", "ss-badge-danger"] }.freeze
@@ -273,12 +273,16 @@ module Ss
       archive = ss_t("notification_center.archive", default: "Arquivar")
       btns = [
         (action(it[:read_href], it[:read_method] || :patch, "check", ss_t("notification_center.mark_read", default: "Marcar como lida"),
-                swipe_label: ss_t("notification_center.swipe_read", default: "Lida")) if it[:unread] && it[:read_href]),
+                swipe_label: ss_t("notification_center.swipe_read", default: "Lida"), only: it[:read_swipe_only]) if read?(it)),
         (swipe_mute(it[:mute].to_h.transform_keys(&:to_sym), it) if @swipe && it[:mute].present?),
         (action(it[:archive_href], it[:archive_method] || :patch, "archive", archive, undo: undo?(it), swipe_label: archive) if it[:archive_href])
       ].compact
       actions_box(safe_join(btns)) if btns.any?
     end
+
+    # v1.110.0: read_swipe_only: true deixa o Lida só no gesto (o produto em que, com o mouse, abrir o aviso já marca como
+    # lido e a faixa não tinha o ✓); sem swipe:, esse Lida não existe.
+    def read?(it) = it[:unread] && it[:read_href] && (@swipe || !it[:read_swipe_only])
 
     # v1.110.0: com swipe:, a faixa das ações é também a do gesto (.ss-row-actions.is-swipe + ss-row-swipe).
     def actions_box(inner)
