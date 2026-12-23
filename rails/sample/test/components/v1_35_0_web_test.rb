@@ -5,8 +5,8 @@ require "test_helper"
 class V1350WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
-  test "versão 1.112.1; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.112.1", ComponentesUi::VERSION
+  test "versão 1.112.2; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.112.2", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.35.0: grupo do menu fechado por padrão"
     assert_includes readme, "- `v1.35.0` ("

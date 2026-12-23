@@ -13,13 +13,13 @@ class V1970WebTest < ComponentTest
 
   def sem_comentarios(css) = css.gsub(%r{/\*.*?\*/}m, "")
 
-  test "versão 1.112.1; seção no README, linha em Versões, catálogo, vitrine e CSS importado" do
-    assert_equal "1.112.1", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.112.1"
+  test "versão 1.112.2; seção no README, linha em Versões, catálogo, vitrine e CSS importado" do
+    assert_equal "1.112.2", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.112.2"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.97.0: botão que vira barra"
     assert_includes readme, "- `v1.97.0` ("
-    assert_includes readme, "ref: v1.112.1"
+    assert_includes readme, "ref: v1.112.2"
     assert_operator readme.index("## v1.97.0"), :<, readme.index("## v1.96.0")
     assert_includes readme, "variant: :bar"
     assert_includes readme, "SsMorphVariant.bar"

@@ -13,8 +13,8 @@ class V1891WebTest < ComponentTest
     css[/^\s*#{Regexp.escape(seletor)} \{([^}]*)\}/m, 1].to_s
   end
 
-  test "versão 1.112.1; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.112.1", ComponentesUi::VERSION
+  test "versão 1.112.2; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.112.2", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.89.1: levantar e assentar da lista de arrastar"
     assert_includes readme, "- `v1.89.1` ("

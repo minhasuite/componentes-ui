@@ -315,9 +315,9 @@ void main() {
     }
   });
 
-  test('versão 1.112.1; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.112.1');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.1'));
+  test('versão 1.112.2; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.112.2');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.2'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.87.0: horário por dia da semana'));
     expect(readme, contains('- `v1.87.0` ('));

@@ -10,8 +10,11 @@ import { inView } from "componentes_ui/controllers/ss_in_view_controller"
 // v1.103.0: mono false (.ss-scramble--inherit, fonte do pai): o texto final fica intacto no fluxo, só transparente
 // (.is-scrambling: a cópia invisível que dá largura, altura, quebras e kerning), e uma camada fora do fluxo
 // (.ss-scramble-layer) desenha cada letra, resolvida ou sorteada, na caixa dela, medida uma vez com Range: nada dentro
-// do texto muda, então nada pula, nem por arredondamento. once: enviar um formulário da página marca a frase no sessionStorage, e a
-// renderização seguinte (ex.: o 422 do login com erro) mostra pronto, sem tocar de novo.
+// do texto muda, então nada pula, nem por arredondamento. v1.112.2: a medida vale enquanto as linhas do texto final
+// (getClientRects) forem as mesmas; a fonte web que chega no meio (a 1ª visita abre na fonte de reserva, mais larga, que
+// quebrava "Crie a sua senha" em duas linhas) ou a janela que muda de largura medem de novo no quadro seguinte.
+// once: enviar um formulário da página marca a frase no sessionStorage, e a renderização seguinte (ex.: o 422 do login
+// com erro) mostra pronto, sem tocar de novo.
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 export const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#%&*@$!?<>/=+"
 const STEP = 60 // ms entre as trocas do embaralhado
@@ -71,7 +74,7 @@ export default class extends Controller {
     clearTimeout(this.timer)
     // A camada (mono false) foi medida para a frase anterior: mede de novo para esta.
     this.layer?.remove()
-    this.layer = this.boxes = null
+    this.layer = this.boxes = this.lines = null
     this.index = i
     const phrase = this.phrasesValue[i]
     if (this.hasSrTarget) this.srTarget.textContent = phrase
@@ -106,7 +109,7 @@ export default class extends Controller {
 
   show(text) {
     this.layer?.remove()
-    this.layer = this.boxes = null
+    this.layer = this.boxes = this.lines = null
     this.element.classList.remove("is-scrambling")
     if (this.hasOutTarget) this.outTarget.textContent = text
   }
@@ -135,8 +138,8 @@ export default class extends Controller {
   }
 
   // Fonte herdada: o texto final fica no fluxo, transparente, e a camada desenha cada letra (a resolvida na cor do
-  // texto, a embaralhada com o glifo e o tom) centrada na caixa dela. As caixas são medidas uma vez, no 1º quadro, com
-  // a origem na própria camada: vale em h1, h2 ou span, numa linha ou em várias.
+  // texto, a embaralhada com o glifo e o tom) centrada na caixa dela. As caixas são medidas no 1º quadro e de novo
+  // quando as linhas do texto final mudam, com a origem na própria camada: vale em h1, h2 ou span, numa linha ou em várias.
   paintLayer(phrase, p, step) {
     if (!this.layer) {
       this.outTarget.textContent = phrase
@@ -145,7 +148,13 @@ export default class extends Controller {
       this.layer.className = "ss-scramble-layer"
       this.layer.setAttribute("aria-hidden", "true")
       this.element.append(this.layer)
-      const o = this.layer.getBoundingClientRect()
+    }
+    // As linhas do texto final, relativas à camada: mudaram (fonte que chegou, outra largura), mede de novo.
+    const o = this.layer.getBoundingClientRect()
+    const lines = Array.prototype.map.call(this.outTarget.getClientRects(),
+      (r) => `${Math.round(r.left - o.left)},${Math.round(r.top - o.top)},${Math.round(r.width)},${Math.round(r.height)}`).join(";")
+    if (lines !== this.lines) {
+      this.lines = lines
       const node = this.outTarget.firstChild
       const range = document.createRange()
       this.boxes = Array.prototype.map.call(phrase, (ch, k) => {
