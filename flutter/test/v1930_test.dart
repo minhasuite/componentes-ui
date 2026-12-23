@@ -185,13 +185,13 @@ void main() {
     });
   });
 
-  test('versão 1.105.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.105.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.105.0'));
+  test('versão 1.106.0; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.106.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.106.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.93.0: botão ímã'));
     expect(readme, contains('- `v1.93.0` ('));
-    expect(readme, contains('ref: v1.105.0'));
+    expect(readme, contains('ref: v1.106.0'));
     expect(readme, contains('minhasuite/issues#346'));
     expect(File('../paridade.yml').readAsStringSync(), contains('SsMagnetic: "js:ss-magnet"'));
     final cat = File('test/catalogo_v1930.dart').readAsStringSync();

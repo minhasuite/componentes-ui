@@ -136,6 +136,8 @@ import 'catalogo_v11020.dart';
 import 'catalogo_v11030.dart';
 // v1.105.0 o ✓ de sucesso no cartão de ação do chat (comV11050).
 import 'catalogo_v11050.dart';
+// v1.106.0 botões de arrastar por aviso na central de notificações (comV11060).
+import 'catalogo_v11060.dart';
 
 class Estado {
   const Estado(
@@ -224,30 +226,32 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV11050(
-  comV11030(
-    comV11020(
-      comV11010(
-        comV1990(
-          comV1960(
-            comV1950(
-              comV1940(
-                comV1930(
-                  comV1890(
-                    comV1880(
-                      comV1870(
-                        comV1850(
-                          comV1840(
-                            comV1830(
-                              comV1810(
-                                comV1790(
-                                  comV1780(
-                                    comV1750(
-                                      comV1720(
-                                        comV1700(
-                                          comV1610(
-                                            comV1590(
-                                              comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))),
+final catalogo = comV11060(
+  comV11050(
+    comV11030(
+      comV11020(
+        comV11010(
+          comV1990(
+            comV1960(
+              comV1950(
+                comV1940(
+                  comV1930(
+                    comV1890(
+                      comV1880(
+                        comV1870(
+                          comV1850(
+                            comV1840(
+                              comV1830(
+                                comV1810(
+                                  comV1790(
+                                    comV1780(
+                                      comV1750(
+                                        comV1720(
+                                          comV1700(
+                                            comV1610(
+                                              comV1590(
+                                                comV1580(comV1570(comV1560(comV1510(comV1500(comV1480(_ateV1470)))))),
+                                              ),
                                             ),
                                           ),
                                         ),
