@@ -32,6 +32,17 @@
   </section>
 
   <section class="ss-card ss-card-pad grid gap-3">
+    <%= render Ss::CardHeaderComponent.new(title: "Arrastar com ações (v1.110.0)", subtitle: "swipe: true · no toque, arraste o aviso para a esquerda: Lida, Silenciar (o balão com as horas) e Arquivar na borda, e a linha fica aberta; nas arquivadas, Desarquivar. Com o mouse nada muda") %>
+    <%= render Ss::NotificationCenterComponent.new(id: "vit-avisos-swipe", now: agora, swipe: true, items: [
+          { id: 21, title: "Portão da garagem aberto", text: "Aberto há 10 min.", at: agora - 10.minutes, unread: true, level: :critical, href: "#",
+            mute: { options: [1, 8, 24].map { |h| { label: "Por #{h} h", href: "#" } } }, read_href: "#", archive_href: "#" },
+          { id: 22, title: "Lâmpada da sala ligada", text: "Ligada desde as 18h.", at: agora - 2.hours, href: "#",
+            mute: { href: "#" }, archive_href: "#" }]) %>
+    <%= render Ss::NotificationCenterComponent.new(id: "vit-avisos-swipe-arq", now: agora, swipe: true, archived: true, items: [
+          { id: 23, title: "Bateria fraca no sensor da sala", text: "12% de carga.", at: agora - 1.day, href: "#", unarchive_href: "#" }]) %>
+  </section>
+
+  <section class="ss-card ss-card-pad grid gap-3">
     <%= render Ss::CardHeaderComponent.new(title: "Assistente com IA", subtitle: "Conversas ao lado (≥ 840px), atalhos no topo, ação sugerida, respondendo e cota") %>
     <%= render Ss::AssistantComponent.new(id: "vit-asst", url: "#", current_conversation_id: 1, new_conversation_href: "#",
           conversations: [{ id: 1, title: "Treino de 4 dias", subtitle: "há 2 min", href: "#", delete_href: "#" },

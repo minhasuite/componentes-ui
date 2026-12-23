@@ -293,11 +293,11 @@ module Ss
 
     # Com swipe:, o form é .ss-row-actions-form (o "contents" do Tailwind, na camada de utilitários, venceria a regra do
     # gesto que faz de cada form um botão de 80 px).
-    def action(href, method, icon, text, undo: false, swipe_label: nil, only: false)
+    def action(href, method, icon, text, undo: false, swipe_label: nil, only: false, params: nil)
       css = @swipe ? ["ss-row-actions-form", ("ss-row-swipe-only" if only)].compact.join(" ") : "contents"
       data = { turbo_frame: "_top" }
       data = data.merge(UndoableRemovalComponent::FORM_DATA) if undo
-      button_to(href, method: method, class: "ss-icon-btn is-sm", title: text, "aria-label": text, form: { class: css, data: }) do
+      button_to(href, method: method, params:, class: "ss-icon-btn is-sm", title: text, "aria-label": text, form: { class: css, data: }) do
         safe_join([ss_icon(icon, size: nil), (tag.span(swipe_label, class: "ss-row-swipe-label", "aria-hidden": true) if @swipe && swipe_label)].compact)
       end
     end
@@ -307,7 +307,7 @@ module Ss
       label = m[:label] || ss_t("notification_center.mute", default: "Silenciar")
       opts = Array(m[:options]).map { _1.to_h.transform_keys(&:to_sym) }
       if opts.empty?
-        return action(m[:href], m[:method] || :patch, m[:icon] || "volume-off", label, swipe_label: label, only: true)
+        return action(m[:href], m[:method] || :patch, m[:icon] || "volume-off", label, swipe_label: label, only: true, params: m[:params])
       end
 
       trigger = safe_join([ss_icon(m[:icon] || "volume-off", size: nil), tag.span(label, class: "ss-row-swipe-label", "aria-hidden": true)])

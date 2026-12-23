@@ -44,6 +44,7 @@ class V11100WebTest < ComponentTest
     assert_includes cat, 'data-estado="v11100-central-fechada"'
     assert_includes cat, 'data-estado="v11100-central-aberta"'
     assert_includes TW.join("engine.css").read, %(@import "./v11100_ncenter_swipe_web.css";)
+    assert_includes REPO.join("rails/sample/app/views/vitrine/pecas_v19_produto.html.erb").read, 'id: "vit-avisos-swipe", now: agora, swipe: true'
   end
 
   test "sem swipe: o HTML é o mesmo de antes (caixa de entrada e arquivadas)" do
@@ -142,6 +143,24 @@ class V11100WebTest < ComponentTest
       FIXTURE.write("#{html}\n")
     end
     assert_equal "#{html}\n", FIXTURE.read
+  end
+
+  test "swipe: true com mute: { href:, params: } repassa os parâmetros ao Silenciar do gesto" do
+    itens = [{ id: 1, title: "Porta", at: AT, unread: false, archive_href: "/n/1/arquivar",
+               mute: { href: "/n/1/silenciar", params: { horas: 8 } } }]
+    render_inline(Ss::NotificationCenterComponent.new(id: "nc", items: itens, now: AT, swipe: true))
+    assert_selector "form.ss-row-swipe-only[action='/n/1/silenciar'] input[type=hidden][name=horas][value='8']", visible: :all
+  end
+
+  test "comportamento no navegador (Playwright e Stimulus) quando há os pacotes" do
+    node = ENV.fetch("PATH", "").split(":").map { File.join(_1, "node") }.find { File.executable?(_1) }
+    skip "sem node no PATH: rode rails/sample/test/js/ss_ncenter_swipe_check.mjs à mão (comando no arquivo)" unless node
+    probe = "for (const m of ['playwright', '@hotwired/stimulus/package.json']) require.resolve(m)"
+    found = system(node, "-e", probe, out: File::NULL, err: File::NULL)
+    skip "sem playwright/@hotwired: rode rails/sample/test/js/ss_ncenter_swipe_check.mjs à mão (comando no arquivo)" unless found
+
+    out = IO.popen([node, Rails.root.join("test/js/ss_ncenter_swipe_check.mjs").to_s], err: %i[child out], &:read)
+    assert $?.success?, out
   end
 
   UNDO_KEYS = Ss::UndoableRemovalComponent::FORM_DATA.keys.map { "data-#{_1.to_s.tr('_', '-')}" }
