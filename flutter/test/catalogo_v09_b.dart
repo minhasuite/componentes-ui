@@ -392,6 +392,91 @@ final catalogoV09B = <Componente>[
     ],
   ),
   Componente(
+    'ss-morph-button-comandado',
+    'SsMorphButton(controller: SsMorphController())',
+    'O botão anel ou barra comandado de fora (v1.108.0, par do el.ssMorph do web): o toque só chama o onPressed, e '
+        'carregando, progresso, ✓, ✗ e a volta sem resultado vêm do controller.',
+    comportamentos: [
+      'Toque: chama o onPressed e nada mais (a tela decide quando começa: o seletor de arquivo pode fechar sem '
+          'escolher). O fim do onPressed não dá ✓ nem ✗, e a exceção dele segue para quem chamou.',
+      'start() mostra o anel ou a barra (indeterminado); progress(v) enche (o progress: do widget é ignorado).',
+      'succeed() dá o ✓ e fail() o ✗, com a vibração uma vez por chamada; a volta ao rótulo é em 1,6 s (no anel, '
+          'depois do ✓ desenhado).',
+      'cancel() volta ao rótulo na hora, sem ✓, sem ✗ e sem vibrar; em ok/error antecipa a volta; em idle nada.',
+      'O estado mora no controller: o botão remontado com o mesmo controller (a vista trocou) nasce no estado atual.',
+    ],
+    estados: [
+      Estado(
+        'anel-rodando',
+        'anel com progresso (start + progress(.6))',
+        (_) => _pad(
+          _MorphComandado(
+            (c) => SsMorphButton(
+              label: 'Enviar extrato',
+              icon: Icons.upload_rounded,
+              controller: c,
+              onPressed: () async {},
+            ),
+          ),
+        ),
+        tamanho: const Size(360, 90),
+        aguarde: 600,
+      ),
+      Estado(
+        'barra-rodando',
+        'barra enchendo (start + progress(.6))',
+        (_) => _pad(
+          _MorphComandado(
+            (c) => SsMorphButton(
+              label: 'Enviar extrato',
+              icon: Icons.upload_rounded,
+              variant: SsMorphVariant.bar,
+              controller: c,
+              onPressed: () async {},
+            ),
+          ),
+        ),
+        tamanho: const Size(360, 90),
+        aguarde: 600,
+      ),
+      Estado(
+        'anel-cancelado',
+        'start e cancel(): o rótulo de volta, sem resultado',
+        (_) => _pad(
+          _MorphComandado(
+            (c) => SsMorphButton(
+              label: 'Enviar extrato',
+              icon: Icons.upload_rounded,
+              controller: c,
+              onPressed: () async {},
+            ),
+            cancela: true,
+          ),
+        ),
+        tamanho: const Size(360, 90),
+        aguarde: 900,
+      ),
+      Estado(
+        'barra-cancelada',
+        'start e cancel(): o rótulo de volta, sem resultado',
+        (_) => _pad(
+          _MorphComandado(
+            (c) => SsMorphButton(
+              label: 'Enviar extrato',
+              icon: Icons.upload_rounded,
+              variant: SsMorphVariant.bar,
+              controller: c,
+              onPressed: () async {},
+            ),
+            cancela: true,
+          ),
+        ),
+        tamanho: const Size(360, 90),
+        aguarde: 900,
+      ),
+    ],
+  ),
+  Componente(
     'ss-people-picker',
     'SsPeoplePicker',
     'Fileira horizontal de pessoas em pílulas altas para escolher várias (com quem dividir, quem convidar).',
@@ -1144,4 +1229,42 @@ class _MorphAutoState extends State<_MorphAuto> {
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// v1.108.0: dono do [SsMorphController] do catálogo: começa com 60% no 1º quadro e, com [cancela], cancela no 2º.
+class _MorphComandado extends StatefulWidget {
+  const _MorphComandado(this.builder, {this.cancela = false});
+  final Widget Function(SsMorphController c) builder;
+  final bool cancela;
+
+  @override
+  State<_MorphComandado> createState() => _MorphComandadoState();
+}
+
+class _MorphComandadoState extends State<_MorphComandado> {
+  final _c = SsMorphController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _c
+        ..start()
+        ..progress(.6);
+      if (!widget.cancela) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _c.cancel();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_c);
 }

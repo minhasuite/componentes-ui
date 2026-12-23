@@ -251,6 +251,7 @@ final _porSlug = <String, Categoria>{
     'ss-skeleton-reveal', // v1.95
     'ss-segmented-desliza', 'ss-nav-bar-desliza', // v1.96
     'ss-morph-button-barra', // v1.97
+    'ss-morph-button-comandado', // v1.108
     'ss-overflow-menu-nasce', 'ss-popover-nasce', // v1.99
   ])
     s: movimento,
