@@ -192,6 +192,8 @@
 @import "./v11020_like_web.css";
 /* v1.104.0: o arrastar com ações na tabela em cartão (Ss::DataTableComponent#actions(swipe: true)), .ss-row-swipe-only/-hide e o menu ⋮ como botão do gesto. */
 @import "./v11040_row_swipe_table_web.css";
+/* v1.110.0: o arrastar com ações na central de notificações (Ss::NotificationCenterComponent(swipe: true)), par do SsNotificationCenter(swipeActions: true). */
+@import "./v11100_ncenter_swipe_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

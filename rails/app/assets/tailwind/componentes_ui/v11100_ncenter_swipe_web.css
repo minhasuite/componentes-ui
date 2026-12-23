@@ -1,0 +1,18 @@
+/* v1.110.0 (minhasuite/issues#373): o arrastar com ações na central de notificações, Ss::NotificationCenterComponent(swipe:
+   true), par do SsNotificationCenter(swipeActions: true). A faixa das ações do aviso (.ss-ncenter-actions) vira também a
+   do gesto (.ss-row-actions.is-swipe com o Stimulus ss-row-swipe): no toque, as regras do v1850_row_swipe_web.css e do
+   v11040_row_swipe_table_web.css (Lida, Silenciar e Arquivar como botões de 80 px atrás do aviso; o Silenciar é
+   .ss-row-swipe-only e, com as horas, um Ss::PopoverComponent). Com o mouse, a faixa fica como sem o gesto. */
+@layer components {
+  /* Mouse: o vão de antes entre os botões (o .ss-row-actions do v18_web.css traria .25rem). */
+  .ss-ncenter-actions.is-swipe { gap: .1rem; }
+
+  @media (hover: none), (pointer: coarse) {
+    /* No gesto, a faixa sai do fluxo do cartão (no celular ela descia para a linha de baixo, com margem negativa). */
+    [data-ss-swipe-row] .ss-ncenter-actions.is-swipe { margin: 0; padding: 0; gap: 0; justify-content: normal; }
+    /* Os botões são da altura do aviso (o mínimo de 44 px do .ss-ncenter-actions não estica a faixa). */
+    [data-ss-swipe-row] .ss-ncenter-actions.is-swipe .ss-icon-btn { min-width: 0; min-height: 100%; }
+    /* O cartão aberto mostra a borda inteira encostada nos botões. */
+    [data-ss-swipe-row].ss-ncenter-item:is(.is-open, .is-dragging) { border-start-end-radius: 0; border-end-end-radius: 0; }
+  }
+}

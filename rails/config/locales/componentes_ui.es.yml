@@ -539,6 +539,7 @@ es:
       unread: "no leída"
       read_all: "Marcar todas como leídas"
       mark_read: "Marcar como leída"
+      swipe_read: "Leída"
       archive: "Archivar"
       load_more: "Cargar más"
       level_info: "Información"

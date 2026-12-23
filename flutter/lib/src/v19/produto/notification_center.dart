@@ -209,6 +209,12 @@ enum SsNotificationView { inbox, archived }
 ///   volta se falhar). Sem o callback, o lado não existe. O leitor de tela tem as duas como ações.
 /// - v1.106.0: aviso com [SsNotificationItem.swipeActions] abre, ao arrastar para a esquerda, os botões dele (a
 ///   linha para aberta, a ação sai só no toque); com [archive], o Arquivar vira o último botão.
+/// - v1.110.0, [swipeActions] (desligado por padrão): arrastar o aviso para a esquerda abre os botões da central no
+///   modo de botões do [SsSwipeAction] ([SsSwipeAction.endActions], v1.85.0): "Lida" (só aviso não lido, com
+///   [markRead]), "Silenciar" (só com [SsNotificationItem.onMute], que é chamado no toque) e "Arquivar" (com
+///   [archive], sempre o último, na borda, com o desfazer do [unarchive]); os [SsNotificationItem.swipeActions] do
+///   aviso entram antes do Arquivar. A linha para aberta e nada dispara pelo gesto; o arrastar para a direita (Lida)
+///   continua. Nas arquivadas, o Desarquivar vira botão do mesmo modo. Os botões embaixo do aviso não mudam.
 /// - [markAllRead]: otimista; se falhar, volta e avisa.
 /// - Vazio: [SsEmptyState] com [emptyTitle]/[emptyText]; erro da 1ª página: o mesmo com "Tentar de novo"
 ///   ([errorText] traduz o erro; padrão [SsStrings.genericError]).
@@ -254,6 +260,7 @@ class SsNotificationCenter extends StatefulWidget {
     this.errorText,
     this.padding,
     this.now,
+    this.swipeActions = false,
   });
 
   final Future<SsNotificationPage> Function(int page) load;
@@ -291,6 +298,11 @@ class SsNotificationCenter extends StatefulWidget {
 
   /// Relógio (testes e catálogo); padrão `DateTime.now()`.
   final DateTime Function()? now;
+
+  /// v1.110.0: arrastar para a esquerda abre os botões Lida, Silenciar e Arquivar (nas arquivadas, Desarquivar) e a
+  /// linha fica aberta, no lugar do arrastar até o fim que arquiva. Desligado, a central é a de antes. Par web:
+  /// `Ss::NotificationCenterComponent(swipe: true)`.
+  final bool swipeActions;
 
   /// Rótulo do grupo do dia [d]: "Hoje", "Ontem", "segunda, 5 de outubro" (no ano) ou a data inteira.
   static String dayLabel(DateTime d, DateTime now, SsStrings s) {
@@ -692,15 +704,18 @@ class _SsNotificationCenterState extends State<SsNotificationCenter> {
       tile: (n) {
         final tile = SsNotificationTile(item: n, onTap: widget.onOpen == null ? null : () => widget.onOpen!(n));
         if (widget.unarchive == null) return tile;
+        final desarquivar = SsSwipeSide(
+          icon: Icons.unarchive_outlined,
+          label: s.notifUnarchive,
+          // v1.110.0: no modo de botões, o neutro da marca (o fundo do botão leva texto branco).
+          color: widget.swipeActions ? c.accentSolid : c.accent,
+          destructive: true,
+          onTrigger: () => _unarchiveFromArchived(_arq.firstWhere((x) => x.id == n.id, orElse: () => n)),
+        );
         return SsSwipeAction(
           key: ValueKey('ss-notif-arq-${n.id}'),
-          end: SsSwipeSide(
-            icon: Icons.unarchive_outlined,
-            label: s.notifUnarchive,
-            color: c.accent,
-            destructive: true,
-            onTrigger: () => _unarchiveFromArchived(_arq.firstWhere((x) => x.id == n.id, orElse: () => n)),
-          ),
+          end: widget.swipeActions ? null : desarquivar,
+          endActions: widget.swipeActions ? [desarquivar] : null,
           child: tile,
         );
       },
@@ -818,7 +833,8 @@ class _SsNotificationCenterState extends State<SsNotificationCenter> {
     final ler = n.unread && widget.markRead != null;
     final arquivar = widget.archive != null;
     final proprios = n.swipeActions ?? const <SsSwipeSide>[];
-    if (!ler && !arquivar && proprios.isEmpty) return tile;
+    final calar = widget.swipeActions ? n.onMute : null;
+    if (!ler && !arquivar && proprios.isEmpty && calar == null) return tile;
     final arquivo = arquivar
         ? SsSwipeSide(
             icon: Icons.archive_outlined,
@@ -828,8 +844,32 @@ class _SsNotificationCenterState extends State<SsNotificationCenter> {
             onTrigger: () => _archive(n),
           )
         : null;
-    // v1.106.0: com botões próprios, o modo de botões; o Arquivar (se houver) vira o último.
-    final botoes = proprios.isEmpty ? null : [...proprios, ?arquivo];
+    // v1.110.0: o modo da central ([SsNotificationCenter.swipeActions]): Lida, Silenciar, os do aviso e o Arquivar
+    // na borda. v1.106.0: sem ele, com botões próprios, o modo de botões; o Arquivar (se houver) vira o último.
+    final List<SsSwipeSide>? botoes;
+    if (widget.swipeActions) {
+      final lista = [
+        if (ler)
+          SsSwipeSide(
+            icon: Icons.done_rounded,
+            label: s.notifSwipeRead,
+            color: c.accentSolid,
+            onTrigger: () => _markOne(n),
+          ),
+        if (calar != null)
+          SsSwipeSide(
+            icon: Icons.notifications_off_outlined,
+            label: n.muteLabel ?? s.notifMute,
+            color: AppColors.aquecFg,
+            onTrigger: calar,
+          ),
+        ...proprios,
+        ?arquivo,
+      ];
+      botoes = lista.isEmpty ? null : lista;
+    } else {
+      botoes = proprios.isEmpty ? null : [...proprios, ?arquivo];
+    }
     return SsSwipeAction(
       key: ValueKey('ss-notif-${n.id}'),
       start: ler

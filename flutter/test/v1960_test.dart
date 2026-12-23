@@ -164,13 +164,13 @@ void main() {
     }
   });
 
-  test('versão 1.109.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.109.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.109.0'));
+  test('versão 1.110.0; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.110.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.110.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.96.0: o destaque do seletor de abas desliza'));
     expect(readme, contains('- `v1.96.0` ('));
-    expect(readme, contains('ref: v1.109.0'));
+    expect(readme, contains('ref: v1.110.0'));
     expect(readme, contains('minhasuite/issues#347'));
     final par = File('../paridade.yml').readAsStringSync();
     expect(par, contains('SsSegmented: "Ss::SegmentedComponent"'));
