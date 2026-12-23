@@ -112,6 +112,8 @@ const BTN = `#${L1} .ss-ncenter-actions`
   const borda = await page.evaluate((s) => document.querySelector(s).getBoundingClientRect().right, BTN)
   ok("a faixa termina na borda do aviso", Math.abs(borda - 382) <= 1, String(borda))
   ok("aberta não enviou nada", (await envios(page)).length === 0)
+  const fios = await page.evaluate((s) => [...document.querySelectorAll(`${s} > * > button.ss-icon-btn, ${s} > * > .ss-popover-host > button`)].map((b) => getComputedStyle(b).borderLeftWidth), BTN)
+  ok("fio entre os botões (não no 1º)", fios[0] === "0px" && fios[1] === "1px" && fios[2] === "1px", JSON.stringify(fios))
 
   // 2. Passar da largura aberta é elástico e não envia.
   await arrasta(page, cdp, L1, -360)

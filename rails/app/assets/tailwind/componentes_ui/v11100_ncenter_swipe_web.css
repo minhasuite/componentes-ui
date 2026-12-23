@@ -12,6 +12,10 @@
     [data-ss-swipe-row] .ss-ncenter-actions.is-swipe { margin: 0; padding: 0; gap: 0; justify-content: normal; }
     /* Os botões são da altura do aviso (o mínimo de 44 px do .ss-ncenter-actions não estica a faixa). */
     [data-ss-swipe-row] .ss-ncenter-actions.is-swipe .ss-icon-btn { min-width: 0; min-height: 100%; }
+    /* Os botões são da mesma cor (a da marca): um fio na tinta da página separa um do outro. */
+    [data-ss-swipe-row] .ss-ncenter-actions.ss-row-actions.is-swipe > :not(:first-child) button.ss-icon-btn {
+      border-inline-start: 1px solid color-mix(in srgb, var(--surface) 45%, transparent);
+    }
     /* O cartão aberto mostra a borda inteira encostada nos botões. */
     [data-ss-swipe-row].ss-ncenter-item:is(.is-open, .is-dragging) { border-start-end-radius: 0; border-end-end-radius: 0; }
   }
