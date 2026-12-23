@@ -67,13 +67,13 @@ Future<void> _abrir(WidgetTester t, String titulo) async {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  test('versão 1.112.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.112.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.0'));
+  test('versão 1.112.1; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.112.1');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.1'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.106.0: botões de arrastar por aviso na central'));
     expect(readme, contains('- `v1.106.0` ('));
-    expect(readme, contains('ref: v1.112.0'));
+    expect(readme, contains('ref: v1.112.1'));
     expect(readme.indexOf('## v1.106.0'), lessThan(readme.indexOf('## v1.105.0')));
     expect(File('../paridade.yml').readAsStringSync(), contains('v1.106.0: sem par novo'));
     expect(File('test/catalogo.dart').readAsStringSync(), contains('comV11060('));

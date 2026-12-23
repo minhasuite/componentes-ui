@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.112.0
+      ref: v1.112.1
 ```
 
 ```dart
@@ -654,6 +654,16 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.112.1: o fundo do menu lateral com rótulo no leitor de tela
+
+Pedido de minha-automacao-app#23 (o `ssA11yAudit` com o menu lateral aberto). **Correção, nada quebra:** o fundo que
+escurece atrás do `SsSideMenuHost` aberto virava, no leitor de tela, um nó da tela inteira tocável e arrastável **sem
+rótulo**, por cima do "Fechar" que já existia. O gesto (`GestureDetector` do fundo) sai da árvore de acessibilidade
+(`excludeFromSemantics: true`); o toque e o arrastar continuam iguais, e o leitor fica só com o botão "Fechar". Só
+Flutter; o web não muda.
+
+Teste: `flutter/test/v11121_test.dart` (o `ssA11yAudit` com o menu aberto, claro e escuro).
 
 ## v1.112.0: confirmação antes do SsMorphButton (confirm:)
 
@@ -6712,6 +6722,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.112.1` (23/12/2026): seção "v1.112.1". Correção, nada quebra: o fundo do `SsSideMenuHost` aberto sai da árvore do leitor de tela (era um nó da tela inteira, tocável e sem rótulo); fica o "Fechar" (minha-automacao-app#23).
 - `v1.112.0` (23/12/2026): seção "v1.112.0". Acréscimo opcional, nada quebra: `SsMorphButton(confirm:)` pergunta antes de virar carregando (anel e barra, também com controller); recusar ou fechar deixa o botão parado, sem animar nem vibrar (no web, o `data-turbo-confirm` do form já vem antes); no web, a barra com `block: false` alarga no fim até caber o "Não deu certo"/"Pronto" e volta à largura medida (minhasuite/issues#391).
 - `v1.111.0` (23/12/2026): seção "v1.111.0". Acréscimo, a API não quebra: o `SsPlansView` mostra os planos num `SsSnapCarousel(depth: true)` (abre no plano atual pago, senão no Max; altura do cartão mais alto; recursos que rolam dentro do cartão com o botão à vista; `SsPlanCard(fill:)`), o `SsSnapCarousel(depth: true)` só repassa o toque ao central (tocar no vizinho o traz para o centro), sem indicador/setas com um item, e o `Ss::SnapCarouselComponent(select: true)` marca o rádio do slide do meio (minhasuite/issues#379).
 - `v1.110.0` (23/12/2026): seção "v1.110.0". Acréscimo opcional, nada quebra: o arrastar com ações na central de notificações, `SsNotificationCenter(swipeActions: true)` ↔ `Ss::NotificationCenterComponent(swipe: true)` (Lida, Silenciar e Arquivar; nas arquivadas, Desarquivar), desligado por padrão (minhasuite/issues#373).

@@ -113,13 +113,13 @@ void main() {
     expect(r, [true]);
   });
 
-  test('versão 1.112.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.112.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.0'));
+  test('versão 1.112.1; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.112.1');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.1'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.88.0: segurar para confirmar no diálogo de confirmação'));
     expect(readme, contains('- `v1.88.0` ('));
-    expect(readme, contains('ref: v1.112.0'));
+    expect(readme, contains('ref: v1.112.1'));
     expect(File('../paridade.yml').readAsStringSync(), contains('v1.88.0: sem par novo'));
     final cat = File('test/catalogo_v1880.dart').readAsStringSync();
     for (final e in ["'ss-confirm-hold'", "'critico'", "'padrao'"]) {

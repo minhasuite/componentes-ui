@@ -8,12 +8,12 @@ class V1830WebTest < ComponentTest
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
 
-  test "versão 1.112.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.112.0", ComponentesUi::VERSION
+  test "versão 1.112.1; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.112.1", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.83.0: avisos empilhados"
     assert_includes readme, "- `v1.83.0` ("
-    assert_includes readme, "ref: v1.112.0"
+    assert_includes readme, "ref: v1.112.1"
     par = REPO.join("paridade.yml").read
     assert_includes par, "v1.83.0: SsToastStack"
     assert_includes par, 'SsToastStack: "Ss::ToastStackComponent"'

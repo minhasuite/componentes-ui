@@ -760,6 +760,9 @@ class SsSideMenuHostState extends State<SsSideMenuHost> with TickerProviderState
                       ignoring: _peeking,
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
+                        // v1.112.1: o leitor de tela fica só com o "Fechar" de baixo (antes o gesto virava um nó da
+                        // tela inteira, tocável e sem rótulo, por cima dele).
+                        excludeFromSemantics: true,
                         onTap: close,
                         onHorizontalDragStart: _dragStart,
                         onHorizontalDragUpdate: _dragUpdate,
