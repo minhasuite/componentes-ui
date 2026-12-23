@@ -7,14 +7,19 @@ import { ssFormat } from "componentes_ui/controllers/ss_intl"
 // v1.91.0 · com .ss-carousel--depth publica também --dx (a distância com sinal, de -3 a 3: negativa à esquerda) e --z
 // (o mais perto do meio por cima); data-far esconde quem passa de 2 itens e data-sharp tira o filtro do que está no
 // meio. Sem a classe, nada disso é escrito.
+// v1.111.0 · com select (data-ss-carousel-select-value, o select: true do componente) o rádio do slide do meio fica
+// marcado (ao abrir e a cada troca do meio); o clique num slide que não é o do meio só o traz para o meio (sem marcar o
+// rádio dele antes da hora), e o rádio de um vizinho marcado pelo teclado traz o slide dele para o meio. Sem select,
+// nada muda.
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 export default class extends Controller {
   static targets = ["track", "slide", "dots", "count", "prev", "next"]
-  static values = { index: Number, of: String }
+  static values = { index: Number, of: String, select: Boolean }
 
   connect() {
     this.current = this.indexValue
+    if (this.selectValue) this.check(this.current)
     requestAnimationFrame(() => { this.go(this.current, false); this.paint() })
   }
 
@@ -45,6 +50,7 @@ export default class extends Controller {
     })
     if (best !== this.current) {
       this.current = best
+      if (this.selectValue) this.check(best)
       navigator.vibrate?.(4)
       this.dispatch("change", { detail: { index: best }, prefix: "ss-carousel" })
     }
@@ -66,6 +72,32 @@ export default class extends Controller {
     const t = this.trackTarget
     const left = s.offsetLeft + s.offsetWidth / 2 - t.clientWidth / 2
     t.scrollTo({ left, behavior: smooth && !reduced() ? "smooth" : "auto" })
+  }
+
+  // v1.111.0 · select: marca o rádio do slide i (e avisa o formulário com "change").
+  check(i) {
+    const radio = this.slideTargets[i]?.querySelector('input[type="radio"]')
+    if (!radio || radio.checked) return
+    radio.checked = true
+    radio.dispatchEvent(new Event("change", { bubbles: true }))
+  }
+
+  slideOf(el) { return this.slideTargets.findIndex((s) => s.contains(el)) }
+
+  // Clique num slide que não é o do meio: só rola até ele (o rádio é marcado quando ele chega ao meio).
+  pick(e) {
+    if (!this.selectValue) return
+    const i = this.slideOf(e.target)
+    if (i < 0 || i === this.current) return
+    e.preventDefault()
+    this.go(i)
+  }
+
+  // Rádio de um vizinho marcado pelo teclado (setas do grupo): o slide dele vem para o meio.
+  picked(e) {
+    if (!this.selectValue || e.target.type !== "radio" || !e.target.checked) return
+    const i = this.slideOf(e.target)
+    if (i >= 0 && i !== this.current) this.go(i)
   }
 
   prev() { this.go(this.current - 1) }

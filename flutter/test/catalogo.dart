@@ -578,30 +578,55 @@ final _catalogo = comV08(<Componente>[
   Componente(
     'ss-plans',
     'SsPlansView',
-    'Tela de planos padrão: plano atual, Mensal/Anual, um cartão por plano e o comparativo.',
-    comportamentos: ['O Max leva a cor de destaque (laranja).', 'busy desabilita a compra enquanto a loja responde.'],
+    'Tela de planos padrão: plano atual, Mensal/Anual, os planos num SsSnapCarousel(depth: true) (v1.111.0) e o '
+        'comparativo.',
+    comportamentos: [
+      'O Max leva a cor de destaque (laranja).',
+      'busy desabilita a compra enquanto a loja responde.',
+      'v1.111.0 · O carrossel abre no plano atual pago; no Grátis, no Max; senão, no primeiro pago.',
+      'v1.111.0 · A altura é a do cartão mais alto; se passar da tela, os recursos rolam dentro do cartão e o botão '
+          'fica embaixo.',
+      'v1.111.0 · Só o cartão do centro compra; tocar num vizinho só o traz para o centro.',
+      'v1.111.0 · Trocar Mensal/Anual não volta o carrossel para o começo.',
+    ],
     estados: [
       Estado(
         'vitrine',
-        'vitrine',
+        'vitrine (Grátis: abre no Max)',
         (_) => SsPlansView(
           currentName: 'Grátis',
           yearly: false,
           onYearly: (_) {},
           offers: const [
             SsPlanOffer(
+              tier: SsTier.free,
+              name: 'Grátis',
+              price: 'R\$ 0',
+              features: ['Até 50 clientes', 'Relatório do mês'],
+              current: true,
+            ),
+            SsPlanOffer(
               tier: SsTier.pro,
               name: 'Pro',
               price: 'R\$ 19,90/mês',
-              features: ['Clientes ilimitados', 'Relatórios'],
+              features: ['Clientes ilimitados', 'Relatórios', '30 perguntas à IA por mês'],
+              ctaLabel: 'Assinar Pro',
               onBuy: _nada,
             ),
             SsPlanOffer(
               tier: SsTier.max,
               name: 'Max',
               price: 'R\$ 39,90/mês',
-              badge: 'Mais completo',
-              features: ['Tudo do Pro', 'IA sem limite'],
+              features: [
+                'Tudo do Pro',
+                'IA sem limite por mês',
+                'Relatórios com exportação para planilha',
+                'Vários aparelhos ao mesmo tempo',
+                'Backup automático todo dia',
+                'Suporte prioritário pelo WhatsApp',
+                'Acesso antecipado às novidades',
+              ],
+              ctaLabel: 'Assinar Max',
               onBuy: _nada,
             ),
           ],
