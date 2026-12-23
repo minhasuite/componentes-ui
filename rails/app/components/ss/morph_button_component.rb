@@ -27,6 +27,12 @@ module Ss
   # envio curto. Sem variant, o markup e o comportamento de antes.
   #
   #   render Ss::MorphButtonComponent.new(label: "Importar planilha", icon: "arrow-up-tray", variant: :bar)
+  #
+  # v1.108.0: el.ssMorph.cancel() (par do SsMorphController.cancel() do Flutter) volta à pílula na hora, sem ✓, sem ✗,
+  # sem som, vibração nem anúncio: para quando a tela começou o carregando e desistiu (o seletor de arquivo fechado
+  # sem escolher). Em idle não faz nada; em ok/error antecipa a volta. Vale em ring e bar. Markup igual.
+  #
+  #   btn.ssMorph.start(); const f = await escolher(); if (!f) btn.ssMorph.cancel()
   class MorphButtonComponent < BaseComponent
     attr_reader :label
 

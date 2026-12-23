@@ -21,13 +21,13 @@ class V11070WebTest < ComponentTest
           %(data-ss-search-toggle-target="input" data-action="input-&gt;ss-filter#apply keydown.esc-&gt;ss-search-toggle#esc ) +
           %(keydown.esc-&gt;ss-filter#clear"></div>)
 
-  test "versão 1.107.0; seção no README, linha em Versões e na paridade" do
-    assert_equal "1.107.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.107.0"
+  test "versão 1.108.0; seção no README, linha em Versões e na paridade" do
+    assert_equal "1.108.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.108.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.107.0: a busca pela lupa vai ao servidor"
     assert_includes readme, "- `v1.107.0` ("
-    assert_includes readme, "ref: v1.107.0"
+    assert_includes readme, "ref: v1.108.0"
     assert_operator readme.index("## v1.107.0"), :<, readme.index("## v1.106.0")
     assert_includes REPO.join("paridade.yml").read, "v1.107.0: sem par novo"
   end

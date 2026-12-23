@@ -1129,6 +1129,29 @@ class _SsSwipeToConfirmState extends State<SsSwipeToConfirm> with SingleTickerPr
 /// desenha, ou vermelho com ✗ e [failedLabel] (padrão [SsStrings.failedShort], "Não deu certo"), e retorna ao
 /// rótulo depois de 1,6 s. A caixa guarda a altura do botão o tempo todo (o layout em volta não pula). Barra para
 /// operação longa com progresso (importação, sincronização, backup, exportação); anel (o padrão) para envio curto.
+///
+/// v1.108.0, modo comandado de fora (`controller:`, par do `el.ssMorph` do web): com um [SsMorphController], o toque
+/// só chama [onPressed] (o botão não vira carregando sozinho, e o fim de [onPressed], mesmo com exceção, não dá ✓
+/// nem ✗; a exceção segue para quem chamou). Carregando, progresso, ✓ e ✗ vêm só do controller: `start()`,
+/// `progress(v)`, `succeed()`, `fail()` e `cancel()` (volta ao rótulo na hora, sem resultado e sem vibrar: o seletor
+/// fechado sem escolher). O estado mora no controller: um botão novo montado com o mesmo controller (a vista
+/// trocou) nasce no estado atual. Com controller, o [progress] deste widget é ignorado (vale o `progress()` do
+/// controller; sem ele, indeterminado). Sem controller, nada muda.
+///
+/// ```dart
+/// final envio = SsMorphController(); // dispose() no dispose da tela
+/// SsMorphButton(label: 'Enviar extrato', variant: SsMorphVariant.bar, controller: envio, onPressed: () async {
+///   final arquivo = await escolherArquivo();
+///   if (arquivo == null) return; // nada começou: o botão segue no rótulo
+///   envio.start();
+///   try {
+///     await enviar(arquivo, onProgress: envio.progress);
+///     envio.succeed();
+///   } catch (_) {
+///     envio.fail();
+///   }
+/// })
+/// ```
 class SsMorphButton extends StatefulWidget {
   const SsMorphButton({
     super.key,
@@ -1139,14 +1162,18 @@ class SsMorphButton extends StatefulWidget {
     this.variant = SsMorphVariant.ring,
     this.doneLabel,
     this.failedLabel,
+    this.controller,
   });
 
   final String label;
   final Future<void> Function()? onPressed;
   final IconData? icon;
 
-  /// Progresso real (upload). Nulo: anel indeterminado (na barra, a faixa que corre).
+  /// Progresso real (upload). Nulo: anel indeterminado (na barra, a faixa que corre). Ignorado com [controller].
   final ValueListenable<double>? progress;
+
+  /// v1.108.0: o modo comandado de fora. Com ele, o toque só chama [onPressed] e o estado vem do controller.
+  final SsMorphController? controller;
 
   /// v1.97.0: anel (padrão, pílula → círculo) ou barra (pílula → barra fina → "Pronto ✓").
   final SsMorphVariant variant;
@@ -1173,15 +1200,207 @@ enum SsMorphVariant {
 /// v1.97.0: espessura da barra da variante barra (entre 4 e 6 px).
 const double _ssMorphBarH = 5;
 
+/// v1.108.0: o estado do [SsMorphController] (o mesmo `data-state` do web).
+enum SsMorphState {
+  /// O rótulo, à espera do toque.
+  idle,
+
+  /// Carregando: o anel ou a barra.
+  running,
+
+  /// O ✓ (verde), por 1,6 s.
+  ok,
+
+  /// O ✗ (vermelho), por 1,6 s.
+  error,
+}
+
+/// v1.108.0: comanda um [SsMorphButton] de fora (par do `el.ssMorph` do `Ss::MorphButtonComponent`). O estado mora
+/// aqui, não no botão: o botão que se remonta com o mesmo controller mostra o estado atual, e o fim acontece mesmo
+/// sem nenhum botão na tela.
+///
+/// - [start]: carregando (indeterminado até o primeiro [progress]); em `ok`/`error` recomeça.
+/// - [progress]: 0 a 1; fora do carregando não faz nada (como o web).
+/// - [succeed] / [fail]: ✓ ou ✗ com a vibração de sucesso ou de erro (uma por chamada) e, 1,6 s depois, o rótulo. Com
+///   um botão anel montado, a volta espera o ✓ se desenhar (regra da v1.92.0).
+/// - [cancel]: volta ao rótulo na hora, sem ✓, sem ✗ e sem vibrar (o seletor fechado sem escolher). Em `ok`/`error`
+///   antecipa a volta; em `idle` não faz nada.
+///
+/// Quem cria chama [dispose] (cancela a volta).
+class SsMorphController extends ChangeNotifier {
+  SsMorphState _state = SsMorphState.idle;
+  double? _value;
+  Timer? _volta;
+  bool _tempo = false, _descartado = false;
+  // Botões anel que ainda desenham o ✓ deste fim (a volta espera por eles).
+  final Set<Object> _desenhando = {};
+
+  /// O estado atual.
+  SsMorphState get state => _state;
+
+  /// O progresso atual (0 a 1) do carregando; nulo = indeterminado (ou fora do carregando sem progresso).
+  double? get value => _value;
+
+  /// Atalho para `state == SsMorphState.running`.
+  bool get isRunning => _state == SsMorphState.running;
+
+  /// Carregando, indeterminado até o primeiro [progress].
+  void start() {
+    if (_state == SsMorphState.running) return;
+    _volta?.cancel();
+    _desenhando.clear();
+    _value = null;
+    _state = SsMorphState.running;
+    notifyListeners();
+  }
+
+  /// O progresso do carregando (0 a 1). Fora do carregando, não faz nada.
+  void progress(double v) {
+    if (_state != SsMorphState.running) return;
+    final novo = v.isNaN ? 0.0 : v.clamp(0.0, 1.0);
+    if (novo == _value) return;
+    _value = novo;
+    notifyListeners();
+  }
+
+  /// O ✓: vibração de sucesso e, depois de 1,6 s (e do ✓ desenhado no anel), o rótulo.
+  void succeed() => _fim(true);
+
+  /// O ✗: vibração de erro e, depois de 1,6 s, o rótulo.
+  void fail() => _fim(false);
+
+  /// Volta ao rótulo na hora, sem ✓, sem ✗ e sem vibrar. Em `idle`, não faz nada.
+  void cancel() {
+    if (_state == SsMorphState.idle) return;
+    _paraIdle();
+  }
+
+  void _fim(bool ok) {
+    _volta?.cancel();
+    // ok → ok (succeed() repetido): quem ainda desenha o ✓ segue segurando a volta.
+    if (!(ok && _state == SsMorphState.ok)) _desenhando.clear();
+    _tempo = false;
+    _state = ok ? SsMorphState.ok : SsMorphState.error;
+    ok ? SsHaptics.success() : SsHaptics.error();
+    // Os botões anel montados se registram aqui (no aviso) para a volta esperar o desenho do ✓.
+    notifyListeners();
+    _volta = Timer(const Duration(milliseconds: 1600), () {
+      _tempo = true;
+      _tentaVoltar();
+    });
+  }
+
+  void _tentaVoltar() {
+    if (_descartado || !_tempo || _desenhando.isNotEmpty) return;
+    if (_state == SsMorphState.ok || _state == SsMorphState.error) _paraIdle();
+  }
+
+  void _paraIdle() {
+    _volta?.cancel();
+    _volta = null;
+    _desenhando.clear();
+    _tempo = false;
+    _value = null;
+    _state = SsMorphState.idle;
+    notifyListeners();
+  }
+
+  void _segura(Object quem) {
+    if (_state == SsMorphState.ok) _desenhando.add(quem);
+  }
+
+  void _solta(Object quem) {
+    if (!_desenhando.remove(quem)) return;
+    // Fora do build (o ✓ pode avisar que terminou dentro do primeiro quadro).
+    scheduleMicrotask(_tentaVoltar);
+  }
+
+  @override
+  void dispose() {
+    _descartado = true;
+    _volta?.cancel();
+    _desenhando.clear();
+    super.dispose();
+  }
+}
+
 enum _MorphFase { idle, running, ok, erro }
 
 class _SsMorphButtonState extends State<SsMorphButton> {
-  var _fase = _MorphFase.idle;
+  var _faseLocal = _MorphFase.idle;
   Timer? _volta;
   bool _desenhado = true, _tempo = false;
+  // O último estado do controller que este botão viu (para notar a entrada no ok).
+  SsMorphState? _visto;
+
+  SsMorphController? get _ctrl => widget.controller;
+
+  _MorphFase get _fase => switch (_ctrl?.state) {
+    null => _faseLocal,
+    SsMorphState.idle => _MorphFase.idle,
+    SsMorphState.running => _MorphFase.running,
+    SsMorphState.ok => _MorphFase.ok,
+    SsMorphState.error => _MorphFase.erro,
+  };
+
+  set _fase(_MorphFase f) => _faseLocal = f;
+
+  @override
+  void initState() {
+    super.initState();
+    _liga(widget.controller);
+  }
+
+  @override
+  void didUpdateWidget(covariant SsMorphButton old) {
+    super.didUpdateWidget(old);
+    if (old.controller == widget.controller) {
+      if (old.variant != widget.variant) _seguraSeAnel();
+      return;
+    }
+    _desliga(old.controller);
+    _volta?.cancel();
+    _faseLocal = _MorphFase.idle;
+    _desenhado = true;
+    _liga(widget.controller);
+  }
+
+  void _liga(SsMorphController? c) {
+    _visto = c?.state;
+    if (c == null) return;
+    c.addListener(_mudou);
+    _seguraSeAnel();
+  }
+
+  void _desliga(SsMorphController? c) {
+    if (c == null) return;
+    c.removeListener(_mudou);
+    c._solta(this);
+  }
+
+  // No anel, a volta do controller espera o ✓ deste botão se desenhar (o onDone do _check solta).
+  void _seguraSeAnel() {
+    final c = _ctrl;
+    if (c == null) return;
+    if (widget.variant == SsMorphVariant.ring) {
+      c._segura(this);
+    } else {
+      c._solta(this);
+    }
+  }
+
+  void _mudou() {
+    final agora = _ctrl?.state;
+    // Só ao entrar no ok: num succeed() repetido o ✓ já desenhado não avisa de novo, e a volta ficaria presa.
+    if (agora == SsMorphState.ok && _visto != SsMorphState.ok) _seguraSeAnel();
+    _visto = agora;
+    if (mounted) setState(() {});
+  }
 
   Future<void> _run() async {
     if (_fase != _MorphFase.idle || widget.onPressed == null) return;
+    // v1.108.0: comandado de fora, o toque só chama o onPressed; o fim dele não dá ✓ nem ✗, e a exceção segue.
+    if (_ctrl != null) return widget.onPressed!();
     setState(() => _fase = _MorphFase.running);
     var ok = true;
     try {
@@ -1214,14 +1433,26 @@ class _SsMorphButtonState extends State<SsMorphButton> {
     color: AppColors.onDark,
     haptic: false,
     onDone: () {
+      final ctrl = _ctrl;
+      if (ctrl != null) return ctrl._solta(this);
       _desenhado = true;
       _voltar();
     },
   );
 
+  // v1.108.0: o progresso de agora: o do controller (o progress: do widget fica ignorado) ou o do widget.
+  Widget _comProgresso(Widget Function(double? v) b) {
+    final ctrl = _ctrl;
+    if (ctrl != null) return b(ctrl.value);
+    final p = widget.progress;
+    if (p == null) return b(null);
+    return ValueListenableBuilder<double>(valueListenable: p, builder: (_, v, _) => b(v));
+  }
+
   @override
   void dispose() {
     _volta?.cancel();
+    _desliga(widget.controller);
     super.dispose();
   }
 
@@ -1310,12 +1541,7 @@ class _SsMorphButtonState extends State<SsMorphButton> {
                       // parou e o ✓ se desenha em seguida, sem fade (a vibração de sucesso vem do _run).
                       _MorphFase.running || _MorphFase.ok => ExcludeSemantics(
                         key: const ValueKey('check'),
-                        child: widget.progress == null
-                            ? _check(c, d, null)
-                            : ValueListenableBuilder<double>(
-                                valueListenable: widget.progress!,
-                                builder: (_, v, _) => _check(c, d, v),
-                              ),
+                        child: _comProgresso((v) => _check(c, d, v)),
                       ),
                       _MorphFase.erro => const Icon(
                         Icons.close_rounded,
@@ -1425,13 +1651,9 @@ class _SsMorphButtonState extends State<SsMorphButton> {
                     ),
                     child: running
                         ? ExcludeSemantics(
-                            child: widget.progress == null
-                                ? _SsMorphBarFill(value: null, color: c.accent, reduce: reduceMotion(context))
-                                : ValueListenableBuilder<double>(
-                                    valueListenable: widget.progress!,
-                                    builder: (_, v, _) =>
-                                        _SsMorphBarFill(value: v, color: c.accent, reduce: reduceMotion(context)),
-                                  ),
+                            child: _comProgresso(
+                              (v) => _SsMorphBarFill(value: v, color: c.accent, reduce: reduceMotion(context)),
+                            ),
                           )
                         // O texto fica na altura do botão enquanto a pílula cresce (sem apertar a linha).
                         : OverflowBox(

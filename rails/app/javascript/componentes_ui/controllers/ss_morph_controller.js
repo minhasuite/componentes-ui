@@ -11,12 +11,17 @@ import { haptic } from "componentes_ui/controllers/ss_haptics_controller"
 // v1.97.0, variante barra (.is-bar, data-variant="bar"): mesmos estados, eventos e el.ssMorph; o CSS faz a pílula virar
 // a barra fina (o --v enche o .ss-morph-fill) e voltar a botão verde/vermelho com o texto curto (data-ss-morph-done-short
 // e -failed-short, que o produto pode trocar antes do fim). Sem anel para fechar: o ✓ se desenha pelo CSS.
+// v1.108.0: el.ssMorph.cancel() volta à pílula na hora, sem resultado (sem ✓/✗, som, vibração nem anúncio): o
+// seletor de arquivo fechado sem escolher, o envio que a tela desistiu. Vale em ring e bar; em idle não faz nada;
+// em ok/error antecipa a volta. Par do SsMorphController.cancel() do Flutter.
 export default class extends Controller {
   static targets = ["status", "doneText", "failedText"]
   static values = { label: String, loading: String, done: String, failed: String, sound: Boolean, doneShort: String, failedShort: String }
 
   connect() {
     this.element.ssMorph = { start: () => this.start(), succeed: () => this.end(true), fail: () => this.end(false), progress: (v) => this.progress(v) }
+    // v1.108.0: volta sem resultado (par do SsMorphController.cancel()).
+    this.element.ssMorph.cancel = () => this.cancel()
     this.form = this.element.form
     this.onStart = (e) => { if (this.mine(e)) this.start() }
     this.onEnd = (e) => { if (this.mine(e) && this.state === "running") this.end(!!e.detail?.success) }
@@ -75,6 +80,20 @@ export default class extends Controller {
     if (this.state !== "running") return
     this.element.classList.add("is-determinate")
     this.element.style.setProperty("--v", Math.min(1, Math.max(0, Number(v) || 0)).toFixed(3))
+  }
+
+  // v1.108.0: volta à pílula sem resultado. Em idle, nada.
+  cancel() {
+    if (this.state === "idle") return
+    clearTimeout(this.back)
+    this.reset()
+    const el = this.element
+    el.dataset.state = "idle"
+    el.removeAttribute("aria-busy")
+    el.removeAttribute("aria-disabled")
+    el.style.removeProperty("--v")
+    el.classList.remove("is-determinate")
+    this.say("")
   }
 
   end(ok) {

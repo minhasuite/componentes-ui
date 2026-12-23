@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.107.0
+      ref: v1.108.0
 ```
 
 ```dart
@@ -654,6 +654,63 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.108.0: o SsMorphButton comandado de fora (SsMorphController ↔ el.ssMorph, com cancel())
+
+Pedido de meu-financeiro#212 (parte 1; a parte 2 usa a barra na Conciliar do Meu Financeiro). **Acréscimo opcional,
+nada quebra:** sem `controller:` o `SsMorphButton` é o de antes, e o `Ss::MorphButtonComponent` não muda de markup.
+
+- **`SsMorphController`** (novo, `ChangeNotifier`, exportado pelo pacote): `start()`, `progress(v)` (0 a 1; fora do
+  carregando não faz nada, como o web), `succeed()`, `fail()` e `cancel()`. Lê-se `state` (`SsMorphState.idle`,
+  `running`, `ok`, `error`), `value` (o progresso; nulo = indeterminado) e `isRunning`. Quem cria chama `dispose()`
+  (cancela a volta).
+- **`SsMorphButton(controller:)`**, nas duas variantes (anel e barra): o toque **só chama o `onPressed`**. O botão não
+  vira carregando sozinho, e o fim do `onPressed` não dá ✓ nem ✗, nem quando ele lança: a exceção segue para quem
+  chamou (a zona). Carregando, progresso, ✓ e ✗ vêm só do controller; enquanto ele está em `running`, `ok` ou
+  `error`, o toque não faz nada. O `progress:` do widget fica ignorado (sem `progress()`, indeterminado). Leitor de
+  tela ("carregando", "concluído", "falhou") e vibração seguem o estado, uma vibração por `succeed()`/`fail()`.
+- **`cancel()`** volta ao rótulo na hora, sem ✓, sem ✗ e sem vibrar: o seletor de arquivo fechado sem escolher. Em
+  `ok`/`error` antecipa a volta; em `idle` não faz nada.
+- **O estado mora no controller:** o botão montado de novo com o mesmo controller (a vista trocou para a leitura) nasce
+  na barra ou no anel, com o progresso atual. `succeed()`/`fail()` sem botão montado não quebra: a volta de 1,6 s do
+  controller leva a `idle` mesmo assim. Com o anel montado, a volta espera o ✓ se desenhar (regra da v1.92.0). Trocar
+  ou tirar o controller larga a escuta antiga.
+- **Web:** `el.ssMorph.cancel()` no `ss_morph_controller.js` limpa o timer da volta, desfaz o anel fechado, põe
+  `data-state="idle"` e tira `aria-busy`, `aria-disabled`, `--v` e `.is-determinate`, sem som, vibração nem anúncio. Em
+  idle não faz nada; vale em ring e bar. O `turbo:submit-end` que chega depois não dá ✓ (só age em `running`).
+
+```dart
+final envio = SsMorphController(); // no State da tela; envio.dispose() no dispose
+
+SsMorphButton(
+  label: 'Enviar extrato',
+  variant: SsMorphVariant.bar,
+  controller: envio,
+  onPressed: () async {
+    final arquivo = await escolherArquivo();
+    if (arquivo == null) return;          // nada começou: o rótulo fica
+    envio.start();
+    try {
+      await enviar(arquivo, onProgress: envio.progress);
+      envio.succeed();
+    } catch (_) {
+      envio.fail();                       // a tela decide o ✗ (e mostra o erro)
+    }
+  },
+)
+// Desistiu no meio (fechou o seletor depois do start, voltou da leitura): envio.cancel().
+```
+
+```js
+const btn = document.querySelector("#enviar")   // Ss::MorphButtonComponent(type: :button, variant: :bar)
+btn.ssMorph.start()
+const arquivo = await escolher()
+if (!arquivo) btn.ssMorph.cancel()             // volta à pílula, sem ✓/✗
+```
+
+Testes: `flutter/test/v11080_test.dart`; web `rails/sample/test/components/v1_108_0_web_test.rb` e o
+`rails/sample/test/js/ss_morph_cancel_check.mjs` (Chromium). Catálogo: `ss-morph-button-comandado` (anel e barra
+rodando com progresso e depois do `cancel()`).
 
 ## v1.107.0: a busca pela lupa vai ao servidor (Ss::FilterInputComponent(collapsible:, name:)) e o "/" abre a lupa
 
@@ -6520,6 +6577,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.108.0` (23/12/2026): seção "v1.108.0". Acréscimo opcional, nada quebra: `SsMorphController` (`start`, `progress`, `succeed`, `fail`, `cancel`) e `SsMorphButton(controller:)` comandam o botão anel ou barra de fora, com o estado no controller (o botão remontado nasce no estado atual); `el.ssMorph.cancel()` no web volta à pílula sem resultado (meu-financeiro#212).
 - `v1.107.0` (23/12/2026): seção "v1.107.0". Acréscimo opcional, nada quebra: `Ss::FilterInputComponent(collapsible: true, name:)` põe a busca pela lupa num `<form>` GET (o `<input>` com o `name`, sem o `ss-filter`; Enter envia; Esc com texto limpa e, se o campo nasceu com valor, envia; vazio fecha) e o "/" da moldura (`ss-shell#slash`) abre a lupa fechada com `data-ss-search` e põe o foco no campo (minhas-vendas#188). Sem `name:`, HTML igual. No Flutter, o botão "Buscar" da lupa fechada do `SsSearchField(collapsible: true)` passa a ter o alvo de 48 × 48 no leitor de tela (antes 44).
 - `v1.106.0` (22/12/2026): seção "v1.106.0". Acréscimo opcional, nada quebra: `SsNotificationItem(swipeActions:)` mostra os botões do aviso ao arrastar para a esquerda (modo de botões do `SsSwipeAction`); com o `archive:` da central, o Arquivar vira o último botão; `SsNotificationCenterController.replace(item)` troca o aviso carregado sem reler (minha-eva-app#18). Só Flutter: no web os `actions:`/`mute:` do item já ficam à vista.
 - `v1.105.0` (22/12/2026): seção "v1.105.0". Acréscimo opcional, nada quebra: `SsChatActionCard(successCheck: true)` põe o ✓ de sucesso ao lado da frase do confirmado (nasce do carregando ao confirmar, com a vibração uma vez e a altura animada; parado no cartão que já abre confirmado) e `SsSuccessCheck(done: true)` mostra o ✓ pronto, sem animar nem vibrar (minha-eva-app#16). Só Flutter: o `Ss::ChatActionComponent` ainda não tem o ✓.
