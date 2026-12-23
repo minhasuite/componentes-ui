@@ -16,8 +16,8 @@ class V1670WebTest < ComponentTest
     Pagy.new(page:, pages:, from:, to: [page * per, count].min, count:)
   end
 
-  test "versão 1.112.1; seção no README, linha em Versões, catálogo, vitrine, paridade e CSS importado" do
-    assert_equal "1.112.1", ComponentesUi::VERSION
+  test "versão 1.112.2; seção no README, linha em Versões, catálogo, vitrine, paridade e CSS importado" do
+    assert_equal "1.112.2", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.67.0: contador no rodapé da paginação (pagy:)"
     assert_includes readme, "- `v1.67.0` ("

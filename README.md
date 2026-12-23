@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.112.1
+      ref: v1.112.2
 ```
 
 ```dart
@@ -654,6 +654,21 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.112.2: o título que se decifra não quebra linha a mais quando a fonte chega no meio
+
+Pedido de minhasuite/issues#378 (as capturas da entrada do Meu Gestor e do Minhas Vendas). **Correção, nada quebra:** no
+`mono: false` (o título da entrada, `scramble_title:` do `Ss::AuthLayoutComponent`, e o do `.ss-onboarding`) a camada das
+letras era medida uma vez, no 1º quadro. Na 1ª visita a fonte de exibição ainda não chegou nesse quadro, e a fonte de
+reserva, mais larga, quebrava "Crie a sua senha" em duas linhas: a camada ficava com a quebra velha e desenhava uma linha
+a mais por cima do subtítulo até o fim da animação (o texto final, já na fonte certa, cabia em uma). Agora o controller
+compara as linhas do texto final (`getClientRects`, relativas à camada) a cada quadro e mede de novo quando mudam: a
+fonte que chega ou a janela que muda de largura alinham a camada no quadro seguinte. Markup e CSS não mudam; o modo mono
+e o app não mudam (no app as fontes vêm do pacote, sem troca no meio).
+
+Teste: `rails/sample/test/components/v1_112_2_web_test.rb` e `rails/sample/test/js/ss_scramble_reflow_check.mjs`
+(navegador: a frase em duas linhas no 1º quadro passa a caber em uma no meio da animação, e as letras da camada seguem
+as caixas do texto final).
 
 ## v1.112.1: o fundo do menu lateral com rótulo no leitor de tela
 
@@ -6722,6 +6737,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.112.2` (23/12/2026): seção "v1.112.2". Correção, nada quebra: o título que se decifra (`mono: false`) mede a camada de novo quando as linhas do texto final mudam (fonte que chega no meio, outra largura); antes, na 1ª visita, desenhava uma linha a mais por cima do subtítulo (minhasuite/issues#378).
 - `v1.112.1` (23/12/2026): seção "v1.112.1". Correção, nada quebra: o fundo do `SsSideMenuHost` aberto sai da árvore do leitor de tela (era um nó da tela inteira, tocável e sem rótulo); fica o "Fechar" (minha-automacao-app#23).
 - `v1.112.0` (23/12/2026): seção "v1.112.0". Acréscimo opcional, nada quebra: `SsMorphButton(confirm:)` pergunta antes de virar carregando (anel e barra, também com controller); recusar ou fechar deixa o botão parado, sem animar nem vibrar (no web, o `data-turbo-confirm` do form já vem antes); no web, a barra com `block: false` alarga no fim até caber o "Não deu certo"/"Pronto" e volta à largura medida (minhasuite/issues#391).
 - `v1.111.0` (23/12/2026): seção "v1.111.0". Acréscimo, a API não quebra: o `SsPlansView` mostra os planos num `SsSnapCarousel(depth: true)` (abre no plano atual pago, senão no Max; altura do cartão mais alto; recursos que rolam dentro do cartão com o botão à vista; `SsPlanCard(fill:)`), o `SsSnapCarousel(depth: true)` só repassa o toque ao central (tocar no vizinho o traz para o centro), sem indicador/setas com um item, e o `Ss::SnapCarouselComponent(select: true)` marca o rádio do slide do meio (minhasuite/issues#379).

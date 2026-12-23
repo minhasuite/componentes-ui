@@ -52,9 +52,9 @@ double _escala(WidgetTester t) {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  test('versão 1.112.1; seção no README, paridade, strings e o token do coração', () {
-    expect(ssComponentesUiVersion, '1.112.1');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.1'));
+  test('versão 1.112.2; seção no README, paridade, strings e o token do coração', () {
+    expect(ssComponentesUiVersion, '1.112.2');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.2'));
     final readme = File('../README.md').readAsStringSync();
     expect(
       readme,
