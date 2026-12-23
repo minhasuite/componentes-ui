@@ -18,7 +18,7 @@ import { chromium } from "playwright"
 const here = dirname(fileURLToPath(import.meta.url))
 const controllers = join(here, "../../../app/javascript/componentes_ui/controllers")
 const tw = join(here, "../../../app/assets/tailwind/componentes_ui")
-const css = ["v09_dados.css", "v18_web.css", "v1850_row_swipe_web.css", "v11040_row_swipe_table_web.css"]
+const css = ["v09_feedback.css", "v09_dados.css", "v18_web.css", "v1850_row_swipe_web.css", "v11040_row_swipe_table_web.css"]
   .map((f) => readFileSync(join(tw, f), "utf8")).join("\n")
 const require = createRequire(join(process.cwd(), "x.js"))
 const pkg = (name) => dirname(require.resolve(`${name}/package.json`))
@@ -31,8 +31,8 @@ const BASE = "http://ss-row-swipe-table.test"
 const acoes = (n, mais) => `<td class="ss-dt-actions" data-col="_actions" data-label="Ações"><div class="ss-row-actions is-reveal is-swipe" data-controller="ss-row-swipe">
   <a class="ss-icon-btn is-sm" aria-label="Editar" href="#e${n}" onclick="event.preventDefault(); window.cliques.push('editar-${n}')"><svg viewBox="0 0 24 24"></svg><span class="ss-row-swipe-label" aria-hidden="true">Editar</span></a>
   <form class="ss-row-swipe-only" onsubmit="event.preventDefault(); window.cliques.push('remover-${n}')"><button type="submit" class="is-danger"><svg class="ss-row-swipe-icon"></svg>Remover</button></form>
-  <span class="${mais ? "" : "ss-row-swipe-hide"}"><span class="ss-popover-host"><button type="button" class="ss-icon-btn is-sm" popovertarget="p${n}" aria-label="Mais ações"><svg viewBox="0 0 24 24"></svg><span class="ss-row-swipe-label" aria-hidden="true">Mais</span></button>
-    <div id="p${n}" popover="auto" class="ss-popover"><button type="button" id="futuro${n}" onclick="window.cliques.push('futuro-${n}')">Remover este e os próximos</button></div></span></span>
+  <span class="${mais ? "" : "ss-row-swipe-hide"}"><span class="ss-popover-host" data-controller="ss-popover"><button type="button" class="ss-icon-btn is-sm" popovertarget="p${n}" aria-label="Mais ações" style="anchor-name:--p${n}" data-ss-popover-target="trigger"><svg viewBox="0 0 24 24"></svg><span class="ss-row-swipe-label" aria-hidden="true">Mais</span></button>
+    <div id="p${n}" popover="auto" class="ss-popover" style="position-anchor:--p${n}" data-placement="bottom-end" data-ss-popover-target="panel" data-action="toggle->ss-popover#place"><button type="button" id="futuro${n}" onclick="window.cliques.push('futuro-${n}')">Remover este e os próximos</button></div></span></span>
 </div></td>`
 const linha = (n, nome, mais = false) => `<tr id="${n}" onclick="if (!event.target.closest('a, button, input, form, [popover]')) window.cliques.push('linha-${n}')"><td data-col="d" data-label="Descrição">${nome}</td><td data-col="v" data-label="Valor">R$ 10,00</td>${acoes(n, mais)}</tr>`
 const tabela = (id, extra = "") => `<div class="ss-dt${extra}" id="${id}"><div class="ss-card ss-dt-scroll"><table class="ss-table"><tbody>
@@ -47,9 +47,11 @@ ${css}</style>
 <script type="module">
   import { Application } from "@hotwired/stimulus"
   import Swipe from "componentes_ui/controllers/ss_row_swipe_controller.js"
+  import Popover from "componentes_ui/controllers/ss_popover_controller.js"
   window.cliques = []
   const app = Application.start()
   app.register("ss-row-swipe", Swipe)
+  app.register("ss-popover", Popover)
   setTimeout(() => { window.ready = true }, 50)
 </script></head><body><h1 id="fora" style="height:80px;margin:0">Lançamentos</h1>
 ${tabela("a")}
@@ -57,6 +59,13 @@ ${tabela("s", " is-scroll")}
 <div class="ss-dt" id="z"><div class="ss-card ss-dt-scroll"><table class="ss-table"><tbody>
   <tr id="z1" onclick="if (!event.target.closest('a, button, input, form, [popover]')) window.cliques.push('linha-z1')"><td data-col="d" data-label="Descrição">Pago</td><td data-col="v" data-label="Valor">R$ 10,00</td><td class="ss-dt-actions" data-col="_actions" data-label="Ações"><div class="ss-row-actions is-reveal is-swipe" data-controller="ss-row-swipe"></div></td></tr>
   <tr id="z2" onclick="if (!event.target.closest('a, button, input, form, [popover]')) window.cliques.push('linha-z2')"><td data-col="d" data-label="Descrição">Só o menu</td><td data-col="v" data-label="Valor">R$ 10,00</td><td class="ss-dt-actions" data-col="_actions" data-label="Ações"><div class="ss-row-actions is-reveal is-swipe" data-controller="ss-row-swipe"><span class="ss-row-swipe-hide"><button type="button" class="ss-icon-btn is-sm" aria-label="Mais ações"></button></span></div></td></tr>
+</tbody></table></div></div>
+<div class="ss-dt" id="p"><div class="ss-card ss-dt-scroll"><table class="ss-table"><tbody>
+  <tr id="p1"><td data-col="d" data-label="Descrição">Parcela</td><td data-col="v" data-label="Valor">R$ 10,00</td><td class="ss-dt-actions" data-col="_actions" data-label="Ações"><div class="ss-row-actions is-swipe" data-controller="ss-row-swipe">
+    <a class="ss-btn ss-btn-ghost ss-btn-sm" href="#cobrar" onclick="event.preventDefault()"><svg viewBox="0 0 24 24"></svg><span class="ss-row-swipe-label">Cobrar</span></a>
+    <div class="ss-popover-host" data-controller="ss-popover"><button type="button" popovertarget="pp1" style="anchor-name:--pp1" data-ss-popover-target="trigger">✓ Receber</button>
+      <div id="pp1" popover="auto" class="ss-popover" style="position-anchor:--pp1; width: 16rem" data-placement="bottom-end" data-ss-popover-target="panel" data-action="toggle->ss-popover#place">Baixar</div></div>
+  </div></td></tr>
 </tbody></table></div></div>
 <ul class="ss-list"><li class="ss-item" id="v1" onclick="window.cliques.push('linha-v1')"><span class="ss-item-main">Lista sem ação</span><div class="ss-row-actions is-swipe" data-controller="ss-row-swipe"></div></li></ul>
 <div class="fim"></div>
@@ -173,7 +182,7 @@ const limpa = (page) => page.evaluate(() => { window.cliques = [] })
   ok("três botões com 80 px cada", tres.every((w) => Math.abs(w - 80) <= 1), JSON.stringify(tres))
   ok("Mais à vista com rótulo", await visivel(page, "#a2 .ss-popover-host .ss-row-swipe-label"))
   await tocaEm(page, cdp, "#a2 .ss-popover-host > button")
-  await settle(page, 200)
+  await settle(page, 600) // a entrada do balão com mola (v09_feedback.css, v1.99.0) acaba antes do toque no item
   ok("Mais abre o balão", await page.evaluate(() => document.getElementById("pa2").matches(":popover-open")))
   ok("a linha segue aberta com o balão", Math.abs((await tx(page, "a2")) + 240) < 1, String(await tx(page, "a2")))
   await tocaEm(page, cdp, "#futuroa2")
@@ -265,6 +274,25 @@ for (const width of [1280, 390]) {
   }
   // A do lado, com botões, segue com o gesto.
   ok("a1 com botões segue marcada", await marcada(page, "a1"))
+  await ctx.close()
+}
+
+// 7. v1.109.0: o balão (Ss::PopoverComponent) solto ao lado de um link: botões de 80 px, e o balão aberto na linha
+// arrastada fica dentro da tela (o CSS anchor ignorava o translate da linha e o painel saía à direita).
+{
+  const { page, ctx, cdp } = await abre({ hasTouch: true, isMobile: true })
+  await page.locator("#p1").evaluate((e) => e.scrollIntoView({ block: "center" }))
+  await settle(page, 100)
+  await arrasta(page, cdp, "p1", -200)
+  await settle(page)
+  ok("p1 abre em -160", Math.abs((await tx(page, "p1")) + 160) < 1, String(await tx(page, "p1")))
+  const ws = await page.evaluate(() => ["#p1 a.ss-btn", "#p1 .ss-popover-host"].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().width)))
+  ok("link e balão com 80 px cada", ws.every((w) => Math.abs(w - 80) <= 1), JSON.stringify(ws))
+  await tocaEm(page, cdp, "#p1 .ss-popover-host > button")
+  await settle(page, 600)
+  ok("o balão abre", await page.evaluate(() => document.getElementById("pp1").matches(":popover-open")))
+  const box = await page.evaluate(() => { const r = document.getElementById("pp1").getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom } })
+  ok("o balão dentro da tela", box.l >= 0 && box.r <= 390 && box.t >= 0 && box.b <= 800, JSON.stringify(box))
   await ctx.close()
 }
 
