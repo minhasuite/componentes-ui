@@ -10,13 +10,13 @@ class V11000WebTest < ComponentTest
 
   def sem_comentarios(css) = css.gsub(%r{/\*.*?\*/}m, "")
 
-  test "versão 1.112.2; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.112.2", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.112.2"
+  test "versão 1.113.0; seção no README, linha em Versões, catálogo e paridade" do
+    assert_equal "1.113.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.113.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.100.0: o balão de valor do slider"
     assert_includes readme, "- `v1.100.0` ("
-    assert_includes readme, "ref: v1.112.2"
+    assert_includes readme, "ref: v1.113.0"
     assert_operator readme.index("## v1.100.0"), :<, readme.index("## v1.99.0")
     assert_includes REPO.join("paridade.yml").read, "v1.100.0: sem par novo"
     assert_includes REPO.join("paridade.yml").read, "SsSlider: \"Ss::RangeComponent\""

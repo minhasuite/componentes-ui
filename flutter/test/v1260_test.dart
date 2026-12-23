@@ -36,9 +36,9 @@ Widget _app(Widget child, {double width = 800}) => MaterialApp(
 );
 
 void main() {
-  test('versão 1.112.2', () {
-    expect(ssComponentesUiVersion, '1.112.2');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.2'));
+  test('versão 1.113.0', () {
+    expect(ssComponentesUiVersion, '1.113.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.113.0'));
   });
 
   testWidgets('grade: o nome abre a pessoa e a linha da situação chama a ação', (t) async {

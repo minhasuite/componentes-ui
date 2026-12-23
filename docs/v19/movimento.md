@@ -205,7 +205,30 @@ SsAnimatedItem(
   No `<tr>` o conteúdo das células encolhe numa `<div>` temporária; com `gap` no pai, o vizinho anima a margem para o
   vão fechar junto, e nada salta quando o item sai.
 
-Nos dois: Reduzir movimento (no web também `.ss-reduce-motion` no `<html>`) entra e sai na hora; o foco que estava no
+**Entrada ao carregar (v1.113.0), o par do `animateIn`:** no app, o item que acabou de nascer entra com
+`SsAnimatedItem(animateIn: true)`; no web, o servidor marca esse item com `data-ss-animated-list-enter` (filho direto
+da lista; o resto sem marca) e ele entra abrindo espaço quando a página carrega, com o mesmo `grow`. Serve para o
+redirect depois de criar, que traz a página inteira em vez de um stream:
+
+```erb
+<%# no controller: redirect_to itens_path, notice: "Item criado", flash: { novo: item.id } %>
+<%= render Ss::AnimatedListComponent.new(id: "itens") do %>
+  <% @itens.each do |i| %>
+    <%= tag.li id: dom_id(i), data: { Ss::AnimatedListComponent::ENTER => (true if i.id == flash[:novo]) } do %>…<% end %>
+  <% end %>
+<% end %>
+```
+
+- Anima no `connect` da lista (carga inicial, visita do Turbo, redirect), depois do refresh por morph (`turbo:morph`,
+  em que a lista não reconecta) e do render de um `<turbo-frame>` (`turbo:frame-render`). Vale em `<li>`, `<div>` e
+  `<tr>` (pelo conteúdo das células), também sem o componente, só com `data-controller="ss-animated-list"`.
+- A marca sai do elemento assim que a animação começa, então o snapshot do cache do Turbo não a tem: voltar/avançar
+  não repete. Na prévia do cache (`html[data-turbo-preview]`) nada anima e a marca fica para a página de verdade. No
+  `turbo:before-cache` a entrada em curso para e limpa (o cache não guarda estilo inline nem a `<div>` do `<tr>`).
+- Item que entrou por stream e veio com a marca anima uma vez só. Item marcado fora de uma lista não anima.
+- Marque só o item novo, nunca a lista toda (muitos itens abrindo de uma vez deixam a carga lenta).
+
+Nos dois: Reduzir movimento (no web também `.ss-reduce-motion` no `<html>`) entra e sai na hora (a marca de carga sai igual); o foco que estava no
 item que sai vai para o vizinho; o que entra não pega o foco nem cria região viva.
 
 ## Catálogo, vitrine e testes
@@ -217,7 +240,8 @@ item que sai vai para o vizinho; o que entra não pega o foco nem cria região v
 - Catálogo web: `rails/catalogo/index.html`, com as seções `ss-motion-tokens`, `ss-undoable`, `ss-skel-in` e `ss-haptics`.
 - Vitrine Rails: página "Movimento e vibração (v1.9)" (grupo Acabamento, `movimento_v190`), com os tokens, o
   campo com o botão logo abaixo, o frame com skeleton, a lista com desfazer e (v1.94.0) a lista e a tabela com
-  Duplicar e Excluir por Turbo Stream.
+  Duplicar e Excluir por Turbo Stream, e (v1.113.0) o "Recarregar com um item novo", que volta com um item marcado na
+  lista e na tabela e ele entra ao carregar.
 - v1.94.0: catálogo Flutter `flutter/test/catalogo_v1940.dart` (`ss-animated-item`), seção `ss-animated-list` no
   catálogo web, teste `flutter/test/v1940_test.dart`, `rails/sample/test/components/v1_94_0_web_test.rb` e
   `rails/sample/test/js/ss_animated_list_check.mjs` (Chromium e Firefox).

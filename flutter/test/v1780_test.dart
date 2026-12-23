@@ -115,9 +115,9 @@ void main() {
     await ssA11yAudit(t, settle: const Duration(milliseconds: 500));
   });
 
-  test('versão 1.112.2; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.112.2');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.2'));
+  test('versão 1.113.0; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.113.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.113.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.78.0: cartão de aprovação no chat (Editar, produto, validade, Venceu)'));
     expect(readme, contains('- `v1.78.0` ('));

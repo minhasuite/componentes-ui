@@ -20,8 +20,21 @@ import { grow, motionOff, shrink } from "componentes_ui/controllers/ss_collapse"
 // Foco e leitor de tela: se o foco estava no item que sai, ele vai para o vizinho (o próximo item; no fim, o
 // anterior), não para o <body>. O que entra não pega o foco nem cria região viva (o anúncio é do aviso do produto).
 // Reduzir movimento (o do sistema ou .ss-reduce-motion no <html>): entra e sai na hora.
+//
+// v1.113.0 · entrada ao carregar a página: o filho direto do contêiner com data-ss-animated-list-enter (o servidor
+// marca o item que acabou de nascer, ex.: pelo flash do redirect depois de criar) entra abrindo espaço, com o mesmo
+// grow do stream, quando a lista conecta (carga inicial, visita do Turbo, redirect) e depois do refresh por morph
+// (turbo:morph, em que a lista não reconecta) ou do render de um <turbo-frame> (turbo:frame-render). A marca sai do
+// elemento assim que a animação começa: o snapshot que o Turbo guarda no cache não tem a marca, então voltar/avançar
+// não anima de novo. Na prévia do cache (html[data-turbo-preview]) nada anima e a marca fica para a página de verdade.
+// Antes de o Turbo guardar o snapshot (turbo:before-cache) a entrada em curso para e limpa (sem estilo inline nem a
+// <div data-ss-collapse> do <tr> no cache). Só o filho direto marcado de uma lista ss-animated-list anima; com
+// Reduzir movimento ou sem Element.animate a marca sai igual e o item aparece na hora. Não pega o foco nem cria região
+// viva. Marque só o item novo, não a lista toda.
 const lists = new Set()
 const ENTERING = "data-ss-entering"
+const ENTER = "data-ss-animated-list-enter"
+const growing = new Set()
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex='-1'])"
 
 // Os elementos que o stream vai atingir (o Turbo 8 tem targetElements; sem ele, lê target/targets).
@@ -66,9 +79,32 @@ function mark(stream) {
 function enter() {
   for (const el of document.querySelectorAll(`[${ENTERING}]`)) {
     el.removeAttribute(ENTERING)
-    if (listFor(el, true)) grow(el)
+    el.removeAttribute(ENTER) // a marca de carga que veio no stream não anima de novo
+    if (listFor(el, true)) track(grow(el))
   }
 }
+
+// Guarda a entrada em curso, para o turbo:before-cache parar e limpar antes do snapshot.
+function track(m) {
+  if (!m) return
+  growing.add(m)
+  const done = () => growing.delete(m)
+  m.finished.then(done, done)
+}
+
+const previewing = () => document.documentElement.hasAttribute("data-turbo-preview")
+
+// Os filhos diretos marcados de um contêiner: a marca sai e cada um abre o espaço (ou aparece na hora).
+function enterMarked(box) {
+  if (previewing()) return
+  for (const el of box.querySelectorAll(`:scope > [${ENTER}]`)) {
+    el.removeAttribute(ENTER)
+    track(grow(el))
+  }
+}
+
+const onMorph = () => lists.forEach((l) => enterMarked(l.element))
+const onBeforeCache = () => { growing.forEach((m) => m.cancel()); growing.clear() }
 
 // O último elemento com foco: o Turbo desliga o botão que enviou o form durante o envio, e o foco cai no <body>
 // antes de o remove chegar. Sem isso, o foco do botão Excluir se perderia.
@@ -111,8 +147,12 @@ export default class extends Controller {
     if (lists.size === 0) {
       document.addEventListener("turbo:before-stream-render", onStream)
       document.addEventListener("focusin", onFocusIn)
+      document.addEventListener("turbo:morph", onMorph)
+      document.addEventListener("turbo:frame-render", onMorph)
+      document.addEventListener("turbo:before-cache", onBeforeCache)
     }
     lists.add(this)
+    enterMarked(this.element)
   }
 
   disconnect() {
@@ -120,6 +160,9 @@ export default class extends Controller {
     if (lists.size === 0) {
       document.removeEventListener("turbo:before-stream-render", onStream)
       document.removeEventListener("focusin", onFocusIn)
+      document.removeEventListener("turbo:morph", onMorph)
+      document.removeEventListener("turbo:frame-render", onMorph)
+      document.removeEventListener("turbo:before-cache", onBeforeCache)
       lastFocus = null
     }
   }

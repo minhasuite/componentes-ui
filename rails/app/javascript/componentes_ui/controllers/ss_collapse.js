@@ -5,7 +5,8 @@ import { reduced } from "componentes_ui/controllers/ss_motion_controller"
 //
 //   shrink(el)  o item encolhe até zero (altura, margem, padding, borda, opacidade e escala .94) e fica assim
 //               (fill: forwards) até sair do DOM ou o reverse() trazer de volta;
-//   grow(el)    o item que acabou de entrar abre do zero ao tamanho; no fim não sobra estilo inline nenhum.
+//   grow(el)    o item que acabou de entrar abre do zero ao tamanho; no fim não sobra estilo inline nenhum (nem
+//               style="" vazio, v1.113.0).
 //
 // Os dois devolvem um Motion ({ finished, reverse(easing), cancel() }) ou null quando não há o que animar
 // (motionOff(), ou o navegador sem Element.animate): aí quem chamou mostra ou some na hora.
@@ -98,6 +99,8 @@ function build(el, from, to, timing) {
       anims.push(n.animate([k[from], k[to]], timing))
     }
     const k = block(el)
+    // Por último (o undo roda de trás para frente): o style que ficou vazio sai inteiro (v1.113.0).
+    undo.push(() => { if (el.getAttribute("style") === "") el.removeAttribute("style") })
     undo.push(keep(el, ["overflow", "box-sizing"]))
     el.style.overflow = "hidden"
     el.style.boxSizing = "border-box"

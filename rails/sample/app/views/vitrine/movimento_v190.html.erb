@@ -1,7 +1,10 @@
 <%# titulo: Movimento e vibração: remover com desfazer | grupo: Movimento e transições | ordem: 80 | tambem: Retorno e estados; Listas e tabelas | versao: 1.9 %>
 <%# v1.9 · movimento: tokens --ss-dur/ease/dist, erro do campo sem salto, skeleton que vira conteúdo, remoção com desfazer e o mapa de vibração.
     v1.94.0 · a lista e a tabela que abrem e fecham o espaço (Ss::AnimatedListComponent), com Duplicar e Excluir por Turbo Stream.
-    v1.95.0 · o cartão que se revela com varredura saindo do esqueleto (o padrão do frame) ao lado do crossfade, com Recarregar. %>
+    v1.95.0 · o cartão que se revela com varredura saindo do esqueleto (o padrão do frame) ao lado do crossfade, com Recarregar.
+    v1.113.0 · "Recarregar com um item novo": a página volta com um item marcado (data-ss-animated-list-enter) na lista e
+    na tabela, como o redirect depois de criar, e ele entra abrindo espaço ao carregar. %>
+<% novo = params[:novo].present? %>
 <%= render Ss::ToastStackComponent.new(position: :bottom_center, net: false) %>
 <div class="grid gap-6">
   <section class="ss-card ss-card-pad grid gap-3">
@@ -70,7 +73,12 @@
       <% [["arroz", "Arroz integral", "5 kg"], ["feijao", "Feijão carioca", "1 kg"], ["cafe", "Café torrado", "500 g"]].each do |id, nome, qtd| %>
         <%= render "vitrine/lista_item", item: { id:, nome:, qtd: } %>
       <% end %>
+      <%= render "vitrine/lista_item", item: { id: "macarrao", nome: "Macarrão", qtd: "500 g", novo: true } if novo %>
     <% end %>
+    <div>
+      <%= link_to "Recarregar com um item novo", vitrine_path("movimento_v190", novo: 1, anchor: "lista-animada"),
+                  class: "ss-btn ss-btn-ghost ss-btn-sm", id: "lista-recarregar" %>
+    </div>
   </section>
 
   <section class="ss-card ss-card-pad grid gap-3" id="tabela-animada">
@@ -81,6 +89,7 @@
         <% [["leite", "Leite integral", "1 L"], ["pao", "Pão francês", "6 un"], ["ovos", "Ovos", "12 un"]].each do |id, nome, qtd| %>
           <%= render "vitrine/lista_linha", item: { id:, nome:, qtd: } %>
         <% end %>
+        <%= render "vitrine/lista_linha", item: { id: "sal", nome: "Sal grosso", qtd: "1 kg", novo: true } if novo %>
       <% end %>
     </table>
   </section>

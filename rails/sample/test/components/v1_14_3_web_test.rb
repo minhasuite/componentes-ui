@@ -7,9 +7,9 @@ require "test_helper"
 class V1143WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
-  test "versão 1.112.2" do
-    assert_equal "1.112.2", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.112.2"
-    assert_includes REPO.join("README.md").read, "ref: v1.112.2"
+  test "versão 1.113.0" do
+    assert_equal "1.113.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.113.0"
+    assert_includes REPO.join("README.md").read, "ref: v1.113.0"
   end
 end
