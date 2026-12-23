@@ -468,12 +468,12 @@ class _SwipeButtonState extends State<_SwipeButton> {
                       ),
                       const SizedBox(height: 2),
                       // O rótulo só entra quando o botão já tem largura para ele (nada de texto cortado no meio).
+                      // v1.106.0: até duas linhas, quebrando no espaço ("Calar / assunto" cabe nos 80 px).
                       Opacity(
                         opacity: ((p - .6) / .3).clamp(0.0, 1.0),
                         child: Text(
                           side.label,
-                          maxLines: 1,
-                          softWrap: false,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: const TextStyle(

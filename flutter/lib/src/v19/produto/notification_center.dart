@@ -41,6 +41,7 @@ class SsNotificationItem {
     this.onMute,
     this.muteLabel,
     this.footer,
+    this.swipeActions,
   });
 
   final String id;
@@ -83,6 +84,13 @@ class SsNotificationItem {
   /// aviso, e os botões dele têm o toque e o nome próprios. Par do `footer:` do item do web.
   final Widget? footer;
 
+  /// v1.106.0 (minha-eva-app#18): botões que aparecem ao arrastar o aviso para a esquerda (o modo de botões do
+  /// [SsSwipeAction.endActions]): a linha para aberta e a ação sai só no toque no botão; o leitor de tela aciona
+  /// cada um pelas ações personalizadas, com o rótulo. Se a central também tem [SsNotificationCenter.archive], o
+  /// Arquivar vira o último botão da lista. O "marcar como lida" do arrastar para a direita não muda. Nulo ou vazio:
+  /// como antes. Par web: os `actions:`/`mute:` do item, que lá já ficam à vista.
+  final List<SsSwipeSide>? swipeActions;
+
   bool get unread => !read;
 
   /// Tem botões dentro (a linha deixa de ser um botão só no leitor de tela). v1.79.0: o [footer] também conta.
@@ -103,6 +111,7 @@ class SsNotificationItem {
     onMute: onMute,
     muteLabel: muteLabel,
     footer: footer,
+    swipeActions: swipeActions,
   );
 }
 
@@ -166,6 +175,11 @@ class SsNotificationCenterController extends ChangeNotifier {
   Future<void> refresh() async => _state?._reload();
   Future<void> markAllRead() async => _state?._markAll();
 
+  /// v1.106.0: troca o aviso já carregado de mesmo [SsNotificationItem.id] por [item], sem reler a lista (ex.: o
+  /// voto mudou e os [SsNotificationItem.swipeActions] e o [SsNotificationItem.footer] precisam acompanhar). Sem o
+  /// aviso carregado, nada muda.
+  void replace(SsNotificationItem item) => _state?._replace(item);
+
   /// v1.14.2: a aba à vista (com [SsNotificationCenter.loadArchived]).
   SsNotificationView get view => _state?._view ?? SsNotificationView.inbox;
 
@@ -193,6 +207,8 @@ enum SsNotificationView { inbox, archived }
 ///   [onOpen] com o item (o app navega pelo `data`).
 /// - Deslizar para a direita marca lida ([markRead]); para a esquerda arquiva ([archive], o item sai e
 ///   volta se falhar). Sem o callback, o lado não existe. O leitor de tela tem as duas como ações.
+/// - v1.106.0: aviso com [SsNotificationItem.swipeActions] abre, ao arrastar para a esquerda, os botões dele (a
+///   linha para aberta, a ação sai só no toque); com [archive], o Arquivar vira o último botão.
 /// - [markAllRead]: otimista; se falhar, volta e avisa.
 /// - Vazio: [SsEmptyState] com [emptyTitle]/[emptyText]; erro da 1ª página: o mesmo com "Tentar de novo"
 ///   ([errorText] traduz o erro; padrão [SsStrings.genericError]).
@@ -502,6 +518,16 @@ class _SsNotificationCenterState extends State<SsNotificationCenter> {
     _syncUnread();
   }
 
+  void _replace(SsNotificationItem n) {
+    final i = _items.indexWhere((x) => x.id == n.id);
+    final j = _arq.indexWhere((x) => x.id == n.id);
+    if (i < 0 && j < 0) return;
+    setState(() {
+      if (i >= 0) _items[i] = n;
+      if (j >= 0) _arq[j] = n;
+    });
+  }
+
   Future<void> _markOne(SsNotificationItem n) async {
     if (!n.unread || widget.markRead == null) return;
     _setRead(n, true);
@@ -791,21 +817,26 @@ class _SsNotificationCenterState extends State<SsNotificationCenter> {
     final c = SsColors.of(context);
     final ler = n.unread && widget.markRead != null;
     final arquivar = widget.archive != null;
-    if (!ler && !arquivar) return tile;
+    final proprios = n.swipeActions ?? const <SsSwipeSide>[];
+    if (!ler && !arquivar && proprios.isEmpty) return tile;
+    final arquivo = arquivar
+        ? SsSwipeSide(
+            icon: Icons.archive_outlined,
+            label: s.notifArchive,
+            color: c.muted,
+            destructive: true,
+            onTrigger: () => _archive(n),
+          )
+        : null;
+    // v1.106.0: com botões próprios, o modo de botões; o Arquivar (se houver) vira o último.
+    final botoes = proprios.isEmpty ? null : [...proprios, ?arquivo];
     return SsSwipeAction(
       key: ValueKey('ss-notif-${n.id}'),
       start: ler
           ? SsSwipeSide(icon: Icons.done_rounded, label: s.notifMarkRead, color: c.accent, onTrigger: () => _markOne(n))
           : null,
-      end: arquivar
-          ? SsSwipeSide(
-              icon: Icons.archive_outlined,
-              label: s.notifArchive,
-              color: c.muted,
-              destructive: true,
-              onTrigger: () => _archive(n),
-            )
-          : null,
+      end: botoes == null ? arquivo : null,
+      endActions: botoes,
       child: tile,
     );
   }

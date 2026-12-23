@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.105.0
+      ref: v1.106.0
 ```
 
 ```dart
@@ -654,6 +654,36 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.106.0: botões de arrastar por aviso na central (swipeActions do SsNotificationItem)
+
+Pedido de minha-eva-app#18 (parte 4 da minhasuite/issues#359, os avisos da Minha Eva). **Acréscimo opcional, nada
+quebra:** sem `swipeActions:` a central é a de antes (o arrastar para ler e para arquivar não muda).
+
+- `SsNotificationItem(swipeActions: [SsSwipeSide(...)])`: arrastar o aviso para a esquerda mostra os botões dele no
+  modo de botões do `SsSwipeAction` (`endActions:`, v1.85.0): a linha para aberta, a ação sai só no toque no botão, e
+  tocar fora, rolar ou arrastar outra linha fecha a aberta. O leitor de tela aciona cada botão pelas ações
+  personalizadas, com o rótulo visível. Entra no `copyWith`.
+- **Com o `archive:` da central**, o Arquivar vira o **último** botão da lista (o `SsSwipeAction` não aceita `end:` e
+  `endActions:` juntos), e continua saindo encolhendo, com o desfazer do `unarchive:`. O arrastar para a direita
+  (marcar como lida) não muda.
+- Lista nula ou vazia: o aviso fica como antes.
+- **Botão do arrasto com rótulo em até duas linhas** (`SsSwipeAction(endActions:)`, vale para todo modo de botões):
+  o rótulo quebra no espaço ("Calar / assunto" cabe nos 80 px); antes era uma linha com reticências. Rótulo de uma
+  palavra fica igual.
+- `SsNotificationCenterController.replace(item)`: troca o aviso já carregado de mesmo `id`, sem reler a lista (o
+  voto mudou e os botões do arrasto e o `footer:` acompanham). Sem o aviso carregado, nada muda.
+- **Par web:** os `actions:`/`mute:` do item do `Ss::NotificationCenterComponent`, que lá já ficam à vista; arrastar
+  é do toque (sem mudança no Rails).
+
+```dart
+SsNotificationItem(id: a.id, title: a.titulo, swipeActions: [
+  SsSwipeSide(icon: Icons.open_in_new_rounded, label: 'Abrir', color: c.accentSolid, onTrigger: abrir),
+  SsSwipeSide(icon: Icons.notifications_off_outlined, label: 'Calar assunto', color: AppColors.aquecFg, onTrigger: calar),
+])
+```
+
+Testes: `flutter/test/v11060_test.dart`. Catálogo: seção `ss-notification-swipe` (repouso, aberta e com o Arquivar).
 
 ## v1.105.0: o ✓ de sucesso no cartão de ação do chat (successCheck do SsChatActionCard)
 
@@ -6452,6 +6482,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.106.0` (22/12/2026): seção "v1.106.0". Acréscimo opcional, nada quebra: `SsNotificationItem(swipeActions:)` mostra os botões do aviso ao arrastar para a esquerda (modo de botões do `SsSwipeAction`); com o `archive:` da central, o Arquivar vira o último botão; `SsNotificationCenterController.replace(item)` troca o aviso carregado sem reler (minha-eva-app#18). Só Flutter: no web os `actions:`/`mute:` do item já ficam à vista.
 - `v1.105.0` (22/12/2026): seção "v1.105.0". Acréscimo opcional, nada quebra: `SsChatActionCard(successCheck: true)` põe o ✓ de sucesso ao lado da frase do confirmado (nasce do carregando ao confirmar, com a vibração uma vez e a altura animada; parado no cartão que já abre confirmado) e `SsSuccessCheck(done: true)` mostra o ✓ pronto, sem animar nem vibrar (minha-eva-app#16). Só Flutter: o `Ss::ChatActionComponent` ainda não tem o ✓.
 - `v1.104.0` (22/12/2026): seção "v1.104.0". Acréscimo, sem quebra: `Ss::DataTableComponent#actions(swipe: true)` liga o arrastar com ações da v1.85.0 no `tr` da tabela em cartão (celular, toque); na tabela larga e com o mouse nada muda. `.ss-row-swipe-only`/`.ss-row-swipe-hide` escolhem o que aparece no gesto, e o menu ⋮ (`Ss::PopoverComponent`) vira botão dele. Sem `swipe:`, HTML igual. App sem mudança.
 - `v1.103.0` (22/12/2026): seção "v1.103.0". Acréscimo que muda o comportamento onde já usa (como a v1.86.0): o título da tela de entrada (`Ss::AuthLayoutComponent`, 4 variantes ↔ `SsAuthLayout`, `.folhinha`, `.cartaz`) e do onboarding do app (`SsOnboarding`) se decifra uma vez ao abrir, ligado por padrão (`scramble_title: false` / `scrambleTitle: false` / `scrambleTitles: false` desligam). O texto que se decifra ganha o modo que herda a fonte, `SsScrambleText(mono: false, textAlign:)` ↔ `Ss::ScrambleTextComponent(mono: false, once:)` (`.ss-scramble--inherit`), com a reserva feita pelo próprio texto final; o onboarding do web usa esse modo com `tag: :h2` no `.ss-onboarding` (minhasuite/issues#354). Minor; API compatível.
