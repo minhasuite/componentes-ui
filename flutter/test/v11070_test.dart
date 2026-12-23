@@ -33,12 +33,12 @@ final _campo = find.descendant(of: find.byType(SsSearchField), matching: find.by
 final _lupa = find.descendant(of: find.byType(SsSearchField), matching: find.byIcon(Icons.search_rounded));
 
 void main() {
-  test('versão 1.111.0; seção no README', () {
-    expect(ssComponentesUiVersion, '1.111.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.111.0'));
+  test('versão 1.112.0; seção no README', () {
+    expect(ssComponentesUiVersion, '1.112.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.107.0: a busca pela lupa vai ao servidor'));
-    expect(readme, contains('ref: v1.111.0'));
+    expect(readme, contains('ref: v1.112.0'));
   });
 
   for (final density in [SsDensity.compact, SsDensity.standard, SsDensity.comfortable]) {

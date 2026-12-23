@@ -14,6 +14,8 @@ import { haptic } from "componentes_ui/controllers/ss_haptics_controller"
 // v1.108.0: el.ssMorph.cancel() volta à pílula na hora, sem resultado (sem ✓/✗, som, vibração nem anúncio): o
 // seletor de arquivo fechado sem escolher, o envio que a tela desistiu. Vale em ring e bar; em idle não faz nada;
 // em ok/error antecipa a volta. Par do SsMorphController.cancel() do Flutter.
+// v1.112.0: na barra com block: false, o fim alarga até caber o texto curto (o "Não deu certo" num botão "Fazer backup"
+// saía cortado em "Não deu ce…") e a volta ao rótulo devolve a largura medida no começo.
 export default class extends Controller {
   static targets = ["status", "doneText", "failedText"]
   static values = { label: String, loading: String, done: String, failed: String, sound: Boolean, doneShort: String, failedShort: String }
@@ -68,7 +70,8 @@ export default class extends Controller {
     clearTimeout(this.back)
     this.reset()
     // Mede a pílula antes de encolher (a largura anima entre dois comprimentos).
-    this.element.style.setProperty("--ss-morph-w", `${this.element.offsetWidth}px`)
+    this.idleWidth = this.element.offsetWidth
+    this.element.style.setProperty("--ss-morph-w", `${this.idleWidth}px`)
     this.element.dataset.state = "running"
     this.element.classList.remove("is-determinate")
     this.element.setAttribute("aria-busy", "true")
@@ -88,6 +91,7 @@ export default class extends Controller {
     clearTimeout(this.back)
     this.reset()
     const el = this.element
+    if (this.idleWidth) el.style.setProperty("--ss-morph-w", `${this.idleWidth}px`)
     el.dataset.state = "idle"
     el.removeAttribute("aria-busy")
     el.removeAttribute("aria-disabled")
@@ -103,6 +107,7 @@ export default class extends Controller {
     if (ok && this.state === "running") this.closeRing(medium)
     if (ok && this.hasDoneTextTarget && this.doneShortValue) this.doneTextTarget.textContent = this.doneShortValue
     if (!ok && this.hasFailedTextTarget && this.failedShortValue) this.failedTextTarget.textContent = this.failedShortValue
+    this.fitEnd(ok)
     el.dataset.state = ok ? "ok" : "error"
     el.removeAttribute("aria-busy")
     // v1.14.0: o ✓ se desenha (CSS) com a vibração de sucesso e o gancho do som (ssSuccess).
@@ -110,10 +115,24 @@ export default class extends Controller {
     this.say(ok ? this.doneValue : this.failedValue)
     // v1.92.0: o anel fecha (medium) e o ✓ se desenha (medium): a volta não corta o desenho.
     this.back = setTimeout(() => {
+      if (this.idleWidth) el.style.setProperty("--ss-morph-w", `${this.idleWidth}px`)
       el.dataset.state = "idle"
       el.removeAttribute("aria-disabled")
       el.style.removeProperty("--v")
     }, Math.max(1600, ok ? 2 * medium + 400 : 0))
+  }
+
+  // v1.112.0: barra inline (block: false): o fim cabe inteiro. O texto curto fica fora do fluxo (position: absolute), então
+  // a largura que ele pede é o scrollWidth dele; só alarga, nunca encolhe abaixo da pílula medida.
+  fitEnd(ok) {
+    const el = this.element
+    if (!el.classList.contains("is-bar") || !el.closest(".ss-morph-wrap.is-inline")) return
+    const span = el.querySelector(ok ? ".ss-morph-done" : ".ss-morph-fail")
+    const text = span?.querySelector(ok ? ".ss-morph-done-text" : ".ss-morph-fail-text")
+    if (!span || !text) return
+    // O texto encolhe com reticências (overflow: hidden): a falta é o scrollWidth dele menos o que ele ocupa.
+    const need = Math.ceil(span.scrollWidth + text.scrollWidth - text.clientWidth)
+    if (need > (this.idleWidth || el.offsetWidth)) el.style.setProperty("--ss-morph-w", `${need}px`)
   }
 
   get bar() { return this.element.querySelector(".ss-morph-ring .bar") }

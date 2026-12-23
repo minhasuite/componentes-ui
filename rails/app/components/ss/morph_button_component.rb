@@ -33,6 +33,10 @@ module Ss
   # sem escolher). Em idle não faz nada; em ok/error antecipa a volta. Vale em ring e bar. Markup igual.
   #
   #   btn.ssMorph.start(); const f = await escolher(); if (!f) btn.ssMorph.cancel()
+  #
+  # v1.112.0: na barra com block: false o fim alarga até caber o done_label/failed_label (antes saía cortado com "…"
+  # quando o rótulo era mais curto) e volta à largura medida. Confirmação antes do envio: data-turbo-confirm no form
+  # (par do SsMorphButton(confirm:)). Markup igual.
   class MorphButtonComponent < BaseComponent
     attr_reader :label
 

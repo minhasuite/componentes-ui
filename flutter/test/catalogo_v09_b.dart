@@ -295,6 +295,8 @@ final catalogoV09B = <Componente>[
       'Toque: encolhe até o círculo e mostra o anel (determinado com progress, ex.: envio de arquivo).',
       'Deu certo: verde com ✓; lançou erro: vermelho com ✗; volta à pílula em 1,6 s.',
       'Diferente do SsActionButton (mantém o tamanho e só sacode no erro).',
+      'v1.112.0 · confirm: pergunta antes de virar carregando; recusar (ou fechar) deixa a pílula parada, sem '
+          'animar nem vibrar.',
     ],
     estados: [
       Estado(
@@ -321,6 +323,8 @@ final catalogoV09B = <Componente>[
       'Texto branco sobre o verde e o vermelho escurecidos até 4,5:1 (o mesmo tom no claro, escuro e OLED).',
       'Leitor de tela: "Importar: carregando", "concluído", "falhou" (região viva); segundo toque é ignorado.',
       'Reduzir movimento: troca de estado sem animar; a faixa vira meia barra parada e o ✓ aparece pronto.',
+      'v1.112.0 · confirm: a confirmação (showSsConfirm) vem antes da barra; recusar deixa o botão parado no rótulo, '
+          'sem animar nem vibrar (par do data-turbo-confirm do formulário no web).',
     ],
     estados: [
       Estado(
