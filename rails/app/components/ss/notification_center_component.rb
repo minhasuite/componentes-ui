@@ -57,14 +57,23 @@ module Ss
   #
   #   { id: n.id, title: n.title, href: aviso_path(n), footer: render(Ss::FeedbackVoteComponent.new(
   #       url: feedback_aviso_path(n), value: n.voto, question: false)) }
+  #
+  # v1.110.0 (minhasuite/issues#373), swipe: true (par do SsNotificationCenter(swipeActions: true)): no toque, arrastar o
+  #   aviso para a esquerda mostra os botões dele e a linha fica aberta (o gesto do Ss::RowActionsComponent(swipe: true)
+  #   da v1.85.0, Stimulus ss-row-swipe): Lida (só não lido, com read_href:), Silenciar (só com mute:; com options:, o
+  #   botão abre as horas num balão, o Ss::PopoverComponent, e a linha não fecha; com href:, silencia direto) e Arquivar
+  #   (sempre o último, na borda, com o desfazer do archive_undo:). Nas arquivadas, o Desarquivar. Com o mouse nada
+  #   muda (o Silenciar do gesto é .ss-row-swipe-only e o de baixo do aviso fica onde está). Sem swipe:, o HTML é o
+  #   mesmo de antes. read_swipe_only: true no item põe o Lida só no gesto (com o mouse, sem o ✓).
   class NotificationCenterComponent < BaseComponent
     TONES = %i[accent success warn danger muted].freeze
     LEVELS = { warning: ["warn", "exclamation-triangle", "ss-badge-warning"], critical: ["danger", "exclamation-circle", "ss-badge-danger"] }.freeze
 
     def initialize(items: [], id: "ss-ncenter", unread_count: nil, read_all_href: nil, read_all_method: :patch, next_href: nil,
                    fragment: false, page: 1, after: nil, now: nil, empty: nil, empty_text: nil, label: nil,
-                   archived: false, archived_url: nil, inbox_url: nil, archive_undo: false, **rest)
+                   archived: false, archived_url: nil, inbox_url: nil, archive_undo: false, swipe: false, **rest)
       super(**rest)
+      @swipe = swipe
       @archived, @archived_url, @inbox_url, @archive_undo = archived, archived_url, inbox_url, archive_undo
       @items = Array(items).map { |i| i.to_h.transform_keys(&:to_sym) }
       @id, @read_all_href, @read_all_method, @next_href, @fragment = id.to_s, read_all_href, read_all_method, next_href, fragment
@@ -258,23 +267,55 @@ module Ss
         href = it[:unarchive_href] || it[:unarchive_url]
         return unless href
 
-        btn = action(href, it[:unarchive_method] || :patch, "inbox", ss_t("notification_center.unarchive", default: "Desarquivar"))
-        return tag.div(btn, class: "ss-ncenter-actions")
+        text = ss_t("notification_center.unarchive", default: "Desarquivar")
+        return actions_box(action(href, it[:unarchive_method] || :patch, "inbox", text, swipe_label: text))
       end
+      archive = ss_t("notification_center.archive", default: "Arquivar")
       btns = [
-        (action(it[:read_href], it[:read_method] || :patch, "check", ss_t("notification_center.mark_read", default: "Marcar como lida")) if it[:unread] && it[:read_href]),
-        (action(it[:archive_href], it[:archive_method] || :patch, "archive", ss_t("notification_center.archive", default: "Arquivar"),
-                undo: undo?(it)) if it[:archive_href])
+        (action(it[:read_href], it[:read_method] || :patch, "check", ss_t("notification_center.mark_read", default: "Marcar como lida"),
+                swipe_label: ss_t("notification_center.swipe_read", default: "Lida"), only: it[:read_swipe_only]) if read?(it)),
+        (swipe_mute(it[:mute].to_h.transform_keys(&:to_sym), it) if @swipe && it[:mute].present?),
+        (action(it[:archive_href], it[:archive_method] || :patch, "archive", archive, undo: undo?(it), swipe_label: archive) if it[:archive_href])
       ].compact
-      tag.div(safe_join(btns), class: "ss-ncenter-actions") if btns.any?
+      actions_box(safe_join(btns)) if btns.any?
     end
 
-    def action(href, method, icon, text, undo: false)
+    # v1.110.0: read_swipe_only: true deixa o Lida só no gesto (o produto em que, com o mouse, abrir o aviso já marca como
+    # lido e a faixa não tinha o ✓); sem swipe:, esse Lida não existe.
+    def read?(it) = it[:unread] && it[:read_href] && (@swipe || !it[:read_swipe_only])
+
+    # v1.110.0: com swipe:, a faixa das ações é também a do gesto (.ss-row-actions.is-swipe + ss-row-swipe).
+    def actions_box(inner)
+      return tag.div(inner, class: "ss-ncenter-actions") unless @swipe
+
+      tag.div(inner, class: "ss-ncenter-actions ss-row-actions is-swipe", data: { controller: "ss-row-swipe" })
+    end
+
+    # Com swipe:, o form é .ss-row-actions-form (o "contents" do Tailwind, na camada de utilitários, venceria a regra do
+    # gesto que faz de cada form um botão de 80 px).
+    def action(href, method, icon, text, undo: false, swipe_label: nil, only: false, params: nil)
+      css = @swipe ? ["ss-row-actions-form", ("ss-row-swipe-only" if only)].compact.join(" ") : "contents"
       data = { turbo_frame: "_top" }
       data = data.merge(UndoableRemovalComponent::FORM_DATA) if undo
-      button_to(href, method: method, class: "ss-icon-btn is-sm", title: text, "aria-label": text, form: { class: "contents", data: }) do
-        ss_icon(icon, size: nil)
+      button_to(href, method: method, params:, class: "ss-icon-btn is-sm", title: text, "aria-label": text, form: { class: css, data: }) do
+        safe_join([ss_icon(icon, size: nil), (tag.span(swipe_label, class: "ss-row-swipe-label", "aria-hidden": true) if @swipe && swipe_label)].compact)
       end
+    end
+
+    # v1.110.0: o Silenciar do gesto (só aparece com ele). Com options:, o botão abre as horas num balão; com href:, silencia direto.
+    def swipe_mute(m, it)
+      label = m[:label] || ss_t("notification_center.mute", default: "Silenciar")
+      opts = Array(m[:options]).map { _1.to_h.transform_keys(&:to_sym) }
+      if opts.empty?
+        return action(m[:href], m[:method] || :patch, m[:icon] || "volume-off", label, swipe_label: label, only: true, params: m[:params])
+      end
+
+      trigger = safe_join([ss_icon(m[:icon] || "volume-off", size: nil), tag.span(label, class: "ss-row-swipe-label", "aria-hidden": true)])
+      pop = render(PopoverComponent.new(label:, trigger:, trigger_class: "ss-icon-btn is-sm", placement: :bottom_end,
+                                        id: "#{@id}-mute-#{it[:id] || object_id}")) do
+        tag.div(safe_join(opts.map { |o| reply_button(o, variant: :item, icon: o[:icon] || "clock") }), class: "ss-ncenter-mute-list")
+      end
+      tag.span(pop, class: "ss-row-swipe-only")
     end
 
     def next_frame

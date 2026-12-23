@@ -11,10 +11,10 @@ class V1147WebTest < ComponentTest
   # O formatter do app que arredonda (minutos inteiros): o que fazia o eixo dizer "1 min, 1 min".
   MIN = ->(v) { "#{v.round} min" }
 
-  test "versão 1.109.0" do
-    assert_equal "1.109.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.109.0"
-    assert_includes REPO.join("README.md").read, "ref: v1.109.0"
+  test "versão 1.110.0" do
+    assert_equal "1.110.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.110.0"
+    assert_includes REPO.join("README.md").read, "ref: v1.110.0"
     assert_includes REPO.join("README.md").read, "## v1.14.7"
   end
 

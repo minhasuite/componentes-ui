@@ -497,6 +497,7 @@ class SsStrings {
     this.notifLevelWarning = 'Aviso',
     this.notifLevelCritical = 'Crítico',
     this.notifMute = 'Silenciar',
+    this.notifSwipeRead = 'Lida',
     this.notifUnreadCount = _v19NotifUnreadCount,
     this.assistantConversations = 'Conversas',
     this.assistantNew = 'Nova conversa',
@@ -1395,6 +1396,9 @@ class SsStrings {
   final String notifLevelWarning;
   final String notifLevelCritical;
   final String notifMute;
+
+  /// v1.110.0: o rótulo curto do botão de marcar como lida no arrastar da central (`SsNotificationCenter(swipeActions: true)`).
+  final String notifSwipeRead;
   final String Function(int n) notifUnreadCount;
   final String assistantConversations;
   final String assistantNew;
@@ -2063,6 +2067,7 @@ class SsStrings {
     notifLevelWarning: 'Aviso',
     notifLevelCritical: 'Crítico',
     notifMute: 'Silenciar',
+    notifSwipeRead: 'Lida',
     notifUnreadCount: (n) => n == 1 ? '1 não lida' : '$n não lidas',
     assistantConversations: 'Conversas',
     assistantNew: 'Nova conversa',
@@ -2688,6 +2693,7 @@ class SsStrings {
     notifLevelWarning: 'Warning',
     notifLevelCritical: 'Critical',
     notifMute: 'Mute',
+    notifSwipeRead: 'Read',
     notifUnreadCount: (n) => '$n unread',
     assistantConversations: 'Conversations',
     assistantNew: 'New conversation',
@@ -3324,6 +3330,7 @@ class SsStrings {
     notifLevelWarning: 'Aviso',
     notifLevelCritical: 'Crítico',
     notifMute: 'Silenciar',
+    notifSwipeRead: 'Leída',
     notifUnreadCount: (n) => n == 1 ? '1 no leída' : '$n no leídas',
     assistantConversations: 'Conversaciones',
     assistantNew: 'Nueva conversación',
@@ -3947,6 +3954,7 @@ class SsStrings {
     'notifLevelWarning': notifLevelWarning,
     'notifLevelCritical': notifLevelCritical,
     'notifMute': notifMute,
+    'notifSwipeRead': notifSwipeRead,
     'notifUnreadCount': notifUnreadCount(3),
     'assistantConversations': assistantConversations,
     'assistantNew': assistantNew,
@@ -4593,6 +4601,7 @@ class SsStrings {
     String? notifLevelWarning,
     String? notifLevelCritical,
     String? notifMute,
+    String? notifSwipeRead,
     String Function(int n)? notifUnreadCount,
     String? assistantConversations,
     String? assistantNew,
@@ -5093,6 +5102,7 @@ class SsStrings {
     notifLevelWarning: notifLevelWarning ?? this.notifLevelWarning,
     notifLevelCritical: notifLevelCritical ?? this.notifLevelCritical,
     notifMute: notifMute ?? this.notifMute,
+    notifSwipeRead: notifSwipeRead ?? this.notifSwipeRead,
     notifUnreadCount: notifUnreadCount ?? this.notifUnreadCount,
     assistantConversations: assistantConversations ?? this.assistantConversations,
     assistantNew: assistantNew ?? this.assistantNew,

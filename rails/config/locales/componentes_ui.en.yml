@@ -539,6 +539,7 @@ en:
       unread: "unread"
       read_all: "Mark all as read"
       mark_read: "Mark as read"
+      swipe_read: "Read"
       archive: "Archive"
       load_more: "Load more"
       level_info: "Info"

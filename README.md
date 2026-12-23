@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.109.0
+      ref: v1.110.0
 ```
 
 ```dart
@@ -654,6 +654,49 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.110.0: o arrastar com ações na central de notificações (SsNotificationCenter(swipeActions: true) ↔ Ss::NotificationCenterComponent(swipe: true))
+
+Pedido de minhasuite/issues#373 (parte 3 da minhasuite/issues#359, os avisos do Minha Automação). **Acréscimo opcional nos
+dois lados, nada quebra:** sem o parâmetro novo, a central é a de antes (no app, o arrastar até o fim que arquiva; no web, o
+HTML é o mesmo, byte a byte).
+
+- **App:** `SsNotificationCenter(swipeActions: true)`. Na caixa de entrada, arrastar o aviso para a esquerda abre os botões no
+  modo de botões do `SsSwipeAction` (`endActions:`, v1.85.0): **Lida** (só aviso não lido, com `markRead:`), **Silenciar** (só
+  aviso com `onMute:`; o toque chama o `onMute`, e o rótulo é o `muteLabel`) e **Arquivar** (com `archive:`, sempre o último,
+  na borda, com o desfazer do `unarchive:`). Os `swipeActions:` do aviso (v1.106.0) entram antes do Arquivar. A linha para
+  aberta; passar da largura aberta não dispara nada; o toque no botão roda a ação e fecha; tocar fora, rolar ou arrastar
+  outra fecha (uma por tela). O arrastar para a direita (marcar como lida) continua. Nas **arquivadas**, o Desarquivar vira
+  botão do mesmo modo (sai da lista; se falhar, volta com o aviso). Os botões embaixo do aviso (respostas, Silenciar) não
+  mudam. Texto novo: `SsStrings.notifSwipeRead` ("Lida" / "Read" / "Leída").
+- **Web:** `Ss::NotificationCenterComponent(swipe: true)`. A faixa das ações do aviso (`.ss-ncenter-actions`) vira também a do
+  gesto (`.ss-row-actions.is-swipe` + Stimulus `ss-row-swipe`, as regras da v1.85.0 e da v1.104.0): no toque, Lida (só não
+  lido, com `read_href:`), Silenciar (só com `mute:`, `.ss-row-swipe-only`) e Arquivar na borda (com o `archive_undo:`, o
+  desfazer do `ss-undoable`), com ícone e rótulo; nas arquivadas, o Desarquivar. Com `mute: { options: [...] }`, o Silenciar do
+  gesto é um `Ss::PopoverComponent` com as horas (o balão abre por cima e a linha não fecha); com `mute: { href: }`, silencia
+  direto. **Com o mouse nada muda** (o Silenciar do gesto e os rótulos ficam escondidos, o vão entre os botões é o de antes).
+  `read_swipe_only: true` no item deixa o Lida só no gesto (o produto em que abrir o aviso já marca como lido e a faixa do
+  mouse não tinha o ✓); sem `swipe:`, esse Lida não aparece.
+  Os forms da faixa usam `.ss-row-actions-form` com o `swipe:` (o `contents` do Tailwind venceria a regra do gesto).
+  Tab num botão da linha fechada abre (`:focus-visible`). CSS em `v11100_ncenter_swipe_web.css`. Texto novo:
+  `notification_center.swipe_read`.
+- **Leitor de tela e Reduzir movimento:** no app cada botão é ação personalizada do item; no web cada botão tem o
+  `aria-label` de sempre (o rótulo do gesto é `aria-hidden`). Reduzir movimento abre e fecha sem a mola nas duas pontas.
+
+```dart
+SsNotificationCenter(load: repo.pagina, markRead: repo.ler, archive: repo.arquivar, unarchive: repo.desarquivar,
+  loadArchived: repo.arquivadas, swipeActions: true)
+```
+
+```erb
+<%= render Ss::NotificationCenterComponent.new(id: "notificacoes", items: itens, archive_undo: true, swipe: true,
+      archived: @arquivadas, archived_url: avisos_path(arquivadas: 1), inbox_url: avisos_path) %>
+```
+
+Testes: `flutter/test/v11100_test.dart`, `rails/sample/test/components/v1_110_0_web_test.rb` e
+`rails/sample/test/js/ss_ncenter_swipe_check.mjs` (Chromium com toque e o Stimulus, sobre o HTML do componente em
+`fixtures/ncenter_swipe.html`; comando no arquivo). Catálogo: `ss-notification-center-swipe` (Flutter: fechada, aberta e
+arquivadas) e `ss-ncenter-swipe` (web: `v11100-central-fechada`/`v11100-central-aberta`).
 
 ## v1.109.0: a linha sem nenhuma ação não arrasta (ss-row-swipe)
 
@@ -6599,6 +6642,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.110.0` (23/12/2026): seção "v1.110.0". Acréscimo opcional, nada quebra: o arrastar com ações na central de notificações, `SsNotificationCenter(swipeActions: true)` ↔ `Ss::NotificationCenterComponent(swipe: true)` (Lida, Silenciar e Arquivar; nas arquivadas, Desarquivar), desligado por padrão (minhasuite/issues#373).
 - `v1.109.0` (23/12/2026): seção "v1.109.0". Correção, nada quebra: o Stimulus `ss-row-swipe` não liga o gesto na linha sem nenhum botão (ações vazias ou só com `.ss-row-swipe-hide`): ela não arrasta e o toque a abre como sem o gesto, no `tr` da tabela em cartão e na lista; o balão (`Ss::PopoverComponent`) nas ações do gesto tem a largura dos outros botões e abre dentro da tela com a linha arrastada (minhas-vendas#189). HTML e Flutter iguais.
 - `v1.108.0` (23/12/2026): seção "v1.108.0". Acréscimo opcional, nada quebra: `SsMorphController` (`start`, `progress`, `succeed`, `fail`, `cancel`) e `SsMorphButton(controller:)` comandam o botão anel ou barra de fora, com o estado no controller (o botão remontado nasce no estado atual); `el.ssMorph.cancel()` no web volta à pílula sem resultado (meu-financeiro#212).
 - `v1.107.0` (23/12/2026): seção "v1.107.0". Acréscimo opcional, nada quebra: `Ss::FilterInputComponent(collapsible: true, name:)` põe a busca pela lupa num `<form>` GET (o `<input>` com o `name`, sem o `ss-filter`; Enter envia; Esc com texto limpa e, se o campo nasceu com valor, envia; vazio fecha) e o "/" da moldura (`ss-shell#slash`) abre a lupa fechada com `data-ss-search` e põe o foco no campo (minhas-vendas#188). Sem `name:`, HTML igual. No Flutter, o botão "Buscar" da lupa fechada do `SsSearchField(collapsible: true)` passa a ter o alvo de 48 × 48 no leitor de tela (antes 44).
