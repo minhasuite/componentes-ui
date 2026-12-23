@@ -327,6 +327,35 @@ void main() {
       await _desmonta(t);
     });
 
+    testWidgets('$n: succeed repetido no ok não prende a volta', (t) async {
+      final c = SsMorphController();
+      addTearDown(c.dispose);
+      await t.pumpWidget(_app(_botao(variant, c)));
+      c.start();
+      await t.pump();
+      c.succeed();
+      await t.pump();
+      // O ✓ termina de se desenhar e só então vem o segundo succeed (no anel, o onDone não avisa de novo).
+      await t.pump(const Duration(milliseconds: 1000));
+      c.succeed();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 1700));
+      await t.pumpAndSettle();
+      expect(c.state, SsMorphState.idle);
+      expect(find.text('Enviar'), findsOneWidget);
+
+      // Dois seguidos, com o ✓ ainda desenhando, também voltam.
+      c
+        ..start()
+        ..succeed()
+        ..succeed();
+      await t.pump();
+      await t.pump(const Duration(seconds: 2));
+      await t.pumpAndSettle();
+      expect(c.state, SsMorphState.idle);
+      await _desmonta(t);
+    });
+
     testWidgets('$n: succeed sem botão montado não quebra; o botão montado depois nasce parado', (t) async {
       final c = SsMorphController();
       addTearDown(c.dispose);

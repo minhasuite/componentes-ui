@@ -1277,7 +1277,8 @@ class SsMorphController extends ChangeNotifier {
 
   void _fim(bool ok) {
     _volta?.cancel();
-    _desenhando.clear();
+    // ok → ok (succeed() repetido): quem ainda desenha o ✓ segue segurando a volta.
+    if (!(ok && _state == SsMorphState.ok)) _desenhando.clear();
     _tempo = false;
     _state = ok ? SsMorphState.ok : SsMorphState.error;
     ok ? SsHaptics.success() : SsHaptics.error();
@@ -1329,6 +1330,8 @@ class _SsMorphButtonState extends State<SsMorphButton> {
   var _faseLocal = _MorphFase.idle;
   Timer? _volta;
   bool _desenhado = true, _tempo = false;
+  // O último estado do controller que este botão viu (para notar a entrada no ok).
+  SsMorphState? _visto;
 
   SsMorphController? get _ctrl => widget.controller;
 
@@ -1363,6 +1366,7 @@ class _SsMorphButtonState extends State<SsMorphButton> {
   }
 
   void _liga(SsMorphController? c) {
+    _visto = c?.state;
     if (c == null) return;
     c.addListener(_mudou);
     _seguraSeAnel();
@@ -1386,7 +1390,10 @@ class _SsMorphButtonState extends State<SsMorphButton> {
   }
 
   void _mudou() {
-    if (_ctrl?.state == SsMorphState.ok) _seguraSeAnel();
+    final agora = _ctrl?.state;
+    // Só ao entrar no ok: num succeed() repetido o ✓ já desenhado não avisa de novo, e a volta ficaria presa.
+    if (agora == SsMorphState.ok && _visto != SsMorphState.ok) _seguraSeAnel();
+    _visto = agora;
     if (mounted) setState(() {});
   }
 
