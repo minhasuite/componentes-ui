@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.108.0
+      ref: v1.109.0
 ```
 
 ```dart
@@ -655,6 +655,20 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.109.0: a linha sem nenhuma ação não arrasta (ss-row-swipe)
+
+Pedido de minhasuite/minhas-vendas#189 (parte 2 da minhasuite/issues#359, o arrastar nos pedidos e títulos do Minhas
+Vendas). **Correção, nada quebra:** HTML e Flutter iguais; muda só o Stimulus `ss-row-swipe` (o `swipe: true` do
+`Ss::RowActionsComponent` e do `Ss::DataTableComponent#actions`).
+
+- Antes, a linha cujas ações não tinham nenhum botão do gesto (vazias, ou só com `.ss-row-swipe-hide`) ligava o gesto
+  mesmo assim: arrastava no elástico, abria vazia e engolia o próximo toque (o título pago que o vendedor vê, sem
+  Cobrar nem baixa). Agora, com zero botões, o controller não liga: a linha não ganha `data-ss-swipe-row` nem
+  `--ss-swipe-n` e o toque a abre como sem o gesto. Vale para o `tr` da tabela em cartão e para a lista.
+- O produto não precisa fazer nada: pode pôr `actions(swipe: true)` em toda linha e deixar o bloco vazio onde não há ação.
+
+Teste: `rails/sample/test/js/ss_row_swipe_table_check.mjs`, caso 6 (tr vazio, tr só com `.ss-row-swipe-hide` e item de
+lista vazio: sem marca, não sai do lugar, o toque abre a linha), e `rails/sample/test/components/v1_109_0_web_test.rb`.
 ## v1.108.0: o SsMorphButton comandado de fora (SsMorphController ↔ el.ssMorph, com cancel())
 
 Pedido de meu-financeiro#212 (parte 1; a parte 2 usa a barra na Conciliar do Meu Financeiro). **Acréscimo opcional,
@@ -6577,6 +6591,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.109.0` (23/12/2026): seção "v1.109.0". Correção, nada quebra: o Stimulus `ss-row-swipe` não liga o gesto na linha sem nenhum botão (ações vazias ou só com `.ss-row-swipe-hide`): ela não arrasta e o toque a abre como sem o gesto, no `tr` da tabela em cartão e na lista (minhas-vendas#189). HTML e Flutter iguais.
 - `v1.108.0` (23/12/2026): seção "v1.108.0". Acréscimo opcional, nada quebra: `SsMorphController` (`start`, `progress`, `succeed`, `fail`, `cancel`) e `SsMorphButton(controller:)` comandam o botão anel ou barra de fora, com o estado no controller (o botão remontado nasce no estado atual); `el.ssMorph.cancel()` no web volta à pílula sem resultado (meu-financeiro#212).
 - `v1.107.0` (23/12/2026): seção "v1.107.0". Acréscimo opcional, nada quebra: `Ss::FilterInputComponent(collapsible: true, name:)` põe a busca pela lupa num `<form>` GET (o `<input>` com o `name`, sem o `ss-filter`; Enter envia; Esc com texto limpa e, se o campo nasceu com valor, envia; vazio fecha) e o "/" da moldura (`ss-shell#slash`) abre a lupa fechada com `data-ss-search` e põe o foco no campo (minhas-vendas#188). Sem `name:`, HTML igual. No Flutter, o botão "Buscar" da lupa fechada do `SsSearchField(collapsible: true)` passa a ter o alvo de 48 × 48 no leitor de tela (antes 44).
 - `v1.106.0` (22/12/2026): seção "v1.106.0". Acréscimo opcional, nada quebra: `SsNotificationItem(swipeActions:)` mostra os botões do aviso ao arrastar para a esquerda (modo de botões do `SsSwipeAction`); com o `archive:` da central, o Arquivar vira o último botão; `SsNotificationCenterController.replace(item)` troca o aviso carregado sem reler (minha-eva-app#18). Só Flutter: no web os `actions:`/`mute:` do item já ficam à vista.

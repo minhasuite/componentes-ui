@@ -54,6 +54,11 @@ ${css}</style>
 </script></head><body><h1 id="fora" style="height:80px;margin:0">Lançamentos</h1>
 ${tabela("a")}
 ${tabela("s", " is-scroll")}
+<div class="ss-dt" id="z"><div class="ss-card ss-dt-scroll"><table class="ss-table"><tbody>
+  <tr id="z1" onclick="if (!event.target.closest('a, button, input, form, [popover]')) window.cliques.push('linha-z1')"><td data-col="d" data-label="Descrição">Pago</td><td data-col="v" data-label="Valor">R$ 10,00</td><td class="ss-dt-actions" data-col="_actions" data-label="Ações"><div class="ss-row-actions is-reveal is-swipe" data-controller="ss-row-swipe"></div></td></tr>
+  <tr id="z2" onclick="if (!event.target.closest('a, button, input, form, [popover]')) window.cliques.push('linha-z2')"><td data-col="d" data-label="Descrição">Só o menu</td><td data-col="v" data-label="Valor">R$ 10,00</td><td class="ss-dt-actions" data-col="_actions" data-label="Ações"><div class="ss-row-actions is-reveal is-swipe" data-controller="ss-row-swipe"><span class="ss-row-swipe-hide"><button type="button" class="ss-icon-btn is-sm" aria-label="Mais ações"></button></span></div></td></tr>
+</tbody></table></div></div>
+<ul class="ss-list"><li class="ss-item" id="v1" onclick="window.cliques.push('linha-v1')"><span class="ss-item-main">Lista sem ação</span><div class="ss-row-actions is-swipe" data-controller="ss-row-swipe"></div></li></ul>
 <div class="fim"></div>
 </body></html>`
 
@@ -236,6 +241,30 @@ for (const width of [1280, 390]) {
   await page.mouse.move(5, 790)
   await settle(page)
   ok(`mouse ${width}: escondidas sem hover`, (await op()) === "0", await op())
+  await ctx.close()
+}
+
+// 6. v1.109.0: a linha sem nenhum botão do gesto (vazia, ou só com .ss-row-swipe-hide) não arrasta: sem marca, sem
+// --ss-swipe-n, não sai do lugar e o toque abre a linha como sem o gesto. Vale para o tr e para a lista.
+{
+  const { page, ctx, cdp } = await abre({ hasTouch: true, isMobile: true })
+  for (const id of ["z1", "z2", "v1"]) {
+    await page.locator(`#${id}`).scrollIntoViewIfNeeded()
+    await settle(page, 100)
+    ok(`${id}: sem ação, não marcada`, !(await marcada(page, id)))
+    ok(`${id}: sem --ss-swipe-n`, await page.evaluate((i) => document.getElementById(i).style.getPropertyValue("--ss-swipe-n") === "", id))
+    await limpa(page)
+    await arrasta(page, cdp, id, -120)
+    await settle(page)
+    ok(`${id}: arrastar não mexe a linha`, (await tx(page, id)) === 0, String(await tx(page, id)))
+    ok(`${id}: sem is-open`, await page.evaluate((i) => !document.getElementById(i).classList.contains("is-open"), id))
+    await limpa(page)
+    await tocaEm(page, cdp, `#${id} ${id === "v1" ? ".ss-item-main" : "td[data-col=d]"}`)
+    await settle(page, 150)
+    ok(`${id}: o toque abre a linha`, (await cliques(page)).includes(`linha-${id}`), JSON.stringify(await cliques(page)))
+  }
+  // A do lado, com botões, segue com o gesto.
+  ok("a1 com botões segue marcada", await marcada(page, "a1"))
   await ctx.close()
 }
 

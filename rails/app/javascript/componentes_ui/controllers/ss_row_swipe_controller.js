@@ -11,6 +11,9 @@ import { Controller } from "@hotwired/stimulus"
 // v1.104.0 · Ss::DataTableComponent#actions(swipe: true): dentro de tr liga só com a tabela em cartão (.ss-dt sem
 // .is-scroll, abaixo de 640 px, a regra do v09_dados.css) e no toque; na tabela larga fica como sem o gesto. A linha
 // é o tr. Os botões contados (e mostrados) são os filhos sem .ss-row-swipe-hide (o .ss-row-swipe-only só aparece aqui).
+// v1.109.0 · sem nenhum botão contado (count 0: a linha que não tem ação, como o título pago que o vendedor vê), o gesto
+// não liga: a linha não ganha data-ss-swipe-row e o toque a abre como sem o gesto (antes arrastava no elástico, abria
+// vazia e engolia o próximo toque). Vale para o tr e para a lista.
 const TOUCH = "(hover: none), (pointer: coarse)"
 const REDUCE = "(prefers-reduced-motion: reduce)"
 const ROW = "li, .ss-item, .ss-row, .ss-card, [data-ss-row]"
@@ -44,7 +47,7 @@ export default class extends Controller {
     }
     if (!this.row) return
     this.touch = window.matchMedia(TOUCH)
-    this.sync = () => (this.touch.matches && (!this.card || this.card.matches) ? this.enable() : this.disable())
+    this.sync = () => (this.touch.matches && (!this.card || this.card.matches) && this.count > 0 ? this.enable() : this.disable())
     this.touch.addEventListener("change", this.sync)
     this.card?.addEventListener("change", this.sync)
     this.sync()
