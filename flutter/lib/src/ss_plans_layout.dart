@@ -1,13 +1,19 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart' show RenderProxyBox;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'ss_strings.dart';
+import 'v09/b_media.dart' show SsSnapCarousel;
 
-// Tela de planos padrão da suíte. Arquivo idêntico em todos os apps: só usa o
-// ColorScheme, então não depende dos tokens de cada um. Ao mudar aqui, copie
-// para os outros apps.
+// Tela de planos padrão da suíte, do pacote componentes_ui: os apps usam esta
+// e sobem a tag para receber mudanças (não há cópia nos apps). Só usa o
+// ColorScheme, então não depende dos tokens de cada um.
 //
-// Ordem (a do minhas-viagens): plano atual, Mensal/Anual, um cartão por plano,
+// Ordem (a do minhas-viagens): plano atual, Mensal/Anual, os planos num
+// carrossel com profundidade (v1.111.0; antes, um cartão embaixo do outro),
 // "Comparar os planos" (tabela, a do meu-cultivo), letras miúdas, restaurar e
 // gerenciar. O Max leva a cor de destaque (a ideia do meu-personal).
 
@@ -123,122 +129,171 @@ class SsPlansView extends StatelessWidget {
   /// Confirmando a compra no servidor: bloqueia a tela.
   final bool busy;
 
+  /// v1.111.0: fração da largura que o cartão do centro ocupa no carrossel.
+  static const double carouselFraction = .84;
+
+  /// v1.111.0: o plano em que o carrossel abre: (1) o atual pago; (2) senão, o
+  /// Max; (3) senão, o primeiro pago; (4) senão, o primeiro.
+  static int initialOffer(List<SsPlanOffer> offers) {
+    final atual = offers.indexWhere((o) => o.current && o.tier != SsTier.free);
+    if (atual >= 0) return atual;
+    final max = offers.indexWhere((o) => o.tier == SsTier.max);
+    if (max >= 0) return max;
+    final pago = offers.indexWhere((o) => o.tier != SsTier.free);
+    return pago >= 0 ? pago : 0;
+  }
+
+  static const _listPad = EdgeInsets.fromLTRB(16, 8, 16, 32);
+
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final alto = box.hasBoundedHeight ? box.maxHeight : MediaQuery.sizeOf(context).height;
+        return _build(context, box.maxWidth, alto);
+      },
+    );
+  }
+
+  Widget _build(BuildContext context, double largura, double alto) {
     final s = Theme.of(context).colorScheme;
     final str = SsStrings.of(context);
     final tierColor = ssTierColor(context, currentTier);
+    // O carrossel vai de borda a borda (os vizinhos aparecem até a beira da
+    // tela); o resto da lista segue com o respiro lateral de sempre.
+    Widget lado(Widget w) => Padding(
+      padding: EdgeInsets.symmetric(horizontal: _listPad.left),
+      child: w,
+    );
     return Stack(
       children: [
         ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding: EdgeInsets.only(top: _listPad.top, bottom: _listPad.bottom),
           children: [
-            _box(
-              context,
-              border: currentWarning != null ? s.error : null,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    str.yourPlan,
-                    style: TextStyle(
-                      color: s.onSurfaceVariant,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: .6,
+            for (final w in <Widget>[
+              _box(
+                context,
+                border: currentWarning != null ? s.error : null,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      str.yourPlan,
+                      style: TextStyle(
+                        color: s.onSurfaceVariant,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: .6,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Icon(Icons.workspace_premium, color: tierColor),
-                      const SizedBox(width: 8),
-                      Expanded(
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Icon(Icons.workspace_premium, color: tierColor),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            currentName,
+                            style: TextStyle(color: s.onSurface, fontSize: 22, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (currentWarning != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
                         child: Text(
-                          currentName,
-                          style: TextStyle(color: s.onSurface, fontSize: 22, fontWeight: FontWeight.w800),
+                          currentWarning!,
+                          style: TextStyle(color: s.error, fontWeight: FontWeight.w700),
                         ),
                       ),
-                    ],
-                  ),
-                  if (currentWarning != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        currentWarning!,
-                        style: TextStyle(color: s.error, fontWeight: FontWeight.w700),
+                    for (final l in currentLines)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(l, style: TextStyle(color: s.onSurfaceVariant, fontSize: 13.5)),
                       ),
-                    ),
-                  for (final l in currentLines)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(l, style: TextStyle(color: s.onSurfaceVariant, fontSize: 13.5)),
-                    ),
-                  if (currentExtra != null) ...[const SizedBox(height: 10), currentExtra!],
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (yearly != null && onYearly != null) ...[
-              SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<bool>(
-                  segments: [
-                    ButtonSegment(value: false, label: Text(str.monthly)),
-                    ButtonSegment(
-                      value: true,
-                      label: Text(yearlySavings > 0 ? str.yearlySavings(yearlySavings) : str.yearly),
-                    ),
+                    if (currentExtra != null) ...[const SizedBox(height: 10), currentExtra!],
                   ],
-                  selected: {yearly!},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (v) => onYearly!(v.first),
                 ),
               ),
-              const SizedBox(height: 12),
-            ],
-            for (final o in offers) Padding(padding: const EdgeInsets.only(bottom: 12), child: SsPlanCard(o)),
-            if (compare.isNotEmpty)
-              OutlinedButton.icon(
-                onPressed: () => showSsPlanCompare(
-                  context,
-                  compare,
-                  current: currentTier,
-                  highlight: highlightCompare,
-                  names: compareNames,
+              const SizedBox(height: 16),
+              if (yearly != null && onYearly != null) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<bool>(
+                    segments: [
+                      ButtonSegment(value: false, label: Text(str.monthly)),
+                      ButtonSegment(
+                        value: true,
+                        label: Text(yearlySavings > 0 ? str.yearlySavings(yearlySavings) : str.yearly),
+                      ),
+                    ],
+                    selected: {yearly!},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (v) => onYearly!(v.first),
+                  ),
                 ),
-                icon: const Icon(Icons.table_chart_outlined),
-                label: Text(str.comparePlans),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                const SizedBox(height: 12),
+              ],
+            ])
+              lado(w),
+            if (offers.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: _PlansCarousel(
+                  // Chave estável: trocar Mensal/Anual não recria o carrossel
+                  // (ele fica no plano em que estava).
+                  key: const ValueKey('ss-plans-carousel'),
+                  offers: offers,
+                  width: largura,
+                  // O cartão nunca passa da altura visível da tela de planos.
+                  maxHeight: alto - _listPad.vertical - _PlansCarousel.indicatorExtent,
                 ),
               ),
-            if (footnote != null) ...[
-              const SizedBox(height: 14),
-              Text(footnote!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12.5)),
-            ],
-            if (onRestore != null || onManage != null) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  if (onRestore != null)
-                    TextButton.icon(
-                      onPressed: onRestore,
-                      icon: const Icon(Icons.restore),
-                      label: Text(str.restorePurchases),
-                    ),
-                  if (onManage != null)
-                    TextButton.icon(
-                      onPressed: onManage,
-                      icon: const Icon(Icons.open_in_new),
-                      label: Text(str.manageSubscription),
-                    ),
-                ],
-              ),
-            ],
+            for (final w in <Widget>[
+              if (compare.isNotEmpty)
+                OutlinedButton.icon(
+                  onPressed: () => showSsPlanCompare(
+                    context,
+                    compare,
+                    current: currentTier,
+                    highlight: highlightCompare,
+                    names: compareNames,
+                  ),
+                  icon: const Icon(Icons.table_chart_outlined),
+                  label: Text(str.comparePlans),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                ),
+              if (footnote != null) ...[
+                const SizedBox(height: 14),
+                Text(footnote!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12.5)),
+              ],
+              if (onRestore != null || onManage != null) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    if (onRestore != null)
+                      TextButton.icon(
+                        onPressed: onRestore,
+                        icon: const Icon(Icons.restore),
+                        label: Text(str.restorePurchases),
+                      ),
+                    if (onManage != null)
+                      TextButton.icon(
+                        onPressed: onManage,
+                        icon: const Icon(Icons.open_in_new),
+                        label: Text(str.manageSubscription),
+                      ),
+                  ],
+                ),
+              ],
+            ])
+              lado(w),
           ],
         ),
         if (busy)
@@ -262,8 +317,13 @@ class SsPlansView extends StatelessWidget {
 
 /// Cartão de um plano: nome na cor do plano, preço, o que inclui e a ação.
 class SsPlanCard extends StatelessWidget {
-  const SsPlanCard(this.offer, {super.key});
+  const SsPlanCard(this.offer, {super.key, this.fill = false});
   final SsPlanOffer offer;
+
+  /// v1.111.0: ocupa a altura que recebe (o carrossel do [SsPlansView]): a
+  /// lista de recursos rola dentro do cartão quando falta espaço, e o botão de
+  /// assinar (ou o "Plano atual") fica sempre embaixo, à vista.
+  final bool fill;
 
   @override
   Widget build(BuildContext context) {
@@ -277,97 +337,206 @@ class SsPlanCard extends StatelessWidget {
       border: max || o.current ? color : null,
       width: max || o.current ? 2 : 1,
       padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: _corpo(context, s, o, color, badge),
+    );
+  }
+
+  Widget _corpo(BuildContext context, ColorScheme s, SsPlanOffer o, Color color, String? badge) {
+    final topo = <Widget>[
+      Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                o.name,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color),
-              ),
-              if (badge != null) _pill(badge, color),
-            ],
+          Text(
+            o.name,
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color),
           ),
-          if (o.price != null) ...[
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                o.price!,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: s.onSurface),
-              ),
-            ),
-          ],
-          if (o.priceNote != null) Text(o.priceNote!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12.5)),
-          const SizedBox(height: 14),
-          for (final f in o.features)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 9),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.check_circle, color: color, size: 19),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(f, style: TextStyle(fontSize: 14, height: 1.3, color: s.onSurface)),
-                  ),
-                ],
-              ),
-            ),
-          if (o.current) ...[
-            const SizedBox(height: 6),
-            Container(
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(12)),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.check_circle, color: color, size: 19),
-                  const SizedBox(width: 8),
-                  Text(
-                    SsStrings.of(context).currentPlan,
-                    style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-            ),
-          ] else if (o.ctaLabel != null) ...[
-            const SizedBox(height: 6),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: FilledButton(
-                onPressed: o.busy ? null : o.onBuy,
-                style: FilledButton.styleFrom(
-                  backgroundColor: color,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  textStyle: GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w700),
-                ),
-                child: o.busy
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : Text(o.ctaLabel!),
-              ),
-            ),
-          ],
-          if (o.note != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text(o.note!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12.5)),
-            ),
+          if (badge != null) _pill(badge, color),
         ],
       ),
+      if (o.price != null) ...[
+        const SizedBox(height: 4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            o.price!,
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: s.onSurface),
+          ),
+        ),
+      ],
+      if (o.priceNote != null) Text(o.priceNote!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12.5)),
+      const SizedBox(height: 14),
+    ];
+    final recursos = <Widget>[
+      for (final f in o.features)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 9),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.check_circle, color: color, size: 19),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(f, style: TextStyle(fontSize: 14, height: 1.3, color: s.onSurface)),
+              ),
+            ],
+          ),
+        ),
+    ];
+    final pe = <Widget>[
+      if (o.current) ...[
+        const SizedBox(height: 6),
+        Container(
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(12)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.check_circle, color: color, size: 19),
+              const SizedBox(width: 8),
+              Text(
+                SsStrings.of(context).currentPlan,
+                style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+        ),
+      ] else if (o.ctaLabel != null) ...[
+        const SizedBox(height: 6),
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: FilledButton(
+            onPressed: o.busy ? null : o.onBuy,
+            style: FilledButton.styleFrom(
+              backgroundColor: color,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              textStyle: GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            child: o.busy
+                ? const SizedBox(
+                    height: 20,
+                    width: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  )
+                : Text(o.ctaLabel!),
+          ),
+        ),
+      ],
+      if (o.note != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(o.note!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12.5)),
+        ),
+    ];
+    if (!fill) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [...topo, ...recursos, ...pe]);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ...topo,
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: recursos),
+          ),
+        ),
+        ...pe,
+      ],
     );
+  }
+}
+
+/// v1.111.0: os planos no [SsSnapCarousel] com profundidade. A altura vem do
+/// cartão mais alto, medido fora da tela na largura do cartão do centro, e
+/// para em [maxHeight] (aí a lista de recursos rola dentro do cartão).
+class _PlansCarousel extends StatefulWidget {
+  const _PlansCarousel({super.key, required this.offers, required this.width, required this.maxHeight});
+
+  final List<SsPlanOffer> offers;
+  final double width;
+  final double maxHeight;
+
+  /// O que o indicador de bolinhas ocupa embaixo dos cartões (respiro + bolinha).
+  static const double indicatorExtent = 12 + 7;
+
+  /// O respiro lateral que o [SsSnapCarousel] põe em cada cartão.
+  static const double _slidePad = 6;
+
+  @override
+  State<_PlansCarousel> createState() => _PlansCarouselState();
+}
+
+class _PlansCarouselState extends State<_PlansCarousel> {
+  double? _altura;
+
+  // Só na criação: trocar Mensal/Anual não volta o carrossel.
+  late final int _inicial = SsPlansView.initialOffer(widget.offers);
+
+  void _medido(double h) {
+    if (!mounted || h == _altura) return;
+    setState(() => _altura = h);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final o = widget.offers;
+    final cartao = widget.width * SsPlansView.carouselFraction - 2 * _PlansCarousel._slidePad;
+    final altura = _altura;
+    return Stack(
+      children: [
+        // Medida: todos os cartões na largura do central, sem pintura, toque
+        // nem semântica (e fora dos finders dos testes).
+        Offstage(
+          child: _Medida(
+            onHeight: _medido,
+            child: Stack(
+              children: [for (final x in o) SizedBox(width: cartao, child: SsPlanCard(x))],
+            ),
+          ),
+        ),
+        if (altura != null)
+          SsSnapCarousel(
+            depth: true,
+            viewportFraction: SsPlansView.carouselFraction,
+            height: math.max(0, math.min(altura, widget.maxHeight)),
+            initialPage: _inicial.clamp(0, o.length - 1),
+            itemCount: o.length,
+            itemBuilder: (_, i) => SsPlanCard(o[i.clamp(0, o.length - 1)], fill: true),
+          ),
+      ],
+    );
+  }
+}
+
+/// Avisa a altura do filho depois do quadro em que ela mudou.
+class _Medida extends SingleChildRenderObjectWidget {
+  const _Medida({required this.onHeight, super.child});
+  final ValueChanged<double> onHeight;
+
+  @override
+  _RenderMedida createRenderObject(BuildContext context) => _RenderMedida(onHeight);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMedida r) => r.onHeight = onHeight;
+}
+
+class _RenderMedida extends RenderProxyBox {
+  _RenderMedida(this.onHeight);
+  ValueChanged<double> onHeight;
+  double? _ultima;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final h = size.height;
+    if (h == _ultima) return;
+    _ultima = h;
+    SchedulerBinding.instance.addPostFrameCallback((_) => onHeight(h));
   }
 }
 

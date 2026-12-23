@@ -16,13 +16,20 @@ module Ss
   # cada lado) menores, desfocados e por trás, puxados para o meio (.ss-carousel--depth; o controller publica também
   # --dx, a distância com sinal). O clique na área em que o central cobre o vizinho vai ao central (z-index maior).
   # Com Reduzir movimento o estado final vem de [data-current], sem transição. Sem depth, o HTML é o de antes.
+  #
+  # v1.111.0 · select: true (escolher num carrossel, como o plano do /assinar): o rádio do slide do centro fica marcado
+  # (ao rolar, pelas setas, por ← →), clicar num slide que não é o central só o traz para o centro (e ele é marcado ao
+  # chegar), e marcar o rádio de um vizinho pelo teclado (setas do grupo de rádios) o traz para o centro. Assim o que
+  # vai no formulário é sempre o que está à vista. Ponha um rádio por slide (Ss::OptionCardComponent) e marque o do
+  # initial:. Sem select:, o HTML e o comportamento são os de antes.
+  # v1.111.0 · com um slide só, sem setas nem bolinhas/contador (não há para onde ir).
   class SnapCarouselComponent < BaseComponent
     INDICATORS = %i[dots counter none].freeze
     renders_many :slides
 
-    def initialize(label:, height: 220, peek: 0.78, indicator: :dots, initial: 0, depth: false, **rest)
+    def initialize(label:, height: 220, peek: 0.78, indicator: :dots, initial: 0, depth: false, select: false, **rest)
       super(**rest)
-      @label, @height, @initial, @depth = label, height, initial.to_i, depth
+      @label, @height, @initial, @depth, @select = label, height, initial.to_i, depth, select
       @peek = peek.to_f.clamp(0.4, 1.0)
       @indicator = INDICATORS.include?(indicator&.to_sym) ? indicator.to_sym : :dots
     end
@@ -36,21 +43,27 @@ module Ss
       style = "--ss-carousel-h:#{ERB::Util.h(height)};--ss-carousel-peek:#{(@peek * 100).round(2)}%"
       tag.section(**root_attrs(class: classes("ss-carousel", ("ss-carousel--depth" if @depth)), style:, "aria-roledescription": ss_t("carousel.roledescription", default: "carrossel"),
                                "aria-label": @label, data: { controller: "ss-carousel", ss_carousel_index_value: start,
-                                                             ss_carousel_of_value: ss_t("carousel.of", default: "%{n} de %{total}") })) do
+                                                             ss_carousel_of_value: ss_t("carousel.of", default: "%{n} de %{total}"),
+                                                             ss_carousel_select_value: (true if @select) }.compact)) do
         safe_join([
-          tag.div(class: "ss-carousel-track", tabindex: "0", data: { ss_carousel_target: "track", action: "scroll->ss-carousel#scrolled keydown->ss-carousel#key" }) do
+          tag.div(class: "ss-carousel-track", tabindex: "0", data: { ss_carousel_target: "track", action: track_action }) do
             safe_join(slides.each_with_index.map do |s, i|
               tag.div(s.to_s, class: "ss-carousel-slide", role: "group", "aria-roledescription": ss_t("carousel.slide", default: "item"),
                               "aria-label": ss_t("carousel.item_of", default: "Item %{n} de %{total}", n: i + 1, total: n),
                               data: { ss_carousel_target: "slide", current: (i == start ? "" : nil) }.compact)
             end)
           end,
-          (foot(n, start) unless @indicator == :none)
+          (foot(n, start) unless @indicator == :none || n < 2)
         ].compact)
       end
     end
 
     private
+
+    def track_action
+      action = "scroll->ss-carousel#scrolled keydown->ss-carousel#key"
+      @select ? "#{action} click->ss-carousel#pick change->ss-carousel#picked" : action
+    end
 
     def arrow(dir)
       label = dir == :prev ? ss_t("carousel.prev", default: "Anterior") : ss_t("carousel.next", default: "Próximo")

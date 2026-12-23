@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.110.0
+      ref: v1.111.0
 ```
 
 ```dart
@@ -654,6 +654,46 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.111.0: a escolha de plano em carrossel com profundidade (SsPlansView ↔ Ss::SnapCarouselComponent(select:))
+
+Pedido de minhasuite/issues#379 (parte 2 da minhasuite/issues#360). **Acréscimo, a API não quebra:** o app que sobe a
+tag não muda código; `SsPlansView`, `SsPlanOffer` e `SsPlanCard` aceitam o que aceitavam.
+
+- **`SsPlansView`:** os planos saem da pilha de cartões e vão para um `SsSnapCarousel(depth: true)` de borda a borda
+  (`SsPlansView.carouselFraction` = 0,84), com o plano em foco no centro. O resto da tela não muda (Seu plano,
+  Mensal/Anual, Comparar os planos, letras miúdas, restaurar/gerenciar e o véu de `busy`).
+  - **Abre em** `SsPlansView.initialOffer(offers)`: o plano atual pago; senão o Max; senão o primeiro pago; senão o 0.
+    Trocar Mensal/Anual **não** volta o carrossel (chave estável; o `initialPage` só vale na criação).
+  - **Altura:** a do cartão mais alto, medida fora da tela na largura do cartão do centro (sem número fixo). Se passar
+    da altura visível da tela de planos, a lista de recursos rola dentro do cartão e o botão de assinar (ou o "Plano
+    atual") fica embaixo, sempre à vista: `SsPlanCard(fill: true)` (parâmetro novo, opcional; o padrão é o cartão de
+    antes).
+- **`SsSnapCarousel(depth: true)`:** só o cartão do centro recebe toque nos filhos. **Mudou:** até a v1.110.0 a parte
+  visível de um vizinho repassava o toque ao filho dele (o botão do vizinho disparava); agora tocar nela só traz o
+  vizinho para o centro (com Reduzir movimento, sem animar). O leitor de tela segue lendo só o central ("Item n de N"),
+  com o botão dele acionável. Sem `depth`, nada muda.
+- **Com um item só**, o carrossel não mostra indicador (app) nem setas e bolinhas/contador (web), nos dois modos.
+- **`Ss::SnapCarouselComponent(select: true)`** (web, opt-in): para escolher num carrossel (um rádio por slide, como o
+  `Ss::OptionCardComponent`). O rádio do slide do meio fica marcado ao abrir e a cada troca (rolar, setas, ← →); o
+  clique num slide que não é o do meio só o traz para o meio (e ele é marcado ao chegar); o rádio de um vizinho marcado
+  pelas setas do grupo traz o slide dele para o meio. O formulário manda sempre o que está à vista. Com o foco na faixa,
+  ← e → andam; o Tab chega ao rádio do meio. Sem `select:`, o HTML e o comportamento são os de antes.
+- `height: "auto"` serve de altura do carrossel no web: a faixa fica da altura do slide mais alto.
+
+```erb
+<div role="radiogroup" aria-label="Plano e ciclo">
+  <%= render(Ss::SnapCarouselComponent.new(label: "Planos", height: "auto", depth: true, select: true)) do |c| %>
+    <% opcoes.each_with_index do |o, i| %>
+      <% c.with_slide { render Ss::OptionCardComponent.new(name: "opcao", value: o.valor, title: o.nome, checked: i.zero?) } %>
+    <% end %>
+  <% end %>
+</div>
+```
+
+Testes: `flutter/test/v11110_test.dart` (abertura nos casos 1 e 2, troca de ciclo, 7+ recursos com texto 1,3× em 360 dp,
+lista mais alta que a tela, toque no botão do vizinho, leitor de tela, Reduzir movimento, um item, catálogo),
+`rails/sample/test/components/v1_111_0_web_test.rb` e `rails/sample/test/js/ss_carousel_select_check.mjs` (navegador).
 
 ## v1.110.0: o arrastar com ações na central de notificações (SsNotificationCenter(swipeActions: true) ↔ Ss::NotificationCenterComponent(swipe: true))
 
@@ -6642,6 +6682,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.111.0` (23/12/2026): seção "v1.111.0". Acréscimo, a API não quebra: o `SsPlansView` mostra os planos num `SsSnapCarousel(depth: true)` (abre no plano atual pago, senão no Max; altura do cartão mais alto; recursos que rolam dentro do cartão com o botão à vista; `SsPlanCard(fill:)`), o `SsSnapCarousel(depth: true)` só repassa o toque ao central (tocar no vizinho o traz para o centro), sem indicador/setas com um item, e o `Ss::SnapCarouselComponent(select: true)` marca o rádio do slide do meio (minhasuite/issues#379).
 - `v1.110.0` (23/12/2026): seção "v1.110.0". Acréscimo opcional, nada quebra: o arrastar com ações na central de notificações, `SsNotificationCenter(swipeActions: true)` ↔ `Ss::NotificationCenterComponent(swipe: true)` (Lida, Silenciar e Arquivar; nas arquivadas, Desarquivar), desligado por padrão (minhasuite/issues#373).
 - `v1.109.0` (23/12/2026): seção "v1.109.0". Correção, nada quebra: o Stimulus `ss-row-swipe` não liga o gesto na linha sem nenhum botão (ações vazias ou só com `.ss-row-swipe-hide`): ela não arrasta e o toque a abre como sem o gesto, no `tr` da tabela em cartão e na lista; o balão (`Ss::PopoverComponent`) nas ações do gesto tem a largura dos outros botões e abre dentro da tela com a linha arrastada (minhas-vendas#189). HTML e Flutter iguais.
 - `v1.108.0` (23/12/2026): seção "v1.108.0". Acréscimo opcional, nada quebra: `SsMorphController` (`start`, `progress`, `succeed`, `fail`, `cancel`) e `SsMorphButton(controller:)` comandam o botão anel ou barra de fora, com o estado no controller (o botão remontado nasce no estado atual); `el.ssMorph.cancel()` no web volta à pílula sem resultado (meu-financeiro#212).

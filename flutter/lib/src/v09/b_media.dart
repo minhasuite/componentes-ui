@@ -139,6 +139,10 @@ enum SsCarouselIndicator { dots, counter, none }
 /// arrastar, o próximo vem para a frente. O toque e o leitor de tela vão ao
 /// cartão do centro na área em que ele cobre o vizinho. Com Reduzir movimento
 /// o estado final aparece direto, sem interpolar pelo arrasto.
+///
+/// v1.111.0: no modo profundidade, só o cartão do centro recebe toque nos
+/// filhos; tocar na parte visível de um vizinho só o traz para o centro (sem
+/// animar com Reduzir movimento). Com um item só, o indicador não aparece.
 class SsSnapCarousel extends StatefulWidget {
   const SsSnapCarousel({
     super.key,
@@ -313,14 +317,25 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
             width: w,
             // Só o cartão do centro entra na semântica; os vizinhos se alcançam
             // pelas ações de rolar do carrossel.
+            // v1.111.0: o vizinho não repassa o toque aos filhos (o botão dele
+            // não dispara): tocar nele só o traz para o centro.
             child: centro
                 ? Semantics(label: strings.itemOf(i + 1, widget.itemCount), child: card)
-                : ExcludeSemantics(child: card),
+                : ExcludeSemantics(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _ir(i),
+                      child: IgnorePointer(child: card),
+                    ),
+                  ),
           ),
         ),
       ),
     );
   }
+
+  // v1.111.0: com um item só não há para onde ir; o indicador some.
+  SsCarouselIndicator get _indicador => widget.itemCount > 1 ? widget.indicator : SsCarouselIndicator.none;
 
   @override
   Widget build(BuildContext context) {
@@ -364,8 +379,8 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
               ),
             ),
           ),
-        if (widget.indicator != SsCarouselIndicator.none) const SizedBox(height: 12),
-        switch (widget.indicator) {
+        if (_indicador != SsCarouselIndicator.none) const SizedBox(height: 12),
+        switch (_indicador) {
           SsCarouselIndicator.none => const SizedBox.shrink(),
           SsCarouselIndicator.counter => Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

@@ -105,19 +105,23 @@ void main() {
       expect(direita.right, greaterThan(central.right), reason: 'e aparece do lado');
     });
 
-    testWidgets('toque na área sobreposta vai ao central; o vizinho segue tocável na parte que aparece', (t) async {
+    testWidgets('toque na área sobreposta vai ao central; o vizinho só vem para o centro (v1.111.0)', (t) async {
       final toques = <int>[];
-      await t.pumpWidget(_app(_carrossel(toques)));
+      final paginas = <int>[];
+      await t.pumpWidget(_app(_carrossel(toques, mudou: paginas.add)));
       await t.pump();
       final central = t.getRect(find.text('Cartão 2'));
       final direita = t.getRect(find.text('Cartão 3'));
       // Meio da faixa onde os dois se cobrem.
       await t.tapAt(Offset((direita.left + central.right) / 2, central.center.dy));
       expect(toques, [2]);
-      // A parte do vizinho que aparece (entre a borda do central e a do carrossel).
+      // A parte do vizinho que aparece (entre a borda do central e a do carrossel): até a v1.109.0 o toque ia ao filho
+      // do vizinho; desde a v1.111.0 o filho não recebe e o vizinho vem para o centro.
       final borda = t.getRect(find.byType(SsSnapCarousel)).right;
       await t.tapAt(Offset((central.right + borda) / 2, central.center.dy));
-      expect(toques, [2, 3]);
+      await t.pumpAndSettle();
+      expect(toques, [2]);
+      expect(paginas, [3]);
     });
 
     testWidgets('arrastar traz o próximo para a frente e chama onPageChanged', (t) async {
@@ -224,13 +228,13 @@ void main() {
     expect(novo, isNot(matches(RegExp(r'Color\(0x|Colors\.|fromARGB|fromRGBO'))));
   });
 
-  test('versão 1.110.0; seção no README, linha em Versões e catálogo', () {
-    expect(ssComponentesUiVersion, '1.110.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.110.0'));
+  test('versão 1.111.0; seção no README, linha em Versões e catálogo', () {
+    expect(ssComponentesUiVersion, '1.111.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.111.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.91.0: carrossel com profundidade'));
     expect(readme, contains('- `v1.91.0` ('));
-    expect(readme, contains('ref: v1.110.0'));
+    expect(readme, contains('ref: v1.111.0'));
     expect(readme.indexOf('## v1.91.0'), lessThan(readme.indexOf('## v1.90.0')));
     final cat = File('test/catalogo_v09_b.dart').readAsStringSync();
     expect(cat, contains("'profundidade'"));
