@@ -5,6 +5,8 @@ import { Controller } from "@hotwired/stimulus"
 // Os textos de recolher/expandir vêm do componente (I18n), não daqui.
 // searchAction: id do <dialog> que a busca abre (sem ele, o 1º dialog.ss-command).
 // v1.73.0: "/" (slash) vai para a busca da tela ([data-ss-search]) ou, sem ela, abre a mesma paleta.
+// v1.107.0: com a busca da tela numa caixa recolhível fechada (Ss::FilterInputComponent(collapsible: true)), o "/" a
+// abre pela lupa (o open do ss-search-toggle, que alarga a caixa e põe o foco no campo).
 // v1.75.1: o Ctrl+K ignora keydown sem tecla (escolha no <datalist> do Chrome); o preventDefault é dentro do search.
 //
 // v0.10.1: o recolhido fica também no <html> (data-ss-shell-collapsed), que o Turbo não troca
@@ -172,6 +174,8 @@ export default class extends Controller {
     if (field) {
       event.preventDefault()
       for (let d = field.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true
+      const lupa = field.closest('.is-collapsible[data-state="closed"]')?.querySelector(".ss-search-lupa")
+      if (lupa) lupa.click()
       field.focus()
       field.select?.()
       return

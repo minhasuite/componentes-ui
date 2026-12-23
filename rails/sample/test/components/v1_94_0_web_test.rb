@@ -10,12 +10,12 @@ class V1940WebTest < ComponentTest
   COLLAPSE = JS_DIR.join("ss_collapse.js").read
   UNDO = JS_DIR.join("ss_undoable_controller.js").read
 
-  test "versão 1.106.0; seção no README, linha em Versões, catálogo, paridade e docs" do
-    assert_equal "1.106.0", ComponentesUi::VERSION
+  test "versão 1.107.0; seção no README, linha em Versões, catálogo, paridade e docs" do
+    assert_equal "1.107.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.94.0: lista que abre e fecha o espaço"
     assert_includes readme, "- `v1.94.0` ("
-    assert_includes readme, "ref: v1.106.0"
+    assert_includes readme, "ref: v1.107.0"
     assert_operator readme.index("## v1.94.0"), :<, readme.index("## v1.90.0")
     assert_includes readme, "`AnimatedListComponent` (`ss-animated-list`, v1.94)"
     assert_includes REPO.join("paridade.yml").read, 'SsAnimatedItem: ["Ss::AnimatedListComponent", "js:ss-animated-list"]'

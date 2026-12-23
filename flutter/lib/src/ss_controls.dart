@@ -592,20 +592,12 @@ class _SsSearchFieldState extends State<SsSearchField> {
         child: Center(child: icone),
       );
       if (!aberto) {
-        lupa = SsTapTarget(
-          semantics: true,
-          child: Semantics(
-            button: true,
-            label: SsStrings.of(context).search,
-            focusable: true,
-            onTap: _abrir,
-            excludeSemantics: true,
-            child: FocusableActionDetector(
-              onShowFocusHighlight: (v) => setState(() => _lupaFocada = v),
-              actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _abrir())},
-              child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _abrir, child: lupa),
-            ),
-          ),
+        // v1.107.0: o nó "Buscar" do leitor de tela fica na caixa de fora (o SsTapTarget de 48 no fim do build);
+        // aqui dentro o recorte da caixa (48 menos a borda) o deixava com 44.
+        lupa = FocusableActionDetector(
+          onShowFocusHighlight: (v) => setState(() => _lupaFocada = v),
+          actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _abrir())},
+          child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _abrir, child: lupa),
         );
       } else {
         lupa = GestureDetector(behavior: HitTestBehavior.opaque, onTap: _focus.requestFocus, child: lupa);
@@ -706,7 +698,20 @@ class _SsSearchFieldState extends State<SsSearchField> {
         return Align(
           alignment: widget.collapsedAlignment,
           // Fechada no compacto a caixa tem 40 de largura: o alvo de 48 vale também na horizontal.
-          child: SsTapTarget(minSize: Size(aberto ? 0 : d.minTarget, d.minTarget), child: caixa),
+          // v1.107.0: fechada, o botão "Buscar" do leitor de tela é este nó, com os 48 × 48 do alvo (antes ficava na
+          // lupa, recortado em 44). Os mesmos widgets abertos e fechados: o campo não perde o estado nem o foco.
+          child: SsTapTarget(
+            minSize: Size(aberto ? 0 : d.minTarget, d.minTarget),
+            semantics: !aberto,
+            child: Semantics(
+              button: aberto ? null : true,
+              label: aberto ? null : SsStrings.of(context).search,
+              focusable: aberto ? null : true,
+              onTap: aberto ? null : _abrir,
+              excludeSemantics: !aberto,
+              child: caixa,
+            ),
+          ),
         );
       },
     );

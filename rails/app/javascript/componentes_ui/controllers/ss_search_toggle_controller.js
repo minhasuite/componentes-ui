@@ -12,8 +12,13 @@ import { Controller } from "@hotwired/stimulus"
 // - Esc em dois tempos: vem antes do ss-filter#clear e lê o valor antes dele. Com texto, não faz nada (o clear
 //   limpa e mantém o foco); vazio, fecha, devolve o foco à lupa e corta o clear (que voltaria o foco ao campo).
 // - Saiu o foco para fora do componente com o campo vazio: fecha. Com texto: fica aberta.
+// v1.107.0 · submit (data-ss-search-toggle-submit-value="true", o name: do componente): a busca vai ao servidor num
+// <form> GET e não há ss-filter. O Esc com texto fica aqui: limpa o campo e fica aberta; se o campo nasceu com valor
+// (o value do servidor, defaultValue), limpar também envia o formulário, para a lista voltar inteira. Vazio, como antes.
+// O "/" da moldura (ss-shell, v1.73.0) abre a caixa fechada pela lupa (o mesmo open) quando ela tem data-ss-search.
 export default class extends Controller {
   static targets = ["button", "input"]
+  static values = { submit: Boolean }
 
   connect() { this.#set(this.inputTarget.value !== "" || this.element.dataset.state === "open") }
 
@@ -23,7 +28,11 @@ export default class extends Controller {
   }
 
   esc(event) {
-    if (this.inputTarget.value !== "" || this.element.dataset.state !== "open") return
+    if (this.element.dataset.state !== "open") return
+    if (this.inputTarget.value !== "") {
+      if (this.submitValue) this.#clear(event)
+      return
+    }
     event.stopImmediatePropagation()
     this.#set(false)
     this.buttonTarget.focus()
@@ -32,6 +41,14 @@ export default class extends Controller {
   blur(event) {
     if (event.relatedTarget && this.element.contains(event.relatedTarget)) return
     if (this.inputTarget.value === "") this.#set(false)
+  }
+
+  #clear(event) {
+    event.preventDefault()
+    const input = this.inputTarget
+    input.value = ""
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+    if (input.defaultValue !== "" && input.form) input.form.requestSubmit()
   }
 
   #set(open) {

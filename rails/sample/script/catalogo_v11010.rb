@@ -42,7 +42,8 @@ comportamentos = [
   "O ss-filter não muda: filtra a lista como antes. O abrir e fechar é do Stimulus ss-search-toggle.",
   "Foco: o anel do .ss-filter-input (borda --accent e var(--ring)) acende também com a lupa focada. Cores do campo, sem cor nova, no claro e no escuro.",
   "Reduzir movimento (prefers-reduced-motion ou .ss-reduce-motion): abre e fecha direto, sem transição.",
-  "Sem collapsible: o HTML de antes, byte a byte."
+  "Sem collapsible: o HTML de antes, byte a byte.",
+  "name: (v1.107.0, com collapsible: true): a busca vai ao servidor num <form> GET do produto; o campo leva o name, sem o ss-filter. Enter envia; Esc com texto limpa e fica aberta (se nasceu com value:, também envia, para a lista voltar inteira); vazio, fecha. Com data-ss-search, o \"/\" da moldura abre a lupa fechada e põe o cursor no campo."
 ]
 
 puts %(<section data-comp="ss-filter-input-lupa" data-nome="Ss::FilterInputComponent(collapsible: true)" data-descricao="#{attr.call('Busca que abre a partir da lupa (v1.101.0, par do SsSearchField(collapsible: true)): só a lupa até o clique; aí a caixa se alarga no campo, já com o cursor. Para a busca secundária; a busca principal de uma lista continua sempre aberta.')}")
