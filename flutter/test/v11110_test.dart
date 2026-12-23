@@ -341,13 +341,13 @@ void main() {
     expect(maior, greaterThanOrEqualTo(7));
   });
 
-  test('versão 1.111.0; seção no README, linha em Versões e paridade', () {
-    expect(ssComponentesUiVersion, '1.111.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.111.0'));
+  test('versão 1.112.0; seção no README, linha em Versões e paridade', () {
+    expect(ssComponentesUiVersion, '1.112.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.111.0: a escolha de plano em carrossel com profundidade'));
     expect(readme, contains('- `v1.111.0` ('));
-    expect(readme, contains('ref: v1.111.0'));
+    expect(readme, contains('ref: v1.112.0'));
     expect(readme.indexOf('## v1.111.0'), lessThan(readme.indexOf('## v1.110.0')));
     expect(File('../paridade.yml').readAsStringSync(), contains('v1.111.0: sem par novo'));
   });

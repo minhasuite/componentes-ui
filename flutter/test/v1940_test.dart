@@ -80,13 +80,13 @@ AnimationController _fator(WidgetTester t, String s) =>
 double _y(WidgetTester t, Key k) => t.getTopLeft(find.byKey(k)).dy;
 
 void main() {
-  test('versão 1.111.0; seção no README, linha em Versões, paridade e exportado', () {
-    expect(ssComponentesUiVersion, '1.111.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.111.0'));
+  test('versão 1.112.0; seção no README, linha em Versões, paridade e exportado', () {
+    expect(ssComponentesUiVersion, '1.112.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.94.0: lista que abre e fecha o espaço'));
     expect(readme, contains('- `v1.94.0` ('));
-    expect(readme, contains('ref: v1.111.0'));
+    expect(readme, contains('ref: v1.112.0'));
     expect(readme.indexOf('## v1.94.0'), lessThan(readme.indexOf('## v1.90.0')));
     expect(
       File('../paridade.yml').readAsStringSync(),

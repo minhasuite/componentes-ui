@@ -1152,6 +1152,21 @@ class _SsSwipeToConfirmState extends State<SsSwipeToConfirm> with SingleTickerPr
 ///   }
 /// })
 /// ```
+///
+/// v1.112.0, confirmação antes (`confirm:`): com ela, o toque chama [confirm] **antes** de virar carregando. `true`
+/// segue (carregando, [onPressed], ✓ ou ✗); `false` ou `null` (o diálogo fechado) deixa o botão parado no rótulo, sem
+/// animação, sem vibração e sem chamar [onPressed]. Enquanto a confirmação está aberta, outro toque não faz nada. Vale
+/// no anel e na barra, e também com [controller] (aí o `true` só chama o [onPressed]). No web o par é o
+/// `data-turbo-confirm` do formulário, que roda antes do `turbo:submit-start`.
+///
+/// ```dart
+/// SsMorphButton(
+///   label: 'Atualizar agora',
+///   variant: SsMorphVariant.bar,
+///   confirm: () => showSsConfirm(context, title: 'Atualizar para a v2.4.0?', confirmLabel: 'Atualizar'),
+///   onPressed: atualizar,
+/// )
+/// ```
 class SsMorphButton extends StatefulWidget {
   const SsMorphButton({
     super.key,
@@ -1163,10 +1178,14 @@ class SsMorphButton extends StatefulWidget {
     this.doneLabel,
     this.failedLabel,
     this.controller,
+    this.confirm,
   });
 
   final String label;
   final Future<void> Function()? onPressed;
+
+  /// v1.112.0: pergunta antes de começar. `true` segue; `false` ou `null` deixa o botão parado (sem animar nem vibrar).
+  final Future<bool?> Function()? confirm;
   final IconData? icon;
 
   /// Progresso real (upload). Nulo: anel indeterminado (na barra, a faixa que corre). Ignorado com [controller].
@@ -1397,8 +1416,23 @@ class _SsMorphButtonState extends State<SsMorphButton> {
     if (mounted) setState(() {});
   }
 
+  // v1.112.0: a confirmação aberta (outro toque não faz nada até ela fechar).
+  bool _confirmando = false;
+
   Future<void> _run() async {
-    if (_fase != _MorphFase.idle || widget.onPressed == null) return;
+    if (_fase != _MorphFase.idle || widget.onPressed == null || _confirmando) return;
+    // v1.112.0: a confirmação vem antes do carregando; recusar deixa o botão parado.
+    final confirm = widget.confirm;
+    if (confirm != null) {
+      _confirmando = true;
+      bool? sim;
+      try {
+        sim = await confirm();
+      } finally {
+        _confirmando = false;
+      }
+      if (sim != true || !mounted || _fase != _MorphFase.idle || widget.onPressed == null) return;
+    }
     // v1.108.0: comandado de fora, o toque só chama o onPressed; o fim dele não dá ✓ nem ✗, e a exceção segue.
     if (_ctrl != null) return widget.onPressed!();
     setState(() => _fase = _MorphFase.running);

@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.111.0
+      ref: v1.112.0
 ```
 
 ```dart
@@ -654,6 +654,32 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.112.0: confirmação antes do SsMorphButton (confirm:)
+
+Pedido de minhasuite/issues#391 (o "Atualizar agora" do Minha Automação no app). **Acréscimo opcional, nada quebra:**
+sem `confirm:` o `SsMorphButton` é o de antes, e o Rails não muda (no web o par é o `data-turbo-confirm` do formulário,
+que já roda antes do `turbo:submit-start`).
+
+- **`SsMorphButton(confirm:)`** (`Future<bool?> Function()?`), nas duas variantes (anel e barra): o toque chama a
+  confirmação **antes** de virar carregando. `true` segue (carregando, `onPressed`, ✓ ou ✗); `false` ou `null` (o
+  diálogo fechado) deixa o botão parado no rótulo, sem animação, sem vibração e sem chamar o `onPressed`. Com a
+  confirmação aberta, outro toque não faz nada. Com `controller:` (v1.108.0), o `true` só chama o `onPressed`.
+- Antes, a confirmação dentro do `onPressed` rodava com a barra já andando, e cancelar dava ✓ ou ✗.
+
+```dart
+SsMorphButton(
+  label: 'Atualizar agora',
+  variant: SsMorphVariant.bar,
+  doneLabel: 'Atualização iniciada',
+  confirm: () => showSsConfirm(context, title: 'Atualizar para a v2.4.0?', confirmLabel: 'Atualizar'),
+  onPressed: atualizar, // lança no erro: ✗
+)
+```
+
+Testes: `flutter/test/v11120_test.dart` (sem confirm, recusada com `false` e `null` sem vibrar, aceita até o ✓, aceita
+com erro até o ✗, toque repetido com a confirmação aberta, com controller; anel e barra). Catálogo: nota `confirm` no
+`ss-morph-button` e no `ss-morph-button-barra`.
 
 ## v1.111.0: a escolha de plano em carrossel com profundidade (SsPlansView ↔ Ss::SnapCarouselComponent(select:))
 
@@ -6682,6 +6708,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.112.0` (23/12/2026): seção "v1.112.0". Acréscimo opcional, nada quebra: `SsMorphButton(confirm:)` pergunta antes de virar carregando (anel e barra, também com controller); recusar ou fechar deixa o botão parado, sem animar nem vibrar. Rails sem mudança (o `data-turbo-confirm` do form já vem antes) (minhasuite/issues#391).
 - `v1.111.0` (23/12/2026): seção "v1.111.0". Acréscimo, a API não quebra: o `SsPlansView` mostra os planos num `SsSnapCarousel(depth: true)` (abre no plano atual pago, senão no Max; altura do cartão mais alto; recursos que rolam dentro do cartão com o botão à vista; `SsPlanCard(fill:)`), o `SsSnapCarousel(depth: true)` só repassa o toque ao central (tocar no vizinho o traz para o centro), sem indicador/setas com um item, e o `Ss::SnapCarouselComponent(select: true)` marca o rádio do slide do meio (minhasuite/issues#379).
 - `v1.110.0` (23/12/2026): seção "v1.110.0". Acréscimo opcional, nada quebra: o arrastar com ações na central de notificações, `SsNotificationCenter(swipeActions: true)` ↔ `Ss::NotificationCenterComponent(swipe: true)` (Lida, Silenciar e Arquivar; nas arquivadas, Desarquivar), desligado por padrão (minhasuite/issues#373).
 - `v1.109.0` (23/12/2026): seção "v1.109.0". Correção, nada quebra: o Stimulus `ss-row-swipe` não liga o gesto na linha sem nenhum botão (ações vazias ou só com `.ss-row-swipe-hide`): ela não arrasta e o toque a abre como sem o gesto, no `tr` da tabela em cartão e na lista; o balão (`Ss::PopoverComponent`) nas ações do gesto tem a largura dos outros botões e abre dentro da tela com a linha arrastada (minhas-vendas#189). HTML e Flutter iguais.
