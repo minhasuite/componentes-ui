@@ -125,6 +125,7 @@ class SsCard extends StatelessWidget {
     // Tocável: afunda de leve no toque e volta com mola ao soltar.
     return SsPressable(
       scale: .98,
+      focusRadius: radius,
       child: Material(
         color: Colors.transparent,
         borderRadius: radius,

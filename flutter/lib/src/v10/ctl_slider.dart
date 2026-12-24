@@ -11,6 +11,7 @@ import '../motion.dart';
 import '../ss_fields.dart' show SsFieldHelper;
 import '../ss_strings.dart';
 import 'ctl_comum.dart';
+import '../v11140/focus.dart';
 
 /// Trilha do [SsSlider].
 enum SsSliderTrack {
@@ -301,29 +302,34 @@ class _SsSliderState extends State<SsSlider> {
       decreasedValue: _fmt(_snap(widget.value - _stepKey())),
       onIncrease: _enabled ? () => _set(widget.value + _stepKey(), end: true) : null,
       onDecrease: _enabled ? () => _set(widget.value - _stepKey(), end: true) : null,
-      child: Focus(
-        canRequestFocus: _enabled,
-        onFocusChange: (v) => setState(() => _focus = v),
-        onKeyEvent: (_, e) {
-          if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
-          final k = e.logicalKey;
-          if (k == LogicalKeyboardKey.arrowRight || k == LogicalKeyboardKey.arrowUp) {
-            _set(widget.value + _stepKey(), end: true);
-          } else if (k == LogicalKeyboardKey.arrowLeft || k == LogicalKeyboardKey.arrowDown) {
-            _set(widget.value - _stepKey(), end: true);
-          } else if (k == LogicalKeyboardKey.home) {
-            _set(widget.min, end: true);
-          } else if (k == LogicalKeyboardKey.end) {
-            _set(widget.max, end: true);
-          } else {
-            return KeyEventResult.ignored;
-          }
-          return KeyEventResult.handled;
-        },
-        child: AnimatedOpacity(
-          opacity: _enabled ? 1 : .45,
-          duration: reduce ? Duration.zero : SsMotion.fast,
-          child: corpo,
+      child: SsFocusRing(
+        radius: BorderRadius.circular(AppRadius.pill),
+        child: Focus(
+          canRequestFocus: _enabled,
+          onFocusChange: (v) => setState(() => _focus = v),
+          onKeyEvent: (_, e) {
+            if (e is! KeyDownEvent && e is! KeyRepeatEvent) return KeyEventResult.ignored;
+            final k = e.logicalKey;
+            // v1.114.0: só esquerda/direita mudam o valor; cima/baixo seguem para o próximo controle (o D-pad da
+            // TV numa folha com vários controles não fica preso no slider).
+            if (k == LogicalKeyboardKey.arrowRight) {
+              _set(widget.value + _stepKey(), end: true);
+            } else if (k == LogicalKeyboardKey.arrowLeft) {
+              _set(widget.value - _stepKey(), end: true);
+            } else if (k == LogicalKeyboardKey.home) {
+              _set(widget.min, end: true);
+            } else if (k == LogicalKeyboardKey.end) {
+              _set(widget.max, end: true);
+            } else {
+              return KeyEventResult.ignored;
+            }
+            return KeyEventResult.handled;
+          },
+          child: AnimatedOpacity(
+            opacity: _enabled ? 1 : .45,
+            duration: reduce ? Duration.zero : SsMotion.fast,
+            child: corpo,
+          ),
         ),
       ),
     );

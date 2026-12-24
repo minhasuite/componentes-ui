@@ -8,6 +8,7 @@ import '../density.dart';
 import '../motion.dart';
 import '../ss_nav_bar.dart' show SsNavItem;
 import '../ss_strings.dart';
+import '../v11140/focus.dart';
 
 /// Abas com um traço embaixo que viaja como **minhoca** até a aba escolhida:
 /// a ponta da frente dispara, a de trás vem ~90 ms depois com mola, então no
@@ -233,19 +234,22 @@ class _SsTabsUnderlineState extends State<SsTabsUnderline> {
       child: Semantics(
         button: true,
         selected: sel,
-        child: InkWell(
-          onTap: () {
-            if (!sel) SsHaptics.tick();
-            widget.onChanged(i);
-          },
-          child: Center(
-            child: _TabLabel(
-              selected: sel,
-              child: AnimatedDefaultTextStyle(
-                duration: reduceMotion(context) ? Duration.zero : SsMotion.base,
-                curve: Curves.easeOut,
-                style: _estilo(context, selected: sel, cor: sel ? on : off),
-                child: rotulo,
+        child: SsFocusRing(
+          radius: BorderRadius.zero,
+          child: InkWell(
+            onTap: () {
+              if (!sel) SsHaptics.tick();
+              widget.onChanged(i);
+            },
+            child: Center(
+              child: _TabLabel(
+                selected: sel,
+                child: AnimatedDefaultTextStyle(
+                  duration: reduceMotion(context) ? Duration.zero : SsMotion.base,
+                  curve: Curves.easeOut,
+                  style: _estilo(context, selected: sel, cor: sel ? on : off),
+                  child: rotulo,
+                ),
               ),
             ),
           ),
@@ -678,22 +682,27 @@ class SsSideRail extends StatelessWidget {
                               onTap(i);
                             },
                             excludeSemantics: true,
-                            child: Tooltip(
-                              message: items[i].label,
-                              child: InkResponse(
-                                onTap: () {
-                                  if (i != currentIndex) SsHaptics.tick();
-                                  onTap(i);
-                                },
-                                radius: 28,
-                                child: Center(
-                                  child: AnimatedOpacity(
-                                    duration: SsMotion.fast,
-                                    opacity: i == currentIndex ? 0 : 1,
-                                    child: Icon(
-                                      items[i].icon,
-                                      color: AppColors.onDark.withValues(alpha: .85),
-                                      size: 24,
+                            // v1.114.0: o anel do D-pad em branco, sobre o trilho na cor da marca.
+                            child: SsFocusRing(
+                              circle: true,
+                              color: AppColors.onDark,
+                              child: Tooltip(
+                                message: items[i].label,
+                                child: InkResponse(
+                                  onTap: () {
+                                    if (i != currentIndex) SsHaptics.tick();
+                                    onTap(i);
+                                  },
+                                  radius: 28,
+                                  child: Center(
+                                    child: AnimatedOpacity(
+                                      duration: SsMotion.fast,
+                                      opacity: i == currentIndex ? 0 : 1,
+                                      child: Icon(
+                                        items[i].icon,
+                                        color: AppColors.onDark.withValues(alpha: .85),
+                                        size: 24,
+                                      ),
                                     ),
                                   ),
                                 ),

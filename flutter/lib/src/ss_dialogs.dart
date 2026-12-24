@@ -654,7 +654,8 @@ class _Empilhados extends StatelessWidget {
           onPressed: onConfirm,
         ),
       SizedBox(height: SsDensity.of(context).gap - 4),
-      SsButton(label: cancelLabel, variant: SsButtonVariant.ghost, onPressed: onCancel),
+      // v1.114.0: abre com o foco no Cancelar (o D-pad da TV e o teclado não confirmam sem querer).
+      SsButton(label: cancelLabel, variant: SsButtonVariant.ghost, onPressed: onCancel, autofocus: true),
     ],
   );
 }

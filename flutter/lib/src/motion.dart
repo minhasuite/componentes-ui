@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 
 import 'app_theme.dart';
+import 'v11140/focus.dart';
 
 /// Movimento do design system: tudo aqui some quando o sistema pede menos
 /// animação (Acessibilidade → remover animações).
@@ -26,10 +27,30 @@ class SsPressable extends StatefulWidget {
     this.enabled = true,
     this.scale = .97,
     this.excludeFromSemantics = false,
+    this.autofocus = false,
+    this.focusNode,
+    this.focusRadius = const BorderRadius.all(Radius.circular(AppRadius.field)),
+    this.onKeyLongPress,
   });
 
   final Widget child;
   final VoidCallback? onTap;
+
+  /// v1.114.0 (TV e teclado): com [onTap], [onLongPress] ou [onDoubleTap] a peça recebe foco (setas do D-pad,
+  /// Tab) e o OK/Enter a aciona pelo [ActivateIntent] (o [onTap]; sem ele, o [onDoubleTap] ou o [onLongPress]);
+  /// segurar o OK chama o [onLongPress]. Sem toque próprio (o filho é um `InkWell`), só o anel. O anel
+  /// ([SsFocusRing]) aparece só no foco pelo teclado ou D-pad, nunca no toque.
+  final bool autofocus;
+
+  /// v1.114.0: o nó de foco da peça com toque próprio (nulo: um interno).
+  final FocusNode? focusNode;
+
+  /// v1.114.0: o canto do anel de foco (o da peça).
+  final BorderRadius focusRadius;
+
+  /// v1.114.0: segurar o OK quando o toque é do filho (`InkWell` com `onLongPress`, como o [SsListItem]).
+  /// Com toque próprio, vale o [onLongPress].
+  final VoidCallback? onKeyLongPress;
 
   /// v1.14.4: o toque fica fora da árvore de acessibilidade (o `GestureDetector` não cria ações no nó de
   /// cima). Ligue quando o filho já tem o próprio `Semantics` com rótulo e as mesmas ações, como o
@@ -55,6 +76,8 @@ class _SsPressableState extends State<SsPressable> with SingleTickerProviderStat
   // dispose quebra.
   late final AnimationController _c;
   bool _down = false;
+  FocusNode? _ownFocus;
+  FocusNode get _focus => widget.focusNode ?? (_ownFocus ??= FocusNode(debugLabel: 'SsPressable'));
 
   @override
   void initState() {
@@ -90,7 +113,20 @@ class _SsPressableState extends State<SsPressable> with SingleTickerProviderStat
   @override
   void dispose() {
     _c.dispose();
+    _ownFocus?.dispose();
     super.dispose();
+  }
+
+  void _activate() {
+    final w = widget;
+    if (w.onTap != null) {
+      SsHaptics.light();
+      w.onTap!();
+    } else if (w.onDoubleTap != null) {
+      w.onDoubleTap!();
+    } else {
+      w.onLongPress?.call();
+    }
   }
 
   @override
@@ -126,6 +162,31 @@ class _SsPressableState extends State<SsPressable> with SingleTickerProviderStat
               },
         child: child,
       );
+      // v1.114.0: toque próprio ganha foco e o OK do D-pad/Enter ([ActivateIntent]).
+      child = FocusableActionDetector(
+        focusNode: _focus,
+        autofocus: widget.autofocus,
+        includeFocusSemantics: false,
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => _activate()),
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => _activate()),
+        },
+        child: child,
+      );
+      child = SsFocusRing(
+        radius: widget.focusRadius,
+        focusNode: _focus,
+        onLongPress: widget.onLongPress == null
+            ? null
+            : () {
+                SsHaptics.threshold();
+                widget.onLongPress!();
+              },
+        onActivate: _activate,
+        child: child,
+      );
+    } else {
+      child = SsFocusRing(radius: widget.focusRadius, onLongPress: widget.onKeyLongPress, child: child);
     }
     // Listener (ponteiro cru): não disputa o toque com o InkWell do filho.
     return Listener(

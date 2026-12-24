@@ -214,3 +214,4 @@ export 'src/v1780/strings.dart';
 export 'src/v1840/theme_reveal.dart' show SsThemeReveal, SsThemeRevealState;
 // v1.93.0: o ímã, que puxa de leve o filho para o mouse (SsMagnetic; no botão, SsButton(magnetic: true)).
 export 'src/v1930/magnetic.dart' show SsMagnetic;
+export 'src/v11140/focus.dart' show SsFocusRing, SsBackKey, ssOkKeys, ssOkHold, ssFocusVisible;

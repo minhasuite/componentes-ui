@@ -8,6 +8,7 @@ import '../../motion.dart';
 import '../../ss_button.dart';
 import '../../ss_strings.dart';
 import 'comum.dart';
+import '../../v11140/focus.dart';
 
 /// Um passo do [SsTour]: o [target] é a `GlobalKey` do widget destacado (o
 /// `data-tour-step` do web).
@@ -135,6 +136,7 @@ class _TourLayer extends StatefulWidget {
 class _TourLayerState extends State<_TourLayer> {
   int _i = 0;
   final _pop = FocusNode();
+  final _next = FocusNode(debugLabel: 'SsTour.next');
 
   @override
   void initState() {
@@ -145,6 +147,7 @@ class _TourLayerState extends State<_TourLayer> {
   @override
   void dispose() {
     _pop.dispose();
+    _next.dispose();
     super.dispose();
   }
 
@@ -160,7 +163,7 @@ class _TourLayerState extends State<_TourLayer> {
     }
     if (!mounted) return;
     _medir();
-    _pop.requestFocus();
+    ssFocusVisible() ? _next.requestFocus() : _pop.requestFocus();
   }
 
   void _fim(bool ok) => Navigator.of(context).pop(ok);
@@ -238,9 +241,11 @@ class _TourLayerState extends State<_TourLayer> {
                       SsButton.ghost(label: s.back, expand: false, onPressed: () => _ir(_i - 1)),
                       const SizedBox(width: 8),
                     ],
+                    // v1.114.0: o foco do D-pad e do teclado começa no Próximo (OK avança; Voltar fecha).
                     SsButton(
                       label: ultimo ? s.tourDone : s.tourNext,
                       expand: false,
+                      focusNode: _next,
                       onPressed: ultimo ? () => _fim(true) : () => _ir(_i + 1),
                     ),
                   ],

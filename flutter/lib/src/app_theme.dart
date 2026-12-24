@@ -534,6 +534,11 @@ class SsColors {
   /// switch e botão sólido. É o `--accent-solid` do Rails.
   Color get accentSolid => _dark ? brand.accentSolidDark : brand.accentSolidLight;
   Color get accentBright => brand.accentDark;
+
+  /// v1.114.0: o anel do controle com foco pelo teclado ou pelo D-pad da TV ([SsFocusRing]): o acento da marca
+  /// puxado para o [ink] só até passar 3:1 (o mínimo de contraste de um contorno, WCAG 1.4.11) sobre a página,
+  /// a superfície e o campo, no claro, no escuro e no preto total, em qualquer marca. Só no Flutter: a TV é do app.
+  Color get focusRing => ssUntilContrast(accent, ink, [page, surface, field], 3);
   Color get brandFrom => brand.brandFrom;
   Color get brandTo => brand.brandTo;
   Color get brandDeep => brand.brandDeep;

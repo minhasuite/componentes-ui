@@ -4,6 +4,7 @@ import 'ss_auth_folhinha.dart';
 import 'ss_strings.dart';
 import 'v11030/titulo.dart';
 import 'v170/auth_cartaz.dart';
+import 'v11140/focus.dart';
 
 // Tela de entrada padrão da suíte (o modelo é o login do meu-financeiro).
 // Arquivo idêntico em todos os apps: só usa o ColorScheme, então não depende
@@ -261,22 +262,26 @@ class SsGoogleButton extends StatelessWidget {
     final radius = BorderRadius.circular(14);
     return Tooltip(
       message: SsStrings.of(context).signInWithGoogle,
-      child: Material(
-        color: s.surface,
-        borderRadius: radius,
-        child: InkWell(
-          onTap: onTap,
+      // v1.114.0: o anel do D-pad e do teclado.
+      child: SsFocusRing(
+        radius: radius,
+        child: Material(
+          color: s.surface,
           borderRadius: radius,
-          child: Container(
-            height: 50,
-            width: 50,
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(color: s.outlineVariant),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: Container(
+              height: 50,
+              width: 50,
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                border: Border.all(color: s.outlineVariant),
+              ),
+              padding: const EdgeInsets.all(13),
+              // O asset vem espelhado e de cabeça para baixo: girar 180° corrige.
+              child: Transform.flip(flipX: true, flipY: true, child: Image.asset('assets/branding/google_g.png')),
             ),
-            padding: const EdgeInsets.all(13),
-            // O asset vem espelhado e de cabeça para baixo: girar 180° corrige.
-            child: Transform.flip(flipX: true, flipY: true, child: Image.asset('assets/branding/google_g.png')),
           ),
         ),
       ),

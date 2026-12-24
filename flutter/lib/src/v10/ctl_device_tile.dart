@@ -6,6 +6,7 @@ import '../motion.dart';
 import '../ss_dialogs.dart' show showSsConfirm;
 import '../ss_strings.dart';
 import 'ctl_comum.dart';
+import '../v11140/focus.dart';
 
 /// Situação do aparelho além de ligado/desligado.
 enum SsDeviceStatus {
@@ -265,14 +266,18 @@ class SsDeviceTile extends StatelessWidget {
             hint: acao,
             onTap: pode ? () => _toggle() : null,
             excludeSemantics: true,
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: pode ? _toggle : null,
-                borderRadius: raio,
-                customBorder: RoundedRectangleBorder(borderRadius: raio),
-                focusColor: tone.withValues(alpha: .18),
-                child: bolha,
+            // v1.114.0: a chave da bolha tem o próprio anel do D-pad (o do tile é só do tile).
+            child: SsFocusRing(
+              radius: raio,
+              child: Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: pode ? _toggle : null,
+                  borderRadius: raio,
+                  customBorder: RoundedRectangleBorder(borderRadius: raio),
+                  focusColor: tone.withValues(alpha: .18),
+                  child: bolha,
+                ),
               ),
             ),
           ),
@@ -366,6 +371,7 @@ class SsDeviceTile extends StatelessWidget {
         ? tile
         : SsPressable(
             scale: onPress != null ? .95 : .98,
+            focusRadius: BorderRadius.circular(radius),
             // v1.14.4: as ações já estão no nó com rótulo (o Semantics acima); por fora seria um tocável sem nome.
             excludeFromSemantics: true,
             onTap: toque,

@@ -137,7 +137,7 @@ class SsNewsDialog extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SsButton(label: s.close, onPressed: () => Navigator.of(context).pop()),
+                  SsButton(label: s.close, autofocus: true, onPressed: () => Navigator.of(context).pop()),
                   if (onSeeAll != null) ...[
                     SizedBox(height: d.gap - 4),
                     SsButton.ghost(label: s.newsSeeAll, icon: Icons.open_in_new_rounded, onPressed: onSeeAll),
