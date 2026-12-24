@@ -6,7 +6,7 @@ class V1170WebTest < ComponentTest
   ITEMS = [{ label: "Cliente", href: "/pessoas/nova", icon: "user" }, { label: "Fornecedor", href: "/pessoas/nova?role=supplier", icon: "truck" }].freeze
 
   test "versão 1.116.0" do
-    assert_equal "1.117.0", ComponentesUi::VERSION
+    assert_equal "1.118.0", ComponentesUi::VERSION
     assert_includes REPO.join("README.md").read, "## v1.17.0"
     assert_includes REPO.join("README.md").read, "- `v1.17.0`"
   end

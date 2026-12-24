@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.117.0
+      ref: v1.118.0
 ```
 
 ```dart
@@ -654,6 +654,34 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.118.0: responder aviso pelo controle da TV (SsTvNotice com botões, SsTvConfirm e o confirm da central web)
+
+Pedido de minha-automacao-app#40 (dar ciente e abrir o portão pela TV, sem pegar o celular). **Acréscimo, nada quebra:**
+sem os parâmetros novos, as peças desenham o de antes.
+
+- **`SsTvNotice(actions: [SsTvNoticeAction(label:, onPressed:, icon:, loading:, danger:)])`**: vários botões; o foco
+  começa no primeiro (anel do D-pad do `SsButton`), as setas andam entre eles e o OK aciona. Enquanto um carrega, o OK
+  nos outros é ignorado e, ao terminar, o foco volta ao botão que tinha. `error:` fica em cima dos botões (`errorIcon:`
+  troca o ícone, ex. o cadeado no "Sem permissão") e `note:` é uma linha neutra (quem já respondeu). A dica embaixo é
+  `SsStrings.tvActionsHint` ("Voltar esconde sem responder"). Com `actions`, o `onAcknowledge` não é usado.
+- **`SsTvConfirm(title:, message:, onConfirm:, onCancel:)`**: a confirmação de TV, que quem chama põe no lugar do aviso
+  do botão de risco. Cancelar e Confirmar, o **foco começa em Cancelar** (pedido à mão), as setas ficam presas na
+  caixa, **Voltar** (ou Esc) cancela e **10 s sem tecla** (`timeout:`) cancela sozinho, com a barra que esvazia e
+  recomeça a cada tecla. Uma resposta só. `danger: false` troca o vermelho pelo tom da marca. Textos padrão
+  `SsStrings.tvConfirmTitle` ("Confirmar?") e `tvConfirmHint(s)`, mais o `confirm`/`cancel` que já existiam, em pt/en/es.
+- **Web**: o botão de resposta do `Ss::NotificationCenterComponent` (`actions: [{ ..., confirm:, confirm_title: }]`) leva
+  `data-turbo-confirm` e `data-turbo-confirm-title` no form e abre o `Ss::ConfirmDialogComponent` do layout antes de
+  enviar. O `Ss::ButtonComponent` ganha o `confirm_title:` (o título da caixa).
+
+```dart
+SsTvNotice(title: 'Alguém no portão', actions: [SsTvNoticeAction(label: 'Abrir', onPressed: perguntar)])
+SsTvConfirm(title: 'Crítico', message: 'Acionar Portão?', onConfirm: enviar, onCancel: voltar)
+```
+
+```ruby
+{ label: "Abrir", href: responder_path(n), params: { action_id: "abrir" }, confirm: "Acionar Portão?", confirm_title: "Crítico" }
+```
 
 ## v1.117.0: troca de conteúdo com efeito em registro (SsSwap ↔ Ss::SwapComponent / ss-swap)
 
@@ -6876,6 +6904,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.118.0` (24/12/2026): seção "v1.118.0". Acréscimo, nada quebra: `SsTvNotice(actions:, errorIcon:, note:)` com `SsTvNoticeAction`, a `SsTvConfirm` (foco em Cancelar, Voltar e 10 s sem tecla cancelam), os textos `SsStrings.tvConfirmTitle`/`tvConfirmHint`/`tvActionsHint`, o `confirm:`/`confirm_title:` nos botões de resposta do `Ss::NotificationCenterComponent` e o `confirm_title:` do `Ss::ButtonComponent` (minha-automacao-app#40).
 - `v1.117.0` (24/12/2026): seção "v1.117.0". Acréscimo, nada quebra: `SsSwap` ↔ `Ss::SwapComponent`/`ss-swap`, a troca de conteúdo com efeito em registro (`none`, `fade`, `slide`, `zoom`; efeito novo = uma entrada, `SsSwapEffects.register` / `registerSwapEffect` + `Ss::SwapComponent.register`), tempo dos tokens e Reduzir movimento = `none` (minhasuite/issues#409).
 - `v1.116.0` (24/12/2026): seção "v1.116.0". Acréscimo, nada quebra no toque: `SsKeyWake` (a primeira tecla só acorda o quiosque escurecido), o anel e o OK nas linhas do menu (`SsMenuSwitch`, `SsMenuRow`, `SsMenuCard(focusRing:)`) `SsIconButton(onFocusChange:, focusNode:)` e `SsFocusEdge` (a seta sai da rota da aba para a peça da casca) (minha-automacao-app#34).
 - `v1.115.0` (24/12/2026): seção "v1.115.0". Acréscimo, nada quebra: `SsTvNotice`/`SsTvNoticeLevel`, o aviso na tela da TV, e os textos `SsStrings.tvAcknowledge`/`tvBackHint` (minha-automacao-app#30).

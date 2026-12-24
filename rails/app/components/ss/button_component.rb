@@ -16,7 +16,8 @@ module Ss
   # href: sem method: (ou :get) vira <a>; com method: :post/:patch/:put/:delete vira um button_to (form
   # com o token); params: vão como campos escondidos; form: {} vai no <form> (data, class).
   # confirm: põe data-turbo-confirm (o Ss::ConfirmDialogComponent global mostra) com confirm_tone:
-  # (:danger no Remover) e confirm_button: (verbo do OK). Sem href: <button type="button"> ou
+  # (:danger no Remover) e confirm_button: (verbo do OK). v1.118.0: confirm_title: (data-turbo-confirm-title, o título
+  # da caixa). Sem href: <button type="button"> ou
   # type: :submit; o resto (name:, value:, form:, formaction:, data:, aria:, title:, id:, disabled:)
   # vai no elemento. submitting: "Salvando…" põe data-turbo-submits-with.
   # v0.23.1: form: "id" (texto) num <button> sem href vira o atributo form= (botão fora do form que ele envia);
@@ -56,7 +57,7 @@ module Ss
     METHODS = %w[post patch put delete].freeze
 
     def initialize(label: nil, icon: nil, trailing_icon: nil, href: nil, method: nil, variant: :primary, size: :md, block: false,
-                   type: :button, confirm: nil, confirm_tone: nil, confirm_button: nil, confirm_hold: false, params: nil, form: nil, submitting: nil,
+                   type: :button, confirm: nil, confirm_title: nil, confirm_tone: nil, confirm_button: nil, confirm_hold: false, params: nil, form: nil, submitting: nil,
                    tone: nil, solid: false, stacked: false, target: nil, rel: nil, busy: nil, magnet: false, **rest)
       super(**rest)
       @target = target.presence&.to_s
@@ -69,6 +70,7 @@ module Ss
       @block = block
       @type = type.to_s == "submit" ? "submit" : (type.to_s == "reset" ? "reset" : "button")
       @confirm, @confirm_tone, @confirm_button, @confirm_hold = confirm, confirm_tone, confirm_button, confirm_hold
+      @confirm_title = confirm_title.presence
       @params, @form, @submitting, @tone = params, form, submitting, tone
       @busy = busy.presence
       @magnet = magnet && !%i[chip item bare].include?(@variant)
@@ -107,7 +109,7 @@ module Ss
     def confirm_data
       return {} unless @confirm
 
-      { turbo_confirm: @confirm, turbo_confirm_tone: @confirm_tone&.to_s, turbo_confirm_button: @confirm_button,
+      { turbo_confirm: @confirm, turbo_confirm_title: @confirm_title, turbo_confirm_tone: @confirm_tone&.to_s, turbo_confirm_button: @confirm_button,
         turbo_confirm_hold: ("true" if @confirm_hold) }.compact
     end
 

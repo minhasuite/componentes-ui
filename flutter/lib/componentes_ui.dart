@@ -217,7 +217,9 @@ export 'src/v1840/theme_reveal.dart' show SsThemeReveal, SsThemeRevealState;
 // v1.93.0: o ímã, que puxa de leve o filho para o mouse (SsMagnetic; no botão, SsButton(magnetic: true)).
 export 'src/v1930/magnetic.dart' show SsMagnetic;
 export 'src/v11140/focus.dart' show SsFocusRing, SsBackKey, ssOkKeys, ssOkHold, ssFocusVisible;
-export 'src/v11150/tv_notice.dart' show SsTvNotice, SsTvNoticeLevel;
+export 'src/v11150/tv_notice.dart' show SsTvNotice, SsTvNoticeLevel, SsTvNoticeAction;
+// v1.118.0: a confirmação na TV (Cancelar com o foco, Voltar e 10 s sem tecla cancelam).
+export 'src/v11180/tv_confirm.dart' show SsTvConfirm;
 // v1.116.0: acordar o quiosque/protetor pelo teclado e pelo controle remoto da TV.
 export 'src/v11160/key_wake.dart' show SsKeyWake;
 export 'src/v11160/focus_edge.dart' show SsFocusEdge;
