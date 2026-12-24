@@ -7,7 +7,7 @@ class V1630WebTest < ComponentTest
   GEM = Pathname(ComponentesUi::Engine.root)
 
   test "versão 1.63.0; seção no README, linha em Versões, catálogo, vitrine, CSS e paridade" do
-    assert_equal "1.115.0", ComponentesUi::VERSION
+    assert_equal "1.116.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.63.0: corpo da página em grade (Ss::PageComponent(grid: true))"
     assert_includes readme, "- `v1.63.0` ("

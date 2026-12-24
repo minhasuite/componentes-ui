@@ -46,7 +46,16 @@ class SsIconButton extends StatelessWidget {
     this.color,
     this.badge,
     this.selected = false,
+    this.onFocusChange,
+    this.focusNode,
   });
+
+  /// v1.116.0: o nó do foco do botão (para levar o D-pad até ele de fora, com o [SsFocusEdge]).
+  final FocusNode? focusNode;
+
+  /// v1.116.0: avisa quando o botão ganha ou perde o foco (D-pad, teclado), para quem o mostra apagado
+  /// acender enquanto ele tem o foco e o anel aparecer inteiro.
+  final ValueChanged<bool>? onFocusChange;
 
   final IconData icon;
   final String tooltip;
@@ -111,12 +120,13 @@ class SsIconButton extends StatelessWidget {
             _ => null,
           };
     // v1.114.0: o anel do foco pelo D-pad da TV ou pelo teclado (nunca no toque).
-    return SsFocusRing(
+    final Widget button = SsFocusRing(
       circle: variant != SsIconButtonVariant.plain,
       radius: BorderRadius.circular(size * .3),
       child: IconButton(
         tooltip: tooltip,
         onPressed: onPressed,
+        focusNode: focusNode,
         isSelected: selected,
         icon: i,
         style: IconButton.styleFrom(
@@ -137,6 +147,16 @@ class SsIconButton extends StatelessWidget {
         ),
       ),
     );
+    // v1.116.0: avisa o foco (o Focus de fora só escuta: não pega foco nem entra na navegação).
+    return onFocusChange == null
+        ? button
+        : Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            onFocusChange: onFocusChange,
+            child: button,
+          );
   }
 }
 

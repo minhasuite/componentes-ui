@@ -144,6 +144,7 @@ final _porSlug = <String, Categoria>{
     'ss-code-block', 'ss-divider', 'ss-link-text', 'ss-monogram', 'ss-field-label-icon',
     'ss-platform', // v1.11
     'ss-text-scale-clamp', // v1.57
+    'ss-key-wake', // v1.116 (quiosque da TV)
   ])
     s: fundacao,
   // Navegação e moldura

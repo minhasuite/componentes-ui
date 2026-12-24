@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.115.0
+      ref: v1.116.0
 ```
 
 ```dart
@@ -654,6 +654,29 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.116.0: o quiosque na TV (SsKeyWake, SsFocusEdge e o anel nas linhas do menu)
+
+Pedido de minha-automacao-app#34 (o modo quiosque do app no Android TV, sem toque). **Acréscimo, nada quebra no
+toque:** só no Flutter (o quiosque web tem o próprio `kiosk_controller.js`).
+
+- **`SsKeyWake`** (em volta do conteúdo, abaixo do `MaterialApp(builder:)` com o `SsBackKey`): `onKey` chama a cada
+  tecla apertada em qualquer lugar do app (uso, para reiniciar o tempo sem uso), só escutando: a tecla segue para o
+  foco. Com `asleep: true` (quiosque escurecido, protetor na tela) guarda o foco de quem tinha e segura as teclas: a
+  primeira só chama o `onWake` (não move o foco, não aciona a peça e não chega ao Voltar) e, ao soltar, o foco volta
+  com o anel. Acordou por outro caminho (toque, câmera, movimento): o foco volta na hora.
+- **`SsMenuSwitch`**: o anel do D-pad/teclado no cartão e uma parada só por linha (a `SsSwitch` de dentro fica fora
+  da navegação, `ExcludeFocus`); o OK muda a chave. **`SsMenuCard(focusRing:)`** novo (nulo: só com `onTap`, o que dá
+  o anel ao **`SsMenuRow`**; o cartão de widgets livres fica sem). Pelo D-pad/teclado o OK numa linha não solta mais
+  o foco (o `unfocus` da v0.24 fica só no toque), para a volta devolver o controle à linha.
+- **`SsIconButton(onFocusChange:, focusNode:)`**: avisa quando o botão ganha e perde o foco (o botão apagado do
+  quiosque acende inteiro com o foco e o anel aparece) e aceita o nó do foco.
+- **`SsFocusEdge`** (em volta de uma área, `targets: {TraversalDirection.down: nó}`): o Flutter para a seta na borda
+  da rota (o escopo de cada aba do `go_router` não passa ao de fora), e a peça da casca por cima das abas nunca
+  recebia o foco. Com ele, a seta tenta como sempre e, sem nada dentro naquela direção, vai ao nó do alvo. Seta num
+  campo de texto fica com o campo.
+
+Catálogo: `ss-key-wake` (`test/catalogo_v11160.dart`). Teste: `test/v11160_test.dart`.
 
 ## v1.115.0: o aviso na tela da TV (SsTvNotice)
 
@@ -6819,6 +6842,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.116.0` (24/12/2026): seção "v1.116.0". Acréscimo, nada quebra no toque: `SsKeyWake` (a primeira tecla só acorda o quiosque escurecido), o anel e o OK nas linhas do menu (`SsMenuSwitch`, `SsMenuRow`, `SsMenuCard(focusRing:)`) `SsIconButton(onFocusChange:, focusNode:)` e `SsFocusEdge` (a seta sai da rota da aba para a peça da casca) (minha-automacao-app#34).
 - `v1.115.0` (24/12/2026): seção "v1.115.0". Acréscimo, nada quebra: `SsTvNotice`/`SsTvNoticeLevel`, o aviso na tela da TV, e os textos `SsStrings.tvAcknowledge`/`tvBackHint` (minha-automacao-app#30).
 - `v1.114.0` (24/12/2026): seção "v1.114.0". Acréscimo, nada quebra no toque: `SsFocusRing`, `SsBackKey` e o token `SsColors.focusRing`; as peças que recebem foco ganham o anel do D-pad/teclado e o segurar o OK, o `SsPressable` com toque ganha foco e `ActivateIntent`, o `SsTextField` só abre o teclado no OK, o menu lateral recebe o foco e o diálogo de confirmar abre no Cancelar (minha-automacao-app#28).
 - `v1.113.0` (23/12/2026): seção "v1.113.0". Acréscimo, nada quebra: o item com `data-ss-animated-list-enter` (filho direto de uma lista `ss-animated-list`) entra abrindo espaço ao carregar a página, no refresh por morph e no render de frame; a marca sai ao animar (o cache do Turbo não repete, a prévia não anima) e Reduzir movimento mostra na hora; `Ss::AnimatedListComponent::ENTER` (minhasuite/issues#383).
