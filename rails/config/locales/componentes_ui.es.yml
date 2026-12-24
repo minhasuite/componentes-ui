@@ -210,6 +210,13 @@ es:
       volume_up: Subir volumen
     filter_input:
       label: Buscar en la lista
+    swap:
+      label: "Cambio de contenido"
+      effects:
+        none: "Ninguno"
+        fade: "Desvanecer"
+        slide: "Deslizar"
+        zoom: "Zoom"
     like_button:
       label: "Me gusta"
     roster:

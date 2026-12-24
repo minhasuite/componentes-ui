@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.116.0
+      ref: v1.117.0
 ```
 
 ```dart
@@ -654,6 +654,40 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.117.0: troca de conteúdo com efeito em registro (SsSwap ↔ Ss::SwapComponent / ss-swap)
+
+Pedido de minhasuite/issues#409 (o rodízio de painéis do Minha Automação). **Acréscimo, nada quebra:** peça nova nos
+dois lados, com o mesmo nome dos efeitos.
+
+- **Efeitos em registro (aberto/fechado):** `none`, `fade`, `slide` e `zoom` de fábrica. Efeito novo é uma entrada,
+  sem `case` por efeito em quem usa: no app `SsSwapEffects.register('nome', SsSwapEffect(duration:, builder:))`; no web
+  `registerSwapEffect("nome", { duration: "--ss-dur-long", enter: [...], leave: [...] })` (keyframes de quem entra e de
+  quem sai, exportado do `ss_swap_controller`) e `Ss::SwapComponent.register(:nome)` para o nome valer no Ruby
+  (`effects`, `effect?`, `label`, `options`: a validação e o select do produto leem daqui). Nome desconhecido = `none`.
+- **Tempo dos tokens:** `fade` em `SsMotion.medium` ↔ `--ss-dur-medium`; `slide` e `zoom` em `SsMotion.long` ↔
+  `--ss-dur-long`; entra com `SsMotion.enter` ↔ `--ss-ease-enter` e sai com `SsMotion.exit` ↔ `--ss-ease-exit`.
+  `slide`: quem entra vem da direita e quem sai vai para a esquerda; `zoom`: entra de .92 e sai crescendo até 1,08, os
+  dois com fade.
+- **Reduzir movimento** (`MediaQuery.disableAnimations` ↔ `prefers-reduced-motion` ou `.ss-reduce-motion`): `none`, a
+  troca é na hora. No web, sem `Element.animate`, também.
+- **Quem sai sai da árvore** no fim da troca (o `dispose` do widget, o `disconnect` dos controllers Stimulus): uma
+  câmera ao vivo no conteúdo de antes fecha. Durante a troca os dois ficam empilhados (no web na mesma célula da grade,
+  sem posição absoluta), quem sai não recebe toque e fica fora do leitor de tela (`inert` + `aria-hidden` no web).
+
+```dart
+SsSwap(effect: rotation.effect, child: KeyedSubtree(key: ValueKey(passo), child: painel)) // troca quando a key muda
+```
+
+```erb
+<%= render Ss::SwapComponent.new(effect: "slide", id: "rodizio") do %>…conteúdo de agora…<% end %>
+<%# JS: await document.getElementById("rodizio").ssSwap(fragmento_ou_html)  →  evento "ss-swap:done" %>
+<%= f.ss_select :effect, Ss::SwapComponent.options %>
+```
+
+Troca nova no meio de outra termina a de antes na hora. Vitrines: "Movimento e transições" no app (`ss-swap`) e
+`movimento_v190` no web ("Trocar conteúdo"). Testes: `flutter/test/v11170_test.dart` e
+`rails/sample/test/components/v1_117_0_web_test.rb`.
 
 ## v1.116.0: o quiosque na TV (SsKeyWake, SsFocusEdge e o anel nas linhas do menu)
 
@@ -6842,6 +6876,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.117.0` (24/12/2026): seção "v1.117.0". Acréscimo, nada quebra: `SsSwap` ↔ `Ss::SwapComponent`/`ss-swap`, a troca de conteúdo com efeito em registro (`none`, `fade`, `slide`, `zoom`; efeito novo = uma entrada, `SsSwapEffects.register` / `registerSwapEffect` + `Ss::SwapComponent.register`), tempo dos tokens e Reduzir movimento = `none` (minhasuite/issues#409).
 - `v1.116.0` (24/12/2026): seção "v1.116.0". Acréscimo, nada quebra no toque: `SsKeyWake` (a primeira tecla só acorda o quiosque escurecido), o anel e o OK nas linhas do menu (`SsMenuSwitch`, `SsMenuRow`, `SsMenuCard(focusRing:)`) `SsIconButton(onFocusChange:, focusNode:)` e `SsFocusEdge` (a seta sai da rota da aba para a peça da casca) (minha-automacao-app#34).
 - `v1.115.0` (24/12/2026): seção "v1.115.0". Acréscimo, nada quebra: `SsTvNotice`/`SsTvNoticeLevel`, o aviso na tela da TV, e os textos `SsStrings.tvAcknowledge`/`tvBackHint` (minha-automacao-app#30).
 - `v1.114.0` (24/12/2026): seção "v1.114.0". Acréscimo, nada quebra no toque: `SsFocusRing`, `SsBackKey` e o token `SsColors.focusRing`; as peças que recebem foco ganham o anel do D-pad/teclado e o segurar o OK, o `SsPressable` com toque ganha foco e `ActivateIntent`, o `SsTextField` só abre o teclado no OK, o menu lateral recebe o foco e o diálogo de confirmar abre no Cancelar (minha-automacao-app#28).

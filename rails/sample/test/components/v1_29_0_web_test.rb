@@ -11,7 +11,7 @@ class V1290WebTest < ComponentTest
   end
 
   test "versão 1.116.0; seção e linha em Versões no README" do
-    assert_equal "1.116.0", ComponentesUi::VERSION
+    assert_equal "1.117.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.29.0: tabela sem a caixa de 70vh por padrão"
     assert_includes readme, "- `v1.29.0` ("

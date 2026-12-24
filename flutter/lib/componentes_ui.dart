@@ -121,6 +121,8 @@ export 'src/v19/movimento/undoable_removal.dart';
 export 'src/v19/movimento/animated_item.dart';
 // v1.102 · botão de curtir com o coração que enche como líquido (par do Ss::LikeButtonComponent).
 export 'src/v11020/like_button.dart';
+// v1.117 · troca de conteúdo com efeito em registro (par do Ss::SwapComponent / ss-swap).
+export 'src/v11170/swap.dart';
 // v1.9 · transições: lista → detalhe, voltar preditivo, troca de dados nos gráficos,
 // ilustrações dos estados vazios e a regra de comemoração.
 export 'src/v19/transicoes/open_container.dart';

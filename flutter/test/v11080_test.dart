@@ -79,12 +79,12 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   test('versão 1.116.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.116.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.116.0'));
+    expect(ssComponentesUiVersion, '1.117.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.117.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.108.0: o SsMorphButton comandado de fora'));
     expect(readme, contains('- `v1.108.0` ('));
-    expect(readme, contains('ref: v1.116.0'));
+    expect(readme, contains('ref: v1.117.0'));
     expect(readme.indexOf('## v1.108.0'), lessThan(readme.indexOf('## v1.106.0')));
     expect(readme, contains('SsMorphController'));
     expect(readme, contains('el.ssMorph.cancel()'));

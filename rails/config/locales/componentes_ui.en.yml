@@ -210,6 +210,13 @@ en:
       volume_up: Volume up
     filter_input:
       label: Search the list
+    swap:
+      label: "Content swap"
+      effects:
+        none: "None"
+        fade: "Fade"
+        slide: "Slide"
+        zoom: "Zoom"
     like_button:
       label: "Like"
     roster:

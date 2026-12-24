@@ -7,7 +7,7 @@ class V1740WebTest < ComponentTest
   GEM = Pathname(ComponentesUi::Engine.root)
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo, CSS e paridade" do
-    assert_equal "1.116.0", ComponentesUi::VERSION
+    assert_equal "1.117.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.74.0: layout das páginas legais (Ss::LegalLayoutComponent)"
     assert_includes readme, "- `v1.74.0` ("

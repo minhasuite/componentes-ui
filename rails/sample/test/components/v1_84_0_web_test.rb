@@ -9,11 +9,11 @@ class V1840WebTest < ComponentTest
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.116.0", ComponentesUi::VERSION
+    assert_equal "1.117.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.84.0: troca de tema em círculo"
     assert_includes readme, "- `v1.84.0` ("
-    assert_includes readme, "ref: v1.116.0"
+    assert_includes readme, "ref: v1.117.0"
     assert_includes readme, "builder: (context, child) => SsThemeReveal(child: child!)"
     assert_includes REPO.join("paridade.yml").read, 'SsThemeReveal: "js:ss-theme"'
     cat = REPO.join("rails/catalogo/index.html").read

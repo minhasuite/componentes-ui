@@ -18,12 +18,12 @@ class V11110WebTest < ComponentTest
   end
 
   test "versão 1.116.0; seção no README, linha em Versões, paridade e catálogo" do
-    assert_equal "1.116.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.116.0"
+    assert_equal "1.117.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.117.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.111.0: a escolha de plano em carrossel com profundidade"
     assert_includes readme, "- `v1.111.0` ("
-    assert_includes readme, "ref: v1.116.0"
+    assert_includes readme, "ref: v1.117.0"
     assert_operator readme.index("## v1.111.0"), :<, readme.index("## v1.110.0")
     assert_includes REPO.join("paridade.yml").read, "v1.111.0: sem par novo"
     cat = REPO.join("rails/catalogo/index.html").read[/<section data-comp="ss-carousel".*?\n<\/section>/m]

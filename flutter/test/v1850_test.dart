@@ -306,8 +306,8 @@ void main() {
   });
 
   test('versão 1.116.0; README, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.116.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.116.0'));
+    expect(ssComponentesUiVersion, '1.117.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.117.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.85.0: arrastar a linha e mostrar as ações'));
     expect(readme, contains('- `v1.85.0` ('));

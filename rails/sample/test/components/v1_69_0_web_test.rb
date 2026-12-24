@@ -6,7 +6,7 @@ class V1690WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
   test "versão 1.116.0; seção no README e linha em Versões" do
-    assert_equal "1.116.0", ComponentesUi::VERSION
+    assert_equal "1.117.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.69.0: hora com minutos dentro dos componentes (ss_trust_clock)"
     assert_includes readme, "- `v1.69.0` ("

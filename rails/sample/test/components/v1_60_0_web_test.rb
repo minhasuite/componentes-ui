@@ -8,7 +8,7 @@ class V1600WebTest < ComponentTest
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.116.0", ComponentesUi::VERSION
+    assert_equal "1.117.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.60.0: formulário de cadastro em dois modos (Ss::CrudFormComponent)"
     assert_includes readme, "- `v1.60.0` ("
