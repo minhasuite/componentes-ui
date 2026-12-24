@@ -9,12 +9,12 @@ class V11170WebTest < ComponentTest
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui/v11170_swap_web.css").read
 
   test "versão 1.117.0; seção no README, linha em Versões, paridade, doc e catálogo" do
-    assert_equal "1.118.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.118.0"
+    assert_equal "1.119.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.119.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.117.0: troca de conteúdo com efeito em registro"
     assert_includes readme, "- `v1.117.0` ("
-    assert_includes readme, "ref: v1.118.0"
+    assert_includes readme, "ref: v1.119.0"
     assert_operator readme.index("## v1.117.0"), :<, readme.index("## v1.116.0")
     paridade = REPO.join("paridade.yml").read
     assert_includes paridade, 'SsSwap: ["Ss::SwapComponent", "js:ss-swap"]'

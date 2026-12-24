@@ -59,7 +59,11 @@ double _escala(WidgetTester t, int i) {
 }
 
 bool _desfocado(int i) =>
-    find.ancestor(of: find.text('Cartão $i'), matching: find.byType(ImageFiltered)).evaluate().isNotEmpty;
+    // v1.118.0: o filtro fica na árvore e só liga com desfoque.
+    find
+        .ancestor(of: find.text('Cartão $i'), matching: find.byWidgetPredicate((w) => w is ImageFiltered && w.enabled))
+        .evaluate()
+        .isNotEmpty;
 
 /// Ordem de pintura: os filhos do Stack dos cartões, do fundo para a frente (pela chave = índice).
 List<int> _ordem(WidgetTester t) {
@@ -229,12 +233,12 @@ void main() {
   });
 
   test('versão 1.116.0; seção no README, linha em Versões e catálogo', () {
-    expect(ssComponentesUiVersion, '1.118.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.118.0'));
+    expect(ssComponentesUiVersion, '1.119.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.119.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.91.0: carrossel com profundidade'));
     expect(readme, contains('- `v1.91.0` ('));
-    expect(readme, contains('ref: v1.118.0'));
+    expect(readme, contains('ref: v1.119.0'));
     expect(readme.indexOf('## v1.91.0'), lessThan(readme.indexOf('## v1.90.0')));
     final cat = File('test/catalogo_v09_b.dart').readAsStringSync();
     expect(cat, contains("'profundidade'"));

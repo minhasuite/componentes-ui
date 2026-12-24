@@ -9,11 +9,11 @@ class V1830WebTest < ComponentTest
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.118.0", ComponentesUi::VERSION
+    assert_equal "1.119.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.83.0: avisos empilhados"
     assert_includes readme, "- `v1.83.0` ("
-    assert_includes readme, "ref: v1.118.0"
+    assert_includes readme, "ref: v1.119.0"
     par = REPO.join("paridade.yml").read
     assert_includes par, "v1.83.0: SsToastStack"
     assert_includes par, 'SsToastStack: "Ss::ToastStackComponent"'

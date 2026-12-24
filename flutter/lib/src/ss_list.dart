@@ -171,7 +171,8 @@ class SsListItem extends StatelessWidget {
       enabled: toca,
       scale: .98,
       focusRadius: BorderRadius.circular(d.radiusField),
-      onKeyLongPress: contextActions.isEmpty ? onLongPress : null,
+      // v1.119.0: com [contextActions], segurar o OK (D-pad/teclado) abre o mesmo menu do toque longo.
+      onKeyLongPress: contextActions.isEmpty ? onLongPress : SsContextMenu.openFromFocus,
       child: item,
     );
     // v1.9.2: linha de uma linha só com `leading:` desenha 44 (32 + respiro no compacto; avatar pequeno no

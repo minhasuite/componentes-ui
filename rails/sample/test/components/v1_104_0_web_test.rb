@@ -26,13 +26,13 @@ class V11040WebTest < ComponentTest
   end
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo e CSS importado" do
-    assert_equal "1.118.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.118.0"
+    assert_equal "1.119.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.119.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.104.0: arrastar com ações na tabela em cartão (Ss::DataTableComponent#actions(swipe: true))"
     assert_operator readme.index("## v1.104.0"), :<, readme.index("## v1.102.0")
     assert_includes readme, "- `v1.104.0` ("
-    assert_includes readme, "ref: v1.118.0"
+    assert_includes readme, "ref: v1.119.0"
     cat = REPO.join("rails/catalogo/index.html").read
     assert_includes cat, 'data-estado="v11040-tabela-fechada"'
     assert_includes cat, 'data-estado="v11040-tabela-aberta"'
