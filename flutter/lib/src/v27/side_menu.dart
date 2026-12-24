@@ -15,6 +15,7 @@ import '../v1140/shared_axis.dart';
 import '../v1110/platform.dart';
 import '../v19/paridade_web/hide_on_scroll.dart';
 import '../v19/paridade_web/side_search.dart';
+import '../v11140/focus.dart';
 
 /// Uma linha do [SsSideMenu].
 class SsSideMenuItem {
@@ -362,72 +363,75 @@ class _SideRow extends StatelessWidget {
         button: true,
         selected: sel,
         hint: item.external ? SsStrings.of(context).opensOutside : null,
-        child: Material(
-          color: sel ? c.accentSoft : AppColors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.field),
-          child: InkWell(
+        child: SsFocusRing(
+          child: Material(
+            color: sel ? c.accentSoft : AppColors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.field),
-            onTap: item.onTap == null
-                ? null
-                : () {
-                    onDone?.call();
-                    item.onTap!();
-                  },
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      sel ? (item.activeIcon ?? item.icon) : item.icon,
-                      size: 22,
-                      color: item.danger ? c.dangerText : (sel ? c.accentText : c.ink2),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: fg,
-                              fontSize: AppType.body,
-                              fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
-                            ),
-                          ),
-                          if (item.subtitle != null)
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.field),
+              onTap: item.onTap == null
+                  ? null
+                  : () {
+                      onDone?.call();
+                      item.onTap!();
+                    },
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Row(
+                    children: [
+                      Icon(
+                        sel ? (item.activeIcon ?? item.icon) : item.icon,
+                        size: 22,
+                        color: item.danger ? c.dangerText : (sel ? c.accentText : c.ink2),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             Text(
-                              item.subtitle!,
+                              item.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                              style: TextStyle(
+                                color: fg,
+                                fontSize: AppType.body,
+                                fontWeight: sel ? FontWeight.w800 : FontWeight.w600,
+                              ),
                             ),
-                        ],
-                      ),
-                    ),
-                    if (tag != null) ...[
-                      const SizedBox(width: 8),
-                      SsBadge(tag),
-                    ] else if (n > 0)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(99)),
-                        child: Text(
-                          n > 99 ? '99+' : '$n',
-                          style: AppTheme.number(context)
-                              .copyWith(color: AppColors.onDark, fontSize: AppType.label, fontWeight: FontWeight.w800),
+                            if (item.subtitle != null)
+                              Text(
+                                item.subtitle!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                              ),
+                          ],
                         ),
                       ),
-                    if (item.external && tag == null && n == 0) ...[
-                      const SizedBox(width: 8),
-                      ExcludeSemantics(child: Icon(Icons.open_in_new_rounded, size: 18, color: c.muted)),
+                      if (tag != null) ...[
+                        const SizedBox(width: 8),
+                        SsBadge(tag),
+                      ] else if (n > 0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(99)),
+                          child: Text(
+                            n > 99 ? '99+' : '$n',
+                            style: AppTheme.number(
+                              context,
+                            ).copyWith(color: AppColors.onDark, fontSize: AppType.label, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      if (item.external && tag == null && n == 0) ...[
+                        const SizedBox(width: 8),
+                        ExcludeSemantics(child: Icon(Icons.open_in_new_rounded, size: 18, color: c.muted)),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -609,6 +613,7 @@ class SsSideMenuHostState extends State<SsSideMenuHost> with TickerProviderState
 
   @override
   void dispose() {
+    _menuScope.dispose();
     _hint.dispose();
     _c.dispose();
     super.dispose();
@@ -642,8 +647,42 @@ class SsSideMenuHostState extends State<SsSideMenuHost> with TickerProviderState
 
   void _setOpen(bool v) {
     if (_open == v) return;
+    v ? _focusMenu() : _restoreFocus();
     setState(() => _open = v);
     widget.onOpenChanged?.call(v);
+  }
+
+  // v1.114.0 (D-pad e teclado): aberto, o foco vai para o menu (a primeira linha) e a tela de baixo sai da
+  // navegação; fechado, volta ao controle que abriu.
+  final FocusScopeNode _menuScope = FocusScopeNode(debugLabel: 'SsSideMenu');
+  FocusNode? _returnFocus;
+
+  void _focusMenu() {
+    final f = FocusManager.instance.primaryFocus;
+    if (f != null && f != _menuScope && !_menuScope.hasFocus) _returnFocus = f;
+    _tryFocusMenu(30);
+  }
+
+  // O painel só entra na árvore quando a animação sai do zero: tenta nos quadros seguintes.
+  void _tryFocusMenu(int left) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_open) return;
+      if (_menuScope.context == null) {
+        if (left > 0) _tryFocusMenu(left - 1);
+        return;
+      }
+      _menuScope.requestFocus();
+      if (ssFocusVisible() && _menuScope.focusedChild == null) _menuScope.nextFocus();
+    });
+  }
+
+  void _restoreFocus() {
+    final back = _returnFocus;
+    _returnFocus = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _open) return;
+      if (back != null && back.context != null && back.canRequestFocus) back.requestFocus();
+    });
   }
 
   void open() {
@@ -708,7 +747,10 @@ class SsSideMenuHostState extends State<SsSideMenuHost> with TickerProviderState
 
     Widget host = Stack(
       children: [
-        NotificationListener<NavigationNotification>(onNotification: _onNavigation, child: widget.child),
+        NotificationListener<NavigationNotification>(
+          onNotification: _onNavigation,
+          child: ExcludeFocus(excluding: _open, child: widget.child),
+        ),
         // Faixa da borda: pega o arraste com o menu fechado. Translúcida: o
         // toque passa para a tela de baixo.
         if (!_open && !yields)
@@ -819,7 +861,14 @@ class SsSideMenuHostState extends State<SsSideMenuHost> with TickerProviderState
                                 // amarelo duplo de depuração (o host fica por cima do Scaffold).
                                 child: Material(
                                   type: MaterialType.transparency,
-                                  child: _SsSideMenuScope(progress: _c, close: close, child: widget.menu),
+                                  child: _SsSideMenuScope(
+                                    progress: _c,
+                                    close: close,
+                                    child: ExcludeFocus(
+                                      excluding: !_open,
+                                      child: FocusScope(node: _menuScope, child: widget.menu),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),

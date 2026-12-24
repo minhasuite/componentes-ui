@@ -280,6 +280,7 @@ class SsFilterChip extends StatelessWidget {
         child: SsPressable(
           onTap: onTap,
           enabled: _enabled,
+          focusRadius: BorderRadius.circular(AppRadius.pill),
           // Marcou: o chip dá um pulinho com mola e o ✓ se desenha.
           child: AnimatedOpacity(
             duration: dur,

@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.113.0
+      ref: v1.114.0
 ```
 
 ```dart
@@ -654,6 +654,36 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.114.0: o anel de foco e o controle remoto da TV (SsFocusRing, SsBackKey)
+
+Pedido de minha-automacao-app#28 (o app no Fire TV Stick, sem toque). **Acréscimo, nada quebra no toque:** o anel só
+aparece no modo de foco tradicional (`FocusHighlightMode.traditional`, teclado ou D-pad); no celular, pelo dedo, nada
+muda. Só no Flutter (a TV é do app; o web usa o `:focus-visible` do navegador).
+
+- **Token `SsColors.focusRing`**: o acento da marca puxado para o `ink` até passar 3:1 (contorno, WCAG 1.4.11) sobre a
+  página, a superfície e o campo, no claro, no escuro e no preto total, em qualquer marca (`test/v11140_test.dart`).
+- **`SsFocusRing`**: contorno de 3 px a 2 px da peça, no canto dela, quando o foco está nela (ou num filho). Com
+  `onLongPress`, segurar o OK por `ssOkHold` (500 ms) chama o toque longo e soltar antes aciona a peça. Já vem em
+  `SsButton` (`autofocus:`, `focusNode:` novos), `SsIconButton`, `SsTextField`, `SsListItem` (`autofocus:`),
+  `SsDeviceTile` (o tile e a chave da bolha), `SsFilterChip`, `SsCard(onTap:)`, `SsTabsUnderline`, trilho do
+  `SsSideRail` (anel branco), linhas do `SsSideMenu` e "Procurar de novo" do `SsScanRadar` (`retryAutofocus:`).
+- **`SsPressable` com toque próprio** (`onTap`/`onLongPress`/`onDoubleTap`) ganha foco e o `ActivateIntent`: o OK
+  (`select` do D-pad, Enter, Enter numérico, os atalhos padrão do Flutter) faz o mesmo que o toque; segurar o OK, o
+  `onLongPress`. Sem toque próprio (filho `InkWell`), só o anel e o `onKeyLongPress:`. `autofocus:`, `focusNode:` e
+  `focusRadius:` novos.
+- **`SsTextField` na TV**: parado pelo foco do D-pad, fica somente leitura (o teclado da tela não pula a cada campo);
+  o OK, um toque ou começar a digitar entram na edição. Seta para cima e para baixo saem do campo de uma linha (o
+  padrão do Flutter deixava a seta no texto); parado, as laterais também.
+- **Menu lateral** (`SsSideMenuHost`): aberto, o foco vai à primeira linha e a tela de baixo sai da navegação
+  (`ExcludeFocus`); fechado, volta ao controle que abriu. **`showSsConfirm`** abre com o foco no Cancelar,
+  **`showSsNewsDialog`** no Fechar e o **`SsTour`** no Próximo (no foco tradicional).
+- **`SsBackKey`** (em volta do `Navigator`, `MaterialApp(builder:)`): a tecla Voltar do controle (`goBack`) passa pelo
+  voltar do sistema (`handlePopRoute`: diálogo e folha fecham, `PopScope` decide e, sem nada para fechar, o app sai),
+  tratando o apertar e o soltar para o Android não voltar duas vezes.
+
+Catálogo: `ss-focus-ring` (`test/catalogo_v11140.dart`). Teste e capturas: `test/v11140_test.dart`
+(`--dart-define=SHOTS_DIR=<pasta>` grava `anel-foco-{claro,escuro,preto}.png`).
 
 ## v1.113.0: o item marcado entra ao carregar a página (ss-animated-list, par do SsAnimatedItem(animateIn:))
 
@@ -6771,6 +6801,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.114.0` (24/12/2026): seção "v1.114.0". Acréscimo, nada quebra no toque: `SsFocusRing`, `SsBackKey` e o token `SsColors.focusRing`; as peças que recebem foco ganham o anel do D-pad/teclado e o segurar o OK, o `SsPressable` com toque ganha foco e `ActivateIntent`, o `SsTextField` só abre o teclado no OK, o menu lateral recebe o foco e o diálogo de confirmar abre no Cancelar (minha-automacao-app#28).
 - `v1.113.0` (23/12/2026): seção "v1.113.0". Acréscimo, nada quebra: o item com `data-ss-animated-list-enter` (filho direto de uma lista `ss-animated-list`) entra abrindo espaço ao carregar a página, no refresh por morph e no render de frame; a marca sai ao animar (o cache do Turbo não repete, a prévia não anima) e Reduzir movimento mostra na hora; `Ss::AnimatedListComponent::ENTER` (minhasuite/issues#383).
 - `v1.112.2` (23/12/2026): seção "v1.112.2". Correção, nada quebra: o título que se decifra (`mono: false`) mede a camada de novo quando as linhas do texto final mudam (fonte que chega no meio, outra largura); antes, na 1ª visita, desenhava uma linha a mais por cima do subtítulo (minhasuite/issues#378).
 - `v1.112.1` (23/12/2026): seção "v1.112.1". Correção, nada quebra: o fundo do `SsSideMenuHost` aberto sai da árvore do leitor de tela (era um nó da tela inteira, tocável e sem rótulo); fica o "Fechar" (minha-automacao-app#23).

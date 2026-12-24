@@ -15,6 +15,7 @@ import '../ss_card.dart';
 import '../ss_rows.dart' show SsDashedDivider;
 import '../ss_strings.dart';
 import 'tela_barra.dart';
+import '../v11140/focus.dart';
 
 /// Linhas de uma lista dentro de um card, separadas por um fio (o `.ss-rows`
 /// do web). Bom para [SsListItem], [SsSwitchRow] e linhas montadas no app.
@@ -486,19 +487,24 @@ class SsButtonGroup extends StatelessWidget {
                         enabled: b.onPressed != null,
                         label: b.tooltip,
                         excludeSemantics: true,
-                        child: InkWell(
-                          onTap: b.onPressed == null
-                              ? null
-                              : () {
-                                  SsHaptics.tick();
-                                  b.onPressed!();
-                                },
-                          highlightColor: c.accentSoft,
-                          splashColor: c.accent.withValues(alpha: .12),
-                          child: SizedBox(
-                            width: d.iconButton + 8,
-                            height: altura,
-                            child: Icon(b.icon, size: d.iconSize, color: b.onPressed == null ? c.muted2 : c.ink2),
+                        // v1.114.0: o anel do D-pad por dentro do segmento (o grupo corta o canto).
+                        child: SsFocusRing(
+                          inside: true,
+                          radius: BorderRadius.zero,
+                          child: InkWell(
+                            onTap: b.onPressed == null
+                                ? null
+                                : () {
+                                    SsHaptics.tick();
+                                    b.onPressed!();
+                                  },
+                            highlightColor: c.accentSoft,
+                            splashColor: c.accent.withValues(alpha: .12),
+                            child: SizedBox(
+                              width: d.iconButton + 8,
+                              height: altura,
+                              child: Icon(b.icon, size: d.iconSize, color: b.onPressed == null ? c.muted2 : c.ink2),
+                            ),
                           ),
                         ),
                       ),

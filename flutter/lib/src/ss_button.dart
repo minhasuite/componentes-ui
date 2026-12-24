@@ -45,6 +45,8 @@ class SsButton extends StatelessWidget {
     this.stacked = false,
     SsTone? tone,
     this.magnetic = false,
+    this.autofocus = false,
+    this.focusNode,
   }) : _text = false,
        _danger = false,
        // ignore: prefer_initializing_formals
@@ -69,6 +71,8 @@ class SsButton extends StatelessWidget {
     this.stacked = false,
     SsTone? tone,
     this.magnetic = false,
+    this.autofocus = false,
+    this.focusNode,
   }) : variant = SsButtonVariant.ghost,
        _text = false,
        _danger = false,
@@ -92,6 +96,8 @@ class SsButton extends StatelessWidget {
     this.stacked = false,
     bool solid = false,
     this.magnetic = false,
+    this.autofocus = false,
+    this.focusNode,
   }) : variant = SsButtonVariant.primary,
        _text = false,
        _danger = false,
@@ -116,6 +122,8 @@ class SsButton extends StatelessWidget {
     this.trailingIcon,
     SsTone? tone,
     bool onDark = false,
+    this.autofocus = false,
+    this.focusNode,
   }) : variant = SsButtonVariant.ghost,
        stacked = false,
        magnetic = false,
@@ -148,6 +156,12 @@ class SsButton extends StatelessWidget {
   /// "reduzir movimento". Só no site e no botão principal da tela de entrada; nunca em tela de trabalho, lista,
   /// formulário nem com [expand]. Não existe no [SsButton.text].
   final bool magnetic;
+
+  /// v1.114.0: o botão já abre com o foco (a primeira parada do D-pad da TV ou do teclado).
+  final bool autofocus;
+
+  /// v1.114.0: o nó de foco do botão (para dar o foco de fora: `focusNode.requestFocus()`).
+  final FocusNode? focusNode;
 
   final String label;
   final VoidCallback? onPressed;
@@ -300,6 +314,7 @@ class SsButton extends StatelessWidget {
   ) {
     return SsPressable(
       enabled: enabled,
+      focusRadius: radius,
       child: Opacity(
         opacity: enabled ? 1 : 0.5,
         child: Container(
@@ -324,6 +339,8 @@ class SsButton extends StatelessWidget {
             borderRadius: radius,
             child: InkWell(
               onTap: enabled ? onPressed : null,
+              autofocus: autofocus,
+              focusNode: focusNode,
               borderRadius: radius,
               child: Padding(
                 padding: stacked

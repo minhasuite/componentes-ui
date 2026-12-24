@@ -13,6 +13,7 @@ import '../motion.dart';
 import '../ss_fit.dart';
 import '../ss_strings.dart';
 import '../v1110/platform.dart';
+import '../v11140/focus.dart';
 
 /// Visual do [SsIconButton].
 enum SsIconButtonVariant {
@@ -109,26 +110,31 @@ class SsIconButton extends StatelessWidget {
             SsIconButtonVariant.tonal => c.field,
             _ => null,
           };
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      isSelected: selected,
-      icon: i,
-      style: IconButton.styleFrom(
-        foregroundColor: fg,
-        backgroundColor: bg,
-        disabledForegroundColor: c.muted2,
-        highlightColor: variant == SsIconButtonVariant.danger ? AppColors.dangerSoft : c.accentSoft,
-        fixedSize: Size.square(size),
-        minimumSize: Size.square(size),
-        tapTargetSize: MaterialTapTargetSize.padded,
-        // O tamanho já vem da SsDensity: sem o ajuste do visualDensity do tema,
-        // que no compacto baixaria o alvo de toque para 40.
-        visualDensity: VisualDensity.standard,
-        side: variant == SsIconButtonVariant.outline ? BorderSide(color: c.line) : null,
-        shape: variant == SsIconButtonVariant.plain
-            ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(size * .3))
-            : const CircleBorder(),
+    // v1.114.0: o anel do foco pelo D-pad da TV ou pelo teclado (nunca no toque).
+    return SsFocusRing(
+      circle: variant != SsIconButtonVariant.plain,
+      radius: BorderRadius.circular(size * .3),
+      child: IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        isSelected: selected,
+        icon: i,
+        style: IconButton.styleFrom(
+          foregroundColor: fg,
+          backgroundColor: bg,
+          disabledForegroundColor: c.muted2,
+          highlightColor: variant == SsIconButtonVariant.danger ? AppColors.dangerSoft : c.accentSoft,
+          fixedSize: Size.square(size),
+          minimumSize: Size.square(size),
+          tapTargetSize: MaterialTapTargetSize.padded,
+          // O tamanho já vem da SsDensity: sem o ajuste do visualDensity do tema,
+          // que no compacto baixaria o alvo de toque para 40.
+          visualDensity: VisualDensity.standard,
+          side: variant == SsIconButtonVariant.outline ? BorderSide(color: c.line) : null,
+          shape: variant == SsIconButtonVariant.plain
+              ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(size * .3))
+              : const CircleBorder(),
+        ),
       ),
     );
   }

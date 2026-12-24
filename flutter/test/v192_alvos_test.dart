@@ -292,7 +292,7 @@ void main() {
         ),
       );
       expect(t.getSize(find.byType(InkWell).first).height, greaterThanOrEqualTo(48));
-      expect(t.getSemantics(find.byType(SsIconButton)).id, isNot(t.getSemantics(find.text('Ana')).id));
+      expect(t.getSemantics(find.byType(IconButton)).id, isNot(t.getSemantics(find.text('Ana')).id));
       h.dispose();
     });
 

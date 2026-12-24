@@ -37,12 +37,17 @@ class SsListItem extends StatelessWidget {
     this.swipeStart,
     this.swipeEnd,
     this.swipeEndActions,
+    this.autofocus = false,
   }) : assert(swipeEnd == null || swipeEndActions == null, 'SsListItem: use swipeEnd: ou swipeEndActions:');
 
   /// v1.9: o toque longo abre o [SsContextMenu] com estas ações (o item levanta e as ações aparecem
   /// ancoradas); no leitor de tela viram ações personalizadas do item. Ganha do [onLongPress]. Par do menu ⋮
   /// do web (`Ss::RowActionsComponent`).
   final List<SsContextAction> contextActions;
+
+  /// v1.114.0: a linha já abre com o foco (a primeira parada do D-pad da TV ou do teclado). OK aciona o
+  /// [onTap]; segurar o OK, o [onLongPress].
+  final bool autofocus;
 
   /// v1.9: deslizar para a direita ([swipeStart]) ou para a esquerda ([swipeEnd]) faz a ação rápida
   /// ([SsSwipeAction]; destrutiva encolhe o item). Use com `key:` estável na lista. No web as mesmas
@@ -99,6 +104,7 @@ class SsListItem extends StatelessWidget {
     final item = InkWell(
       onTap: onTap,
       onLongPress: contextActions.isEmpty ? onLongPress : null,
+      autofocus: autofocus,
       borderRadius: BorderRadius.circular(d.radiusField),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 4, vertical: d.rowPadV),
@@ -161,7 +167,13 @@ class SsListItem extends StatelessWidget {
     );
     final toca = onTap != null || onLongPress != null || contextActions.isNotEmpty;
     // Tocável: afunda de leve no toque e volta com mola ao soltar.
-    Widget tocavel = SsPressable(enabled: toca, scale: .98, child: item);
+    Widget tocavel = SsPressable(
+      enabled: toca,
+      scale: .98,
+      focusRadius: BorderRadius.circular(d.radiusField),
+      onKeyLongPress: contextActions.isEmpty ? onLongPress : null,
+      child: item,
+    );
     // v1.9.2: linha de uma linha só com `leading:` desenha 44 (32 + respiro no compacto; avatar pequeno no
     // padrão). Com [trailing] (que pode ter botão próprio, que não pode se fundir com a linha), a linha cresce
     // até 48; sem ele, o alvo cresce por fora (abaixo, no fim).

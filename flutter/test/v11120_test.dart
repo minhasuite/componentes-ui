@@ -48,13 +48,13 @@ Future<void> _desmonta(WidgetTester t) async {
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  test('versão 1.113.0; seção no README, linha em Versões e paridade', () {
-    expect(ssComponentesUiVersion, '1.113.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.113.0'));
+  test('versão 1.114.0; seção no README, linha em Versões e paridade', () {
+    expect(ssComponentesUiVersion, '1.114.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.114.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.112.0: confirmação antes do SsMorphButton'));
     expect(readme, contains('- `v1.112.0` ('));
-    expect(readme, contains('ref: v1.113.0'));
+    expect(readme, contains('ref: v1.114.0'));
     expect(readme.indexOf('## v1.112.0'), lessThan(readme.indexOf('## v1.111.0')));
     expect(File('../paridade.yml').readAsStringSync(), contains('v1.112.0: sem par novo'));
     expect(File('test/catalogo_v09_b.dart').readAsStringSync(), contains('v1.112.0 · confirm:'));

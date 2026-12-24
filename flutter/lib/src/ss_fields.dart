@@ -24,6 +24,7 @@ import 'v1130/speech.dart';
 import 'v1130/spoken_amount.dart';
 import 'v1130/strings.dart';
 import 'v1110/platform.dart';
+import 'v11140/focus.dart';
 
 /// Validadores prontos para os campos `Ss*`. As mensagens saem em português;
 /// para outro idioma, passe [SsStrings] (ex.:
@@ -376,12 +377,88 @@ class _SsTextFieldState extends State<SsTextField> with SingleTickerProviderStat
   var _hasError = false;
   var _blur = false;
 
+  // v1.114.0 (TV e teclado): no foco pelo D-pad ou pelo teclado ([ssFocusVisible]) o campo só para ali, sem abrir
+  // o teclado da tela (somente leitura); o OK (ou um toque) entra na edição e abre o teclado. Sai do foco, volta.
+  var _typing = false;
+  var _okDown = false;
+  bool get _dpadOnly => !_typing && !widget.readOnly && widget.enabled && ssFocusVisible();
+
+  void _hlMode(FocusHighlightMode _) {
+    if (mounted && !_focus.hasFocus) setState(() {});
+  }
+
+  void _startTyping() {
+    if (widget.readOnly) {
+      widget.onTap?.call();
+      return;
+    }
+    if (!_typing) setState(() => _typing = true);
+  }
+
+  KeyEventResult _key(FocusNode _, KeyEvent e) {
+    if (!_focus.hasFocus) return KeyEventResult.ignored;
+    if (ssOkKeys.contains(e.logicalKey)) {
+      if (e is KeyDownEvent && (_dpadOnly || (widget.readOnly && widget.onTap != null))) {
+        _okDown = true;
+        _startTyping();
+        return KeyEventResult.handled;
+      }
+      if (_okDown) {
+        if (e is KeyUpEvent) _okDown = false;
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
+    // Teclado de verdade: começar a digitar num campo parado pelo foco entra na edição.
+    final ch = e.character;
+    if (e is KeyDownEvent && _dpadOnly && ch != null && ch.trim().isNotEmpty && ch.codeUnitAt(0) >= 32) {
+      _startTyping();
+    }
+    return KeyEventResult.ignored;
+  }
+
+  // Seta para cima/baixo sai do campo de uma linha (o padrão do Flutter deixa a seta no texto); parado pelo foco,
+  // as laterais também.
+  Map<ShortcutActivator, Intent> get _arrows {
+    final oneLine = widget.obscureText || widget.maxLines == 1;
+    return {
+      if (oneLine) ...{
+        const SingleActivator(LogicalKeyboardKey.arrowUp): const DirectionalFocusIntent(
+          TraversalDirection.up,
+          ignoreTextFields: false,
+        ),
+        const SingleActivator(LogicalKeyboardKey.arrowDown): const DirectionalFocusIntent(
+          TraversalDirection.down,
+          ignoreTextFields: false,
+        ),
+      },
+      if (_dpadOnly) ...{
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): const DirectionalFocusIntent(
+          TraversalDirection.left,
+          ignoreTextFields: false,
+        ),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): const DirectionalFocusIntent(
+          TraversalDirection.right,
+          ignoreTextFields: false,
+        ),
+      },
+    };
+  }
+
   @override
   void initState() {
     super.initState();
+    FocusManager.instance.addHighlightModeListener(_hlMode);
     _focus.addListener(() {
+      // Só passou pelo campo com o D-pad (sem entrar na edição): não valida ao sair, senão o formulário
+      // inteiro acusaria erro enquanto a pessoa só anda até o botão.
+      final passou = !_focus.hasFocus && _dpadOnly;
+      if (!_focus.hasFocus) {
+        _typing = false;
+        _okDown = false;
+      }
       setState(() {});
-      if (!_focus.hasFocus && widget.validator != null) {
+      if (!_focus.hasFocus && !passou && widget.validator != null) {
         _blur = true;
         _field.currentState?.validate();
         _blur = false;
@@ -391,6 +468,7 @@ class _SsTextFieldState extends State<SsTextField> with SingleTickerProviderStat
 
   @override
   void dispose() {
+    FocusManager.instance.removeHighlightModeListener(_hlMode);
     if (widget.focusNode == null) _focus.dispose();
     _shake.dispose();
     super.dispose();
@@ -453,8 +531,13 @@ class _SsTextFieldState extends State<SsTextField> with SingleTickerProviderStat
       minLines: widget.obscureText ? null : widget.minLines,
       enabled: widget.enabled,
       autofocus: widget.autofocus,
-      readOnly: widget.readOnly,
-      onTap: widget.onTap,
+      readOnly: widget.readOnly || _dpadOnly,
+      onTap: widget.onTap == null && !_dpadOnly
+          ? null
+          : () {
+              if (_dpadOnly) _startTyping();
+              widget.onTap?.call();
+            },
       textAlign: widget.textAlign,
       style: estilo,
       errorBuilder: (_, msg) => _ErrorLine(msg),
@@ -514,7 +597,19 @@ class _SsTextFieldState extends State<SsTextField> with SingleTickerProviderStat
               ),
               // v1.9.3: o nó do campo no leitor de tela tem 48 (no compacto media 33). Com suffix (um botão
               // próprio, ex. mostrar senha) fica como estava, para o botão não se fundir ao campo.
-              child: _alvo48(widget.label != null ? Semantics(label: widget.label, child: campo) : campo, d),
+              child: SsFocusRing(
+                radius: BorderRadius.circular(d.radiusField),
+                child: Focus(
+                  canRequestFocus: false,
+                  skipTraversal: true,
+                  includeSemantics: false,
+                  onKeyEvent: _key,
+                  child: Shortcuts(
+                    shortcuts: _arrows,
+                    child: _alvo48(widget.label != null ? Semantics(label: widget.label, child: campo) : campo, d),
+                  ),
+                ),
+              ),
             ),
           ],
         ),
@@ -1725,106 +1820,112 @@ class _SsSwitchState extends State<SsSwitch> with SingleTickerProviderStateMixin
       toggled: widget.value,
       enabled: on,
       onTap: on ? () => widget.onChanged!(!widget.value) : null,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: on ? _alterna : null,
-        child: SizedBox(
-          width: 60,
-          height: 48,
-          child: Center(
-            child: Opacity(
-              opacity: on ? 1 : .5,
-              child: AnimatedBuilder(
-                animation: _c,
-                builder: (context, _) {
-                  final t = _c.value;
-                  final p = _pos;
-                  final k = _cheio.clamp(0.0, 1.0);
-                  final dist = (_to - _from).abs();
-                  final indo = _to >= _from;
-                  // Gota: estica até 1,45× no caminho e volta a ser bola na batida.
-                  final gota = t >= 1 ? 0.0 : math.sin(math.pi * (t / _batida).clamp(0.0, 1.0)) * dist;
-                  // Amassado: chega rápido no máximo e volta com a mola (passa um tiquinho).
-                  final v = ((t - _batida) / (1 - _batida)).clamp(0.0, 1.0);
-                  final amassa = t >= 1 || v <= 0
-                      ? 0.0
-                      : (v < .12 ? v / .12 : 1 - SsMotion.bounce.transform((v - .12) / .88)) * dist;
-                  final frente = _pad + p * curso;
-                  final esticada = _thumb + _thumb * .45 * gota;
-                  final w = esticada * (1 - .18 * amassa);
-                  final hh = _thumb * (1 - .12 * gota) * (1 + .12 * amassa);
-                  // A ponta de trás fica para trás; no amassado, encosta na parede.
-                  final left = (indo ? frente + _thumb - w : frente).clamp(1.0, _w - w - 1);
-                  // ✓: ligando, entra girando (−90° → 0) e pula depois da batida;
-                  // desligando, some rápido.
-                  final double icone, giro;
-                  if (widget.value) {
-                    final a = ((t - .4) / .6).clamp(0.0, 1.0);
-                    icone = a <= 0 ? 0 : SsMotion.pop.transform(a);
-                    giro = -math.pi / 2 * (1 - Curves.easeOutCubic.transform(a));
-                  } else {
-                    icone = t >= 1 ? 0 : (1 - t / .2).clamp(0.0, 1.0);
-                    giro = 0;
-                  }
-                  return CustomPaint(
-                    painter: _SwitchTrackPainter(
-                      cheio: k,
-                      centro: const Offset(_pad + _thumb / 2, _h / 2),
-                      vazio: c.field,
-                      bordaVazia: c.line,
-                      cor: accent,
-                    ),
-                    child: SizedBox(
-                      width: _w,
-                      height: _h,
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          // Halo: um anel se abre em volta da bolinha quando ela bate no fim.
-                          Positioned(
-                            left: _pad + _to * curso,
-                            top: (_h - _thumb) / 2,
-                            width: _thumb,
-                            height: _thumb,
-                            child: SsRipple(
-                              trigger: widget.value,
-                              delay: SsMotion.worm * _batida * .9,
-                              duration: const Duration(milliseconds: 420),
-                              begin: 1,
-                              color: accent,
-                              child: const SizedBox.shrink(),
-                            ),
-                          ),
-                          Positioned(
-                            left: left,
-                            top: (_h - hh) / 2,
-                            width: w,
-                            height: hh,
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: Color.lerp(c.muted, AppColors.onDark, k),
-                                borderRadius: BorderRadius.circular(_thumb / 2),
-                                boxShadow: const [
-                                  BoxShadow(color: Color(0x29000000), blurRadius: 3, offset: Offset(0, 1)),
-                                ],
-                              ),
-                              child: icone <= 0
-                                  ? null
-                                  : Center(
-                                      child: Transform(
-                                        alignment: Alignment.center,
-                                        transform: Matrix4.rotationZ(giro)
-                                          ..multiply(Matrix4.diagonal3Values(icone, icone, 1)),
-                                        child: SsCheckMark(value: true, size: 14, color: accent, strokeWidth: 2.2),
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        ],
+      // v1.114.0: a chave recebe foco (D-pad da TV, teclado) e o OK alterna.
+      child: SsFocusTarget(
+        enabled: on,
+        onActivate: _alterna,
+        radius: BorderRadius.circular(AppRadius.pill),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: on ? _alterna : null,
+          child: SizedBox(
+            width: 60,
+            height: 48,
+            child: Center(
+              child: Opacity(
+                opacity: on ? 1 : .5,
+                child: AnimatedBuilder(
+                  animation: _c,
+                  builder: (context, _) {
+                    final t = _c.value;
+                    final p = _pos;
+                    final k = _cheio.clamp(0.0, 1.0);
+                    final dist = (_to - _from).abs();
+                    final indo = _to >= _from;
+                    // Gota: estica até 1,45× no caminho e volta a ser bola na batida.
+                    final gota = t >= 1 ? 0.0 : math.sin(math.pi * (t / _batida).clamp(0.0, 1.0)) * dist;
+                    // Amassado: chega rápido no máximo e volta com a mola (passa um tiquinho).
+                    final v = ((t - _batida) / (1 - _batida)).clamp(0.0, 1.0);
+                    final amassa = t >= 1 || v <= 0
+                        ? 0.0
+                        : (v < .12 ? v / .12 : 1 - SsMotion.bounce.transform((v - .12) / .88)) * dist;
+                    final frente = _pad + p * curso;
+                    final esticada = _thumb + _thumb * .45 * gota;
+                    final w = esticada * (1 - .18 * amassa);
+                    final hh = _thumb * (1 - .12 * gota) * (1 + .12 * amassa);
+                    // A ponta de trás fica para trás; no amassado, encosta na parede.
+                    final left = (indo ? frente + _thumb - w : frente).clamp(1.0, _w - w - 1);
+                    // ✓: ligando, entra girando (−90° → 0) e pula depois da batida;
+                    // desligando, some rápido.
+                    final double icone, giro;
+                    if (widget.value) {
+                      final a = ((t - .4) / .6).clamp(0.0, 1.0);
+                      icone = a <= 0 ? 0 : SsMotion.pop.transform(a);
+                      giro = -math.pi / 2 * (1 - Curves.easeOutCubic.transform(a));
+                    } else {
+                      icone = t >= 1 ? 0 : (1 - t / .2).clamp(0.0, 1.0);
+                      giro = 0;
+                    }
+                    return CustomPaint(
+                      painter: _SwitchTrackPainter(
+                        cheio: k,
+                        centro: const Offset(_pad + _thumb / 2, _h / 2),
+                        vazio: c.field,
+                        bordaVazia: c.line,
+                        cor: accent,
                       ),
-                    ),
-                  );
-                },
+                      child: SizedBox(
+                        width: _w,
+                        height: _h,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            // Halo: um anel se abre em volta da bolinha quando ela bate no fim.
+                            Positioned(
+                              left: _pad + _to * curso,
+                              top: (_h - _thumb) / 2,
+                              width: _thumb,
+                              height: _thumb,
+                              child: SsRipple(
+                                trigger: widget.value,
+                                delay: SsMotion.worm * _batida * .9,
+                                duration: const Duration(milliseconds: 420),
+                                begin: 1,
+                                color: accent,
+                                child: const SizedBox.shrink(),
+                              ),
+                            ),
+                            Positioned(
+                              left: left,
+                              top: (_h - hh) / 2,
+                              width: w,
+                              height: hh,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: Color.lerp(c.muted, AppColors.onDark, k),
+                                  borderRadius: BorderRadius.circular(_thumb / 2),
+                                  boxShadow: const [
+                                    BoxShadow(color: Color(0x29000000), blurRadius: 3, offset: Offset(0, 1)),
+                                  ],
+                                ),
+                                child: icone <= 0
+                                    ? null
+                                    : Center(
+                                        child: Transform(
+                                          alignment: Alignment.center,
+                                          transform: Matrix4.rotationZ(giro)
+                                            ..multiply(Matrix4.diagonal3Values(icone, icone, 1)),
+                                          child: SsCheckMark(value: true, size: 14, color: accent, strokeWidth: 2.2),
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),

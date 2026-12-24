@@ -8,6 +8,7 @@ import '../app_theme.dart';
 import '../density.dart';
 import '../motion.dart';
 import '../ss_strings.dart';
+import '../v11140/focus.dart';
 
 /// Condição do tempo do [SsWeatherCard].
 enum SsWeatherCondition { clear, clearNight, partlyCloudy, cloudy, rain, storm, snow, fog, wind }
@@ -648,9 +649,13 @@ class SsScanRadar extends StatefulWidget {
     this.emptyLabel,
     this.retryLabel,
     this.compact = false,
+    this.retryAutofocus = false,
   });
 
   final SsScanState state;
+
+  /// v1.114.0: "Procurar de novo" abre com o foco (a primeira parada do D-pad da TV quando nada foi achado).
+  final bool retryAutofocus;
 
   /// Em linha: radar pequeno ao lado do texto.
   final bool compact;
@@ -763,11 +768,16 @@ class _SsScanRadarState extends State<SsScanRadar> with SingleTickerProviderStat
       ),
     );
     final retry = vazio && widget.onRetry != null
-        ? TextButton.icon(
-            onPressed: widget.onRetry,
-            icon: const Icon(Icons.refresh_rounded, size: 18),
-            label: Text(widget.retryLabel ?? _s.searchAgain),
-            style: TextButton.styleFrom(foregroundColor: c.accentText),
+        // v1.114.0: o anel do D-pad e o foco inicial ([retryAutofocus]).
+        ? SsFocusRing(
+            radius: BorderRadius.circular(AppRadius.pill),
+            child: TextButton.icon(
+              onPressed: widget.onRetry,
+              autofocus: widget.retryAutofocus,
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(widget.retryLabel ?? _s.searchAgain),
+              style: TextButton.styleFrom(foregroundColor: c.accentText),
+            ),
           )
         : null;
 
