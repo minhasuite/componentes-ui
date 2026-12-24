@@ -9,6 +9,7 @@ import 'ss_async.dart' show SsSelfScrolling;
 import 'ss_strings.dart';
 import 'v130/appearance.dart' show SsAppearanceController, SsAppearancePanel;
 import 'v1840/theme_reveal.dart' show ThemeRevealArea;
+import 'v11140/focus.dart' show SsFocusRing, ssFocusVisible;
 
 // Aba "Mais" padrão da suíte (o modelo é o menu do meu-financeiro).
 // Arquivo idêntico em todos os apps: só usa o ColorScheme, então não depende
@@ -432,6 +433,8 @@ class SsMenuSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SsMenuCard(
+    // v1.116.0: o anel do D-pad/teclado na linha inteira (o ListTile é o foco; a chave de dentro sai da navegação).
+    focusRing: true,
     padding: EdgeInsets.symmetric(horizontal: icon == null ? 4 : 0, vertical: 2),
     // O interruptor da suíte (a bolinha estica, amassa no fim e a cor escorre
     // na trilha), na cor primária do tema.
@@ -448,7 +451,9 @@ class SsMenuSwitch extends StatelessWidget {
         leading: icon == null ? null : _MenuIcon(icon!, Theme.of(context).colorScheme.primary),
         title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: subtitle == null ? null : Text(subtitle!),
-        trailing: SsSwitch(value: value, onChanged: onChanged, activeColor: Theme.of(context).colorScheme.primary),
+        trailing: ExcludeFocus(
+          child: SsSwitch(value: value, onChanged: onChanged, activeColor: Theme.of(context).colorScheme.primary),
+        ),
       ),
     ),
   );
@@ -510,11 +515,15 @@ class _MenuIcon extends StatelessWidget {
 /// para os widgets livres do [SsMenuView] (`appearance`, `SsMenuSection.top`
 /// e `extra`) ficarem no mesmo cartão.
 class SsMenuCard extends StatelessWidget {
-  const SsMenuCard({super.key, required this.child, this.onTap, this.onLongPress, this.padding});
+  const SsMenuCard({super.key, required this.child, this.onTap, this.onLongPress, this.padding, this.focusRing});
 
   final Widget child;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
+
+  /// v1.116.0: o anel do foco pelo D-pad da TV ou pelo teclado em volta do cartão ([SsFocusRing]). Nulo: só com
+  /// [onTap] (a linha do [SsMenuRow]); o cartão de widgets livres, com peças de foco dentro, fica sem.
+  final bool? focusRing;
 
   /// Nulo: `cardPad` da [SsDensity] (16 no padrão).
   final EdgeInsetsGeometry? padding;
@@ -525,36 +534,38 @@ class SsMenuCard extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final d = SsDensity.of(context);
     final radius = BorderRadius.circular(d.radiusCard + 2);
-    return Padding(
-      padding: EdgeInsets.only(bottom: d.gap - 2),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          border: dark ? Border.all(color: s.outlineVariant) : null,
-          boxShadow: dark
+    final Widget card = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: dark ? Border.all(color: s.outlineVariant) : null,
+        boxShadow: dark
+            ? null
+            : const [
+                BoxShadow(color: Color(0x0D1B1640), offset: Offset(0, 1), blurRadius: 2),
+                BoxShadow(color: Color(0x141B1640), offset: Offset(0, 10), blurRadius: 28, spreadRadius: -10),
+              ],
+      ),
+      child: Material(
+        color: s.surface,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          // v0.24: abrir um item solta o foco antes (a volta não devolve o teclado à busca do menu). v1.116.0: só no
+          // toque; pelo D-pad/teclado o foco fica na linha (a volta devolve o controle a ela).
+          onTap: onTap == null
               ? null
-              : const [
-                  BoxShadow(color: Color(0x0D1B1640), offset: Offset(0, 1), blurRadius: 2),
-                  BoxShadow(color: Color(0x141B1640), offset: Offset(0, 10), blurRadius: 28, spreadRadius: -10),
-                ],
-        ),
-        child: Material(
-          color: s.surface,
-          borderRadius: radius,
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            // v0.24: abrir um item solta o foco antes (a volta não devolve o teclado à busca do menu).
-            onTap: onTap == null
-                ? null
-                : () {
-                    FocusManager.instance.primaryFocus?.unfocus();
-                    onTap!();
-                  },
-            onLongPress: onLongPress,
-            child: Padding(padding: padding ?? EdgeInsets.all(d.cardPad), child: child),
-          ),
+              : () {
+                  if (!ssFocusVisible()) FocusManager.instance.primaryFocus?.unfocus();
+                  onTap!();
+                },
+          onLongPress: onLongPress,
+          child: Padding(padding: padding ?? EdgeInsets.all(d.cardPad), child: child),
         ),
       ),
+    );
+    return Padding(
+      padding: EdgeInsets.only(bottom: d.gap - 2),
+      child: (focusRing ?? onTap != null) ? SsFocusRing(radius: radius, child: card) : card,
     );
   }
 }

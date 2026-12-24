@@ -8,9 +8,9 @@ class V11120WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers/ss_morph_controller.js").read
 
-  test "versão 1.115.0; seção no README, linha em Versões e paridade" do
-    assert_equal "1.115.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.115.0"
+  test "versão 1.116.0; seção no README, linha em Versões e paridade" do
+    assert_equal "1.116.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.116.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.112.0: confirmação antes do SsMorphButton"
     assert_includes readme, "- `v1.112.0` ("

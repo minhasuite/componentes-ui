@@ -31,13 +31,13 @@ class V11100WebTest < ComponentTest
                                                       archived_url: "/n?arquivadas=1", inbox_url: "/n", **args))
   end
 
-  test "versão 1.115.0; seção no README, linha em Versões, paridade, catálogo e CSS importado" do
-    assert_equal "1.115.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.115.0"
+  test "versão 1.116.0; seção no README, linha em Versões, paridade, catálogo e CSS importado" do
+    assert_equal "1.116.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.116.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.110.0: o arrastar com ações na central de notificações"
     assert_includes readme, "- `v1.110.0` ("
-    assert_includes readme, "ref: v1.115.0"
+    assert_includes readme, "ref: v1.116.0"
     assert_operator readme.index("## v1.110.0"), :<, readme.index("## v1.109.0")
     assert_includes REPO.join("paridade.yml").read, "v1.110.0: sem par novo"
     cat = REPO.join("rails/catalogo/index.html").read

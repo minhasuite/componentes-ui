@@ -216,3 +216,6 @@ export 'src/v1840/theme_reveal.dart' show SsThemeReveal, SsThemeRevealState;
 export 'src/v1930/magnetic.dart' show SsMagnetic;
 export 'src/v11140/focus.dart' show SsFocusRing, SsBackKey, ssOkKeys, ssOkHold, ssFocusVisible;
 export 'src/v11150/tv_notice.dart' show SsTvNotice, SsTvNoticeLevel;
+// v1.116.0: acordar o quiosque/protetor pelo teclado e pelo controle remoto da TV.
+export 'src/v11160/key_wake.dart' show SsKeyWake;
+export 'src/v11160/focus_edge.dart' show SsFocusEdge;
