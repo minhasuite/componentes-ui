@@ -7,6 +7,30 @@ import '../ss_badge.dart';
 import '../ss_button.dart';
 import '../ss_strings.dart';
 
+/// v1.118.0: um botão do [SsTvNotice] (resposta do aviso pelo controle da TV, minha-automacao-app#40).
+@immutable
+class SsTvNoticeAction {
+  const SsTvNoticeAction({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.loading = false,
+    this.danger = false,
+  });
+
+  final String label;
+
+  /// O OK no botão. Enquanto algum botão do aviso está [loading], o OK em qualquer um é ignorado.
+  final VoidCallback onPressed;
+  final IconData? icon;
+
+  /// Enviando: o botão gira e os outros ignoram o OK.
+  final bool loading;
+
+  /// Botão vermelho (o comando de risco).
+  final bool danger;
+}
+
 /// Nível do [SsTvNotice]: o mesmo `priority` dos avisos (normal, importante, crítico).
 enum SsTvNoticeLevel { normal, high, critical }
 
@@ -18,6 +42,12 @@ enum SsTvNoticeLevel { normal, high, critical }
 /// - **crítico** ([onAcknowledge]): fica até o OK no botão "Ciente" (com foco ao abrir e o anel do D-pad do
 ///   [SsButton]); [busy] enquanto envia; [error] mostra o erro em cima do botão, que passa a "Tentar de novo".
 ///   A dica embaixo lembra que o Voltar esconde sem dar ciência.
+///
+/// v1.118.0, **vários botões** ([actions], minha-automacao-app#40): o foco começa no primeiro (com o anel do D-pad do
+/// [SsButton]), as setas andam entre eles e o OK aciona; enquanto um está carregando, o OK nos outros é ignorado e,
+/// ao terminar, o foco volta ao botão que tinha. [error] aparece em cima dos botões (com [errorIcon]) e [note] é uma
+/// linha neutra (ex. "Respondido: Abrir, por Ana"). Com [actions], [onAcknowledge] não é usado. A confirmação de um
+/// botão de risco é o [SsTvConfirm], que quem chama põe no lugar do aviso. Sem botões, o [error] aparece sozinho.
 ///
 /// `SsTvNotice(title: 'Campainha', body: 'Alguém no portão', display: Duration(seconds: 8), onTimeout: sumir)`
 /// `SsTvNotice(title: 'Fumaça na cozinha', level: SsTvNoticeLevel.critical, onAcknowledge: ciente)`
@@ -37,6 +67,9 @@ class SsTvNotice extends StatefulWidget {
     this.busy = false,
     this.error,
     this.width = 560,
+    this.actions,
+    this.errorIcon,
+    this.note,
   });
 
   final String title;
@@ -69,16 +102,43 @@ class SsTvNotice extends StatefulWidget {
   /// Largura máxima do cartão em dp (a tela da TV tem 960 dp).
   final double width;
 
+  /// v1.118.0: os botões do aviso (o primeiro cheio, os outros fantasma, [SsTvNoticeAction.danger] vermelho).
+  /// Nulo ou vazio: o [onAcknowledge] de antes.
+  final List<SsTvNoticeAction>? actions;
+
+  /// v1.118.0: o ícone do [error] (padrão: sem rede). Ex.: `Icons.lock_outline_rounded` no "Sem permissão".
+  final IconData? errorIcon;
+
+  /// v1.118.0: uma linha neutra em cima dos botões (ou no lugar deles), ex. quem já respondeu.
+  final String? note;
+
   @override
   State<SsTvNotice> createState() => _SsTvNoticeState();
 }
 
 class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateMixin {
   AnimationController? _clock;
+  final _nodes = <FocusNode>[];
+
+  /// O botão que tinha o foco quando o envio começou (o carregando tira o foco dele).
+  int? _lastFocused;
+
+  List<SsTvNoticeAction> get _actions => widget.actions ?? const [];
+  bool get _busy => _actions.any((a) => a.loading);
+
+  void _syncNodes() {
+    while (_nodes.length < _actions.length) {
+      _nodes.add(FocusNode(debugLabel: 'ss-tv-notice-${_nodes.length}'));
+    }
+    while (_nodes.length > _actions.length) {
+      _nodes.removeLast().dispose();
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    _syncNodes();
     _start();
   }
 
@@ -87,6 +147,26 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
     super.didUpdateWidget(old);
     // O reenvio do mesmo aviso (mesma tag) recomeça a contagem.
     if (old.display != widget.display || old.title != widget.title || old.body != widget.body) _start();
+    final wasBusy = (old.actions ?? const []).any((a) => a.loading);
+    if (!wasBusy && _busy) {
+      final i = _nodes.indexWhere((n) => n.hasFocus);
+      if (i >= 0) _lastFocused = i;
+    }
+    _syncNodes();
+    // Terminou de enviar: o foco volta ao botão que tinha (o carregando o tirou).
+    if (wasBusy && !_busy && _nodes.isNotEmpty) {
+      final i = (_lastFocused ?? 0).clamp(0, _nodes.length - 1);
+      _lastFocused = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_nodes.any((n) => n.hasFocus)) _nodes[i].requestFocus();
+      });
+    }
+  }
+
+  void _press(int i) {
+    if (_busy) return; // um envio por vez: o segundo OK não faz nada
+    _lastFocused = i;
+    _actions[i].onPressed();
   }
 
   void _start() {
@@ -104,6 +184,9 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
   @override
   void dispose() {
     _clock?.dispose();
+    for (final n in _nodes) {
+      n.dispose();
+    }
     super.dispose();
   }
 
@@ -121,6 +204,49 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
         SsTvNoticeLevel.critical => Icons.error_outline_rounded,
       };
 
+  Widget _actionButton(int i, SsTvNoticeAction a) {
+    final busy = _busy;
+    final variant = a.danger
+        ? SsButtonVariant.danger
+        : i == 0
+        ? SsButtonVariant.primary
+        : SsButtonVariant.ghost;
+    return SsButton(
+      label: a.label,
+      icon: a.icon,
+      variant: variant,
+      loading: a.loading,
+      // Enquanto envia, os outros botões não aceitam OK (e ficam com o foco, sem desligar).
+      onPressed: () => _press(i),
+      expand: false,
+      autofocus: i == 0 && !busy,
+      focusNode: _nodes[i],
+    );
+  }
+
+  Widget _error(BuildContext context, String error) {
+    final c = SsColors.of(context);
+    final d = SsDensity.of(context);
+    return Padding(
+      padding: EdgeInsets.only(top: d.space(16)),
+      child: Semantics(
+        liveRegion: true,
+        child: Row(
+          children: [
+            Icon(widget.errorIcon ?? Icons.wifi_off_rounded, color: c.dangerText, size: 24),
+            SizedBox(width: d.space(8)),
+            Expanded(
+              child: Text(
+                error,
+                style: TextStyle(color: c.dangerText, fontSize: d.font(AppType.lg), fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
@@ -128,6 +254,7 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
     final s = SsStrings.of(context);
     final t = _tone.colors(context);
     final critical = widget.level == SsTvNoticeLevel.critical;
+    _syncNodes();
     final pad = d.space(24);
     final error = widget.error;
     final clock = _clock;
@@ -196,7 +323,50 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
-                if (widget.onAcknowledge != null) ...[
+                // Sem botões (ex. depois de um "Sem permissão"): o erro sozinho.
+                if (_actions.isEmpty && widget.onAcknowledge == null && error != null) _error(context, error),
+                if (widget.note != null && widget.note!.isNotEmpty)
+                  Padding(
+                    padding: EdgeInsets.only(top: d.space(16)),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Row(
+                        children: [
+                          Icon(Icons.info_outline_rounded, color: c.ink2, size: 24),
+                          SizedBox(width: d.space(8)),
+                          Expanded(
+                            child: Text(
+                              widget.note!,
+                              style: TextStyle(color: c.ink, fontSize: d.font(AppType.lg), fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (_actions.isNotEmpty) ...[
+                  if (error != null) _error(context, error),
+                  Padding(
+                    padding: EdgeInsets.only(top: d.space(16)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Uma linha: as setas esquerda/direita andam entre os botões.
+                        Wrap(
+                          spacing: d.space(12),
+                          runSpacing: d.space(12),
+                          children: [for (final (i, a) in _actions.indexed) _actionButton(i, a)],
+                        ),
+                        SizedBox(height: d.space(8)),
+                        Text(
+                          s.tvActionsHint,
+                          style: TextStyle(color: c.muted, fontSize: d.font(AppType.md)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else if (widget.onAcknowledge != null) ...[
                   if (error != null)
                     Padding(
                       padding: EdgeInsets.only(top: d.space(16)),
@@ -204,7 +374,7 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
                         liveRegion: true,
                         child: Row(
                           children: [
-                            Icon(Icons.wifi_off_rounded, color: c.dangerText, size: 24),
+                            Icon(widget.errorIcon ?? Icons.wifi_off_rounded, color: c.dangerText, size: 24),
                             SizedBox(width: d.space(8)),
                             Expanded(
                               child: Text(

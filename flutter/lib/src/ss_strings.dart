@@ -30,6 +30,9 @@ class SsStrings {
     required this.retry,
     required this.tvAcknowledge,
     required this.tvBackHint,
+    required this.tvConfirmTitle,
+    required this.tvConfirmHint,
+    required this.tvActionsHint,
     required this.loading,
     required this.loadingMore,
     required this.loadMore,
@@ -657,6 +660,15 @@ class SsStrings {
 
   /// v1.115.0: a dica do Voltar no aviso crítico da TV ([SsTvNotice]): esconde sem dar ciência.
   final String tvBackHint;
+
+  /// v1.118.0: o título padrão da confirmação na TV ([SsTvConfirm]), quando quem chama não manda.
+  final String tvConfirmTitle;
+
+  /// v1.118.0: a dica da confirmação na TV ([SsTvConfirm]): Voltar ou [s] segundos sem tecla cancelam.
+  final String Function(int s) tvConfirmHint;
+
+  /// v1.118.0: a dica do Voltar no aviso com botões na TV ([SsTvNotice] com actions): esconde sem responder.
+  final String tvActionsHint;
   final String loading;
   final String loadingMore;
   final String loadMore;
@@ -1587,6 +1599,9 @@ class SsStrings {
     retry: 'Tentar de novo',
     tvAcknowledge: 'Ciente',
     tvBackHint: 'Voltar esconde o aviso',
+    tvConfirmTitle: 'Confirmar?',
+    tvConfirmHint: (s) => 'Voltar ou $s s sem tecla cancelam',
+    tvActionsHint: 'Voltar esconde sem responder',
     loading: 'Carregando',
     loadingMore: 'Carregando mais',
     loadMore: 'Carregar mais',
@@ -2223,6 +2238,9 @@ class SsStrings {
     retry: 'Try again',
     tvAcknowledge: 'Got it',
     tvBackHint: 'Back hides this alert',
+    tvConfirmTitle: 'Confirm?',
+    tvConfirmHint: (s) => 'Back or $s s without a key cancels',
+    tvActionsHint: 'Back hides without answering',
     loading: 'Loading',
     loadingMore: 'Loading more',
     loadMore: 'Load more',
@@ -2862,6 +2880,9 @@ class SsStrings {
     retry: 'Reintentar',
     tvAcknowledge: 'Entendido',
     tvBackHint: 'Volver oculta el aviso',
+    tvConfirmTitle: '¿Confirmar?',
+    tvConfirmHint: (s) => 'Volver o $s s sin tecla cancelan',
+    tvActionsHint: 'Volver oculta sin responder',
     loading: 'Cargando',
     loadingMore: 'Cargando más',
     loadMore: 'Cargar más',
@@ -3528,6 +3549,9 @@ class SsStrings {
     'helpNews': helpNews,
     'helpNewsNote': helpNewsNote,
     'helpNewsUnseen': helpNewsUnseen(2),
+    'tvConfirmTitle': tvConfirmTitle,
+    'tvConfirmHint': tvConfirmHint(10),
+    'tvActionsHint': tvActionsHint,
     'opensOutside': opensOutside,
     'achievementLabel': achievementLabel,
     'achievementEarned': achievementEarned,
@@ -4148,6 +4172,9 @@ class SsStrings {
     String? retry,
     String? tvAcknowledge,
     String? tvBackHint,
+    String? tvConfirmTitle,
+    String Function(int s)? tvConfirmHint,
+    String? tvActionsHint,
     String? loading,
     String? loadingMore,
     String? loadMore,
@@ -4651,6 +4678,9 @@ class SsStrings {
     retry: retry ?? this.retry,
     tvAcknowledge: tvAcknowledge ?? this.tvAcknowledge,
     tvBackHint: tvBackHint ?? this.tvBackHint,
+    tvConfirmTitle: tvConfirmTitle ?? this.tvConfirmTitle,
+    tvConfirmHint: tvConfirmHint ?? this.tvConfirmHint,
+    tvActionsHint: tvActionsHint ?? this.tvActionsHint,
     loading: loading ?? this.loading,
     loadingMore: loadingMore ?? this.loadingMore,
     loadMore: loadMore ?? this.loadMore,

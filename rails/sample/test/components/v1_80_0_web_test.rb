@@ -7,11 +7,11 @@ class V1800WebTest < ComponentTest
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
 
   test "versão 1.116.0; seção no README, linha em Versões, paridade e CSS" do
-    assert_equal "1.117.0", ComponentesUi::VERSION
+    assert_equal "1.118.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.80.0: o assistente do web rola a conversa numa caixa de altura limitada"
     assert_includes readme, "- `v1.80.0` ("
-    assert_includes readme, "ref: v1.117.0"
+    assert_includes readme, "ref: v1.118.0"
     assert_includes REPO.join("paridade.yml").read, "v1.80.0: sem par novo, só a altura limitada do Ss::AssistantComponent"
     assert_includes CSS.join("engine.css").read, '@import "./v1800_assistant_altura_web.css";'
   end

@@ -10,11 +10,11 @@ class V1880WebTest < ComponentTest
   JS = Pathname(ComponentesUi::Engine.root).join("app/javascript/componentes_ui/controllers")
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo, paridade e CSS" do
-    assert_equal "1.117.0", ComponentesUi::VERSION
+    assert_equal "1.118.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.88.0: segurar para confirmar no diálogo de confirmação"
     assert_includes readme, "- `v1.88.0` ("
-    assert_includes readme, "ref: v1.117.0"
+    assert_includes readme, "ref: v1.118.0"
     assert_includes REPO.join("paridade.yml").read, "v1.88.0: sem par novo"
     assert_includes REPO.join("rails/catalogo/index.html").read, 'data-estado="v1880-segurar"'
     assert_includes CSS.join("engine.css").read, '@import "./v1880_confirm_hold_web.css";'

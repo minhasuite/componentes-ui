@@ -11,7 +11,7 @@ class V1780WebTest < ComponentTest
   end
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.117.0", ComponentesUi::VERSION
+    assert_equal "1.118.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.78.0: cartão de aprovação no chat (Editar, produto, validade, Venceu)"
     assert_includes readme, "- `v1.78.0` ("

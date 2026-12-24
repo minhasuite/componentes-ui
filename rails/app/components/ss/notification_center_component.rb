@@ -28,6 +28,9 @@ module Ss
   #   actions: [{ label:, href:, method: (:patch; :get = link), params:, icon: }]  botões de resposta embaixo (o 1º
   #                                    cheio, os outros fantasma). v1.9.3: link (:get) para URL externa (http(s) de
   #                                    outro host) abre em outra aba (target="_blank" rel="noopener"); target: troca.
+  #                                    v1.118.0: confirm: e confirm_title: viram data-turbo-confirm(-title) no form e
+  #                                    abrem o Ss::ConfirmDialogComponent do layout antes de enviar (o botão que
+  #                                    abre o portão). Sem eles, nada muda.
   #   mute: { href:, method: (:patch), label:, params: } ou { label:, options: [{ label:, href:, method:, params: }] }
   #                                    "Silenciar": um botão, ou o menu com as opções ("Por 1 hora", "Por 8 horas").
   #
@@ -224,6 +227,7 @@ module Ss
       method = (a[:method] || :patch).to_s
       target = (a.key?(:target) ? a[:target] : ("_blank" if method == "get" && external?(a[:href])))
       render(ButtonComponent.new(label:, icon:, href: a[:href], method: (method unless method == "get"), params: a[:params], target:,
+                                 confirm: a[:confirm].presence, confirm_title: a[:confirm_title].presence,
                                  variant:, size: :sm, form: { class: "contents", data: { turbo_frame: "_top" } },
                                  data: ({ turbo_frame: "_top" } if method == "get" && target.blank?)))
     end

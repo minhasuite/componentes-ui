@@ -138,6 +138,8 @@ import 'catalogo_v11150.dart';
 import 'catalogo_v11160.dart';
 // v1.117.0 a troca de conteúdo com efeito em registro (comV11170).
 import 'catalogo_v11170.dart';
+// v1.118.0 responder aviso pelo controle da TV: SsTvNotice com botões e SsTvConfirm (comV11180).
+import 'catalogo_v11180.dart';
 // v1.102.0 o botão de curtir com o coração de líquido (comV11020).
 import 'catalogo_v11020.dart';
 // v1.103.0 o título que se decifra na entrada e no onboarding (comV11030).
@@ -236,7 +238,7 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV11170(comV11160(comV11150(_ate11140)));
+final catalogo = comV11180(comV11170(comV11160(comV11150(_ate11140))));
 
 final _ate11140 = comV11140(
   comV11100(

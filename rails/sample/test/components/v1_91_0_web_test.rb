@@ -16,11 +16,11 @@ class V1910WebTest < ComponentTest
   end
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo e doc de paridade" do
-    assert_equal "1.117.0", ComponentesUi::VERSION
+    assert_equal "1.118.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.91.0: carrossel com profundidade"
     assert_includes readme, "- `v1.91.0` ("
-    assert_includes readme, "ref: v1.117.0"
+    assert_includes readme, "ref: v1.118.0"
     assert_operator readme.index("## v1.91.0"), :<, readme.index("## v1.90.0")
     assert_includes REPO.join("paridade.yml").read, "v1.91.0:"
     assert_includes REPO.join("docs/v19/paridade_web.md").read, "depth:"

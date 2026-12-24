@@ -17,11 +17,11 @@ class V1860WebTest < ComponentTest
   end
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.117.0", ComponentesUi::VERSION
+    assert_equal "1.118.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.86.0: desfoque de movimento no número que gira"
     assert_includes readme, "- `v1.86.0` ("
-    assert_includes readme, "ref: v1.117.0"
+    assert_includes readme, "ref: v1.118.0"
     assert_operator readme.index("## v1.86.0"), :<, readme.index("## v1.85.0")
     assert_includes REPO.join("paridade.yml").read, "v1.86.0: sem par novo"
     assert_includes REPO.join("paridade.yml").read, 'SsOdometer: "Ss::OdometerComponent"'
