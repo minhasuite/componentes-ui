@@ -35,12 +35,12 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   tearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
 
-  test('versão 1.114.0', () {
-    expect(ssComponentesUiVersion, '1.114.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.114.0'));
+  test('versão 1.115.0', () {
+    expect(ssComponentesUiVersion, '1.115.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.115.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.114.0'));
-    expect(readme, contains('ref: v1.114.0'));
+    expect(readme, contains('ref: v1.115.0'));
     expect(File('../paridade.yml').readAsStringSync(), contains('SsFocusRing:'));
   });
 

@@ -132,6 +132,8 @@ import 'catalogo_v1990.dart';
 import 'catalogo_v11010.dart';
 // v1.114.0 o anel de foco do D-pad da TV e do teclado (comV11140).
 import 'catalogo_v11140.dart';
+// v1.115.0 o aviso na tela da TV (comV11150).
+import 'catalogo_v11150.dart';
 // v1.102.0 o botão de curtir com o coração de líquido (comV11020).
 import 'catalogo_v11020.dart';
 // v1.103.0 o título que se decifra na entrada e no onboarding (comV11030).
@@ -230,7 +232,9 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV11140(
+final catalogo = comV11150(_ate11140);
+
+final _ate11140 = comV11140(
   comV11100(
     comV11060(
       comV11050(

@@ -28,6 +28,8 @@ class SsStrings {
     required this.offlineError,
     required this.genericError,
     required this.retry,
+    required this.tvAcknowledge,
+    required this.tvBackHint,
     required this.loading,
     required this.loadingMore,
     required this.loadMore,
@@ -649,6 +651,12 @@ class SsStrings {
   final String offlineError;
   final String genericError;
   final String retry;
+
+  /// v1.115.0: o botão do aviso crítico na TV ([SsTvNotice]).
+  final String tvAcknowledge;
+
+  /// v1.115.0: a dica do Voltar no aviso crítico da TV ([SsTvNotice]): esconde sem dar ciência.
+  final String tvBackHint;
   final String loading;
   final String loadingMore;
   final String loadMore;
@@ -1577,6 +1585,8 @@ class SsStrings {
     offlineError: 'Sem conexão. Confira a internet e tente de novo.',
     genericError: 'Algo deu errado. Tente de novo.',
     retry: 'Tentar de novo',
+    tvAcknowledge: 'Ciente',
+    tvBackHint: 'Voltar esconde o aviso',
     loading: 'Carregando',
     loadingMore: 'Carregando mais',
     loadMore: 'Carregar mais',
@@ -2211,6 +2221,8 @@ class SsStrings {
     offlineError: 'No connection. Check your internet and try again.',
     genericError: 'Something went wrong. Try again.',
     retry: 'Try again',
+    tvAcknowledge: 'Got it',
+    tvBackHint: 'Back hides this alert',
     loading: 'Loading',
     loadingMore: 'Loading more',
     loadMore: 'Load more',
@@ -2848,6 +2860,8 @@ class SsStrings {
     offlineError: 'Sin conexión. Revisa tu internet e inténtalo de nuevo.',
     genericError: 'Algo salió mal. Inténtalo de nuevo.',
     retry: 'Reintentar',
+    tvAcknowledge: 'Entendido',
+    tvBackHint: 'Volver oculta el aviso',
     loading: 'Cargando',
     loadingMore: 'Cargando más',
     loadMore: 'Cargar más',
@@ -4132,6 +4146,8 @@ class SsStrings {
     String? offlineError,
     String? genericError,
     String? retry,
+    String? tvAcknowledge,
+    String? tvBackHint,
     String? loading,
     String? loadingMore,
     String? loadMore,
@@ -4633,6 +4649,8 @@ class SsStrings {
     offlineError: offlineError ?? this.offlineError,
     genericError: genericError ?? this.genericError,
     retry: retry ?? this.retry,
+    tvAcknowledge: tvAcknowledge ?? this.tvAcknowledge,
+    tvBackHint: tvBackHint ?? this.tvBackHint,
     loading: loading ?? this.loading,
     loadingMore: loadingMore ?? this.loadingMore,
     loadMore: loadMore ?? this.loadMore,
