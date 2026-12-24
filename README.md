@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.114.0
+      ref: v1.115.0
 ```
 
 ```dart
@@ -654,6 +654,24 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.115.0: o aviso na tela da TV (SsTvNotice)
+
+Pedido de minha-automacao-app#30 (avisos do Minha Automação por cima do que passa na TV). **Acréscimo, nada quebra.**
+Só no Flutter (a TV é do app; no web o aviso é o sino e o Web Push).
+
+- **`SsTvNotice`** (`title`, `body`, `level: SsTvNoticeLevel.normal|high|critical`, `icon`, `image`, `time`): o cartão
+  legível a 3 m numa tela de 960×540 dp (título 28, texto 20, hora em mono), com o ícone e a borda no tom do nível
+  (informação, alerta, perigo; crítico com borda de 3 px). Largura máxima `width:` (560).
+- **Normal e importante:** `display:` desenha a barra que esvazia no tempo de exibição (o `display_s` do servidor) e
+  chama `onTimeout` no fim; o mesmo aviso de novo (título ou texto novo) recomeça. Não pega foco.
+- **Crítico:** `onAcknowledge` põe o botão "Ciente" (`acknowledgeLabel:`; `SsStrings.tvAcknowledge`) com o foco ao abrir
+  e o anel do D-pad; `busy:` carrega e desliga; `error:` mostra a falha em cima do botão, que vira "Tentar de novo".
+  A dica `SsStrings.tvBackHint` ("Voltar esconde o aviso") fica ao lado.
+- **`SsStrings`**: `tvAcknowledge` e `tvBackHint` novos nos três idiomas (e no `copyWith`).
+
+Catálogo: `ss-tv-notice` (`test/catalogo_v11150.dart`). Teste e capturas: `test/v11150_test.dart`
+(`--dart-define=SHOTS_DIR=<pasta>` grava `tv-aviso-{normal,critico,erro}-{claro,escuro}.png`).
 
 ## v1.114.0: o anel de foco e o controle remoto da TV (SsFocusRing, SsBackKey)
 
@@ -6801,6 +6819,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.115.0` (24/12/2026): seção "v1.115.0". Acréscimo, nada quebra: `SsTvNotice`/`SsTvNoticeLevel`, o aviso na tela da TV, e os textos `SsStrings.tvAcknowledge`/`tvBackHint` (minha-automacao-app#30).
 - `v1.114.0` (24/12/2026): seção "v1.114.0". Acréscimo, nada quebra no toque: `SsFocusRing`, `SsBackKey` e o token `SsColors.focusRing`; as peças que recebem foco ganham o anel do D-pad/teclado e o segurar o OK, o `SsPressable` com toque ganha foco e `ActivateIntent`, o `SsTextField` só abre o teclado no OK, o menu lateral recebe o foco e o diálogo de confirmar abre no Cancelar (minha-automacao-app#28).
 - `v1.113.0` (23/12/2026): seção "v1.113.0". Acréscimo, nada quebra: o item com `data-ss-animated-list-enter` (filho direto de uma lista `ss-animated-list`) entra abrindo espaço ao carregar a página, no refresh por morph e no render de frame; a marca sai ao animar (o cache do Turbo não repete, a prévia não anima) e Reduzir movimento mostra na hora; `Ss::AnimatedListComponent::ENTER` (minhasuite/issues#383).
 - `v1.112.2` (23/12/2026): seção "v1.112.2". Correção, nada quebra: o título que se decifra (`mono: false`) mede a camada de novo quando as linhas do texto final mudam (fonte que chega no meio, outra largura); antes, na 1ª visita, desenhava uma linha a mais por cima do subtítulo (minhasuite/issues#378).

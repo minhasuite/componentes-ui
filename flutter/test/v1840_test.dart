@@ -253,9 +253,9 @@ void main() {
     expect(_brilho(t), Brightness.dark);
   });
 
-  test('versão 1.114.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.114.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.114.0'));
+  test('versão 1.115.0; seção no README, linha em Versões, paridade e catálogo', () {
+    expect(ssComponentesUiVersion, '1.115.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.115.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.84.0: troca de tema em círculo'));
     expect(readme, contains('- `v1.84.0` ('));
