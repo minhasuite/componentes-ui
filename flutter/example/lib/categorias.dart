@@ -254,6 +254,7 @@ final _porSlug = <String, Categoria>{
     'ss-morph-button-barra', // v1.97
     'ss-morph-button-comandado', // v1.108
     'ss-overflow-menu-nasce', 'ss-popover-nasce', // v1.99
+    'ss-swap', // v1.117
   ])
     s: movimento,
   // Conversa, IA e avisos

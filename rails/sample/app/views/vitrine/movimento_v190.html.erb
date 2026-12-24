@@ -3,7 +3,8 @@
     v1.94.0 · a lista e a tabela que abrem e fecham o espaço (Ss::AnimatedListComponent), com Duplicar e Excluir por Turbo Stream.
     v1.95.0 · o cartão que se revela com varredura saindo do esqueleto (o padrão do frame) ao lado do crossfade, com Recarregar.
     v1.113.0 · "Recarregar com um item novo": a página volta com um item marcado (data-ss-animated-list-enter) na lista e
-    na tabela, como o redirect depois de criar, e ele entra abrindo espaço ao carregar. %>
+    na tabela, como o redirect depois de criar, e ele entra abrindo espaço ao carregar.
+    v1.117.0 · "Trocar conteúdo": Ss::SwapComponent com um botão por efeito do registro (none, fade, slide, zoom). %>
 <% novo = params[:novo].present? %>
 <%= render Ss::ToastStackComponent.new(position: :bottom_center, net: false) %>
 <div class="grid gap-6">
@@ -92,6 +93,29 @@
         <%= render "vitrine/lista_linha", item: { id: "sal", nome: "Sal grosso", qtd: "1 kg", novo: true } if novo %>
       <% end %>
     </table>
+  </section>
+
+  <%# v1.117.0 · troca de conteúdo com efeito (Ss::SwapComponent / ss-swap, par do SsSwap): um botão por efeito do registro. %>
+  <section class="ss-card ss-card-pad grid gap-3" id="trocar-conteudo">
+    <%= render Ss::CardHeaderComponent.new(title: "Trocar conteúdo", subtitle: "Ss::SwapComponent: o painel novo entra com o efeito do registro e o de antes sai do DOM") %>
+    <%= render Ss::SwapComponent.new(effect: "fade", id: "mov-swap", style: "max-width: 28rem") do %>
+      <div class="ss-card ss-card-pad"><p class="font-bold">Câmeras</p><p class="text-sm text-muted">Passo 1 de 3</p></div>
+    <% end %>
+    <div class="flex flex-wrap gap-2">
+      <% Ss::SwapComponent.effects.each do |e| %>
+        <button type="button" class="ss-btn ss-btn-ghost ss-btn-sm" data-swap-effect="<%= e %>"><%= Ss::SwapComponent.label(e) %></button>
+      <% end %>
+    </div>
+    <script>
+      (() => {
+        const nomes = ["Câmeras", "Jardim", "Manutenção"]
+        let i = 0
+        document.querySelectorAll("#trocar-conteudo [data-swap-effect]").forEach((b) => b.addEventListener("click", () => {
+          i = (i + 1) % nomes.length
+          document.getElementById("mov-swap").ssSwap(`<div class="ss-card ss-card-pad"><p class="font-bold">${nomes[i]}</p><p class="text-sm text-muted">Passo ${i + 1} de 3 · ${b.dataset.swapEffect}</p></div>`, b.dataset.swapEffect)
+        }))
+      })()
+    </script>
   </section>
 </div>
 <style>

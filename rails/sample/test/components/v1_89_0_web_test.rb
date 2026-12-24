@@ -13,11 +13,11 @@ class V1890WebTest < ComponentTest
   F2 = "Cuidado vira hábito".freeze
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo, paridade, CSS e controller" do
-    assert_equal "1.116.0", ComponentesUi::VERSION
+    assert_equal "1.117.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.89.0: texto que se decifra"
     assert_includes readme, "- `v1.89.0` ("
-    assert_includes readme, "ref: v1.116.0"
+    assert_includes readme, "ref: v1.117.0"
     assert_operator readme.index("## v1.89.0"), :<, readme.index("## v1.88.0")
     assert_includes REPO.join("paridade.yml").read, 'SsScrambleText: "Ss::ScrambleTextComponent"'
     cat = REPO.join("rails/catalogo/index.html").read

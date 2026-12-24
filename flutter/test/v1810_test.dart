@@ -127,8 +127,8 @@ void main() {
   }
 
   test('versão 1.116.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.116.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.116.0'));
+    expect(ssComponentesUiVersion, '1.117.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.117.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.81.0: umidade do solo com planta'));
     expect(readme, contains('- `v1.81.0` ('));

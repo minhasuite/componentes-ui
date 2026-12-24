@@ -34,11 +34,11 @@ final _lupa = find.descendant(of: find.byType(SsSearchField), matching: find.byI
 
 void main() {
   test('versão 1.116.0; seção no README', () {
-    expect(ssComponentesUiVersion, '1.116.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.116.0'));
+    expect(ssComponentesUiVersion, '1.117.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.117.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.107.0: a busca pela lupa vai ao servidor'));
-    expect(readme, contains('ref: v1.116.0'));
+    expect(readme, contains('ref: v1.117.0'));
   });
 
   for (final density in [SsDensity.compact, SsDensity.standard, SsDensity.comfortable]) {

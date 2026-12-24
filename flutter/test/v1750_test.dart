@@ -315,7 +315,7 @@ void main() {
   });
 
   test('versão 1.116.0', () {
-    expect(ssComponentesUiVersion, '1.116.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.116.0'));
+    expect(ssComponentesUiVersion, '1.117.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.117.0'));
   });
 }

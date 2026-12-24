@@ -25,6 +25,7 @@ Vitrine: `rails/sample/app/views/vitrine/pecas_v190_paridade.html.erb`. Catálog
 | `SsRings` | `Ss::RingsComponent(rings: [{ value:, label:, tone: }], center:, size:, stroke:, label:)` | `ss-in-view` |
 | `SsDateStrip` | `Ss::DateStripComponent(selected:, url: "…%{date}", markers:, today:, show_header:, turbo_frame:)` | `ss-date-strip` |
 | `SsSplitSlider` | `Ss::SplitSliderComponent(name:, total:, entries: [{ key:, name:, cents: }], locked:, step:, marks:)` | `ss-split-slider` |
+| `SsSwap` (v1.117.0: efeitos em `SsSwapEffects`) | `Ss::SwapComponent(effect:, tag:)` + `el.ssSwap(conteudo)`; registro `Ss::SwapComponent.register`/`effects`/`options` e `registerSwapEffect` no JS | `ss-swap` |
 | `SsSyncStatus` | `Ss::SyncStatusComponent(state:, pending_count:, failed_count:, last_synced_at:, href:)` | — |
 
 O `SsCelebrate` ↔ `Ss::CelebrateComponent` é do agente de transições (registrado como pendente); daqui saiu

@@ -212,6 +212,13 @@ pt-BR:
       volume_up: Aumentar volume
     filter_input:
       label: Buscar na lista
+    swap:
+      label: "Troca de conteúdo"
+      effects:
+        none: "Nenhum"
+        fade: "Esmaecer"
+        slide: "Deslizar"
+        zoom: "Zoom"
     like_button:
       label: "Curtir"
     roster:

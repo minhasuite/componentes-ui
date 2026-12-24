@@ -1,0 +1,10 @@
+/* v1.117.0 · troca de conteúdo com efeito (Ss::SwapComponent / ss-swap, par do SsSwap), minhasuite/issues#409:
+   os painéis ficam na mesma célula da grade (quem sai e quem entra empilhados, sem posição absoluta); durante a
+   troca o contêiner corta o que passa da borda (o deslize) e quem sai não recebe toque. A animação é do controller
+   (Element.animate com o tempo de --ss-dur-*); Reduzir movimento troca na hora. */
+@layer components {
+  .ss-swap { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; }
+  .ss-swap > .ss-swap-pane { grid-area: 1 / 1; min-width: 0; }
+  .ss-swap.is-swapping { overflow: clip; }
+  .ss-swap > .ss-swap-pane[inert] { pointer-events: none; }
+}
