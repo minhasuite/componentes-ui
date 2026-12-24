@@ -47,7 +47,7 @@ enum SsTvNoticeLevel { normal, high, critical }
 /// [SsButton]), as setas andam entre eles e o OK aciona; enquanto um está carregando, o OK nos outros é ignorado e,
 /// ao terminar, o foco volta ao botão que tinha. [error] aparece em cima dos botões (com [errorIcon]) e [note] é uma
 /// linha neutra (ex. "Respondido: Abrir, por Ana"). Com [actions], [onAcknowledge] não é usado. A confirmação de um
-/// botão de risco é o [SsTvConfirm], que quem chama põe no lugar do aviso.
+/// botão de risco é o [SsTvConfirm], que quem chama põe no lugar do aviso. Sem botões, o [error] aparece sozinho.
 ///
 /// `SsTvNotice(title: 'Campainha', body: 'Alguém no portão', display: Duration(seconds: 8), onTimeout: sumir)`
 /// `SsTvNotice(title: 'Fumaça na cozinha', level: SsTvNoticeLevel.critical, onAcknowledge: ciente)`
@@ -323,6 +323,8 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
                       ),
                     ),
                   ),
+                // Sem botões (ex. depois de um "Sem permissão"): o erro sozinho.
+                if (_actions.isEmpty && widget.onAcknowledge == null && error != null) _error(context, error),
                 if (widget.note != null && widget.note!.isNotEmpty)
                   Padding(
                     padding: EdgeInsets.only(top: d.space(16)),

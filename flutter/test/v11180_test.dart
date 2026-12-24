@@ -98,6 +98,17 @@ void main() {
       expect(_focusedLabel(), isNotNull);
     });
 
+    testWidgets('error sem botões: a frase sozinha, com o ícone dado', (t) async {
+      await t.pumpWidget(
+        _app(
+          const SsTvNotice(title: 'Portão', error: 'Sem permissão para isso.', errorIcon: Icons.lock_outline_rounded),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Sem permissão para isso.'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+    });
+
     testWidgets('note: a linha neutra sem botões', (t) async {
       await t.pumpWidget(_app(const SsTvNotice(title: 'Alguém no portão', note: 'Já respondido: Abrir, por Ana.')));
       await t.pumpAndSettle();
