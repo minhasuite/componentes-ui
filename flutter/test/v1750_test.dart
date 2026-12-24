@@ -314,8 +314,8 @@ void main() {
     expect(nomes, {'flutter', 'google_fonts', 'flutter_riverpod', 'material_ui', 'cupertino_ui', 'flutter_test'});
   });
 
-  test('versão 1.112.2', () {
-    expect(ssComponentesUiVersion, '1.112.2');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.2'));
+  test('versão 1.113.0', () {
+    expect(ssComponentesUiVersion, '1.113.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.113.0'));
   });
 }

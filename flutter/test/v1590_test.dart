@@ -433,9 +433,9 @@ void main() {
     expect(find.text('Nenhum pedido aberto'), findsOneWidget);
   });
 
-  test('versão 1.112.2; seção no README, linha em Versões, MIGRACAO e catálogo', () {
-    expect(ssComponentesUiVersion, '1.112.2');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.112.2'));
+  test('versão 1.113.0; seção no README, linha em Versões, MIGRACAO e catálogo', () {
+    expect(ssComponentesUiVersion, '1.113.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.113.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.59.0: SsPagedList.fetch'));
     expect(readme, contains('- `v1.59.0` ('));

@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.112.2
+      ref: v1.113.0
 ```
 
 ```dart
@@ -654,6 +654,40 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.113.0: o item marcado entra ao carregar a página (ss-animated-list, par do SsAnimatedItem(animateIn:))
+
+Pedido de minhasuite/issues#383 (parte 2 da meu-financeiro-app#63). **Acréscimo, nada quebra:** produto que não usa a
+marca não muda; o Flutter não muda (o `SsAnimatedItem(animateIn:)` já existe).
+
+- **Marca `data-ss-animated-list-enter`** no item (filho direto do contêiner `ss-animated-list`): ele entra abrindo
+  espaço quando a página carrega, com o mesmo `grow` do stream (altura, margem, padding, opacidade e escala .94 → 1,
+  `--ss-dur-medium`, `--ss-ease-enter`). É o par web do `animateIn` para o que chega numa página inteira, como o
+  redirect depois de criar. Vale em `<ul>`, `<ol>`, `<div>` e `<tbody>` (no `<tr>`, pelo conteúdo das células), com o
+  componente ou só com `data-controller="ss-animated-list"`. Item sem a marca e item marcado fora da lista não animam.
+- **Quando:** no `connect` da lista (carga inicial, visita do Turbo, redirect), depois do refresh por morph
+  (`turbo:morph`, em que a lista não reconecta) e do render de um `<turbo-frame>` (`turbo:frame-render`).
+- **Não repete:** a marca sai do elemento assim que a animação começa, então o snapshot do cache do Turbo não a tem e
+  voltar/avançar não anima de novo. Na prévia do cache (`html[data-turbo-preview]`) nada anima e a marca fica para a
+  página de verdade. No `turbo:before-cache` a entrada em curso para e limpa. Item que entrou por Turbo Stream com a
+  marca anima uma vez só.
+- **Reduzir movimento** (sistema ou `.ss-reduce-motion`) ou sem `Element.animate`: a marca sai igual e o item aparece
+  na hora. O item que entra não pega o foco, não cria região viva e não deixa estilo inline.
+- Marque **só o item novo**, nunca a lista toda.
+
+```erb
+<%# no controller: redirect_to itens_path, notice: "Item criado", flash: { novo: item.id } %>
+<%= render Ss::AnimatedListComponent.new(id: "itens") do %>
+  <% @itens.each do |i| %>
+    <%= tag.li id: dom_id(i), data: { Ss::AnimatedListComponent::ENTER => (true if i.id == flash[:novo]) } do %>…<% end %>
+  <% end %>
+<% end %>
+```
+
+`Ss::AnimatedListComponent::ENTER` é a chave `:ss_animated_list_enter` de `data:`. Vale a presença do atributo: passe
+`nil` (não `false`, que o Rails escreve como `"false"`) no item que não é novo. Vitrine: `movimento_v190`, botão
+"Recarregar com um item novo". Testes: `rails/sample/test/components/v1_113_0_web_test.rb` e
+`rails/sample/test/js/ss_animated_list_check.mjs` (navegador, Chromium e Firefox).
 
 ## v1.112.2: o título que se decifra não quebra linha a mais quando a fonte chega no meio
 
@@ -6737,6 +6771,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.113.0` (23/12/2026): seção "v1.113.0". Acréscimo, nada quebra: o item com `data-ss-animated-list-enter` (filho direto de uma lista `ss-animated-list`) entra abrindo espaço ao carregar a página, no refresh por morph e no render de frame; a marca sai ao animar (o cache do Turbo não repete, a prévia não anima) e Reduzir movimento mostra na hora; `Ss::AnimatedListComponent::ENTER` (minhasuite/issues#383).
 - `v1.112.2` (23/12/2026): seção "v1.112.2". Correção, nada quebra: o título que se decifra (`mono: false`) mede a camada de novo quando as linhas do texto final mudam (fonte que chega no meio, outra largura); antes, na 1ª visita, desenhava uma linha a mais por cima do subtítulo (minhasuite/issues#378).
 - `v1.112.1` (23/12/2026): seção "v1.112.1". Correção, nada quebra: o fundo do `SsSideMenuHost` aberto sai da árvore do leitor de tela (era um nó da tela inteira, tocável e sem rótulo); fica o "Fechar" (minha-automacao-app#23).
 - `v1.112.0` (23/12/2026): seção "v1.112.0". Acréscimo opcional, nada quebra: `SsMorphButton(confirm:)` pergunta antes de virar carregando (anel e barra, também com controller); recusar ou fechar deixa o botão parado, sem animar nem vibrar (no web, o `data-turbo-confirm` do form já vem antes); no web, a barra com `block: false` alarga no fim até caber o "Não deu certo"/"Pronto" e volta à largura medida (minhasuite/issues#391).

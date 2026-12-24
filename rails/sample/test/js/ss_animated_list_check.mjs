@@ -4,6 +4,11 @@
 // sobra estilo inline; vale em <li> (pai com gap), <div> e <tr>; replace não anima; stream de outra lista passa
 // direto; item que o ss-undoable já encolheu sai na hora; foco vai ao vizinho e quem entra não pega o foco; com
 // prefers-reduced-motion ou .ss-reduce-motion no <html>, entra e sai na hora. O ss-undoable em <tr> também fecha.
+// v1.113.0: o filho direto marcado com data-ss-animated-list-enter entra ao carregar a página (<li>, <div>, <tr>), por
+// carga direta, visita do Turbo e refresh por morph (a lista não reconecta); sem marca, neto marcado e item marcado fora
+// da lista não animam; a marca some; Reduzir movimento (sistema e classe) não anima e tira a marca; prévia do cache
+// (html[data-turbo-preview]) não anima nem consome a marca; voltar (restauração do cache) não anima de novo e o cache
+// não guarda estilo inline mesmo saindo no meio da entrada; item de stream com a marca anima uma vez; sem estilo inline.
 // Roda onde há os pacotes playwright, @hotwired/turbo e @hotwired/stimulus (o v1_94_0_web_test.rb chama quando acha;
 // à mão, no container da suíte):
 //   podman run --rm -v "$PWD:/w:z" mcr.microsoft.com/playwright:v1.56.1-noble bash -c 'mkdir /tmp/x && cd /tmp/x &&
@@ -26,7 +31,7 @@ const BASE = "http://ss-animated-list.test"
 const DUR = 400
 const li = (id, txt = id) => `<li id="${id}" class="item"><span>${txt}</span> <button type="button" id="${id}-b">Ação ${txt}</button></li>`
 const tr = (id) => `<tr id="${id}"><td>${id}</td><td><button type="button" id="${id}-b">Ação</button></td></tr>`
-const page0 = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+const head = (extra = "") => `<!doctype html><html lang="pt-BR"${extra}><head><meta charset="utf-8">
 <style>:root { --ss-dur-medium: ${DUR / 1000}s; --ss-ease-enter: cubic-bezier(.2, 0, 0, 1); --ss-ease-exit: cubic-bezier(.4, 0, 1, 1); }
 * { box-sizing: border-box; } body { margin: 0; font: 16px/1.5 sans-serif; }
 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 320px; }
@@ -45,7 +50,9 @@ tr:last-child td { border-bottom: 0; }</style>
   app.register("ss-animated-list", List)
   app.register("ss-undoable", Undoable)
   window.ready = true
-</script></head><body>
+</script>`
+const page0 = `${head()}</head><body>
+<p><a id="ir-carga" href="/carga">carga</a></p>
 <ul id="lista" data-controller="ss-animated-list">${li("a")}${li("b")}${li("c")}${li("d")}</ul>
 <div id="divs" data-controller="ss-animated-list"><div id="d1">um</div><div id="d2">dois</div><div id="d3">três</div></div>
 <table><tbody id="linhas" data-controller="ss-animated-list">${tr("r1")}${tr("r2")}${tr("r3")}</tbody></table>
@@ -56,25 +63,58 @@ tr:last-child td { border-bottom: 0; }</style>
 <p><button id="fora">Fora</button></p>
 </body></html>`
 
+// v1.113.0: a página que o servidor manda com os itens novos marcados (o redirect depois de criar).
+const ENTER = "data-ss-animated-list-enter"
+const marca = (html) => html.replace(/^<(\w+) /, `<$1 ${ENTER} `)
+const pageCarga = (rm) => `${head(rm ? ' class="ss-reduce-motion"' : "")}</head><body>
+<p><a id="ir-inicio" href="/">início</a> <a id="ir-carga" href="/carga">carga</a></p>
+<ul id="lista" data-controller="ss-animated-list">${li("a")}${li("b")}${marca(li("m1", "novo"))}${li("c")}</ul>
+<div id="divs" data-controller="ss-animated-list"><div id="d1">um</div><div id="d9" ${ENTER}>novo</div><div id="d2">dois</div></div>
+<table><tbody id="linhas" data-controller="ss-animated-list">${tr("r1")}${marca(tr("r9"))}${tr("r2")}</tbody></table>
+<ul id="solta">${marca(li("s1", "fora da lista"))}</ul>
+<ul id="neto" data-controller="ss-animated-list"><li id="n1"><div id="n2" ${ENTER}>neto</div></li></ul>
+</body></html>`
+let refresh = 0
+const pageMorph = () => {
+  refresh++
+  const itens = Array.from({ length: refresh }, (_, i) => (i + 1 === refresh ? marca(li(`m${i + 1}`)) : li(`m${i + 1}`))).join("")
+  return `${head()}<meta name="turbo-refresh-method" content="morph"></head><body>
+<ul id="lista" data-controller="ss-animated-list">${li("a")}${itens}</ul></body></html>`
+}
+
 let erros = 0
 let nav = ""
 const ok = (nome, cond, extra = "") => { if (!cond) { erros++; console.log(`FALHOU [${nav}]:`, nome, extra) } }
 
-async function abre(browser, opts = {}) {
+// Registra cada Element.animate: o id do item (o próprio ou o do <tr> das células) e as propriedades do 1º quadro.
+const logAnimate = () => {
+  window.anims = []
+  const orig = Element.prototype.animate
+  Element.prototype.animate = function (k, t) {
+    window.anims.push({ id: this.closest("[id]")?.id, props: Object.keys(k[0] || {}), from: k[0] })
+    return orig.call(this, k, t)
+  }
+}
+
+async function abre(browser, { semAnimate, ...opts } = {}, path = "/") {
   const ctx = await browser.newContext({ viewport: { width: 800, height: 900 }, ...opts })
+  await ctx.addInitScript(logAnimate)
+  if (semAnimate) await ctx.addInitScript(() => { Element.prototype.animate = undefined })
   const page = await ctx.newPage()
   if (process.env.DEBUG) { page.on("console", (m) => console.log("console:", m.text())); page.on("pageerror", (e) => console.log("pageerror:", e.message)) }
   await page.route(`${BASE}/**`, async (route) => {
-    const path = new URL(route.request().url()).pathname
-    if (path === "/js/turbo.js") return route.fulfill({ contentType: "text/javascript", body: turboJs })
-    if (path === "/js/stimulus.js") return route.fulfill({ contentType: "text/javascript", body: stimulusJs })
-    if (path.startsWith("/c/")) {
-      const file = path.slice(3).replace(/(\.js)?$/, ".js")
+    const url = new URL(route.request().url())
+    const rota = url.pathname
+    if (rota === "/js/turbo.js") return route.fulfill({ contentType: "text/javascript", body: turboJs })
+    if (rota === "/js/stimulus.js") return route.fulfill({ contentType: "text/javascript", body: stimulusJs })
+    if (rota.startsWith("/c/")) {
+      const file = rota.slice(3).replace(/(\.js)?$/, ".js")
       return route.fulfill({ contentType: "text/javascript", body: readFileSync(join(controllers, file), "utf8") })
     }
-    return route.fulfill({ contentType: "text/html; charset=utf-8", body: page0 })
+    const body = rota === "/carga" ? pageCarga(url.searchParams.has("rm")) : rota === "/morph" ? pageMorph() : page0
+    return route.fulfill({ contentType: "text/html; charset=utf-8", body })
   })
-  await page.goto(`${BASE}/`)
+  await page.goto(`${BASE}${path}`)
   await page.waitForFunction(() => window.ready && document.querySelector("#lista").matches("[data-controller]"))
   await page.waitForTimeout(50)
   // Amostra por quadro: o topo de `watch` e se `gone` ainda está na página. Liga antes do stream.
@@ -101,8 +141,16 @@ const top = (page, id) => page.evaluate((i) => document.getElementById(i).getBou
 const run = (page, html) => page.evaluate((x) => window.stream(x), html)
 const limpo = (page, id) => page.evaluate((i) => {
   const e = document.getElementById(i)
-  return !e.getAttribute("style") && !e.hasAttribute("data-ss-entering") && !e.querySelector("[data-ss-collapse], td[style]") && e.getAnimations({ subtree: true }).length === 0
+  return !e.hasAttribute("style") && !e.hasAttribute("data-ss-entering") && !e.querySelector("[data-ss-collapse], td[style]") && e.getAnimations({ subtree: true }).length === 0
 }, id)
+
+
+// v1.113.0: quantas vezes o item abriu (a animação dele com altura ou, no <tr>, a das células), sem contar a margem
+// que o vizinho anima por causa do gap.
+const cresceu = (page, id) => page.evaluate((i) => window.anims.filter((a) => a.id === i && (a.props.includes("height") || a.props.includes("paddingTop"))).length, id)
+const abriuDoZero = (page, id) => page.evaluate((i) => window.anims.some((a) => a.id === i && a.from.height === "0px"), id)
+const marcado = (page, id) => page.evaluate(([i, m]) => document.getElementById(i).hasAttribute(m), [id, ENTER])
+const zera = (page) => page.evaluate(() => { window.anims = [] })
 
 // Remove `id` com o stream, vigia o vizinho `next` e confere: no meio, encolhido e inert; no fim, fora; sem salto.
 async function removeSemSalto(page, id, next, nome) {
@@ -246,6 +294,124 @@ for (const [nome, tipo] of [["chromium", chromium], ["firefox", firefox]]) {
     await run(page, ts("remove", "r2"))
     await page.waitForTimeout(40)
     ok(`${rotulo}: tr sai na hora`, (await h(page, "r2")) === null)
+    await ctx.close()
+  }
+
+  // 5. v1.113.0: entrada ao carregar a página com a marca, em <li>, <div> e <tr>.
+  {
+    const { page, ctx } = await abre(browser, {}, "/carga")
+    await page.waitForTimeout(30)
+    for (const id of ["m1", "d9", "r9"]) {
+      ok(`carga: ${id} marcado abre`, (await cresceu(page, id)) >= 1 && (await abriuDoZero(page, id)), JSON.stringify(await page.evaluate(() => window.anims)))
+      ok(`carga: ${id} sem a marca`, !(await marcado(page, id)))
+    }
+    for (const id of ["a", "b", "c", "d1", "d2", "r1", "r2"]) ok(`carga: ${id} sem marca não abre`, (await cresceu(page, id)) === 0)
+    ok("carga: marcado fora da lista não anima", (await cresceu(page, "s1")) === 0)
+    ok("carga: neto marcado não anima", (await cresceu(page, "n2")) === 0 && (await cresceu(page, "n1")) === 0)
+    ok("carga: não pega o foco", await page.evaluate(() => !document.activeElement || document.activeElement === document.body))
+    ok("carga: sem região viva", await page.evaluate(() => !document.querySelector("[aria-live]")))
+    await page.waitForTimeout(DUR + 300)
+    const cheio = await h(page, "a")
+    ok("carga: li cheio no fim", Math.abs((await h(page, "m1")) - cheio) < 0.6)
+    ok("carga: div cheio no fim", Math.abs((await h(page, "d9")) - (await h(page, "d1"))) < 0.6)
+    ok("carga: tr cheio no fim", Math.abs((await h(page, "r9")) - (await h(page, "r1"))) < 1.2)
+    for (const id of ["m1", "d9", "r9"]) ok(`carga: ${id} limpo no fim`, await limpo(page, id))
+    ok("carga: o botão voltou para a célula", await page.evaluate(() => document.querySelector("#r9 > td > button#r9-b") !== null))
+    ok("carga: o vizinho sem margem inline", await page.evaluate(() => ["b", "c"].every((i) => !document.getElementById(i).getAttribute("style"))))
+
+    // Item que entra por stream com a marca abre uma vez só.
+    await zera(page)
+    await run(page, ts("append", "lista", marca(li("m2"))))
+    await page.waitForTimeout(DUR + 300)
+    ok("stream com a marca: abre uma vez", (await cresceu(page, "m2")) === 1, String(await cresceu(page, "m2")))
+    ok("stream com a marca: a marca some", !(await marcado(page, "m2")) && (await limpo(page, "m2")))
+
+    // Prévia do cache: nada anima e a marca fica; sem a prévia, o render (aqui o turbo:morph) anima.
+    await zera(page)
+    await page.evaluate((m) => {
+      document.documentElement.setAttribute("data-turbo-preview", "")
+      document.body.insertAdjacentHTML("beforeend", `<ul id="pv" data-controller="ss-animated-list"><li id="p1" ${m}>prévia</li></ul>`)
+    }, ENTER)
+    await page.waitForTimeout(80)
+    ok("prévia: não anima", (await cresceu(page, "p1")) === 0)
+    ok("prévia: a marca fica", await marcado(page, "p1"))
+    await page.evaluate(() => { document.documentElement.removeAttribute("data-turbo-preview"); document.dispatchEvent(new Event("turbo:morph")) })
+    await page.waitForTimeout(30)
+    ok("depois da prévia: anima uma vez", (await cresceu(page, "p1")) === 1 && !(await marcado(page, "p1")))
+    await ctx.close()
+  }
+
+  // 6. v1.113.0: visita do Turbo anima; voltar (cache) não repete; sair no meio da entrada não suja o cache; a visita de
+  // novo (prévia do cache e depois a página do servidor) anima uma vez.
+  {
+    const { page, ctx } = await abre(browser)
+    await zera(page)
+    await page.click("#ir-carga")
+    await page.waitForFunction(() => location.pathname === "/carga" && document.getElementById("m1"))
+    await page.waitForTimeout(30)
+    ok("visita: m1 abre", (await cresceu(page, "m1")) === 1)
+    await page.waitForTimeout(DUR + 300)
+    await page.click("#ir-inicio")
+    await page.waitForFunction(() => location.pathname === "/" && document.getElementById("d3"))
+    await zera(page)
+    await page.goBack()
+    await page.waitForFunction(() => location.pathname === "/carga" && document.getElementById("m1"))
+    await page.waitForTimeout(DUR)
+    ok("voltar: nada anima", (await page.evaluate(() => window.anims.length)) === 0, JSON.stringify(await page.evaluate(() => window.anims)))
+    ok("voltar: sem a marca", !(await marcado(page, "m1")) && !(await marcado(page, "r9")))
+
+    // Sai no meio da entrada: o snapshot do cache não guarda estilo inline nem a <div> do <tr>.
+    await page.click("#ir-inicio")
+    await page.waitForFunction(() => location.pathname === "/" && document.getElementById("d3"))
+    await page.click("#ir-carga")
+    await page.waitForFunction(() => location.pathname === "/carga" && document.getElementById("m1") && !document.documentElement.hasAttribute("data-turbo-preview"))
+    await page.waitForTimeout(DUR / 4)
+    ok("visita de novo (prévia e servidor): m1 abre uma vez", (await cresceu(page, "m1")) === 1, String(await cresceu(page, "m1")))
+    await page.click("#ir-inicio")
+    await page.waitForFunction(() => location.pathname === "/" && document.getElementById("d3"))
+    await zera(page)
+    await page.goBack()
+    await page.waitForFunction(() => location.pathname === "/carga" && document.getElementById("m1"))
+    await page.waitForTimeout(40)
+    ok("voltar no meio: nada anima", (await page.evaluate(() => window.anims.length)) === 0)
+    for (const id of ["m1", "d9", "r9"]) ok(`voltar no meio: ${id} limpo`, await limpo(page, id))
+    ok("voltar no meio: o botão está na célula", await page.evaluate(() => document.querySelector("#r9 > td > button#r9-b") !== null))
+    await ctx.close()
+  }
+
+  // 7. v1.113.0: refresh por morph (a lista não reconecta) anima o item que voltou marcado, uma vez.
+  {
+    refresh = 0
+    const { page, ctx } = await abre(browser, {}, "/morph")
+    await page.waitForTimeout(30)
+    ok("morph: a carga anima m1", (await cresceu(page, "m1")) === 1)
+    await page.waitForTimeout(DUR + 300)
+    await page.evaluate(() => { window.listaAntes = document.getElementById("lista"); window.morphs = 0; document.addEventListener("turbo:morph", () => window.morphs++) })
+    await zera(page)
+    await page.evaluate(() => window.Turbo.visit(location.href, { action: "replace" }))
+    await page.waitForFunction(() => document.getElementById("m2"))
+    await page.waitForTimeout(30)
+    ok("morph: foi morph (a mesma lista)", await page.evaluate(() => window.morphs >= 1 && window.listaAntes === document.getElementById("lista")))
+    ok("morph: m2 abre uma vez", (await cresceu(page, "m2")) === 1, JSON.stringify(await page.evaluate(() => window.anims)))
+    ok("morph: m1 não abre de novo", (await cresceu(page, "m1")) === 0)
+    ok("morph: a marca some", !(await marcado(page, "m2")))
+    await page.waitForTimeout(DUR + 300)
+    ok("morph: limpo no fim", await limpo(page, "m2"))
+    await ctx.close()
+  }
+
+  // 8. v1.113.0: Reduzir movimento (sistema e .ss-reduce-motion) e navegador sem Element.animate: o marcado aparece na
+  // hora e a marca sai.
+  for (const [rotulo, opts, path] of [["prefers-reduced-motion", { reducedMotion: "reduce" }, "/carga"], [".ss-reduce-motion", {}, "/carga?rm=1"], ["sem Element.animate", { semAnimate: true }, "/carga"]]) {
+    const { page, ctx } = await abre(browser, opts, path)
+    await page.waitForTimeout(40)
+    for (const id of ["m1", "d9", "r9"]) {
+      ok(`${rotulo}: ${id} não anima`, (await cresceu(page, id)) === 0)
+      ok(`${rotulo}: ${id} sem a marca`, !(await marcado(page, id)))
+      ok(`${rotulo}: ${id} limpo`, await limpo(page, id))
+    }
+    ok(`${rotulo}: li cheio na hora`, Math.abs((await h(page, "m1")) - (await h(page, "a"))) < 0.6)
+    ok(`${rotulo}: tr cheio na hora`, Math.abs((await h(page, "r9")) - (await h(page, "r1"))) < 1.2)
     await ctx.close()
   }
 

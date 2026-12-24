@@ -1,5 +1,6 @@
-<%# v1.94.0: uma linha da tabela da vitrine (Ss::AnimatedListComponent, tag: :tbody); Duplicar e Excluir respondem por Turbo Stream. %>
-<tr id="lista-linha-<%= item[:id] %>">
+<%# v1.94.0: uma linha da tabela da vitrine (Ss::AnimatedListComponent, tag: :tbody); Duplicar e Excluir respondem por Turbo Stream.
+    v1.113.0: item[:novo] marca o item que entra ao carregar a página (data-ss-animated-list-enter). %>
+<tr id="lista-linha-<%= item[:id] %>"<%= " data-ss-animated-list-enter".html_safe if item[:novo] %>>
   <td><%= item[:nome] %></td>
   <td class="num whitespace-nowrap text-right"><%= item[:qtd] %></td>
   <td>
