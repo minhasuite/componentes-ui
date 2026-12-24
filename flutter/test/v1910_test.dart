@@ -59,7 +59,11 @@ double _escala(WidgetTester t, int i) {
 }
 
 bool _desfocado(int i) =>
-    find.ancestor(of: find.text('Cartão $i'), matching: find.byType(ImageFiltered)).evaluate().isNotEmpty;
+    // v1.118.0: o filtro fica na árvore e só liga com desfoque.
+    find
+        .ancestor(of: find.text('Cartão $i'), matching: find.byWidgetPredicate((w) => w is ImageFiltered && w.enabled))
+        .evaluate()
+        .isNotEmpty;
 
 /// Ordem de pintura: os filhos do Stack dos cartões, do fundo para a frente (pela chave = índice).
 List<int> _ordem(WidgetTester t) {
