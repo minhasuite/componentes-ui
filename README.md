@@ -682,9 +682,10 @@ nada quebra no toque:** o comportamento novo só aparece pelo D-pad/teclado (`Fo
 - **`SsCameraTile`**: com `onTap`, o quadro recebe foco, o anel e o OK abre (era um `GestureDetector` sem foco).
 - **`SsStateBands`**: cada faixa recebe foco com o anel; ao chegar, o 1º trecho abre o balão como no toque, as setas
   para os lados andam entre os trechos e, na ponta, deixam o foco sair; ao sair, o balão fecha.
-- **`SsNotificationTile`** (a linha do `SsNotificationCenter`): o anel no canto do cartão. Com botões de resposta ou
-  Silenciar embaixo, o foco fica no topo (o OK = o toque), mas o anel envolve o **cartão inteiro** e a lista rola até o
-  cartão aparecer todo, com os botões; a seta para baixo vai aos botões, cada um com o anel dele.
+- **`SsNotificationTile`** (a linha do `SsNotificationCenter`): o anel é o do cartão, **por dentro da borda** (o recorte
+  do deslizar e a borda da lista cortariam um anel por fora). Com botões de resposta ou Silenciar embaixo, o foco fica
+  no topo (o OK = o toque), mas o anel envolve o **cartão inteiro** e a lista rola até o cartão aparecer todo, com os
+  botões; a seta para baixo vai aos botões, cada um com o anel dele.
 - **`SsPressable(focusRing: false)`** e **`SsFocusRing(ring: false)`** novos: a peça recebe foco sem desenhar o anel,
   para quem a contém desenhar um maior (o caso do `SsNotificationTile` com botões).
 

@@ -224,6 +224,8 @@ void main() {
     expect(_rings, findsOneWidget);
     final card = t.getRect(find.byType(SsNotificationTile));
     expect(t.getRect(_rings), card);
+    final pintor = (t.widget<CustomPaint>(_rings).foregroundPainter!) as dynamic;
+    expect(pintor.inside, isTrue, reason: 'por dentro da borda: o recorte do deslizar não corta o anel');
     // O cartão inteiro, com os botões, cabe na lista.
     final lista = t.getRect(find.byType(ListView));
     expect(card.bottom, lessThanOrEqualTo(lista.bottom));
@@ -239,6 +241,23 @@ void main() {
     expect(_focusHas('Ciente'), isTrue, reason: _chain());
     await _key(t, LogicalKeyboardKey.select);
     expect(ciente, 1);
+  });
+
+  testWidgets('SsNotificationTile sem botões: um anel por dentro do cartão e o OK abre', (t) async {
+    var abriu = 0;
+    await t.pumpWidget(
+      _app(
+        SsNotificationTile(
+          item: const SsNotificationItem(id: '1', title: 'Backup concluído'),
+          onTap: () => abriu++,
+        ),
+      ),
+    );
+    await _key(t, LogicalKeyboardKey.arrowDown);
+    expect(_rings, findsOneWidget);
+    expect(t.getRect(_rings), t.getRect(find.byType(SsNotificationTile)));
+    await _key(t, LogicalKeyboardKey.select);
+    expect(abriu, 1);
   });
 
   testWidgets('SsNotificationTile com botões: no toque, sem anel', (t) async {

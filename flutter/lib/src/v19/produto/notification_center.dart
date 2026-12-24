@@ -1017,7 +1017,7 @@ class _SsNotificationTileState extends State<SsNotificationTile> {
   }
 
   void _mostrar() {
-    if (!_topo.hasPrimaryFocus || !ssFocusVisible() || !widget.item.hasButtons || !mounted) return;
+    if (!_topo.hasPrimaryFocus || !ssFocusVisible() || !mounted) return;
     // Primeiro o fim do cartão (os botões), depois o começo (um cartão mais alto que a tela mostra o topo).
     Scrollable.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
     Scrollable.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
@@ -1136,8 +1136,11 @@ class _SsNotificationTileState extends State<SsNotificationTile> {
       border: Border.all(color: contorno),
       boxShadow: n.unread && !c.isDark ? AppShadows.card : null,
     );
-    // v1.118.0: o anel do D-pad no canto do cartão (com botões embaixo, o topo tem o foco e o anel é o do cartão).
-    Widget tocavel(Widget child, {double scale = .98, bool topo = false}) => Semantics(
+    // v1.118.0: o anel do D-pad é o do cartão inteiro, por dentro da borda (o recorte do deslizar e a borda da lista
+    // cortariam um anel por fora). Com botões embaixo, o foco fica no topo (o tocável) e o anel envolve os botões também.
+    Widget anel(Widget child) =>
+        SsFocusRing(focusNode: _topo, inside: true, radius: BorderRadius.circular(AppRadius.card), child: child);
+    Widget tocavel(Widget child, {double scale = .98}) => Semantics(
       button: widget.onTap != null,
       label: rotulo,
       excludeSemantics: true,
@@ -1145,34 +1148,33 @@ class _SsNotificationTileState extends State<SsNotificationTile> {
         onTap: widget.onTap,
         enabled: widget.onTap != null,
         scale: scale,
-        focusNode: topo ? _topo : null,
-        focusRing: !topo,
-        focusRadius: BorderRadius.circular(AppRadius.card),
+        focusNode: _topo,
+        focusRing: false,
         child: child,
       ),
     );
     if (!n.hasButtons) {
-      return tocavel(
-        Container(
-          constraints: BoxConstraints(minHeight: d.minTarget + 8),
-          padding: pad,
-          decoration: deco,
-          child: topo,
+      return anel(
+        tocavel(
+          Container(
+            constraints: BoxConstraints(minHeight: d.minTarget + 8),
+            padding: pad,
+            decoration: deco,
+            child: topo,
+          ),
         ),
       );
     }
     void tocar(SsNotificationAction a) => widget.onAction != null ? widget.onAction!(a) : a.onPressed?.call();
-    return SsFocusRing(
-      focusNode: _topo,
-      radius: BorderRadius.circular(AppRadius.card),
-      child: Container(
+    return anel(
+      Container(
         constraints: BoxConstraints(minHeight: d.minTarget + 8),
         decoration: deco,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Com botões embaixo, o topo não encolhe no toque (os botões ficariam parados ao lado).
-            tocavel(Padding(padding: pad, child: topo), scale: 1, topo: true),
+            tocavel(Padding(padding: pad, child: topo), scale: 1),
             if (n.actions.isNotEmpty || n.onMute != null)
               Padding(
                 // Alinhado ao texto (quadradinho de 40 + o respiro).
