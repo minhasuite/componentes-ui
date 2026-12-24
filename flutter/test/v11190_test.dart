@@ -193,6 +193,71 @@ void main() {
     expect(find.text('Desligar'), findsNothing);
   });
 
+  testWidgets('SsNotificationTile com botões: o anel envolve o cartão inteiro e a lista rola até ele', (t) async {
+    var abriu = 0, ciente = 0;
+    await t.pumpWidget(
+      _app(
+        SizedBox(
+          height: 400,
+          width: 420,
+          child: ListView(
+            children: [
+              const SizedBox(height: 330),
+              SsNotificationTile(
+                item: SsNotificationItem(
+                  id: '1',
+                  title: 'Porta dos fundos aberta',
+                  body: 'Aberta há 5 min.',
+                  actions: [SsNotificationAction('Ciente', () => ciente++), SsNotificationAction('Lembrar', () {})],
+                ),
+                onTap: () => abriu++,
+              ),
+              const SizedBox(height: 600),
+            ],
+          ),
+        ),
+      ),
+    );
+    await _key(t, LogicalKeyboardKey.arrowDown);
+    expect(_focusHas('Porta dos fundos aberta'), isTrue);
+    // Um anel só, do tamanho do cartão (não só do topo).
+    expect(_rings, findsOneWidget);
+    final card = t.getRect(find.byType(SsNotificationTile));
+    expect(t.getRect(_rings), card);
+    // O cartão inteiro, com os botões, cabe na lista.
+    final lista = t.getRect(find.byType(ListView));
+    expect(card.bottom, lessThanOrEqualTo(lista.bottom));
+    expect(card.top, greaterThanOrEqualTo(lista.top));
+    await _key(t, LogicalKeyboardKey.select);
+    expect(abriu, 1);
+    // A seta para baixo vai ao botão, e o anel passa a ser só o dele.
+    await _key(t, LogicalKeyboardKey.arrowDown);
+    expect(_focusHas('Ciente') || _focusHas('Lembrar'), isTrue, reason: _chain());
+    expect(_rings, findsOneWidget);
+    expect(t.getRect(_rings).height, lessThan(card.height));
+    if (_focusHas('Lembrar')) await _key(t, LogicalKeyboardKey.arrowLeft);
+    expect(_focusHas('Ciente'), isTrue, reason: _chain());
+    await _key(t, LogicalKeyboardKey.select);
+    expect(ciente, 1);
+  });
+
+  testWidgets('SsNotificationTile com botões: no toque, sem anel', (t) async {
+    FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTouch;
+    var abriu = 0;
+    await t.pumpWidget(
+      _app(
+        SsNotificationTile(
+          item: SsNotificationItem(id: '1', title: 'Porta', actions: [SsNotificationAction('Ciente', () {})]),
+          onTap: () => abriu++,
+        ),
+      ),
+    );
+    await t.tap(find.text('Porta'));
+    await t.pumpAndSettle();
+    expect(abriu, 1);
+    expect(_rings, findsNothing);
+  });
+
   testWidgets('SsCameraTile: foco com anel e o OK abre', (t) async {
     var abriu = 0;
     await t.pumpWidget(

@@ -682,6 +682,11 @@ nada quebra no toque:** o comportamento novo só aparece pelo D-pad/teclado (`Fo
 - **`SsCameraTile`**: com `onTap`, o quadro recebe foco, o anel e o OK abre (era um `GestureDetector` sem foco).
 - **`SsStateBands`**: cada faixa recebe foco com o anel; ao chegar, o 1º trecho abre o balão como no toque, as setas
   para os lados andam entre os trechos e, na ponta, deixam o foco sair; ao sair, o balão fecha.
+- **`SsNotificationTile`** (a linha do `SsNotificationCenter`): o anel no canto do cartão. Com botões de resposta ou
+  Silenciar embaixo, o foco fica no topo (o OK = o toque), mas o anel envolve o **cartão inteiro** e a lista rola até o
+  cartão aparecer todo, com os botões; a seta para baixo vai aos botões, cada um com o anel dele.
+- **`SsPressable(focusRing: false)`** e **`SsFocusRing(ring: false)`** novos: a peça recebe foco sem desenhar o anel,
+  para quem a contém desenhar um maior (o caso do `SsNotificationTile` com botões).
 
 Teste: `test/v11190_test.dart`.
 
@@ -6934,7 +6939,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.119.0` (24/12/2026): seção "v1.119.0". Acréscimo, nada quebra no toque: o D-pad da TV no `SsOpenCard` (anel, OK e `autofocus:`), no `SsSnapCarousel` (setas trocam o item, foco no centro), no `SsListItem(contextActions:)`/`SsContextMenu` (segurar o OK abre o menu, `SsContextMenu.openFromFocus()`), no `SsCameraTile` (foco e OK), no `SsStateBands` (setas entre os trechos), `SsCard(autofocus:)` (e a seta que entra no controle de dentro), o `SsSegmented` e o `SsSearchField` pelo D-pad, a seta que sai do `SsTextField` de várias linhas e o Voltar do detalhe do `SsSplitView` lado a lado (minha-automacao-app#36).
+- `v1.119.0` (24/12/2026): seção "v1.119.0". Acréscimo, nada quebra no toque: o D-pad da TV no `SsOpenCard` (anel, OK e `autofocus:`), no `SsSnapCarousel` (setas trocam o item, foco no centro), no `SsListItem(contextActions:)`/`SsContextMenu` (segurar o OK abre o menu, `SsContextMenu.openFromFocus()`), no `SsCameraTile` (foco e OK), no `SsStateBands` (setas entre os trechos), `SsCard(autofocus:)` (e a seta que entra no controle de dentro), o `SsSegmented` e o `SsSearchField` pelo D-pad, a seta que sai do `SsTextField` de várias linhas e o Voltar do detalhe do `SsSplitView` lado a lado, o anel do `SsNotificationTile` em volta do cartão inteiro e o `SsPressable(focusRing:)`/`SsFocusRing(ring:)` (minha-automacao-app#36).
 - `v1.118.0` (24/12/2026): seção "v1.118.0". Acréscimo, nada quebra: `SsTvNotice(actions:, errorIcon:, note:)` com `SsTvNoticeAction`, a `SsTvConfirm` (foco em Cancelar, Voltar e 10 s sem tecla cancelam), os textos `SsStrings.tvConfirmTitle`/`tvConfirmHint`/`tvActionsHint`, o `confirm:`/`confirm_title:` nos botões de resposta do `Ss::NotificationCenterComponent` e o `confirm_title:` do `Ss::ButtonComponent` (minha-automacao-app#40).
 - `v1.117.0` (24/12/2026): seção "v1.117.0". Acréscimo, nada quebra: `SsSwap` ↔ `Ss::SwapComponent`/`ss-swap`, a troca de conteúdo com efeito em registro (`none`, `fade`, `slide`, `zoom`; efeito novo = uma entrada, `SsSwapEffects.register` / `registerSwapEffect` + `Ss::SwapComponent.register`), tempo dos tokens e Reduzir movimento = `none` (minhasuite/issues#409).
 - `v1.116.0` (24/12/2026): seção "v1.116.0". Acréscimo, nada quebra no toque: `SsKeyWake` (a primeira tecla só acorda o quiosque escurecido), o anel e o OK nas linhas do menu (`SsMenuSwitch`, `SsMenuRow`, `SsMenuCard(focusRing:)`) `SsIconButton(onFocusChange:, focusNode:)` e `SsFocusEdge` (a seta sai da rota da aba para a peça da casca) (minha-automacao-app#34).

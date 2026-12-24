@@ -31,6 +31,7 @@ class SsPressable extends StatefulWidget {
     this.focusNode,
     this.focusRadius = const BorderRadius.all(Radius.circular(AppRadius.field)),
     this.onKeyLongPress,
+    this.focusRing = true,
   });
 
   final Widget child;
@@ -51,6 +52,10 @@ class SsPressable extends StatefulWidget {
   /// v1.114.0: segurar o OK quando o toque é do filho (`InkWell` com `onLongPress`, como o [SsListItem]).
   /// Com toque próprio, vale o [onLongPress].
   final VoidCallback? onKeyLongPress;
+
+  /// v1.118.0: falso, a peça recebe foco mas não desenha o anel (quem a contém desenha um maior, como o
+  /// [SsNotificationTile] com botões, que envolve o cartão inteiro).
+  final bool focusRing;
 
   /// v1.14.4: o toque fica fora da árvore de acessibilidade (o `GestureDetector` não cria ações no nó de
   /// cima). Ligue quando o filho já tem o próprio `Semantics` com rótulo e as mesmas ações, como o
@@ -176,6 +181,7 @@ class _SsPressableState extends State<SsPressable> with SingleTickerProviderStat
       child = SsFocusRing(
         radius: widget.focusRadius,
         focusNode: _focus,
+        ring: widget.focusRing,
         onLongPress: widget.onLongPress == null
             ? null
             : () {
