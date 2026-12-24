@@ -9,7 +9,7 @@ class V1700WebTest < ComponentTest
   def voto(**opts) = Ss::FeedbackVoteComponent.new(url: "/avisos/7/voto", id: "fv", **opts)
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo, paridade e CSS" do
-    assert_equal "1.118.0", ComponentesUi::VERSION
+    assert_equal "1.119.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, '## v1.70.0: voto "Útil / Não útil" (SsFeedbackVote ↔ Ss::FeedbackVoteComponent)'
     assert_includes readme, "- `v1.70.0` ("

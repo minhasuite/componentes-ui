@@ -171,7 +171,7 @@ class SsListItem extends StatelessWidget {
       enabled: toca,
       scale: .98,
       focusRadius: BorderRadius.circular(d.radiusField),
-      // v1.118.0: com [contextActions], segurar o OK (D-pad/teclado) abre o mesmo menu do toque longo.
+      // v1.119.0: com [contextActions], segurar o OK (D-pad/teclado) abre o mesmo menu do toque longo.
       onKeyLongPress: contextActions.isEmpty ? onLongPress : SsContextMenu.openFromFocus,
       child: item,
     );

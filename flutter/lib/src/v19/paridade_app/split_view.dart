@@ -27,7 +27,7 @@ const ssWideBreakpoint = 840.0;
 /// Par do `Ss::SplitViewComponent` (lá o detalhe é um turbo-frame e a
 /// quebra é 1024).
 ///
-/// v1.118.0 (TV e teclado): lado a lado, a seta para a direita vai da lista ao detalhe e a esquerda volta (a
+/// v1.119.0 (TV e teclado): lado a lado, a seta para a direita vai da lista ao detalhe e a esquerda volta (a
 /// navegação por direção do Flutter); o Voltar (e o Esc) com o foco no detalhe devolve o foco à peça da lista que
 /// o tinha (o cartão que abriu), sem fechar o detalhe. Com o foco na lista, o Voltar segue o caminho normal.
 ///
@@ -68,7 +68,7 @@ class SsSplitView extends StatelessWidget {
   /// Nome da lista para o leitor de tela. Padrão: [SsStrings.splitList].
   final String? listLabel;
 
-  // v1.118.0: o último foco da lista (lado a lado), para o Voltar do detalhe devolver.
+  // v1.119.0: o último foco da lista (lado a lado), para o Voltar do detalhe devolver.
   // Guardado pelo elemento (estável entre os builds).
   static final Expando<_Memo> _memos = Expando();
 
@@ -334,7 +334,7 @@ class _RailMenu extends StatelessWidget {
   }
 }
 
-/// v1.118.0: a peça da lista que teve o foco por último.
+/// v1.119.0: a peça da lista que teve o foco por último.
 class _Memo {
   FocusNode? node;
 }

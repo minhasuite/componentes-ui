@@ -157,7 +157,7 @@ class _AxisPainter extends CustomPainter {
 /// (ou passar o mouse) num trecho mostra o balão com o estado, o horário e a
 /// duração. Entra da esquerda para a direita quando aparece na tela.
 ///
-/// v1.118.0 (TV e teclado): cada faixa recebe foco (com o anel); ao chegar, o 1º trecho abre o balão, as setas para os
+/// v1.119.0 (TV e teclado): cada faixa recebe foco (com o anel); ao chegar, o 1º trecho abre o balão, as setas para os
 /// lados andam entre os trechos e, na ponta, a seta deixa o foco sair. Ao sair, o balão fecha.
 ///
 /// Embaixo de um [SsTimeChart] com o mesmo `from`/`to` e [labelOnTop], as
@@ -615,7 +615,7 @@ class _BandPainter extends CustomPainter {
       old.t != t || old.selected != selected || old.segments != segments || old.from != from || old.to != to;
 }
 
-/// v1.118.0: a faixa no D-pad/teclado: foco, anel e as setas entre os trechos.
+/// v1.119.0: a faixa no D-pad/teclado: foco, anel e as setas entre os trechos.
 class _BandaFoco extends StatefulWidget {
   const _BandaFoco({required this.count, required this.selected, required this.onSelect, required this.child});
 

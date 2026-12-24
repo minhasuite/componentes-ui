@@ -28,7 +28,7 @@ class SsContextAction {
 /// v1.11.0: no iOS (com [adaptive]), o toque longo (e o [SsContextMenuState.open]) abre a folha de ação do
 /// iOS com as mesmas ações (a destrutiva em vermelho) e o Cancelar.
 ///
-/// v1.118.0 (TV e teclado): [openFromFocus] abre o menu do item com o foco (o [SsListItem] com `contextActions`
+/// v1.119.0 (TV e teclado): [openFromFocus] abre o menu do item com o foco (o [SsListItem] com `contextActions`
 /// chama ao segurar o OK). Aberto pelo D-pad/teclado, o foco vai à 1ª ação, as setas andam entre elas, o OK escolhe
 /// e o Voltar fecha (o foco volta ao item). O OK ainda seguro (repetição e soltar) não aciona a 1ª ação.
 class SsContextMenu extends StatefulWidget {
@@ -41,7 +41,7 @@ class SsContextMenu extends StatefulWidget {
   final List<SsContextAction> actions;
   final Widget? preview;
 
-  /// v1.118.0: abre o [SsContextMenu] em volta do foco atual (nada, se não houver).
+  /// v1.119.0: abre o [SsContextMenu] em volta do foco atual (nada, se não houver).
   static void openFromFocus() =>
       FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<SsContextMenuState>()?.open();
 
@@ -106,7 +106,7 @@ class _Menu extends StatelessWidget {
     this.keys = false,
   });
 
-  /// v1.118.0: aberto pelo D-pad/teclado (foco na 1ª ação).
+  /// v1.119.0: aberto pelo D-pad/teclado (foco na 1ª ação).
   final bool keys;
 
   final Rect rect;
@@ -145,7 +145,7 @@ class _Menu extends StatelessWidget {
           child: child,
         ),
       ),
-      // v1.118.0: a cópia do item levantado fica fora do foco (o foco vai às ações).
+      // v1.119.0: a cópia do item levantado fica fora do foco (o foco vai às ações).
       child: IgnorePointer(child: ExcludeFocus(child: item)),
     );
 
@@ -262,7 +262,7 @@ class _Menu extends StatelessWidget {
   }
 }
 
-/// v1.118.0: o OK que abriu o menu (segurado) ainda está apertado: a repetição e o soltar dele não chegam às
+/// v1.119.0: o OK que abriu o menu (segurado) ainda está apertado: a repetição e o soltar dele não chegam às
 /// ações. Só um OK apertado já dentro do menu escolhe.
 class _OkSolto extends StatefulWidget {
   const _OkSolto({required this.child});

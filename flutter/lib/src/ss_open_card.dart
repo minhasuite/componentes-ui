@@ -14,7 +14,7 @@ import 'v19/transicoes/open_container.dart';
 /// card junto com o dedo. Com go_router, dê [tag] e [onOpen] e use o
 /// [SsOpenPage] com o mesmo tag na rota.
 ///
-/// v1.118.0 (TV e teclado): o cartão recebe foco com o anel ([SsFocusRing]) e o OK abre; [autofocus] dá o foco
+/// v1.119.0 (TV e teclado): o cartão recebe foco com o anel ([SsFocusRing]) e o OK abre; [autofocus] dá o foco
 /// ao abrir a tela (só vale pelo D-pad/teclado: no toque não aparece nada e o leitor de tela segue o dele).
 class SsOpenCard extends StatelessWidget {
   const SsOpenCard({super.key, required this.closed, this.open, this.tag, this.onOpen, this.autofocus = false})
@@ -29,7 +29,7 @@ class SsOpenCard extends StatelessWidget {
   /// v1.9: abre por fora (`() => context.push('/pedidos/12')`).
   final VoidCallback? onOpen;
 
-  /// v1.118.0: o foco começa neste cartão (o primeiro da lista).
+  /// v1.119.0: o foco começa neste cartão (o primeiro da lista).
   final bool autofocus;
 
   @override

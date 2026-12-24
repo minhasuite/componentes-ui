@@ -26,7 +26,7 @@ class SsCard extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// v1.118.0 (TV e teclado): com [onTap], o foco começa neste cartão (o primeiro de uma lista).
+  /// v1.119.0 (TV e teclado): com [onTap], o foco começa neste cartão (o primeiro de uma lista).
   final bool autofocus;
 
   final Widget child;
@@ -129,7 +129,7 @@ class SsCard extends StatelessWidget {
     );
     if (onTap == null) return content;
     // Tocável: afunda de leve no toque e volta com mola ao soltar.
-    // v1.118.0 (TV e teclado): com o foco no cartão, a seta para o fim da linha (direita) entra no 1º controle de
+    // v1.119.0 (TV e teclado): com o foco no cartão, a seta para o fim da linha (direita) entra no 1º controle de
     // dentro dele (o interruptor de uma linha); a navegação por direção do Flutter não entra num nó que contém o
     // outro. Da peça de dentro, a seta para o começo volta ao cartão.
     return Focus(

@@ -146,7 +146,7 @@ enum SsCarouselIndicator { dots, counter, none }
 /// filhos; tocar na parte visível de um vizinho só o traz para o centro (sem
 /// animar com Reduzir movimento). Com um item só, o indicador não aparece.
 ///
-/// v1.118.0 (TV e teclado): com o foco num cartão, as setas para os lados trocam de item (sem animar com Reduzir
+/// v1.119.0 (TV e teclado): com o foco num cartão, as setas para os lados trocam de item (sem animar com Reduzir
 /// movimento) e o foco segue no cartão do centro; nas pontas a seta não prende (o foco sai do carrossel). Só o
 /// cartão do centro recebe foco.
 class SsSnapCarousel extends StatefulWidget {
@@ -185,7 +185,7 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
   late final _pc = PageController(viewportFraction: widget.viewportFraction, initialPage: widget.initialPage);
   late int _atual = widget.initialPage;
 
-  // v1.118.0: um nó (sem foco próprio) por cartão, para levar o foco ao novo centro depois da seta.
+  // v1.119.0: um nó (sem foco próprio) por cartão, para levar o foco ao novo centro depois da seta.
   final Map<int, FocusNode> _nos = {};
   bool _seguir = false;
 
@@ -325,7 +325,7 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
                 onHorizontalDragUpdate: _update,
                 onHorizontalDragEnd: _end,
                 onHorizontalDragCancel: _cancel,
-                // v1.118.0: pelo D-pad o recorte abre na vertical (o anel do cartão do centro aparece inteiro); no
+                // v1.119.0: pelo D-pad o recorte abre na vertical (o anel do cartão do centro aparece inteiro); no
                 // toque, o recorte de sempre.
                 child: ClipRect(
                   clipper: ssFocusVisible() ? const _SoLados() : null,
@@ -363,7 +363,7 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
       child: _focavel(i, widget.itemBuilder(context, i)),
     );
     // Sem filtro no central (d≈0): o desfoque só entra quando há o que desfocar.
-    // v1.118.0: o filtro fica sempre na árvore e só liga com desfoque (sem recriar o cartão, que perderia o foco).
+    // v1.119.0: o filtro fica sempre na árvore e só liga com desfoque (sem recriar o cartão, que perderia o foco).
     card = ImageFiltered(
       enabled: p.blur > .05,
       imageFilter: ImageFilter.blur(sigmaX: p.blur, sigmaY: p.blur, tileMode: TileMode.decal),
@@ -506,7 +506,7 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
   );
 }
 
-/// v1.118.0: recorta só os lados (o anel do foco passa um pouco em cima e embaixo).
+/// v1.119.0: recorta só os lados (o anel do foco passa um pouco em cima e embaixo).
 class _SoLados extends CustomClipper<Rect> {
   const _SoLados();
 

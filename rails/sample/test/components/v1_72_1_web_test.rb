@@ -7,7 +7,7 @@ class V1721WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.118.0", ComponentesUi::VERSION
+    assert_equal "1.119.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.72.1: dica do olho de valores igual nos produtos"
     assert_includes readme, "- `v1.72.1` ("

@@ -432,7 +432,7 @@ class _SsTextFieldState extends State<SsTextField> with SingleTickerProviderStat
           ignoreTextFields: false,
         ),
       },
-      // v1.118.0: parado pelo foco, o campo de várias linhas também deixa a seta para cima e para baixo sair.
+      // v1.119.0: parado pelo foco, o campo de várias linhas também deixa a seta para cima e para baixo sair.
       if (_dpadOnly && !oneLine) ...{
         const SingleActivator(LogicalKeyboardKey.arrowUp): const DirectionalFocusIntent(
           TraversalDirection.up,

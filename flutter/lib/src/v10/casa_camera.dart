@@ -131,7 +131,7 @@ class SsCameraTile extends StatelessWidget {
       container: true,
       label: semantica,
       button: onTap != null,
-      // v1.118.0 (TV e teclado): com [onTap], o quadro recebe foco com o anel e o OK abre.
+      // v1.119.0 (TV e teclado): com [onTap], o quadro recebe foco com o anel e o OK abre.
       child: SsFocusTarget(
         enabled: onTap != null,
         radius: radius,

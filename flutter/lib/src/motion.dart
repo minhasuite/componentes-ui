@@ -53,7 +53,7 @@ class SsPressable extends StatefulWidget {
   /// Com toque próprio, vale o [onLongPress].
   final VoidCallback? onKeyLongPress;
 
-  /// v1.118.0: falso, a peça recebe foco mas não desenha o anel (quem a contém desenha um maior, como o
+  /// v1.119.0: falso, a peça recebe foco mas não desenha o anel (quem a contém desenha um maior, como o
   /// [SsNotificationTile] com botões, que envolve o cartão inteiro).
   final bool focusRing;
 

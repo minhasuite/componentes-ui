@@ -55,7 +55,7 @@ class SsFocusRing extends StatefulWidget {
   /// Desenha o anel por dentro da peça (o segmento de um grupo cortado pelo canto do grupo).
   final bool inside;
 
-  /// v1.118.0: falso, sem desenhar o anel (o segurar o OK continua); quem contém a peça desenha o dele.
+  /// v1.119.0: falso, sem desenhar o anel (o segurar o OK continua); quem contém a peça desenha o dele.
   final bool ring;
 
   /// Cor do anel sobre um fundo que não é a página nem a superfície (o trilho na cor da marca usa

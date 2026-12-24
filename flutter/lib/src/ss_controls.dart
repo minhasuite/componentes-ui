@@ -86,7 +86,7 @@ class SsSegmented<T> extends StatelessWidget {
                       button: true,
                       selected: k == i,
                       enabled: !disabled.contains(segments[k].$1),
-                      // v1.118.0 (TV e teclado): cada segmento recebe foco, com o anel, e o OK escolhe.
+                      // v1.119.0 (TV e teclado): cada segmento recebe foco, com o anel, e o OK escolhe.
                       child: SsFocusTarget(
                         enabled: !disabled.contains(segments[k].$1),
                         radius: BorderRadius.circular(AppRadius.pill),
@@ -581,7 +581,7 @@ class _SsSearchFieldState extends State<SsSearchField> {
     _focus.requestFocus();
   }
 
-  // v1.118.0 (TV e teclado), como o SsTextField da v1.114.0: no foco pelo D-pad a busca só para ali (sem abrir o
+  // v1.119.0 (TV e teclado), como o SsTextField da v1.114.0: no foco pelo D-pad a busca só para ali (sem abrir o
   // teclado da tela), o OK entra na edição e as setas saem do campo (para cima e para baixo, sempre; para os lados,
   // parado pelo foco).
   var _typing = false;

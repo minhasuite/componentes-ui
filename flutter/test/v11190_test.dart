@@ -1,4 +1,4 @@
-// v1.118.0 · TV (parte 4 do controle remoto, minha-automacao-app#36): o SsOpenCard com o anel e o OK, o
+// v1.119.0 · TV (parte 4 do controle remoto, minha-automacao-app#36): o SsOpenCard com o anel e o OK, o
 // SsSnapCarousel pelas setas, o segurar o OK no SsListItem com contextActions (SsContextMenu), o SsCameraTile com
 // foco e o SsStateBands com os trechos pelas setas. No toque, nada muda.
 import 'dart:io';
@@ -59,12 +59,12 @@ void main() {
   setUp(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional);
   tearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
 
-  test('versão 1.118.0', () {
-    expect(ssComponentesUiVersion, '1.118.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.118.0'));
+  test('versão 1.119.0', () {
+    expect(ssComponentesUiVersion, '1.119.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.119.0'));
     final readme = File('../README.md').readAsStringSync();
-    expect(readme, contains('## v1.118.0'));
-    expect(readme, contains('ref: v1.118.0'));
+    expect(readme, contains('## v1.119.0'));
+    expect(readme, contains('ref: v1.119.0'));
   });
 
   testWidgets('SsOpenCard: autofocus, anel no foco do D-pad e o OK abre', (t) async {

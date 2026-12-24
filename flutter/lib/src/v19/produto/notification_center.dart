@@ -998,7 +998,7 @@ class SsNotificationTile extends StatefulWidget {
 }
 
 class _SsNotificationTileState extends State<SsNotificationTile> {
-  // v1.118.0: o foco do topo tocável. Com botões embaixo, o anel envolve o cartão inteiro e a lista rola até
+  // v1.119.0: o foco do topo tocável. Com botões embaixo, o anel envolve o cartão inteiro e a lista rola até
   // o cartão aparecer todo (os botões também), não só o topo.
   final _topo = FocusNode(debugLabel: 'SsNotificationTile');
 
@@ -1136,7 +1136,7 @@ class _SsNotificationTileState extends State<SsNotificationTile> {
       border: Border.all(color: contorno),
       boxShadow: n.unread && !c.isDark ? AppShadows.card : null,
     );
-    // v1.118.0: o anel do D-pad é o do cartão inteiro, por dentro da borda (o recorte do deslizar e a borda da lista
+    // v1.119.0: o anel do D-pad é o do cartão inteiro, por dentro da borda (o recorte do deslizar e a borda da lista
     // cortariam um anel por fora). Com botões embaixo, o foco fica no topo (o tocável) e o anel envolve os botões também.
     Widget anel(Widget child) =>
         SsFocusRing(focusNode: _topo, inside: true, radius: BorderRadius.circular(AppRadius.card), child: child);
