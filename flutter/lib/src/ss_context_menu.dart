@@ -8,6 +8,7 @@ import 'v1110/platform.dart';
 import 'density.dart';
 import 'motion.dart';
 import 'motion_view.dart';
+import 'v11140/focus.dart' show SsFocusRing, ssFocusVisible, ssOkKeys;
 
 /// Ação do [SsContextMenu] (e da `SsSelectionBar`). [destructive] pinta de vermelho.
 class SsContextAction {
@@ -26,6 +27,10 @@ class SsContextAction {
 ///
 /// v1.11.0: no iOS (com [adaptive]), o toque longo (e o [SsContextMenuState.open]) abre a folha de ação do
 /// iOS com as mesmas ações (a destrutiva em vermelho) e o Cancelar.
+///
+/// v1.118.0 (TV e teclado): [openFromFocus] abre o menu do item com o foco (o [SsListItem] com `contextActions`
+/// chama ao segurar o OK). Aberto pelo D-pad/teclado, o foco vai à 1ª ação, as setas andam entre elas, o OK escolhe
+/// e o Voltar fecha (o foco volta ao item). O OK ainda seguro (repetição e soltar) não aciona a 1ª ação.
 class SsContextMenu extends StatefulWidget {
   const SsContextMenu({super.key, required this.child, required this.actions, this.preview, this.adaptive = true});
 
@@ -35,6 +40,10 @@ class SsContextMenu extends StatefulWidget {
   final Widget child;
   final List<SsContextAction> actions;
   final Widget? preview;
+
+  /// v1.118.0: abre o [SsContextMenu] em volta do foco atual (nada, se não houver).
+  static void openFromFocus() =>
+      FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<SsContextMenuState>()?.open();
 
   @override
   State<SsContextMenu> createState() => SsContextMenuState();
@@ -74,6 +83,7 @@ class SsContextMenuState extends State<SsContextMenu> {
           item: widget.preview ?? widget.child,
           actions: widget.actions,
           animation: a,
+          keys: ssFocusVisible(),
         ),
       ),
     );
@@ -93,7 +103,11 @@ class _Menu extends StatelessWidget {
     required this.item,
     required this.actions,
     required this.animation,
+    this.keys = false,
   });
+
+  /// v1.118.0: aberto pelo D-pad/teclado (foco na 1ª ação).
+  final bool keys;
 
   final Rect rect;
   final Size tela;
@@ -131,7 +145,8 @@ class _Menu extends StatelessWidget {
           child: child,
         ),
       ),
-      child: IgnorePointer(child: item),
+      // v1.118.0: a cópia do item levantado fica fora do foco (o foco vai às ações).
+      child: IgnorePointer(child: ExcludeFocus(child: item)),
     );
 
     final menu = ScaleTransition(
@@ -155,37 +170,41 @@ class _Menu extends StatelessWidget {
                 SsRouteStagger(
                   index: i,
                   offset: abaixo ? -6 : 6,
-                  child: Semantics(
-                    button: true,
-                    child: InkWell(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(context).pop();
-                        a.onTap();
-                      },
-                      child: SizedBox(
-                        height: SsDensity.of(context).target(SsDensity.of(context).controlHeight),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: SsDensity.of(context).padX),
-                          child: Row(
-                            children: [
-                              Icon(
-                                a.icon,
-                                size: SsDensity.of(context).iconSize,
-                                color: a.destructive ? c.danger : c.ink2,
-                              ),
-                              SizedBox(width: SsDensity.of(context).gap),
-                              Expanded(
-                                child: Text(
-                                  a.label,
-                                  style: TextStyle(
-                                    color: a.destructive ? c.dangerText : c.ink,
-                                    fontSize: SsDensity.of(context).font(AppType.body),
-                                    fontWeight: FontWeight.w700,
+                  child: SsFocusRing(
+                    inside: true,
+                    child: Semantics(
+                      button: true,
+                      child: InkWell(
+                        autofocus: keys && i == 0,
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          Navigator.of(context).pop();
+                          a.onTap();
+                        },
+                        child: SizedBox(
+                          height: SsDensity.of(context).target(SsDensity.of(context).controlHeight),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: SsDensity.of(context).padX),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  a.icon,
+                                  size: SsDensity.of(context).iconSize,
+                                  color: a.destructive ? c.danger : c.ink2,
+                                ),
+                                SizedBox(width: SsDensity.of(context).gap),
+                                Expanded(
+                                  child: Text(
+                                    a.label,
+                                    style: TextStyle(
+                                      color: a.destructive ? c.dangerText : c.ink,
+                                      fontSize: SsDensity.of(context).font(AppType.body),
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -211,32 +230,62 @@ class _Menu extends StatelessWidget {
     ];
 
     // ponytail: prévia alta abaixo do item pode empurrar o menu para fora da tela; use prévia compacta.
-    return Material(
-      type: MaterialType.transparency,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
-              child: FadeTransition(
-                opacity: animation,
-                child: ColoredBox(color: Colors.black.withValues(alpha: c.isDark ? .6 : .42)),
+    return _OkSolto(
+      child: Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: FadeTransition(
+                  opacity: animation,
+                  child: ColoredBox(color: Colors.black.withValues(alpha: c.isDark ? .6 : .42)),
+                ),
               ),
             ),
-          ),
-          Positioned(
-            left: 0,
-            right: 0,
-            top: abaixo ? rect.top : null,
-            bottom: abaixo ? null : tela.height - rect.bottom,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: abaixo ? coluna : coluna.reversed.toList(),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: abaixo ? rect.top : null,
+              bottom: abaixo ? null : tela.height - rect.bottom,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: abaixo ? coluna : coluna.reversed.toList(),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+/// v1.118.0: o OK que abriu o menu (segurado) ainda está apertado: a repetição e o soltar dele não chegam às
+/// ações. Só um OK apertado já dentro do menu escolhe.
+class _OkSolto extends StatefulWidget {
+  const _OkSolto({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_OkSolto> createState() => _OkSoltoState();
+}
+
+class _OkSoltoState extends State<_OkSolto> {
+  bool _novo = false;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onKeyEvent: (_, e) {
+      if (!ssOkKeys.contains(e.logicalKey)) return KeyEventResult.ignored;
+      if (e is KeyDownEvent) _novo = true;
+      return _novo ? KeyEventResult.ignored : KeyEventResult.handled;
+    },
+    child: widget.child,
+  );
 }

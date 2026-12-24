@@ -3,12 +3,14 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/gestures.dart' show Drag;
+import 'package:flutter/services.dart' show KeyUpEvent, LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
 import '../motion.dart';
 import '../ss_strings.dart';
+import '../v11140/focus.dart' show ssFocusVisible;
 
 /// Um botão do [SsAttachBar].
 class SsAttachItem {
@@ -143,6 +145,10 @@ enum SsCarouselIndicator { dots, counter, none }
 /// v1.111.0: no modo profundidade, só o cartão do centro recebe toque nos
 /// filhos; tocar na parte visível de um vizinho só o traz para o centro (sem
 /// animar com Reduzir movimento). Com um item só, o indicador não aparece.
+///
+/// v1.118.0 (TV e teclado): com o foco num cartão, as setas para os lados trocam de item (sem animar com Reduzir
+/// movimento) e o foco segue no cartão do centro; nas pontas a seta não prende (o foco sai do carrossel). Só o
+/// cartão do centro recebe foco.
 class SsSnapCarousel extends StatefulWidget {
   const SsSnapCarousel({
     super.key,
@@ -179,11 +185,67 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
   late final _pc = PageController(viewportFraction: widget.viewportFraction, initialPage: widget.initialPage);
   late int _atual = widget.initialPage;
 
+  // v1.118.0: um nó (sem foco próprio) por cartão, para levar o foco ao novo centro depois da seta.
+  final Map<int, FocusNode> _nos = {};
+  bool _seguir = false;
+
+  FocusNode _no(int i) => _nos.putIfAbsent(
+    i,
+    () => FocusNode(debugLabel: 'SsSnapCarousel $i', canRequestFocus: false, skipTraversal: true),
+  );
+
   @override
   void dispose() {
+    FocusManager.instance.removeHighlightModeListener(_modo);
     _pc.dispose();
+    for (final n in _nos.values) {
+      n.dispose();
+    }
     super.dispose();
   }
+
+  void _modo(FocusHighlightMode _) {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addHighlightModeListener(_modo);
+  }
+
+  void _mudou(int i) {
+    SsHaptics.tick();
+    setState(() => _atual = i);
+    widget.onPageChanged?.call(i);
+    if (!_seguir) return;
+    _seguir = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final alvo = _no(i).traversalDescendants.where((n) => n.canRequestFocus).firstOrNull;
+      alvo?.requestFocus();
+    });
+  }
+
+  KeyEventResult _tecla(FocusNode _, KeyEvent e) {
+    if (e is KeyUpEvent) return KeyEventResult.ignored;
+    final k = e.logicalKey;
+    if (k != LogicalKeyboardKey.arrowLeft && k != LogicalKeyboardKey.arrowRight) return KeyEventResult.ignored;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final passo = (k == LogicalKeyboardKey.arrowRight) != rtl ? 1 : -1;
+    final alvo = _atual + passo;
+    if (alvo < 0 || alvo >= widget.itemCount) return KeyEventResult.ignored;
+    _seguir = true;
+    _ir(alvo);
+    return KeyEventResult.handled;
+  }
+
+  /// O cartão [i] com o nó dele; fora do centro, sem foco.
+  Widget _focavel(int i, Widget card) => Focus(
+    focusNode: _no(i),
+    includeSemantics: false,
+    child: ExcludeFocus(excluding: i != _atual, child: card),
+  );
 
   double get _page =>
       _pc.hasClients && _pc.position.haveDimensions ? (_pc.page ?? _atual.toDouble()) : _atual.toDouble();
@@ -245,11 +307,7 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
                         ? null
                         : _MolaPagina(parent: ScrollConfiguration.of(context).getScrollPhysics(context)),
                     itemCount: widget.itemCount,
-                    onPageChanged: (i) {
-                      SsHaptics.tick();
-                      setState(() => _atual = i);
-                      widget.onPageChanged?.call(i);
-                    },
+                    onPageChanged: _mudou,
                     itemBuilder: (_, _) => const SizedBox.expand(),
                   ),
                 ),
@@ -267,7 +325,10 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
                 onHorizontalDragUpdate: _update,
                 onHorizontalDragEnd: _end,
                 onHorizontalDragCancel: _cancel,
+                // v1.118.0: pelo D-pad o recorte abre na vertical (o anel do cartão do centro aparece inteiro); no
+                // toque, o recorte de sempre.
                 child: ClipRect(
+                  clipper: ssFocusVisible() ? const _SoLados() : null,
                   child: AnimatedBuilder(
                     animation: _pc,
                     builder: (context, _) {
@@ -297,14 +358,17 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
   Widget _cartaoProfundo(BuildContext context, int i, double t, double w, SsStrings strings) {
     final a = t.abs();
     final p = _profundidadeEm(a);
-    Widget card = Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: widget.itemBuilder(context, i));
+    Widget card = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: _focavel(i, widget.itemBuilder(context, i)),
+    );
     // Sem filtro no central (d≈0): o desfoque só entra quando há o que desfocar.
-    if (p.blur > .05) {
-      card = ImageFiltered(
-        imageFilter: ImageFilter.blur(sigmaX: p.blur, sigmaY: p.blur, tileMode: TileMode.decal),
-        child: card,
-      );
-    }
+    // v1.118.0: o filtro fica sempre na árvore e só liga com desfoque (sem recriar o cartão, que perderia o foco).
+    card = ImageFiltered(
+      enabled: p.blur > .05,
+      imageFilter: ImageFilter.blur(sigmaX: p.blur, sigmaY: p.blur, tileMode: TileMode.decal),
+      child: card,
+    );
     final centro = a < .5;
     return Transform.translate(
       key: ValueKey<int>(i),
@@ -344,36 +408,44 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (widget.depth)
-          SizedBox(height: widget.height, child: _profundidade(context))
+          Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            onKeyEvent: _tecla,
+            child: SizedBox(height: widget.height, child: _profundidade(context)),
+          )
         else
-          SizedBox(
-            height: widget.height,
-            child: PageView.builder(
-              controller: _pc,
-              // Assenta na página com mola (passa um tiquinho e volta).
-              physics: reduceMotion(context)
-                  ? null
-                  : _MolaPagina(parent: ScrollConfiguration.of(context).getScrollPhysics(context)),
-              itemCount: widget.itemCount,
-              onPageChanged: (i) {
-                SsHaptics.tick();
-                setState(() => _atual = i);
-                widget.onPageChanged?.call(i);
-              },
-              itemBuilder: (context, i) => AnimatedBuilder(
-                animation: _pc,
-                builder: (context, child) {
-                  final d = (_page - i).abs().clamp(0.0, 1.0);
-                  return Transform.scale(
-                    scale: 1 - .1 * d,
-                    child: Opacity(opacity: 1 - .35 * d, child: child),
-                  );
-                },
-                child: Semantics(
-                  label: SsStrings.of(context).itemOf(i + 1, widget.itemCount),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: widget.itemBuilder(context, i),
+          Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            onKeyEvent: _tecla,
+            child: SizedBox(
+              height: widget.height,
+              child: PageView.builder(
+                controller: _pc,
+                // Assenta na página com mola (passa um tiquinho e volta).
+                physics: reduceMotion(context)
+                    ? null
+                    : _MolaPagina(parent: ScrollConfiguration.of(context).getScrollPhysics(context)),
+                itemCount: widget.itemCount,
+                onPageChanged: _mudou,
+                itemBuilder: (context, i) => AnimatedBuilder(
+                  animation: _pc,
+                  builder: (context, child) {
+                    final d = (_page - i).abs().clamp(0.0, 1.0);
+                    return Transform.scale(
+                      scale: 1 - .1 * d,
+                      child: Opacity(opacity: 1 - .35 * d, child: child),
+                    );
+                  },
+                  child: Semantics(
+                    label: SsStrings.of(context).itemOf(i + 1, widget.itemCount),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: _focavel(i, widget.itemBuilder(context, i)),
+                    ),
                   ),
                 ),
               ),
@@ -432,6 +504,17 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
     // fica sempre opaco e não deixa ver o de trás na troca.
     opacity: 1 - .24 * (a - .5).clamp(0.0, .5) - .38 * longe,
   );
+}
+
+/// v1.118.0: recorta só os lados (o anel do foco passa um pouco em cima e embaixo).
+class _SoLados extends CustomClipper<Rect> {
+  const _SoLados();
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(0, -8, size.width, size.height + 8);
+
+  @override
+  bool shouldReclip(_SoLados old) => false;
 }
 
 /// Física de página com mola subamortecida: o snap passa ~4% e assenta.

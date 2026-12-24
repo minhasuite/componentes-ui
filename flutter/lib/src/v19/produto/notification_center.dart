@@ -1105,11 +1105,20 @@ class SsNotificationTile extends StatelessWidget {
       border: Border.all(color: contorno),
       boxShadow: n.unread && !c.isDark ? AppShadows.card : null,
     );
-    Widget tocavel(Widget child, {double scale = .98}) => Semantics(
+    // v1.118.0: o anel do D-pad no canto do cartão (com botões embaixo, só os cantos de cima: o topo é o tocável).
+    Widget tocavel(Widget child, {double scale = .98, bool topo = false}) => Semantics(
       button: onTap != null,
       label: rotulo,
       excludeSemantics: true,
-      child: SsPressable(onTap: onTap, enabled: onTap != null, scale: scale, child: child),
+      child: SsPressable(
+        onTap: onTap,
+        enabled: onTap != null,
+        scale: scale,
+        focusRadius: topo
+            ? const BorderRadius.vertical(top: Radius.circular(AppRadius.card))
+            : BorderRadius.circular(AppRadius.card),
+        child: child,
+      ),
     );
     if (!n.hasButtons) {
       return tocavel(
@@ -1129,7 +1138,7 @@ class SsNotificationTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Com botões embaixo, o topo não encolhe no toque (os botões ficariam parados ao lado).
-          tocavel(Padding(padding: pad, child: topo), scale: 1),
+          tocavel(Padding(padding: pad, child: topo), scale: 1, topo: true),
           if (n.actions.isNotEmpty || n.onMute != null)
             Padding(
               // Alinhado ao texto (quadradinho de 40 + o respiro).

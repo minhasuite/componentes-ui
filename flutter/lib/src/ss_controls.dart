@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show KeyDownEvent, KeyUpEvent, LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
 import 'ss_strings.dart';
+import 'v11140/focus.dart' show SsFocusTarget, ssFocusVisible, ssOkKeys;
 
 /// Seletor de 2 a 4 opções (período, abas de uma tela): trilha afundada e uma
 /// pílula que desliza com mola até a opção escolhida, esticando no caminho
@@ -84,38 +86,48 @@ class SsSegmented<T> extends StatelessWidget {
                       button: true,
                       selected: k == i,
                       enabled: !disabled.contains(segments[k].$1),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          if (k == i || disabled.contains(segments[k].$1)) return;
+                      // v1.118.0 (TV e teclado): cada segmento recebe foco, com o anel, e o OK escolhe.
+                      child: SsFocusTarget(
+                        enabled: !disabled.contains(segments[k].$1),
+                        radius: BorderRadius.circular(AppRadius.pill),
+                        onActivate: () {
+                          if (k == i) return;
                           SsHaptics.selection();
                           onChanged(segments[k].$1);
                         },
-                        child: Center(
-                          child: AnimatedDefaultTextStyle(
-                            duration: SsMotion.short,
-                            style: TextStyle(
-                              fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-                              color: k == i
-                                  ? (onDark ? c.brand.accentHoverLight : c.accentText)
-                                  : (onDark ? AppColors.onDarkSoft : c.muted).withValues(
-                                      alpha: disabled.contains(segments[k].$1) ? .45 : 1,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            if (k == i || disabled.contains(segments[k].$1)) return;
+                            SsHaptics.selection();
+                            onChanged(segments[k].$1);
+                          },
+                          child: Center(
+                            child: AnimatedDefaultTextStyle(
+                              duration: SsMotion.short,
+                              style: TextStyle(
+                                fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
+                                color: k == i
+                                    ? (onDark ? c.brand.accentHoverLight : c.accentText)
+                                    : (onDark ? AppColors.onDarkSoft : c.muted).withValues(
+                                        alpha: disabled.contains(segments[k].$1) ? .45 : 1,
+                                      ),
+                                fontSize: d.font(AppType.sub),
+                                fontWeight: k == i ? FontWeight.w800 : FontWeight.w600,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (icons?[k] case final ic?) ...[
+                                    Builder(
+                                      builder: (ctx) =>
+                                          Icon(ic, size: d.iconSize - 4, color: DefaultTextStyle.of(ctx).style.color),
                                     ),
-                              fontSize: d.font(AppType.sub),
-                              fontWeight: k == i ? FontWeight.w800 : FontWeight.w600,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (icons?[k] case final ic?) ...[
-                                  Builder(
-                                    builder: (ctx) =>
-                                        Icon(ic, size: d.iconSize - 4, color: DefaultTextStyle.of(ctx).style.color),
-                                  ),
-                                  SizedBox(width: d.space(5)),
+                                    SizedBox(width: d.space(5)),
+                                  ],
+                                  Flexible(child: Text(segments[k].$2, maxLines: 1, overflow: TextOverflow.ellipsis)),
                                 ],
-                                Flexible(child: Text(segments[k].$2, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                              ],
+                              ),
                             ),
                           ),
                         ),
@@ -541,7 +553,13 @@ class _SsSearchFieldState extends State<SsSearchField> {
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() => setState(() => _abrindo = false));
+    _focus.addListener(() {
+      if (!_focus.hasFocus) {
+        _typing = false;
+        _okDown = false;
+      }
+      setState(() => _abrindo = false);
+    });
     _ctrl.addListener(() => setState(() {}));
   }
 
@@ -562,6 +580,54 @@ class _SsSearchFieldState extends State<SsSearchField> {
     _focus.skipTraversal = false;
     _focus.requestFocus();
   }
+
+  // v1.118.0 (TV e teclado), como o SsTextField da v1.114.0: no foco pelo D-pad a busca só para ali (sem abrir o
+  // teclado da tela), o OK entra na edição e as setas saem do campo (para cima e para baixo, sempre; para os lados,
+  // parado pelo foco).
+  var _typing = false;
+  var _okDown = false;
+  bool get _dpadOnly => !_typing && ssFocusVisible();
+
+  KeyEventResult _key(FocusNode _, KeyEvent e) {
+    if (!_focus.hasFocus || !ssOkKeys.contains(e.logicalKey)) {
+      final ch = e.character;
+      if (e is KeyDownEvent && _dpadOnly && ch != null && ch.trim().isNotEmpty && ch.codeUnitAt(0) >= 32) {
+        setState(() => _typing = true);
+      }
+      return KeyEventResult.ignored;
+    }
+    if (e is KeyDownEvent && _dpadOnly) {
+      _okDown = true;
+      setState(() => _typing = true);
+      return KeyEventResult.handled;
+    }
+    if (_okDown) {
+      if (e is KeyUpEvent) _okDown = false;
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  Map<ShortcutActivator, Intent> get _arrows => {
+    const SingleActivator(LogicalKeyboardKey.arrowUp): const DirectionalFocusIntent(
+      TraversalDirection.up,
+      ignoreTextFields: false,
+    ),
+    const SingleActivator(LogicalKeyboardKey.arrowDown): const DirectionalFocusIntent(
+      TraversalDirection.down,
+      ignoreTextFields: false,
+    ),
+    if (_dpadOnly) ...{
+      const SingleActivator(LogicalKeyboardKey.arrowLeft): const DirectionalFocusIntent(
+        TraversalDirection.left,
+        ignoreTextFields: false,
+      ),
+      const SingleActivator(LogicalKeyboardKey.arrowRight): const DirectionalFocusIntent(
+        TraversalDirection.right,
+        ignoreTextFields: false,
+      ),
+    },
+  };
 
   @override
   void dispose() {
@@ -608,30 +674,43 @@ class _SsSearchFieldState extends State<SsSearchField> {
     Widget campo = SsTapTarget(
       minSize: Size(0, d.minTarget),
       semantics: true,
-      child: TextField(
-        controller: _ctrl,
-        focusNode: _focus,
-        autofocus: widget.autofocus,
-        onChanged: _changed,
-        onSubmitted: (v) {
-          _timer?.cancel();
-          widget.onSubmitted?.call(v);
-        },
-        textInputAction: TextInputAction.search,
-        style: TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w600),
-        // Sem borda nenhuma: o `collapsed` herdava o focusedBorder do tema e
-        // desenhava um contorno dentro da caixa (a caixa já tem o seu).
-        decoration: InputDecoration(
-          isCollapsed: true,
-          filled: false,
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          errorBorder: InputBorder.none,
-          focusedErrorBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-          hintText: widget.hint ?? SsStrings.of(context).search,
-          hintStyle: TextStyle(color: c.muted, fontSize: d.font(AppType.body), fontWeight: FontWeight.w500),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onKeyEvent: _key,
+        child: Shortcuts(
+          shortcuts: _arrows,
+          child: TextField(
+            controller: _ctrl,
+            focusNode: _focus,
+            autofocus: widget.autofocus,
+            readOnly: _dpadOnly,
+            onTap: () {
+              if (_dpadOnly) setState(() => _typing = true);
+            },
+            onChanged: _changed,
+            onSubmitted: (v) {
+              _timer?.cancel();
+              widget.onSubmitted?.call(v);
+            },
+            textInputAction: TextInputAction.search,
+            style: TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w600),
+            // Sem borda nenhuma: o `collapsed` herdava o focusedBorder do tema e
+            // desenhava um contorno dentro da caixa (a caixa já tem o seu).
+            decoration: InputDecoration(
+              isCollapsed: true,
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              hintText: widget.hint ?? SsStrings.of(context).search,
+              hintStyle: TextStyle(color: c.muted, fontSize: d.font(AppType.body), fontWeight: FontWeight.w500),
+            ),
+          ),
         ),
       ),
     );

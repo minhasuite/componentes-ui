@@ -2,6 +2,7 @@
 // que troca a barra de baixo pelo trilho lateral em tela larga.
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_theme.dart';
@@ -25,6 +26,10 @@ const ssWideBreakpoint = 840.0;
 /// monta o [detail]; nulo = nada escolhido). A troca do detalhe sobe suave.
 /// Par do `Ss::SplitViewComponent` (lá o detalhe é um turbo-frame e a
 /// quebra é 1024).
+///
+/// v1.118.0 (TV e teclado): lado a lado, a seta para a direita vai da lista ao detalhe e a esquerda volta (a
+/// navegação por direção do Flutter); o Voltar (e o Esc) com o foco no detalhe devolve o foco à peça da lista que
+/// o tinha (o cartão que abriu), sem fechar o detalhe. Com o foco na lista, o Voltar segue o caminho normal.
 ///
 /// ```dart
 /// SsSplitView(
@@ -62,6 +67,10 @@ class SsSplitView extends StatelessWidget {
 
   /// Nome da lista para o leitor de tela. Padrão: [SsStrings.splitList].
   final String? listLabel;
+
+  // v1.118.0: o último foco da lista (lado a lado), para o Voltar do detalhe devolver.
+  // Guardado pelo elemento (estável entre os builds).
+  static final Expando<_Memo> _memos = Expando();
 
   /// Lado a lado nesta largura?
   static bool isWide(double width, [double breakpoint = ssWideBreakpoint]) => width >= breakpoint;
@@ -114,16 +123,22 @@ class SsSplitView extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(width: math.min(listWidth, k.maxWidth * .4), child: cartao(lista)),
+                SizedBox(
+                  width: math.min(listWidth, k.maxWidth * .4),
+                  child: _LembraFoco(memo: _memos[context] ??= _Memo(), child: cartao(lista)),
+                ),
                 SizedBox(width: d.gap * 1.33),
                 Expanded(
-                  child: cartao(
-                    Semantics(
-                      liveRegion: true,
-                      child: AnimatedSwitcher(
-                        duration: dur,
-                        transitionBuilder: sobe,
-                        child: KeyedSubtree(key: ValueKey(detail?.key ?? detail.runtimeType), child: detail ?? vazio),
+                  child: _VoltaFoco(
+                    memo: _memos[context] ??= _Memo(),
+                    child: cartao(
+                      Semantics(
+                        liveRegion: true,
+                        child: AnimatedSwitcher(
+                          duration: dur,
+                          transitionBuilder: sobe,
+                          child: KeyedSubtree(key: ValueKey(detail?.key ?? detail.runtimeType), child: detail ?? vazio),
+                        ),
                       ),
                     ),
                   ),
@@ -317,4 +332,68 @@ class _RailMenu extends StatelessWidget {
     if (acao == null) return botao;
     return Column(mainAxisSize: MainAxisSize.min, children: [botao, const SizedBox(height: 8), acao]);
   }
+}
+
+/// v1.118.0: a peça da lista que teve o foco por último.
+class _Memo {
+  FocusNode? node;
+}
+
+class _LembraFoco extends StatefulWidget {
+  const _LembraFoco({required this.memo, required this.child});
+
+  final _Memo memo;
+  final Widget child;
+
+  @override
+  State<_LembraFoco> createState() => _LembraFocoState();
+}
+
+class _LembraFocoState extends State<_LembraFoco> {
+  final _area = FocusNode(debugLabel: 'SsSplitView lista', canRequestFocus: false, skipTraversal: true);
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_viu);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_viu);
+    _area.dispose();
+    super.dispose();
+  }
+
+  void _viu() {
+    final f = FocusManager.instance.primaryFocus;
+    if (f != null && f != _area && _area.hasFocus) widget.memo.node = f;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(focusNode: _area, includeSemantics: false, child: widget.child);
+}
+
+class _VoltaFoco extends StatelessWidget {
+  const _VoltaFoco({required this.memo, required this.child});
+
+  final _Memo memo;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onKeyEvent: (_, e) {
+      if (e.logicalKey != LogicalKeyboardKey.goBack && e.logicalKey != LogicalKeyboardKey.escape) {
+        return KeyEventResult.ignored;
+      }
+      final n = memo.node;
+      if (n == null || n.context == null || !n.canRequestFocus) return KeyEventResult.ignored;
+      if (e is KeyDownEvent) n.requestFocus();
+      return KeyEventResult.handled;
+    },
+    child: child,
+  );
 }

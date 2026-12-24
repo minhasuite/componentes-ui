@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart' show KeyUpEvent, LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'v11140/focus.dart' show ssFocusVisible;
 
 /// Card do design system: superfície, raio 18 (22 quando ativo; os dois da
 /// [SsDensity]), respiro 16 (o `cardPad`), sombra suave
@@ -21,7 +23,11 @@ class SsCard extends StatelessWidget {
     this.stripe,
     this.outline,
     this.dimmed = false,
+    this.autofocus = false,
   });
+
+  /// v1.118.0 (TV e teclado): com [onTap], o foco começa neste cartão (o primeiro de uma lista).
+  final bool autofocus;
 
   final Widget child;
 
@@ -123,14 +129,37 @@ class SsCard extends StatelessWidget {
     );
     if (onTap == null) return content;
     // Tocável: afunda de leve no toque e volta com mola ao soltar.
-    return SsPressable(
-      scale: .98,
-      focusRadius: radius,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: radius,
-        child: InkWell(onTap: onTap, borderRadius: radius, child: content),
+    // v1.118.0 (TV e teclado): com o foco no cartão, a seta para o fim da linha (direita) entra no 1º controle de
+    // dentro dele (o interruptor de uma linha); a navegação por direção do Flutter não entra num nó que contém o
+    // outro. Da peça de dentro, a seta para o começo volta ao cartão.
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onKeyEvent: _entra,
+      child: SsPressable(
+        scale: .98,
+        focusRadius: radius,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: radius,
+          child: InkWell(onTap: onTap, autofocus: autofocus, borderRadius: radius, child: content),
+        ),
       ),
     );
+  }
+
+  static KeyEventResult _entra(FocusNode _, KeyEvent e) {
+    final f = FocusManager.instance.primaryFocus;
+    final ctx = f?.context;
+    if (e is KeyUpEvent || f == null || ctx == null || !ssFocusVisible()) return KeyEventResult.ignored;
+    final rtl = Directionality.maybeOf(ctx) == TextDirection.rtl;
+    if (e.logicalKey != (rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight)) {
+      return KeyEventResult.ignored;
+    }
+    final dentro = f.traversalDescendants.where((n) => n.canRequestFocus).firstOrNull;
+    if (dentro == null) return KeyEventResult.ignored;
+    dentro.requestFocus();
+    return KeyEventResult.handled;
   }
 }

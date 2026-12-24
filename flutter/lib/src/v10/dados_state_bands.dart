@@ -2,6 +2,7 @@
 // estados de um aspirador em 24 h) e o eixo do tempo que o gráfico também usa.
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show KeyUpEvent, LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
@@ -11,6 +12,7 @@ import '../motion_view.dart';
 import '../ss_badge.dart';
 import '../ss_strings.dart';
 import 'dados_formato.dart';
+import '../v11140/focus.dart' show SsFocusRing, ssFocusVisible;
 
 /// Um trecho de uma faixa: de [from] a [to] no estado [state] (a chave: `on`,
 /// `closed`, `cleaning`). [label] é o texto do balão (padrão: [state]).
@@ -154,6 +156,9 @@ class _AxisPainter extends CustomPainter {
 /// pelo estado) sobre o mesmo intervalo, com o eixo do tempo embaixo. Tocar
 /// (ou passar o mouse) num trecho mostra o balão com o estado, o horário e a
 /// duração. Entra da esquerda para a direita quando aparece na tela.
+///
+/// v1.118.0 (TV e teclado): cada faixa recebe foco (com o anel); ao chegar, o 1º trecho abre o balão, as setas para os
+/// lados andam entre os trechos e, na ponta, a seta deixa o foco sair. Ao sair, o balão fecha.
 ///
 /// Embaixo de um [SsTimeChart] com o mesmo `from`/`to` e [labelOnTop], as
 /// faixas ficam alinhadas ao gráfico (ou passe `bands:` ao próprio gráfico).
@@ -486,6 +491,9 @@ class SsStateBandRow extends StatelessWidget {
   Widget _toque(double w, Widget child) {
     final sel = onSelect;
     if (sel == null) return child;
+    if (row.segments.isNotEmpty) {
+      child = _BandaFoco(count: row.segments.length, selected: selected, onSelect: sel, child: child);
+    }
     return MouseRegion(
       onHover: (e) => sel(_segAt(e.localPosition.dx, w)),
       onExit: (_) => sel(null),
@@ -605,6 +613,58 @@ class _BandPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BandPainter old) =>
       old.t != t || old.selected != selected || old.segments != segments || old.from != from || old.to != to;
+}
+
+/// v1.118.0: a faixa no D-pad/teclado: foco, anel e as setas entre os trechos.
+class _BandaFoco extends StatefulWidget {
+  const _BandaFoco({required this.count, required this.selected, required this.onSelect, required this.child});
+
+  final int count;
+  final int? selected;
+  final ValueChanged<int?> onSelect;
+  final Widget child;
+
+  @override
+  State<_BandaFoco> createState() => _BandaFocoState();
+}
+
+class _BandaFocoState extends State<_BandaFoco> {
+  final _no = FocusNode(debugLabel: 'SsStateBands');
+
+  @override
+  void dispose() {
+    _no.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _tecla(FocusNode _, KeyEvent e) {
+    if (e is KeyUpEvent) return KeyEventResult.ignored;
+    final k = e.logicalKey;
+    if (k != LogicalKeyboardKey.arrowLeft && k != LogicalKeyboardKey.arrowRight) return KeyEventResult.ignored;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final passo = (k == LogicalKeyboardKey.arrowRight) != rtl ? 1 : -1;
+    final atual = widget.selected;
+    final alvo = atual == null ? (passo > 0 ? 0 : widget.count - 1) : atual + passo;
+    if (alvo < 0 || alvo >= widget.count) return KeyEventResult.ignored;
+    widget.onSelect(alvo);
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) => SsFocusRing(
+    focusNode: _no,
+    radius: BorderRadius.circular(7),
+    child: Focus(
+      focusNode: _no,
+      includeSemantics: false,
+      onFocusChange: (v) {
+        if (v && ssFocusVisible() && widget.selected == null) widget.onSelect(0);
+        if (!v) widget.onSelect(null);
+      },
+      onKeyEvent: _tecla,
+      child: widget.child,
+    ),
+  );
 }
 
 /// Respiro na escala da densidade (0,75 / 1 / 1,2).

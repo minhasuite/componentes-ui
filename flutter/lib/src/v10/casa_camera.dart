@@ -5,6 +5,7 @@ import '../app_theme.dart';
 import '../density.dart';
 import '../motion.dart';
 import '../ss_strings.dart';
+import '../v11140/focus.dart' show SsFocusTarget;
 
 /// Situação do quadro de uma câmera no [SsCameraTile].
 enum SsCameraState { loading, live, stale, error, offline }
@@ -130,167 +131,173 @@ class SsCameraTile extends StatelessWidget {
       container: true,
       label: semantica,
       button: onTap != null,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AspectRatio(
-          aspectRatio: aspectRatio,
-          child: ClipRRect(
-            borderRadius: radius,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                quadro,
-                // Véu escuro em cima e embaixo para o texto branco ler sobre qualquer imagem.
-                const IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0x8C000000)],
-                        stops: [0, .32, .62, 1],
+      // v1.118.0 (TV e teclado): com [onTap], o quadro recebe foco com o anel e o OK abre.
+      child: SsFocusTarget(
+        enabled: onTap != null,
+        radius: radius,
+        onActivate: () => onTap?.call(),
+        child: GestureDetector(
+          onTap: onTap,
+          child: AspectRatio(
+            aspectRatio: aspectRatio,
+            child: ClipRRect(
+              borderRadius: radius,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  quadro,
+                  // Véu escuro em cima e embaixo para o texto branco ler sobre qualquer imagem.
+                  const IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x99000000), Color(0x00000000), Color(0x00000000), Color(0x8C000000)],
+                          stops: [0, .32, .62, 1],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                if (idadeEmbaixo || selo != null)
+                  if (idadeEmbaixo || selo != null)
+                    Positioned(
+                      left: 12,
+                      bottom: 10,
+                      right: actions.isNotEmpty && !apagado ? 12 + 44.0 * actions.length : 12,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 6,
+                        children: [
+                          if (idadeEmbaixo) _Selo.age(ageFormat(age!)),
+                          if (selo != null) Flexible(child: selo),
+                        ],
+                      ),
+                    ),
+                  if (apagado)
+                    // Abaixo da faixa do título e acima do selo. Sem altura para o
+                    // bloco (tile pequeno de grade), vira uma linha: ícone, texto e
+                    // o "tentar de novo" só com o ícone.
+                    Positioned.fill(
+                      top: 34,
+                      bottom: selo != null ? 38 : 8,
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          final icone = state == SsCameraState.offline
+                              ? Icons.videocam_off_rounded
+                              : Icons.broken_image_rounded;
+                          final msg = state == SsCameraState.offline ? offlineLabel : errorLabel;
+                          const estiloMsg = TextStyle(
+                            color: AppColors.onDark,
+                            fontSize: AppType.meta,
+                            fontWeight: FontWeight.w700,
+                          );
+                          final retryStyle = TextButton.styleFrom(
+                            foregroundColor: AppColors.onDark,
+                            backgroundColor: AppColors.onDark.withValues(alpha: .16),
+                            shape: const StadiumBorder(),
+                            visualDensity: VisualDensity.compact,
+                          );
+                          if (box.maxHeight < 110) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(icone, color: AppColors.onDarkMuted, size: 18),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(msg, maxLines: 1, style: estiloMsg),
+                                    ),
+                                  ),
+                                  if (onRetry != null) ...[
+                                    const SizedBox(width: 4),
+                                    IconButton(
+                                      tooltip: retryLabel,
+                                      onPressed: onRetry,
+                                      style: IconButton.styleFrom(
+                                        foregroundColor: AppColors.onDark,
+                                        backgroundColor: AppColors.onDark.withValues(alpha: .16),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            );
+                          }
+                          return FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(icone, color: AppColors.onDarkMuted, size: 30),
+                                  const SizedBox(height: 6),
+                                  Text(msg, textAlign: TextAlign.center, style: estiloMsg),
+                                  if (onRetry != null) ...[
+                                    const SizedBox(height: 10),
+                                    SsPressable(
+                                      child: TextButton.icon(
+                                        onPressed: onRetry,
+                                        style: retryStyle,
+                                        icon: const Icon(Icons.refresh_rounded, size: 18),
+                                        label: Text(retryLabel),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  // O título fica por cima de tudo (até do aviso de offline).
                   Positioned(
                     left: 12,
-                    bottom: 10,
-                    right: actions.isNotEmpty && !apagado ? 12 + 44.0 * actions.length : 12,
+                    top: 10,
+                    right: 12,
                     child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 6,
                       children: [
-                        if (idadeEmbaixo) _Selo.age(ageFormat(age!)),
-                        if (selo != null) Flexible(child: selo),
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.onDark,
+                              fontWeight: FontWeight.w800,
+                              fontSize: AppType.sub,
+                              shadows: [Shadow(color: Color(0x66000000), blurRadius: 6)],
+                            ),
+                          ),
+                        ),
+                        if (state == SsCameraState.live) _Selo.live(liveLabel),
+                        if (state == SsCameraState.stale && age != null) _Selo.age(ageFormat(age!)),
                       ],
                     ),
                   ),
-                if (apagado)
-                  // Abaixo da faixa do título e acima do selo. Sem altura para o
-                  // bloco (tile pequeno de grade), vira uma linha: ícone, texto e
-                  // o "tentar de novo" só com o ícone.
-                  Positioned.fill(
-                    top: 34,
-                    bottom: selo != null ? 38 : 8,
-                    child: LayoutBuilder(
-                      builder: (context, box) {
-                        final icone = state == SsCameraState.offline
-                            ? Icons.videocam_off_rounded
-                            : Icons.broken_image_rounded;
-                        final msg = state == SsCameraState.offline ? offlineLabel : errorLabel;
-                        const estiloMsg = TextStyle(
-                          color: AppColors.onDark,
-                          fontSize: AppType.meta,
-                          fontWeight: FontWeight.w700,
-                        );
-                        final retryStyle = TextButton.styleFrom(
-                          foregroundColor: AppColors.onDark,
-                          backgroundColor: AppColors.onDark.withValues(alpha: .16),
-                          shape: const StadiumBorder(),
-                          visualDensity: VisualDensity.compact,
-                        );
-                        if (box.maxHeight < 110) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(icone, color: AppColors.onDarkMuted, size: 18),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(msg, maxLines: 1, style: estiloMsg),
-                                  ),
-                                ),
-                                if (onRetry != null) ...[
-                                  const SizedBox(width: 4),
-                                  IconButton(
-                                    tooltip: retryLabel,
-                                    onPressed: onRetry,
-                                    style: IconButton.styleFrom(
-                                      foregroundColor: AppColors.onDark,
-                                      backgroundColor: AppColors.onDark.withValues(alpha: .16),
-                                      visualDensity: VisualDensity.compact,
-                                    ),
-                                    icon: const Icon(Icons.refresh_rounded, size: 18),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          );
-                        }
-                        return FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(icone, color: AppColors.onDarkMuted, size: 30),
-                                const SizedBox(height: 6),
-                                Text(msg, textAlign: TextAlign.center, style: estiloMsg),
-                                if (onRetry != null) ...[
-                                  const SizedBox(height: 10),
-                                  SsPressable(
-                                    child: TextButton.icon(
-                                      onPressed: onRetry,
-                                      style: retryStyle,
-                                      icon: const Icon(Icons.refresh_rounded, size: 18),
-                                      label: Text(retryLabel),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                // O título fica por cima de tudo (até do aviso de offline).
-                Positioned(
-                  left: 12,
-                  top: 10,
-                  right: 12,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.onDark,
-                            fontWeight: FontWeight.w800,
-                            fontSize: AppType.sub,
-                            shadows: [Shadow(color: Color(0x66000000), blurRadius: 6)],
+                  if (actions.isNotEmpty && !apagado && state != SsCameraState.loading)
+                    Positioned(
+                      right: 8,
+                      bottom: 6,
+                      child: IconButtonTheme(
+                        data: IconButtonThemeData(
+                          style: IconButton.styleFrom(
+                            foregroundColor: AppColors.onDark,
+                            backgroundColor: const Color(0x52000000),
+                            visualDensity: VisualDensity.compact,
                           ),
                         ),
+                        child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: actions),
                       ),
-                      if (state == SsCameraState.live) _Selo.live(liveLabel),
-                      if (state == SsCameraState.stale && age != null) _Selo.age(ageFormat(age!)),
-                    ],
-                  ),
-                ),
-                if (actions.isNotEmpty && !apagado && state != SsCameraState.loading)
-                  Positioned(
-                    right: 8,
-                    bottom: 6,
-                    child: IconButtonTheme(
-                      data: IconButtonThemeData(
-                        style: IconButton.styleFrom(
-                          foregroundColor: AppColors.onDark,
-                          backgroundColor: const Color(0x52000000),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                      ),
-                      child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: actions),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
