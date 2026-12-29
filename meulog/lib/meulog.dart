@@ -376,6 +376,7 @@ class MeuLog {
   /// um evento que o sistema avisa, e é a única chance de não perder o último
   /// minuto.
   static Future<bool> flush() async {
+    if (!configurado) return false;
     if (_janelas.isEmpty && _usos.isEmpty) return false;
 
     final Map<(String, int), JanelaDeMedicao> medidas =
