@@ -36,11 +36,11 @@ void main() {
   tearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
 
   test('versão 1.116.0', () {
-    expect(ssComponentesUiVersion, '1.120.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.120.0'));
+    expect(ssComponentesUiVersion, '1.121.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.121.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.114.0'));
-    expect(readme, contains('ref: v1.120.0'));
+    expect(readme, contains('ref: v1.121.0'));
     expect(File('../paridade.yml').readAsStringSync(), contains('SsFocusRing:'));
   });
 

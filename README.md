@@ -20,7 +20,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.120.0
+      ref: v1.121.0
 ```
 
 ```dart
@@ -51,7 +51,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.120.0
+      ref: v1.121.0
 ```
 
 ## Acesso
