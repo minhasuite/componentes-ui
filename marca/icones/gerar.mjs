@@ -231,12 +231,15 @@ for (const produto of produtos) {
   arq.fg = await png(await v('frente', escala), 432);
   arq.bg = await png(await v('fundo'), 432, true);
   arq.mono = await png(await v('mono', escala), 432);
+  // Splash: a mesma frente, no 1152 que o ícone do splash do Android 12 pede (288 dp; a de 432 sairia borrada).
+  arq.splash = await png(await v('frente', escala), 1152);
   arq.loja = await png(await v('loja'), 512, true);
   const escreve = (rel, buf) => fs.writeFileSync(path.join(dir, rel), buf);
   escreve('android/icon.png', arq.cheio);
   escreve('android/icon_fg.png', arq.fg);
   escreve('android/icon_bg.png', arq.bg);
   escreve('android/icon_mono.png', arq.mono);
+  escreve('android/splash.png', arq.splash);
   escreve('play/icon-512.png', arq.loja);
   escreve('web/favicon.svg', src);
   escreve('web/favicon.ico', ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, buf: await png(src, size) })))));

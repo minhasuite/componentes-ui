@@ -674,7 +674,7 @@ Pedido de minhasuite/issues#431. **Acréscimo; API igual** (`ss_favicon_tag` sem
 - **Família de ícones** em `marca/icones/`: um SVG de 100×100 por produto (os 10 aprovados em 29/12/2026, com
   preenchimento), a prévia `familia.png` e o gerador `marca/icones/gerar <produto>|--todos [--saida <pasta>]`, que roda
   só em container (Chromium do Playwright) e exporta o adaptativo do Android (frente, fundo em degradê e
-  monocromático), o ícone cheio, o da Play (512), o favicon SVG e `.ico`, o apple-touch, os do PWA (normal e maskable)
+  monocromático), o splash, o ícone cheio, o da Play (512), o favicon SVG e `.ico`, o apple-touch, os do PWA (normal e maskable)
   e a cor sólida (`cores.json`). Os PNG não são commitados aqui: cada produto commita o que usa. Regras e lista do
   que sai em [`marca/icones/README.md`](marca/icones/README.md).
 - **`ss_app_icons_tag(icon: "/icon.svg", ico: "/favicon.ico", apple_touch: "/apple-touch-icon.png", manifest:

@@ -31,7 +31,7 @@ class V11220WebTest < ComponentTest
     assert pasta.join("gerar.mjs").file?
     assert_includes pasta.join(".gitignore").read, "saida/"
     leia = pasta.join("README.md").read
-    %w[icon_fg.png icon_bg.png icon_mono.png icon-512.png favicon.ico apple-touch-icon.png icon-maskable-512.png cores.json].each do |a|
+    %w[icon_fg.png icon_bg.png icon_mono.png splash.png icon-512.png favicon.ico apple-touch-icon.png icon-maskable-512.png cores.json].each do |a|
       assert_includes leia, a
     end
     assert_includes leia, "mcr.microsoft.com/playwright:v1.56.1-noble"

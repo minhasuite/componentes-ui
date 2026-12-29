@@ -50,7 +50,8 @@ renderiza o SVG (respeita o `feDropShadow`) e o `gerar.mjs` monta as variantes. 
 | Arquivo | Tamanho | Uso |
 |---|---|---|
 | `android/icon.png` | 1024, cantos transparentes | ícone cheio igual ao SVG: `image_path` do `flutter_launcher_icons` (ícone legado, antes do Android 8) |
-| `android/icon_fg.png` | 432, transparente | frente do adaptativo (glifo + sombra + ponto no círculo seguro): `adaptive_icon_foreground` e a imagem do splash |
+| `android/icon_fg.png` | 432, transparente | frente do adaptativo (glifo + sombra + ponto no círculo seguro): `adaptive_icon_foreground` |
+| `android/splash.png` | 1152, transparente | a mesma frente no tamanho do ícone do splash do Android 12 (288 dp, conteúdo no círculo de 768): `image` e `android_12.image` do `flutter_native_splash` (a de 432 sai borrada) |
 | `android/icon_bg.png` | 432, opaco | fundo do adaptativo (os dois degradês, sem fio, sem canto): `adaptive_icon_background` |
 | `android/icon_mono.png` | 432, transparente | monocromático (Android 13, ícones temáticos): `adaptive_icon_monochrome` |
 | `play/icon-512.png` | 512, PNG 32 bits opaco | ícone da ficha da Play: quadrado cheio, sem canto e sem fio (a Play põe a máscara) |
@@ -65,11 +66,11 @@ renderiza o SVG (respeita o `feDropShadow`) e o `gerar.mjs` monta as variantes. 
 ## Aplicar num produto
 
 1. `marca/icones/gerar <produto> --saida /tmp/<produto>`.
-2. **App** (`assets/branding/`): `icon.png`, `icon_fg.png`, `icon_bg.png` e `icon_mono.png` do `android/`. No
+2. **App** (`assets/branding/`): `icon.png`, `icon_fg.png`, `icon_bg.png`, `icon_mono.png` e `splash.png` do `android/`. No
    `pubspec.yaml`: `adaptive_icon_background: "assets/branding/icon_bg.png"`, `adaptive_icon_foreground:
    "assets/branding/icon_fg.png"`, `adaptive_icon_foreground_inset: 0` (a frente já vem na zona segura),
-   `adaptive_icon_monochrome: "assets/branding/icon_mono.png"`; no `flutter_native_splash`, `color` e
-   `android_12.color` com a `cor` do `cores.json`. Regere em container, pelo `minha-infra/bin/pesado`:
+   `adaptive_icon_monochrome: "assets/branding/icon_mono.png"`; no `flutter_native_splash`, `image` e
+   `android_12.image` com o `splash.png`, `color` e `android_12.color` com a `cor` do `cores.json`. Regere em container, pelo `minha-infra/bin/pesado`:
    `dart run flutter_launcher_icons` e `dart run flutter_native_splash:create`. Confira o `git diff` do
    `AndroidManifest.xml` depois: o `flutter_launcher_icons` 0.14 troca o `android:icon` de outros componentes (no Meu
    Financeiro, o do bloco de Configurações rápidas) pelo `@mipmap/ic_launcher`; desfaça essa troca.
