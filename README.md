@@ -19,7 +19,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.119.0
+      ref: v1.120.0
 ```
 
 ```dart
@@ -655,6 +655,48 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.120.0: o login padrão dos apps sem rolar, sem título embaralhado e com a linha de Termos (SsAuthLayout, SsAuthLegalLinks)
+
+Pedido de minhasuite/issues#428 (login dos apps num padrão só, o ícone no centro). **Versão menor, nada quebra na
+assinatura**; muda o comportamento pedido: o título não se decifra mais por padrão e o login padrão não rola. Só no
+Flutter: o web (`Ss::AuthLayoutComponent`) fica como está.
+
+- **`SsAuthLayout` (o construtor padrão, ícone no centro) é o login dos apps e cabe numa tela só, sem rolar.** Nas
+  referências (360×640 e 412×915 dp, fonte 1,0 e 1,6, o teto do `SsTextScaleClamp`, com a barra de navegação de 3 botões
+  ou de gestos) o modo Entrar mostra ícone, título, frase, campos, Entrar, Criar conta, Esqueci minha senha, Google e o
+  rodapé inteiros. Para caber, o cabeçalho desce de degrau pela altura que sobra depois do formulário e do rodapé:
+  ícone 72 → 64 → 56 → 48 → 40, título 28 → 22, espaços 32/20 → 8 (grade de 8), e nos dois últimos degraus as linhas do
+  título e da frase ficam mais justas; a margem de 16 em cima e embaixo encolhe até 0 quando aperta. O formulário, os
+  campos e os botões **nunca encolhem** (nada de `FittedBox`). Nada fica sob a barra de status nem sob a barra de
+  navegação (`MediaQuery.viewPadding`). **Último recurso:** fora das referências (o cadastro com fonte 1,6 em 360×640),
+  quando nem o menor degrau cabe, a tela rola até o fim para nada ficar inalcançável.
+- **Teclado aberto:** a tela fica como estava (o encaixe usa a altura sem o teclado) e só sobe o necessário para o campo
+  em foco e o botão principal (o 1º `SsButton` primário do formulário, o Entrar) ficarem inteiros acima do teclado. Do
+  e-mail para a senha não salta (o deslocamento só cresce se faltar espaço); fechar o teclado volta à posição de antes.
+  Vale com o `Scaffold` que encolhe o corpo (o padrão) e com o que não encolhe (`resizeToAvoidBottomInset: false`).
+- **`footer:`** novo no construtor padrão (mesmo nome e forma do `.cartaz`/`.folhinha`): no pé da tela, depois dos
+  `providers:`, dentro da área segura. Sem `footer` a tela fica como sem rodapé (nada a mais).
+- **`SsAuthLegalLinks(termsUrl:, privacyUrl:, onOpen:)`** nova: "Termos de uso | Política de privacidade" com os textos do
+  `SsStrings` (`termsOfUse`/`privacyPolicy`, pt/en/es), dois `SsTextLink` externos (lidos "abre fora do app"), alvo de
+  toque de 48 no mínimo em cada um. Com fonte grande em tela estreita, a fonte do rodapé desce o mínimo (até 1,2) para os
+  dois caberem numa linha; se nem assim, a privacidade desce de linha.
+- **`scrambleTitle` passa a `false` por padrão** no `SsAuthLayout`, no `.folhinha` e no `.cartaz` (`SsAuthFolhinha`,
+  `SsAuthCartaz`): o título aparece pronto no 1º quadro. O parâmetro fica; quem passa `true` continua igual.
+
+```dart
+SsAuthLayout(
+  title: _signup ? 'Criar conta' : 'Entrar',
+  subtitle: 'no Meu Financeiro',
+  halo: (c.brandFrom, c.brandTo),
+  // No cadastro, o SsTermsNotice de consentimento fica no formulário e o rodapé sai (nunca os links duas vezes).
+  footer: [if (!_signup) SsAuthLegalLinks(termsUrl: Env.termsUrl, privacyUrl: Env.privacyUrl, onOpen: _open)],
+  children: [/* campos, Entrar (SsButton primário), Criar conta (ghost), Esqueci minha senha */],
+)
+```
+
+**Padrões que mudaram.** O título do login no Flutter não se decifra mais sem `scrambleTitle: true`. Teste:
+`test/v11200_test.dart`; catálogo: `ss-auth-login` (claro, escuro e fonte 1,6 em 360×640).
+
 ## v1.119.0: o D-pad da TV nas demais peças (SsOpenCard, SsSnapCarousel, SsContextMenu, SsCameraTile, SsStateBands e outras)
 
 Pedido de minha-automacao-app#36 (parte 4 do controle remoto da TV: Áreas, Cenas, Automações, Câmeras). **Acréscimo,
@@ -1232,14 +1274,16 @@ parâmetros novos são opcionais.
   mesmas linhas da frase final; no web, o texto final fica intacto no fluxo, só transparente, e uma camada fora do
   fluxo (`.ss-scramble-layer`, só durante a animação) desenha cada letra, resolvida ou sorteada, na caixa dela. Nada pula, não aparece linha a mais e a altura não muda do 1º quadro
   ao fim. `textAlign:` (app) alinha o título centralizado. `mono: true` continua o padrão: quem usa a v1.89.0 não muda.
-- **Tela de entrada**, ligada por padrão: `Ss::AuthLayoutComponent(scramble_title: true)` nas 4 variantes (`:sheet`,
+- **Tela de entrada**, ligada por padrão no web: `Ss::AuthLayoutComponent(scramble_title: true)` nas 4 variantes (`:sheet`,
   `:wall`, `:pad`, `:cartaz`) ↔ `SsAuthLayout(scrambleTitle: true)`, `SsAuthLayout.folhinha(scrambleTitle:)` e
   `SsAuthLayout.cartaz(scrambleTitle:)`. O `h1.ss-auth-title` continua `h1` com a classe e leva dentro o
   `Ss::ScrambleTextComponent(mono: false, once: true)`; no app o título continua `Semantics(header: true)` com um rótulo
   só, o texto final. Toca **uma vez** ao abrir: no app não repete ao reconstruir com o mesmo título (senha errada); no
   web, `once: true` marca o envio do formulário e o 422 do login com erro mostra o título pronto. Não mexe no foco do
   e-mail nem no envio; a queda da folhinha da `:wall` (`motion: true`) segue igual. `scramble_title: false` /
-  `scrambleTitle: false` devolvem o título de antes (o HTML e o widget de antes).
+  `scrambleTitle: false` devolvem o título de antes (o HTML e o widget de antes). **v1.120.0:** no Flutter o padrão passou a
+  `scrambleTitle: false` nos três construtores (o título pronto no 1º quadro, minhasuite/issues#428); quem quer a
+  animação passa `true`. O web (`Ss::AuthLayoutComponent`) fica como está.
 - **Onboarding do app:** `SsOnboarding(scrambleTitles: true)`: a página inicial se decifra ao abrir e cada outra quando
   fica atual (`onPageChanged`) pela **primeira** vez; voltar a uma página já vista mostra o título pronto. Não atrasa o
   Continuar/Começar, o Pular nem o deslize; fonte 24/w800, cor e `header: true` de antes.
@@ -1260,8 +1304,8 @@ parâmetros novos são opcionais.
   `aria-hidden` com o texto final); no cache do Turbo fica o texto final.
 
 ```dart
-SsAuthLayout.folhinha(product: 'Meu Gestor', title: 'Entrar', children: [...])              // se decifra
-SsAuthLayout.cartaz(product: 'Minhas Vendas', title: 'Entrar', scrambleTitle: false, ...)    // como antes
+SsAuthLayout.folhinha(product: 'Meu Gestor', title: 'Entrar', scrambleTitle: true, children: [...]) // se decifra
+SsAuthLayout.cartaz(product: 'Minhas Vendas', title: 'Entrar', ...)  // v1.120.0: pronto (o padrão é false)
 SsOnboarding(pages: pages, onDone: feito, scrambleTitles: true)
 SsScrambleText('Entrar', mono: false, textAlign: TextAlign.center, style: AppTheme.display(context))
 ```
@@ -6274,7 +6318,8 @@ e `rails/sample/test/components/v22_web_test.rb`. CSS em `v22_web.css`.
   número grande; texto corrido continua na Manrope.
 - **Acessibilidade:** na `wall`, a folhinha grande fica fora do leitor de tela (`aria-hidden` / `ExcludeSemantics`); o
   título do bloco é o `h1` / cabeçalho.
-- **O construtor padrão do `SsAuthLayout` (halos e ícone) não muda:** o app só troca quando escolher a folhinha.
+- **O construtor padrão do `SsAuthLayout` (halos e ícone) é o login padrão dos apps** (v1.120.0, minhasuite/issues#428):
+  a folhinha e o cartaz ficam para o web e para quem já usa.
 
 **Padrões que mudaram.** Nenhum.
 
@@ -6940,6 +6985,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.120.0` (29/12/2026): seção "v1.120.0". Menor, a assinatura não quebra: o `SsAuthLayout` padrão é o login dos apps e não rola (o cabeçalho desce de degrau pela altura; o formulário não encolhe; área segura em cima e embaixo; com o teclado sobe só o necessário para o campo e o Entrar), `footer:` novo nele, a peça `SsAuthLegalLinks` (Termos de uso | Política de privacidade) e o `scrambleTitle` com padrão `false` no Flutter (padrão, `.folhinha` e `.cartaz`) (minhasuite/issues#428).
 - `v1.119.0` (24/12/2026): seção "v1.119.0". Acréscimo, nada quebra no toque: o D-pad da TV no `SsOpenCard` (anel, OK e `autofocus:`), no `SsSnapCarousel` (setas trocam o item, foco no centro), no `SsListItem(contextActions:)`/`SsContextMenu` (segurar o OK abre o menu, `SsContextMenu.openFromFocus()`), no `SsCameraTile` (foco e OK), no `SsStateBands` (setas entre os trechos), `SsCard(autofocus:)` (e a seta que entra no controle de dentro), o `SsSegmented` e o `SsSearchField` pelo D-pad, a seta que sai do `SsTextField` de várias linhas e o Voltar do detalhe do `SsSplitView` lado a lado, o anel do `SsNotificationTile` em volta do cartão inteiro e o `SsPressable(focusRing:)`/`SsFocusRing(ring:)` (minha-automacao-app#36).
 - `v1.118.0` (24/12/2026): seção "v1.118.0". Acréscimo, nada quebra: `SsTvNotice(actions:, errorIcon:, note:)` com `SsTvNoticeAction`, a `SsTvConfirm` (foco em Cancelar, Voltar e 10 s sem tecla cancelam), os textos `SsStrings.tvConfirmTitle`/`tvConfirmHint`/`tvActionsHint`, o `confirm:`/`confirm_title:` nos botões de resposta do `Ss::NotificationCenterComponent` e o `confirm_title:` do `Ss::ButtonComponent` (minha-automacao-app#40).
 - `v1.117.0` (24/12/2026): seção "v1.117.0". Acréscimo, nada quebra: `SsSwap` ↔ `Ss::SwapComponent`/`ss-swap`, a troca de conteúdo com efeito em registro (`none`, `fade`, `slide`, `zoom`; efeito novo = uma entrada, `SsSwapEffects.register` / `registerSwapEffect` + `Ss::SwapComponent.register`), tempo dos tokens e Reduzir movimento = `none` (minhasuite/issues#409).

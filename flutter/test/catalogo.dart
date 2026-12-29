@@ -140,6 +140,8 @@ import 'catalogo_v11160.dart';
 import 'catalogo_v11170.dart';
 // v1.118.0 responder aviso pelo controle da TV: SsTvNotice com botões e SsTvConfirm (comV11180).
 import 'catalogo_v11180.dart';
+// v1.120.0 o login padrão dos apps sem rolar, com o rodapé de Termos (comV11200).
+import 'catalogo_v11200.dart';
 // v1.102.0 o botão de curtir com o coração de líquido (comV11020).
 import 'catalogo_v11020.dart';
 // v1.103.0 o título que se decifra na entrada e no onboarding (comV11030).
@@ -238,7 +240,7 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV11180(comV11170(comV11160(comV11150(_ate11140))));
+final catalogo = comV11200(comV11180(comV11170(comV11160(comV11150(_ate11140)))));
 
 final _ate11140 = comV11140(
   comV11100(

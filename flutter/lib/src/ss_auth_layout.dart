@@ -1,21 +1,37 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'ss_auth_folhinha.dart';
 import 'ss_strings.dart';
+import 'ss_button.dart';
+import 'app_theme.dart';
+import 'density.dart';
 import 'v11030/titulo.dart';
+import 'v11200/auth_fit.dart';
+import 'v20/pecas.dart';
 import 'v170/auth_cartaz.dart';
 import 'v11140/focus.dart';
 
 // Tela de entrada padrão da suíte (o modelo é o login do meu-financeiro).
-// Arquivo idêntico em todos os apps: só usa o ColorScheme, então não depende
-// dos tokens de cada um. Ao mudar aqui, copie para os outros apps.
+// Só usa o ColorScheme, então não depende dos tokens de cada app.
 
-/// Halos da marca atrás do formulário, ícone do app, nome, frase e o formulário.
+/// Halos da marca atrás do formulário, ícone do app, nome, frase, o formulário e o rodapé.
 ///
 /// v1.11.0: [providers] é o lugar dos botões de entrar com outra conta, numa linha embaixo do formulário:
 /// `providers: [SsGoogleButton(onTap: g), SsAppleButton.icon(onPressed: a)]` (os quadrados lado a lado)
 /// ou um [SsAppleButton] inteiro sozinho. Vale também no [SsAuthLayout.cartaz] e no [SsAuthLayout.folhinha].
-class SsAuthLayout extends StatelessWidget {
+///
+/// v1.120.0 (minhasuite/issues#428): é o login padrão dos apps, e **não rola**. Cabe numa tela só em 360×640 com
+/// fonte 1,6: pela altura que sobra depois do formulário e do rodapé, o cabeçalho desce de degrau
+/// (ícone 72 → 40, título 28 → 22, espaços 32/20 → 8); o formulário, os campos e os botões nunca
+/// encolhem. Nada fica sob a barra de status nem sob a barra de navegação (`viewPadding`). Só quando nem o menor
+/// degrau cabe (cadastro longo com fonte grande em aparelho pequeno) a tela rola, para nada ficar inalcançável.
+/// Com o teclado aberto, a tela fica como estava e só sobe o necessário para mostrar o campo em foco e o botão
+/// principal (o 1º [SsButton] primário do formulário, o Entrar); trocar de campo não salta (o deslocamento só
+/// cresce se faltar espaço) e fechar o teclado volta ao lugar. [footer] (ex.: [SsAuthLegalLinks]) fica no pé da
+/// tela, dentro da área segura.
+class SsAuthLayout extends StatefulWidget {
   const SsAuthLayout({
     super.key,
     required this.title,
@@ -23,20 +39,26 @@ class SsAuthLayout extends StatelessWidget {
     required this.halo,
     required this.children,
     this.providers = const [],
-    this.scrambleTitle = true,
+    this.footer = const [],
+    this.scrambleTitle = false,
   });
 
-  /// v1.103.0: o [title] se decifra uma vez ao abrir ([SsScrambleText] na fonte do título; "Reduzir movimento"
-  /// mostra pronto). Falso: o `Text` de antes. Vale também no [SsAuthLayout.folhinha] e no [SsAuthLayout.cartaz].
+  /// v1.103.0: com `true`, o [title] se decifra uma vez ao abrir ([SsScrambleText] na fonte do título; "Reduzir
+  /// movimento" mostra pronto). v1.120.0: o padrão passou a `false` (o título pronto no 1º quadro) aqui, no
+  /// [SsAuthLayout.folhinha] e no [SsAuthLayout.cartaz]; o parâmetro fica para quem passa `true`.
   final bool scrambleTitle;
 
   /// v1.11.0: os botões de entrar com o Google e com a Apple (ver acima).
   final List<Widget> providers;
 
+  /// v1.120.0: o rodapé, depois dos [providers], no pé da tela e dentro da área segura (mesmo nome e forma do
+  /// [SsAuthLayout.cartaz]). `footer: [SsAuthLegalLinks(termsUrl: t, privacyUrl: p, onOpen: abrir)]`. Vazio: nada.
+  final List<Widget> footer;
+
   /// v0.22: a tela de entrada "Folhinha" (par do `Ss::AuthLayoutComponent`): folhinha de parede com a data
   /// de hoje, o formulário do app no bloco e a faixa do [product] na cor da marca. Três variações
-  /// ([SsAuthVariant.sheet], [SsAuthVariant.wall], [SsAuthVariant.pad]). O construtor padrão (halos e ícone)
-  /// continua igual: o app só muda quando escolher a folhinha.
+  /// ([SsAuthVariant.sheet], [SsAuthVariant.wall], [SsAuthVariant.pad]). Nos apps, o login é o construtor padrão
+  /// (v1.120.0); a folhinha fica para quem já usa.
   ///
   ///     SsAuthLayout.folhinha(product: 'Meu Gestor', tagline: 'A loja em dia, sem planilha.',
   ///       title: 'Entrar', subtitle: 'no Meu Gestor', children: [SsTextField(...), SsButton(...)])
@@ -53,7 +75,7 @@ class SsAuthLayout extends StatelessWidget {
     (String, String) brand = const ('Minha', 'Suite'),
     List<Widget> footer = const [],
     List<Widget> providers = const [],
-    bool scrambleTitle = true,
+    bool scrambleTitle = false,
   }) => SsAuthFolhinha(
     key: key,
     scrambleTitle: scrambleTitle,
@@ -73,7 +95,8 @@ class SsAuthLayout extends StatelessWidget {
   /// metade cartaz na cor funda da marca ([SsColors.brandDeep]) com o [product], o [tagline] grande, a linha de
   /// dados [facts] e a palavra gigante [word] (padrão: a última palavra do produto) cortada pela borda; metade papel
   /// com "Parte da MinhaSuite", o título e o formulário do app. Abaixo de 840 de largura, o cartaz vira uma faixa
-  /// em cima. Uma passada de cor ao abrir; "reduzir movimento" desliga.
+  /// em cima. Uma passada de cor ao abrir; "reduzir movimento" desliga. Nos apps, o login é o construtor padrão
+  /// (v1.120.0); o cartaz segue no web.
   ///
   ///     SsAuthLayout.cartaz(product: 'Minhas Vendas', tagline: 'A venda não para.', word: 'vendas',
   ///       facts: const ['Web', 'Windows', 'Caixa', 'App'], title: 'Entrar', subtitle: 'no Minhas Vendas',
@@ -92,7 +115,7 @@ class SsAuthLayout extends StatelessWidget {
     (String, String) brand = const ('Minha', 'Suite'),
     List<Widget> footer = const [],
     List<Widget> providers = const [],
-    bool scrambleTitle = true,
+    bool scrambleTitle = false,
   }) => SsAuthCartaz(
     key: key,
     scrambleTitle: scrambleTitle,
@@ -116,67 +139,313 @@ class SsAuthLayout extends StatelessWidget {
   final (Color, Color) halo;
   final List<Widget> children;
 
+  /// Margem dos lados e entre o conteúdo e a área segura em cima e embaixo (esta encolhe até 0 quando aperta).
+  static const double sidePadding = 24;
+  static const double edgePadding = 16;
+
+  @override
+  State<SsAuthLayout> createState() => _SsAuthLayoutState();
+}
+
+class _SsAuthLayoutState extends State<SsAuthLayout> {
+  final _scroll = ScrollController();
+  final _viewport = GlobalKey();
+  final _content = GlobalKey();
+
+  /// Altura da área sem o teclado (o Scaffold encolhe o corpo quando ele abre): o login fica como estava.
+  double? _restHeight;
+  double? _restWidth;
+  double _insets = 0;
+  int _tries = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_focusChanged);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_focusChanged);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _focusChanged() {
+    if (_insets > 0) _schedule();
+  }
+
+  void _schedule() {
+    _tries = 0;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+  }
+
+  /// Sobe o mínimo para o campo em foco e o botão principal ficarem inteiros acima do teclado; nunca desce (sem
+  /// salto do e-mail para a senha), salvo se o campo ficou acima da tela.
+  void _reveal() {
+    if (!mounted || !_scroll.hasClients || _insets == 0) return;
+    final focused = FocusManager.instance.primaryFocus?.context?.findRenderObject();
+    final viewport = _viewport.currentContext?.findRenderObject();
+    final content = _content.currentContext?.findRenderObject();
+    if (focused is! RenderBox || viewport is! RenderBox || content is! RenderBox || !focused.attached) return;
+    if (!content.paintBounds.isFinite || !_isAncestor(content, focused)) return;
+    final field = MatrixUtils.transformRect(focused.getTransformTo(viewport), Offset.zero & focused.size);
+    var bottom = field.bottom;
+    final button = _primaryButton();
+    if (button != null && button.attached) {
+      final b = MatrixUtils.transformRect(button.getTransformTo(viewport), Offset.zero & button.size);
+      if (b.top >= field.top) bottom = math.max(bottom, b.bottom);
+    }
+    final pos = _scroll.position;
+    final visibleTop = MediaQuery.paddingOf(context).top;
+    final visibleBottom = pos.viewportDimension;
+    const gap = 8.0;
+    var target = pos.pixels;
+    if (bottom + gap > visibleBottom) target += bottom + gap - visibleBottom;
+    if (field.top - gap < visibleTop) target -= visibleTop - (field.top - gap);
+    target = target.clamp(pos.minScrollExtent, pos.maxScrollExtent);
+    if ((target - pos.pixels).abs() < .5) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(target);
+      return;
+    }
+    // O campo também pede para aparecer (showOnScreen) e pode interromper esta animação: confere de novo no fim.
+    _scroll.animateTo(target, duration: const Duration(milliseconds: 200), curve: Curves.easeOutCubic).then((_) {
+      if (mounted && _tries++ < 3) WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
+    });
+  }
+
+  static bool _isAncestor(RenderObject ancestor, RenderObject child) {
+    RenderObject? r = child;
+    while (r != null) {
+      if (r == ancestor) return true;
+      r = r.parent;
+    }
+    return false;
+  }
+
+  /// O 1º [SsButton] primário do formulário (o Entrar / Criar conta).
+  RenderBox? _primaryButton() {
+    RenderBox? found;
+    void visit(Element e) {
+      if (found != null) return;
+      final w = e.widget;
+      if (w is SsButton && w.variant == SsButtonVariant.primary) {
+        final r = e.findRenderObject();
+        if (r is RenderBox) found = r;
+        return;
+      }
+      e.visitChildElements(visit);
+    }
+
+    _content.currentContext?.visitChildElements(visit);
+    return found;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final s = Theme.of(context).colorScheme;
+    final halo = widget.halo;
+    final vp = MediaQuery.viewPaddingOf(context);
     return Stack(
       children: [
         Positioned(top: -160, left: -120, child: _Halo(color: halo.$1)),
         Positioned(bottom: -180, right: -140, child: _Halo(color: halo.$2)),
-        SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      height: 72,
-                      width: 72,
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(22),
-                        boxShadow: [
-                          BoxShadow(
-                            color: halo.$1.withValues(alpha: .4),
-                            offset: const Offset(0, 18),
-                            blurRadius: 40,
-                            spreadRadius: -14,
-                          ),
-                        ],
-                      ),
-                      child: Image.asset('assets/branding/icon.png', semanticLabel: title),
-                    ),
+        Positioned.fill(
+          child: LayoutBuilder(
+            key: _viewport,
+            builder: (context, c) {
+              // O teclado vem da View: o Scaffold que encolhe o corpo tira o viewInsets do MediaQuery dele.
+              final view = View.of(context);
+              final insets = view.viewInsets.bottom / view.devicePixelRatio;
+              if (insets != _insets) {
+                _insets = insets;
+                if (insets > 0) _schedule();
+              }
+              if (insets == 0 || _restHeight == null || _restWidth != c.maxWidth) {
+                _restHeight = insets == 0
+                    ? c.maxHeight
+                    : math.min(c.maxHeight + insets, MediaQuery.sizeOf(context).height);
+                _restWidth = c.maxWidth;
+              }
+              final rest = math.max(_restHeight!, c.maxHeight);
+              // Sem o Scaffold encolher o corpo, o teclado cobre o pé: a rolagem ganha esse pedaço.
+              final covered = math.max(0.0, insets - (rest - c.maxHeight));
+              final available = math.max(0.0, rest - vp.top - vp.bottom);
+              return SingleChildScrollView(
+                controller: _scroll,
+                padding: EdgeInsets.fromLTRB(
+                  vp.left + SsAuthLayout.sidePadding,
+                  vp.top,
+                  vp.right + SsAuthLayout.sidePadding,
+                  vp.bottom + covered,
+                ),
+                child: SsAuthFit(
+                  key: _content,
+                  available: available,
+                  edge: SsAuthLayout.edgePadding,
+                  header: LayoutBuilder(builder: _header),
+                  body: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [...widget.children, if (widget.providers.isNotEmpty) SsAuthProviders(widget.providers)],
                   ),
-                  const SizedBox(height: 20),
-                  ssTituloQueDecifra(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      color: s.onSurface,
-                      letterSpacing: -0.56,
-                    ),
-                    scramble: scrambleTitle,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: s.onSurfaceVariant, fontSize: 15),
-                  ),
-                  const SizedBox(height: 32),
-                  ...children,
-                  if (providers.isNotEmpty) SsAuthProviders(providers),
-                ],
-              ),
-            ),
+                  footer: widget.footer.isEmpty
+                      ? null
+                      : Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: widget.footer,
+                        ),
+                ),
+              );
+            },
           ),
         ),
       ],
+    );
+  }
+
+  TextStyle _titleStyle(ColorScheme s, SsAuthHeaderStep st) => TextStyle(
+    fontSize: st.titleSize,
+    fontWeight: FontWeight.w800,
+    color: s.onSurface,
+    letterSpacing: -0.02 * st.titleSize,
+    height: st.lineHeight,
+  );
+
+  TextStyle _subtitleStyle(ColorScheme s, SsAuthHeaderStep st) =>
+      TextStyle(color: s.onSurfaceVariant, fontSize: 15, height: st.lineHeight == null ? null : st.lineHeight! + .1);
+
+  /// O maior degrau que cabe na altura que sobrou para o cabeçalho.
+  Widget _header(BuildContext context, BoxConstraints c) {
+    final s = Theme.of(context).colorScheme;
+    final budget = c is SsAuthBudgetConstraints ? c.budget : double.infinity;
+    final w = c.maxWidth;
+    var step = SsAuthHeaderStep.steps.last;
+    for (final st in SsAuthHeaderStep.steps) {
+      final sub = ssAuthTextHeight(context, widget.subtitle, _subtitleStyle(s, st), w, TextAlign.center);
+      final title = ssAuthTextHeight(context, widget.title, _titleStyle(s, st), w, TextAlign.center);
+      // 2 de folga para o arredondamento da medida.
+      if (st.icon + st.gapTitle + title + 4 + sub + st.gapForm + 2 <= budget) {
+        step = st;
+        break;
+      }
+    }
+    final halo = widget.halo;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Container(
+            height: step.icon,
+            width: step.icon,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(step.icon * 22 / 72),
+              boxShadow: [
+                BoxShadow(
+                  color: halo.$1.withValues(alpha: .4),
+                  offset: Offset(0, step.icon / 4),
+                  blurRadius: 40,
+                  spreadRadius: -14,
+                ),
+              ],
+            ),
+            child: Image.asset('assets/branding/icon.png', semanticLabel: widget.title),
+          ),
+        ),
+        SizedBox(height: step.gapTitle),
+        ssTituloQueDecifra(
+          widget.title,
+          textAlign: TextAlign.center,
+          style: _titleStyle(s, step),
+          scramble: widget.scrambleTitle,
+        ),
+        const SizedBox(height: 4),
+        Text(widget.subtitle, textAlign: TextAlign.center, style: _subtitleStyle(s, step)),
+        SizedBox(height: step.gapForm),
+      ],
+    );
+  }
+}
+
+/// v1.120.0 (minhasuite/issues#428): a linha "Termos de uso | Política de privacidade" do rodapé do login
+/// ([SsAuthLayout.footer]), com os textos do [SsStrings] (pt/en/es). Cada link é um [SsTextLink] externo (lido
+/// "abre fora do app") com alvo de toque de 48 no mínimo; o app abre a URL em [onOpen] (o pacote não depende do
+/// url_launcher). Sem espaço numa linha, a privacidade desce para a de baixo.
+///
+///     footer: [SsAuthLegalLinks(termsUrl: Env.termsUrl, privacyUrl: Env.privacyUrl, onOpen: abrir)]
+class SsAuthLegalLinks extends StatelessWidget {
+  const SsAuthLegalLinks({super.key, required this.termsUrl, required this.privacyUrl, required this.onOpen});
+
+  final String termsUrl;
+  final String privacyUrl;
+  final ValueChanged<String> onOpen;
+
+  /// Folga de cada lado do link (o alvo cresce para fora do texto).
+  static const double _pad = 6;
+
+  /// Até onde a fonte do rodapé desce para os dois links caberem numa linha (com fonte grande em tela estreita).
+  static const double minScale = 1.2;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SsStrings.of(context);
+    final c = SsColors.of(context);
+    final size = SsDensity.of(context).font(AppType.meta);
+    Widget link(String text, String url) {
+      void open() => onOpen(url);
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: open,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _pad),
+            child: Center(
+              widthFactor: 1,
+              child: SsLinkText([SsTextLink(text, external: true, onTap: open)], textAlign: TextAlign.center),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final row = Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        link(s.termsOfUse, termsUrl),
+        ExcludeSemantics(
+          child: Text(
+            '|',
+            style: TextStyle(color: c.muted2, fontSize: size),
+          ),
+        ),
+        link(s.privacyPolicy, privacyUrl),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final scaler = MediaQuery.textScalerOf(context);
+        final factor = scaler.scale(size) / size;
+        if (factor <= minScale || !box.hasBoundedWidth) return row;
+        final style = TextStyle(fontSize: size, fontWeight: FontWeight.w700);
+        double width(double f) =>
+            ssAuthTextWidth(context, '${s.termsOfUse}|${s.privacyPolicy}', style, TextScaler.linear(f)) + 4 * _pad + 4;
+        if (width(factor) <= box.maxWidth) return row;
+        // Numa linha só, a fonte desce o mínimo (até [minScale]); se nem assim, a privacidade desce de linha.
+        var f = factor;
+        while (f > minScale && width(f) > box.maxWidth) {
+          f = math.max(minScale, f - .05);
+        }
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(f)),
+          child: row,
+        );
+      },
     );
   }
 }

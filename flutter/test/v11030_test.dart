@@ -175,6 +175,8 @@ void main() {
         SsAuthLayout.folhinha(
           product: 'Meu Gestor',
           title: 'Entrar',
+          // v1.120.0: o padrão passou a false; aqui o teste é do título que se decifra.
+          scrambleTitle: true,
           children: [if (erro != null) SsAuthError(erro), ..._form],
         ),
       );
@@ -194,6 +196,7 @@ void main() {
           SsAuthLayout.folhinha(
             product: 'Meu Gestor',
             title: 'Entrar',
+            scrambleTitle: true,
             children: [TextField(focusNode: foco, autofocus: true)],
           ),
         ),
@@ -221,7 +224,7 @@ void main() {
         await _desmonta(t);
         await t.pumpWidget(
           _app(
-            SsAuthLayout.folhinha(product: 'Meu Gestor', title: 'Entrar', children: _form),
+            SsAuthLayout.folhinha(product: 'Meu Gestor', title: 'Entrar', scrambleTitle: true, children: _form),
             theme: theme,
           ),
         );
@@ -314,13 +317,13 @@ void main() {
   });
 
   test('versão 1.116.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.119.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.119.0'));
+    expect(ssComponentesUiVersion, '1.120.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.120.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.103.0: o título que se decifra na entrada e no onboarding'));
     expect(readme, contains('- `v1.103.0` ('));
     expect(readme, contains('minhasuite/issues#354'));
-    expect(readme, contains('ref: v1.119.0'));
+    expect(readme, contains('ref: v1.120.0'));
     expect(readme.indexOf('## v1.103.0'), lessThan(readme.indexOf('## v1.102.0')));
     expect(File('../paridade.yml').readAsStringSync(), contains('v1.103.0:'));
     expect(File('test/catalogo.dart').readAsStringSync(), contains('comV11030('));
