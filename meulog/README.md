@@ -15,7 +15,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.121.0   # a tag vX.Y.Z do componentes-ui
+      ref: v1.122.0   # a tag vX.Y.Z do componentes-ui
 ```
 
 A tag é a do repo inteiro (`vX.Y.Z`, a mesma do `componentes_ui`). Mudou o
