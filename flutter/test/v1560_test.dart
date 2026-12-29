@@ -41,8 +41,8 @@ SsColors _c(WidgetTester t) => SsColors.of(t.element(find.byType(Scaffold)));
 
 void main() {
   test('versão 1.116.0; seção no README, linha em Versões e o paridade.yml', () {
-    expect(ssComponentesUiVersion, '1.118.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.118.0'));
+    expect(ssComponentesUiVersion, '1.119.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.119.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.56.0: SsAmount.signed e SsMoneyText'));
     expect(readme, contains('- `v1.56.0` ('));

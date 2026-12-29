@@ -21,6 +21,7 @@ import '../../ss_strings.dart';
 import '../../ss_swipe.dart';
 import '../../ss_toast.dart';
 import '../../v10/tela_barra.dart' show SsSpinner;
+import '../../v11140/focus.dart' show SsFocusRing, ssFocusVisible;
 
 /// Um aviso da central. [id] é o do servidor; [data] leva o que o app precisa para abrir o destino
 /// (rota, tipo e id do registro): o pacote não olha dentro.
@@ -980,7 +981,7 @@ class _Faixa extends StatelessWidget {
 /// ([SsNotificationItem.actions], [SsNotificationItem.onMute]), a faixa de botões embaixo: aí o topo continua
 /// sendo o toque de abrir e cada botão é um nó próprio. [onAction] troca o que o toque de um botão faz (a
 /// central marca o aviso como lido antes); sem ele, chama o `onPressed` da ação.
-class SsNotificationTile extends StatelessWidget {
+class SsNotificationTile extends StatefulWidget {
   const SsNotificationTile({super.key, required this.item, this.onTap, this.time, this.onAction});
 
   final SsNotificationItem item;
@@ -993,17 +994,47 @@ class SsNotificationTile extends StatelessWidget {
   final void Function(SsNotificationAction action)? onAction;
 
   @override
+  State<SsNotificationTile> createState() => _SsNotificationTileState();
+}
+
+class _SsNotificationTileState extends State<SsNotificationTile> {
+  // v1.119.0: o foco do topo tocável. Com botões embaixo, o anel envolve o cartão inteiro e a lista rola até
+  // o cartão aparecer todo (os botões também), não só o topo.
+  final _topo = FocusNode(debugLabel: 'SsNotificationTile');
+
+  @override
+  void initState() {
+    super.initState();
+    _topo.addListener(_mostrar);
+  }
+
+  @override
+  void dispose() {
+    _topo
+      ..removeListener(_mostrar)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _mostrar() {
+    if (!_topo.hasPrimaryFocus || !ssFocusVisible() || !mounted) return;
+    // Primeiro o fim do cartão (os botões), depois o começo (um cartão mais alto que a tela mostra o topo).
+    Scrollable.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd);
+    Scrollable.ensureVisible(context, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtStart);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
     final s = SsStrings.of(context);
-    final n = item;
+    final n = widget.item;
     final nivel = n.level;
     final tom = (n.tone ?? nivel?.tone ?? SsTone.accent).colors(context);
     // O selo só quando o nível pede atenção ("Informação" em todo aviso seria ruído).
     final selo = nivel == null || nivel == SsNotificationLevel.info ? null : nivel.label(s);
     final hora =
-        time ??
+        widget.time ??
         (n.createdAt == null ? null : '${two(n.createdAt!.toLocal().hour)}:${two(n.createdAt!.toLocal().minute)}');
     // v1.9.3: sem ".." quando o corpo (ou o título) já termina em pontuação.
     final rotulo = ssJoinSentences([
@@ -1105,67 +1136,82 @@ class SsNotificationTile extends StatelessWidget {
       border: Border.all(color: contorno),
       boxShadow: n.unread && !c.isDark ? AppShadows.card : null,
     );
+    // v1.119.0: o anel do D-pad é o do cartão inteiro, por dentro da borda (o recorte do deslizar e a borda da lista
+    // cortariam um anel por fora). Com botões embaixo, o foco fica no topo (o tocável) e o anel envolve os botões também.
+    Widget anel(Widget child) =>
+        SsFocusRing(focusNode: _topo, inside: true, radius: BorderRadius.circular(AppRadius.card), child: child);
     Widget tocavel(Widget child, {double scale = .98}) => Semantics(
-      button: onTap != null,
+      button: widget.onTap != null,
       label: rotulo,
       excludeSemantics: true,
-      child: SsPressable(onTap: onTap, enabled: onTap != null, scale: scale, child: child),
+      child: SsPressable(
+        onTap: widget.onTap,
+        enabled: widget.onTap != null,
+        scale: scale,
+        focusNode: _topo,
+        focusRing: false,
+        child: child,
+      ),
     );
     if (!n.hasButtons) {
-      return tocavel(
-        Container(
-          constraints: BoxConstraints(minHeight: d.minTarget + 8),
-          padding: pad,
-          decoration: deco,
-          child: topo,
+      return anel(
+        tocavel(
+          Container(
+            constraints: BoxConstraints(minHeight: d.minTarget + 8),
+            padding: pad,
+            decoration: deco,
+            child: topo,
+          ),
         ),
       );
     }
-    void tocar(SsNotificationAction a) => onAction != null ? onAction!(a) : a.onPressed?.call();
-    return Container(
-      constraints: BoxConstraints(minHeight: d.minTarget + 8),
-      decoration: deco,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Com botões embaixo, o topo não encolhe no toque (os botões ficariam parados ao lado).
-          tocavel(Padding(padding: pad, child: topo), scale: 1),
-          if (n.actions.isNotEmpty || n.onMute != null)
-            Padding(
-              // Alinhado ao texto (quadradinho de 40 + o respiro).
-              padding: EdgeInsets.fromLTRB(d.space(12) + 40 + d.space(12), 0, d.space(12), d.space(10)),
-              child: Wrap(
-                spacing: d.space(8),
-                runSpacing: d.space(8),
-                children: [
-                  for (final (i, a) in n.actions.indexed)
-                    SsButton(
-                      label: a.label,
-                      icon: a.icon,
-                      small: true,
-                      expand: false,
-                      variant: i == 0 ? SsButtonVariant.primary : SsButtonVariant.ghost,
-                      onPressed: a.onPressed == null ? null : () => tocar(a),
-                    ),
-                  if (n.onMute != null)
-                    SsButton(
-                      label: n.muteLabel ?? s.notifMute,
-                      icon: Icons.notifications_off_outlined,
-                      small: true,
-                      expand: false,
-                      variant: SsButtonVariant.ghost,
-                      onPressed: n.onMute,
-                    ),
-                ],
+    void tocar(SsNotificationAction a) => widget.onAction != null ? widget.onAction!(a) : a.onPressed?.call();
+    return anel(
+      Container(
+        constraints: BoxConstraints(minHeight: d.minTarget + 8),
+        decoration: deco,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Com botões embaixo, o topo não encolhe no toque (os botões ficariam parados ao lado).
+            tocavel(Padding(padding: pad, child: topo), scale: 1),
+            if (n.actions.isNotEmpty || n.onMute != null)
+              Padding(
+                // Alinhado ao texto (quadradinho de 40 + o respiro).
+                padding: EdgeInsets.fromLTRB(d.space(12) + 40 + d.space(12), 0, d.space(12), d.space(10)),
+                child: Wrap(
+                  spacing: d.space(8),
+                  runSpacing: d.space(8),
+                  children: [
+                    for (final (i, a) in n.actions.indexed)
+                      SsButton(
+                        label: a.label,
+                        icon: a.icon,
+                        small: true,
+                        expand: false,
+                        variant: i == 0 ? SsButtonVariant.primary : SsButtonVariant.ghost,
+                        onPressed: a.onPressed == null ? null : () => tocar(a),
+                      ),
+                    if (n.onMute != null)
+                      SsButton(
+                        label: n.muteLabel ?? s.notifMute,
+                        icon: Icons.notifications_off_outlined,
+                        small: true,
+                        expand: false,
+                        variant: SsButtonVariant.ghost,
+                        onPressed: n.onMute,
+                      ),
+                  ],
+                ),
               ),
-            ),
-          // v1.79.0: o footer, alinhado ao texto e fora do toque da linha.
-          if (n.footer != null)
-            Padding(
-              padding: EdgeInsets.fromLTRB(d.space(12) + 40 + d.space(12), 0, d.space(12), d.space(10)),
-              child: Align(alignment: AlignmentDirectional.centerStart, child: n.footer),
-            ),
-        ],
+            // v1.79.0: o footer, alinhado ao texto e fora do toque da linha.
+            if (n.footer != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(d.space(12) + 40 + d.space(12), 0, d.space(12), d.space(10)),
+                child: Align(alignment: AlignmentDirectional.centerStart, child: n.footer),
+              ),
+          ],
+        ),
       ),
     );
   }

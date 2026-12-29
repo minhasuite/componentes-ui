@@ -62,8 +62,8 @@ Widget _casca({String? badge, GlobalKey? chave, Widget? acao, Widget? header, Wi
 
 void main() {
   test('versão 1.116.0; seção no README, linha em Versões e nota no paridade.yml', () {
-    expect(ssComponentesUiVersion, '1.118.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.118.0'));
+    expect(ssComponentesUiVersion, '1.119.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.119.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.43.0: trilho do tablet igual em todo app'));
     expect(readme, contains('- `v1.43.0` ('));

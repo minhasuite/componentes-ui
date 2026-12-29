@@ -15,12 +15,12 @@ class V11180WebTest < ComponentTest
   def forms = page.native.css("form").select { |f| f.at_css("input[name=action_id]") }
 
   test "versão 1.118.0; seção no README, linha em Versões e paridade" do
-    assert_equal "1.118.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.118.0"
+    assert_equal "1.119.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.119.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.118.0: responder aviso pelo controle da TV"
     assert_includes readme, "- `v1.118.0` ("
-    assert_includes readme, "ref: v1.118.0"
+    assert_includes readme, "ref: v1.119.0"
     assert_operator readme.index("## v1.118.0"), :<, readme.index("## v1.117.0")
     assert_includes REPO.join("paridade.yml").read, "v1.118.0:"
   end
