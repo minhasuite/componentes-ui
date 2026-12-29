@@ -38,6 +38,7 @@ Widget _cartaz() => SsAuthLayout.cartaz(
   facts: const ['Web', 'Windows', 'Caixa', 'App'],
   title: 'Entrar',
   subtitle: 'no Minhas Vendas',
+  scrambleTitle: true,
   children: _form(),
 );
 
@@ -58,7 +59,7 @@ final _titulo = Componente(
       '.ss-onboarding com o Ss::ScrambleTextComponent(mono: false, tag: :h2)): mesma fonte, tamanho e cor do título; '
       'só a animação é nova.',
   comportamentos: const [
-    'Ligado por padrão nos três construtores (SsAuthLayout, .folhinha nas variantes sheet/wall/pad, .cartaz); scrambleTitle: false é o Text de antes.',
+    'Nos três construtores (SsAuthLayout, .folhinha nas variantes sheet/wall/pad, .cartaz) com scrambleTitle: true; desde a v1.120.0 o padrão no Flutter é false (o Text de antes, pronto no 1º quadro).',
     'SsScrambleText(mono: false, textAlign:): herda a fonte do título (Big Shoulders na folhinha e no cartaz, 28/w800 no padrão); a frase medida na mesma fonte reserva o espaço e a camada animada quebra nas linhas da frase final: tamanho igual do 1º quadro ao fim.',
     'Toca uma vez ao abrir; reconstruir com o mesmo título (senha errada) não recomeça. Não mexe no foco nem no envio.',
     'SsOnboarding(scrambleTitles: true): a página inicial ao abrir e cada outra quando fica atual pela primeira vez; voltar mostra pronto. 24/w800 de antes.',

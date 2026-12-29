@@ -33,10 +33,10 @@ class SsAuthCartaz extends StatefulWidget {
     this.icon,
     this.brand = const ('Minha', 'Suite'),
     this.footer = const [],
-    this.scrambleTitle = true,
+    this.scrambleTitle = false,
   });
 
-  /// v1.103.0: o [title] se decifra uma vez ao abrir, na fonte de exibição; falso: o `Text` de antes.
+  /// v1.103.0: com `true`, o [title] se decifra uma vez ao abrir, na fonte de exibição. v1.120.0: o padrão é `false`.
   final bool scrambleTitle;
 
   final String product;
