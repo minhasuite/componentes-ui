@@ -27,6 +27,21 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
+  # O cliente do meulog (pasta meulog/, pacote `meulog`): separado do componentes_ui, sem tela.
+  meulog:
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    defaults:
+      run:
+        working-directory: meulog
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, flutter-version: 3.50.0, cache: true }
+      - run: flutter pub get
+      - run: dart format --set-exit-if-changed lib test
+      - run: flutter analyze
+      - run: flutter test
+
   rails:
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     # Mesma versão de Ruby da suíte (3.3.10); o runner novo do GitHub só tem o último 3.3.x pronto.

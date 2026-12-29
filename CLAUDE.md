@@ -3,6 +3,12 @@
 Design system Lista Clara compartilhado: `flutter/` (pacote) e `rails/` (gem com
 CSS para Tailwind 4). Uso no README. Proposta em `../docs/PROPOSTA.md`.
 
+| Pasta | O que é |
+|---|---|
+| `flutter/` | pacote `componentes_ui` (tema e `Ss*`), sem rede |
+| `rails/` | gem `componentes_ui` (CSS para Tailwind 4 e `Ss::*Component`) |
+| `meulog/` | pacote `meulog`: cliente do meulog para os apps, sem tela; separado do `componentes_ui` (nenhum depende do outro). No app: `git: { url: …/componentes-ui.git, path: meulog, ref: vX.Y.Z }`. Um arquivo só (`lib/meulog.dart`), que o `sdk_flutter_test.rb` do meu-log lê: não renomeie os `static` (`track`, `corpoDoEvento`, `frames`, `heartbeat`, `janelaDe`, `install`, `postarPorHttp`) |
+
 - **Só o que é comum.** Componente de um produto só fica no produto.
 - **Nada de cor fixa da marca nos componentes.** No Flutter a marca vem de
   `SsColors.of(context)` (que lê o `SsBrand` do tema); no CSS, de `var(--accent)`

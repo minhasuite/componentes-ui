@@ -1,0 +1,4 @@
+# Pacote: o lock é de quem instala.
+.dart_tool/
+build/
+pubspec.lock
