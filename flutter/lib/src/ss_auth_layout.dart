@@ -156,6 +156,9 @@ class _SsAuthLayoutState extends State<SsAuthLayout> {
   double? _restHeight;
   double? _restWidth;
   double _insets = 0;
+
+  /// O pedaço do teclado que cobre o login (Scaffold que não encolhe o corpo).
+  double _covered = 0;
   int _tries = 0;
 
   @override
@@ -198,7 +201,7 @@ class _SsAuthLayoutState extends State<SsAuthLayout> {
     }
     final pos = _scroll.position;
     final visibleTop = MediaQuery.paddingOf(context).top;
-    final visibleBottom = pos.viewportDimension;
+    final visibleBottom = pos.viewportDimension - _covered;
     const gap = 8.0;
     var target = pos.pixels;
     if (bottom + gap > visibleBottom) target += bottom + gap - visibleBottom;
@@ -246,6 +249,8 @@ class _SsAuthLayoutState extends State<SsAuthLayout> {
   Widget build(BuildContext context) {
     final halo = widget.halo;
     final vp = MediaQuery.viewPaddingOf(context);
+    // Sem o Scaffold encolher o corpo, é o viewInsets daqui que muda quando o teclado abre: reconstrói junto.
+    MediaQuery.viewInsetsOf(context);
     return Stack(
       children: [
         Positioned(top: -160, left: -120, child: _Halo(color: halo.$1)),
@@ -270,6 +275,7 @@ class _SsAuthLayoutState extends State<SsAuthLayout> {
               final rest = math.max(_restHeight!, c.maxHeight);
               // Sem o Scaffold encolher o corpo, o teclado cobre o pé: a rolagem ganha esse pedaço.
               final covered = math.max(0.0, insets - (rest - c.maxHeight));
+              _covered = covered;
               final available = math.max(0.0, rest - vp.top - vp.bottom);
               return SingleChildScrollView(
                 controller: _scroll,

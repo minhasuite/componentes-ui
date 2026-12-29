@@ -54,9 +54,11 @@ Widget _login({
   String title = 'Entrar',
   bool? scramble,
   ThemeData? theme,
+  bool resize = true,
 }) => MaterialApp(
   theme: theme ?? AppTheme.light,
   home: Scaffold(
+    resizeToAvoidBottomInset: resize,
     body: scramble == null
         ? SsAuthLayout(
             title: title,
@@ -203,49 +205,50 @@ void main() {
   group('teclado aberto', () {
     Rect entrar(WidgetTester t) => t.getRect(find.widgetWithText(SsButton, 'Entrar'));
 
-    testWidgets('sobe só o necessário para o campo em foco e o Entrar; trocar de campo não salta; fechar volta', (
-      t,
-    ) async {
-      _semIcone();
-      _aparelho(t, const Size(360, 640));
-      await t.pumpWidget(_login());
-      await t.pumpAndSettle();
-      final antes = t.getRect(find.byType(Image).first);
-      expect(_offset(t), 0);
+    for (final resize in [true, false]) {
+      testWidgets('sobe só o necessário para o campo em foco e o Entrar; trocar de campo não salta; fechar volta '
+          '(Scaffold que ${resize ? '' : 'não '}encolhe o corpo)', (t) async {
+        _semIcone();
+        _aparelho(t, const Size(360, 640));
+        await t.pumpWidget(_login(resize: resize));
+        await t.pumpAndSettle();
+        final antes = t.getRect(find.byType(Image).first);
+        expect(_offset(t), 0);
 
-      const teclado = 300.0;
-      const visivel = 640 - teclado;
-      await t.tap(find.byType(TextField).first);
-      _teclado(t, teclado);
-      await t.pumpAndSettle();
-      final email = t.getRect(find.byType(TextField).first);
-      expect(email.top, greaterThanOrEqualTo(24));
-      expect(email.bottom, lessThanOrEqualTo(visivel));
-      expect(entrar(t).bottom, lessThanOrEqualTo(visivel));
-      final noEmail = _offset(t);
-      expect(noEmail, greaterThan(0));
-      expect(noEmail, lessThanOrEqualTo(_rolagem(t)));
-      // O mínimo: o Entrar encosta no teclado (8 de folga), não sobe além.
-      expect(visivel - entrar(t).bottom, lessThanOrEqualTo(8.5));
+        const teclado = 300.0;
+        const visivel = 640 - teclado;
+        await t.tap(find.byType(TextField).first);
+        _teclado(t, teclado);
+        await t.pumpAndSettle();
+        final email = t.getRect(find.byType(TextField).first);
+        expect(email.top, greaterThanOrEqualTo(24));
+        expect(email.bottom, lessThanOrEqualTo(visivel));
+        expect(entrar(t).bottom, lessThanOrEqualTo(visivel));
+        final noEmail = _offset(t);
+        expect(noEmail, greaterThan(0));
+        expect(noEmail, lessThanOrEqualTo(_rolagem(t)));
+        // O mínimo: o Entrar encosta no teclado (8 de folga), não sobe além.
+        expect(visivel - entrar(t).bottom, lessThanOrEqualTo(8.5));
 
-      await t.tap(find.byType(TextField).at(1));
-      await t.pumpAndSettle();
-      final senha = t.getRect(find.byType(TextField).at(1));
-      expect(senha.bottom, lessThanOrEqualTo(visivel));
-      expect(senha.top, greaterThanOrEqualTo(24));
-      expect(entrar(t).bottom, lessThanOrEqualTo(visivel));
-      expect(_offset(t), greaterThanOrEqualTo(noEmail), reason: 'sem salto: o deslocamento só cresce');
-      expect(_offset(t), moreOrLessEquals(noEmail, epsilon: .5), reason: 'já cabia: não mexe');
+        await t.tap(find.byType(TextField).at(1));
+        await t.pumpAndSettle();
+        final senha = t.getRect(find.byType(TextField).at(1));
+        expect(senha.bottom, lessThanOrEqualTo(visivel));
+        expect(senha.top, greaterThanOrEqualTo(24));
+        expect(entrar(t).bottom, lessThanOrEqualTo(visivel));
+        expect(_offset(t), greaterThanOrEqualTo(noEmail), reason: 'sem salto: o deslocamento só cresce');
+        expect(_offset(t), moreOrLessEquals(noEmail, epsilon: .5), reason: 'já cabia: não mexe');
 
-      FocusManager.instance.primaryFocus?.unfocus();
-      _teclado(t, 0);
-      await t.pumpAndSettle();
-      expect(_offset(t), 0);
-      expect(t.getRect(find.byType(Image).first), antes, reason: 'volta à posição de antes');
-      for (final s in t.stateList<ScrollableState>(find.byType(Scrollable))) {
-        expect(s.position.maxScrollExtent, 0);
-      }
-    });
+        FocusManager.instance.primaryFocus?.unfocus();
+        _teclado(t, 0);
+        await t.pumpAndSettle();
+        expect(_offset(t), 0);
+        expect(t.getRect(find.byType(Image).first), antes, reason: 'volta à posição de antes');
+        for (final s in t.stateList<ScrollableState>(find.byType(Scrollable))) {
+          expect(s.position.maxScrollExtent, 0);
+        }
+      });
+    }
   });
 
   group('título', () {
