@@ -59,7 +59,7 @@ double _escala(WidgetTester t, int i) {
 }
 
 bool _desfocado(int i) =>
-    // v1.118.0: o filtro fica na árvore e só liga com desfoque.
+    // v1.119.0: o filtro fica na árvore e só liga com desfoque.
     find
         .ancestor(of: find.text('Cartão $i'), matching: find.byWidgetPredicate((w) => w is ImageFiltered && w.enabled))
         .evaluate()
