@@ -6,6 +6,7 @@ Design system **Lista Clara** da MinhaSuite, num lugar só, para os dois runtime
 |---|---|---|
 | `flutter/` | pacote `componentes_ui`: tema (`AppTheme`, `SsColors`, `AppType`, `AppRadius`), `SsBrand` (cor do produto) e os `Ss*` | apps Flutter |
 | `rails/` | gem `componentes_ui`: tokens CSS + classes `.ss-*` para Tailwind 4 | webs Rails |
+| `meulog/` | pacote `meulog`: cliente do meulog (uso, crash, batida, tempo), sem tela e sem depender do `componentes_ui` ([README](meulog/README.md)) | apps Flutter |
 
 Fica **aqui** só o que é igual em todos os produtos. Componente de um produto só
 (`mc_*`, `mv_*`, cartão de crédito, kanban) continua no repo dele.
@@ -19,7 +20,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.120.0
+      ref: v1.121.0
 ```
 
 ```dart
@@ -42,6 +43,16 @@ static final denso = AppTheme.build(Brightness.light, density: SsDensity.compact
   ficam no app: o componente devolve a escolha ou os bytes (`showSsImageSource`,
   `SsShareController.capture`). Fica no app o que depende da API dele (tradução de
   erro, `CancelToken`), o `share_file` e o `theme_mode_provider`.
+
+O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
+
+```yaml
+  meulog:
+    git:
+      url: https://github.com/minhasuite/componentes-ui.git
+      path: meulog
+      ref: v1.121.0
+```
 
 ## Acesso
 
@@ -654,6 +665,20 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.121.0: o pacote meulog (cliente do meulog para os apps)
+
+Pedido de minhasuite/issues#417. **Acréscimo, nada muda no `componentes_ui`**: o SDK Flutter do meulog sai do
+`sdk/flutter` do meu-log (privado) e vira o pacote `meulog` na pasta `meulog/` deste repo, que é público, para a CI
+dos apps baixar sem chave. O `componentes_ui` não depende dele e continua sem rede; o `meulog` não depende de nada além
+do Flutter e fica num arquivo só (`meulog/lib/meulog.dart`), que o meu-log lê de um clone raso para conferir o contrato.
+
+- `meulog` 1.1.0: `configure(dsn:)` (a base e o Bearer saem do DSN do crash; `url:`/`token:` seguem valendo),
+  `plataforma:` (padrão `flutter`), `versao:` e `dispositivo:` (o `machine`) em todo uso; `MeuLog.sessao` (id por
+  execução), `identify(usuario:, cliente:)` e `screen(rota)` (categoria `navigation`, sem repetir a rota seguida).
+- O app põe `MeuLog.sessao` em `contexts.visit` no `beforeSend` do `sentry_flutter`, como texto, para o meulog mostrar
+  o uso de antes do erro. Detalhe e exemplos em `meulog/README.md`.
+- CI: job `meulog` (format, analyze e os testes de `meulog/test`).
 
 ## v1.120.0: o login padrão dos apps sem rolar, sem título embaralhado e com a linha de Termos (SsAuthLayout, SsAuthLegalLinks)
 
@@ -6985,6 +7010,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.121.0` (29/12/2026): seção "v1.121.0". Acréscimo, nada muda no `componentes_ui`: o pacote `meulog` (pasta `meulog/`, `path: meulog`), o cliente do meulog que saiu do `sdk/flutter` do meu-log, com DSN, sessão, `identify` e `screen` (minhasuite/issues#417).
 - `v1.120.0` (29/12/2026): seção "v1.120.0". Menor, a assinatura não quebra: o `SsAuthLayout` padrão é o login dos apps e não rola (o cabeçalho desce de degrau pela altura; o formulário não encolhe; área segura em cima e embaixo; com o teclado sobe só o necessário para o campo e o Entrar), `footer:` novo nele, a peça `SsAuthLegalLinks` (Termos de uso | Política de privacidade) e o `scrambleTitle` com padrão `false` no Flutter (padrão, `.folhinha` e `.cartaz`) (minhasuite/issues#428).
 - `v1.119.0` (24/12/2026): seção "v1.119.0". Acréscimo, nada quebra no toque: o D-pad da TV no `SsOpenCard` (anel, OK e `autofocus:`), no `SsSnapCarousel` (setas trocam o item, foco no centro), no `SsListItem(contextActions:)`/`SsContextMenu` (segurar o OK abre o menu, `SsContextMenu.openFromFocus()`), no `SsCameraTile` (foco e OK), no `SsStateBands` (setas entre os trechos), `SsCard(autofocus:)` (e a seta que entra no controle de dentro), o `SsSegmented` e o `SsSearchField` pelo D-pad, a seta que sai do `SsTextField` de várias linhas e o Voltar do detalhe do `SsSplitView` lado a lado, o anel do `SsNotificationTile` em volta do cartão inteiro e o `SsPressable(focusRing:)`/`SsFocusRing(ring:)` (minha-automacao-app#36).
 - `v1.118.0` (24/12/2026): seção "v1.118.0". Acréscimo, nada quebra: `SsTvNotice(actions:, errorIcon:, note:)` com `SsTvNoticeAction`, a `SsTvConfirm` (foco em Cancelar, Voltar e 10 s sem tecla cancelam), os textos `SsStrings.tvConfirmTitle`/`tvConfirmHint`/`tvActionsHint`, o `confirm:`/`confirm_title:` nos botões de resposta do `Ss::NotificationCenterComponent` e o `confirm_title:` do `Ss::ButtonComponent` (minha-automacao-app#40).
