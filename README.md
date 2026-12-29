@@ -7,6 +7,7 @@ Design system **Lista Clara** da MinhaSuite, num lugar só, para os dois runtime
 | `flutter/` | pacote `componentes_ui`: tema (`AppTheme`, `SsColors`, `AppType`, `AppRadius`), `SsBrand` (cor do produto) e os `Ss*` | apps Flutter |
 | `rails/` | gem `componentes_ui`: tokens CSS + classes `.ss-*` para Tailwind 4 | webs Rails |
 | `meulog/` | pacote `meulog`: cliente do meulog (uso, crash, batida, tempo), sem tela e sem depender do `componentes_ui` ([README](meulog/README.md)) | apps Flutter |
+| `marca/icones/` | família de ícones dos produtos (um SVG por produto) e o gerador em container dos PNG do app, da Play e do web ([README](marca/icones/README.md)) | apps, fichas da Play e webs |
 
 Fica **aqui** só o que é igual em todos os produtos. Componente de um produto só
 (`mc_*`, `mv_*`, cartão de crédito, kanban) continua no repo dele.
@@ -20,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.121.0
+      ref: v1.122.0
 ```
 
 ```dart
@@ -51,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.121.0
+      ref: v1.122.0
 ```
 
 ## Acesso
@@ -665,6 +666,31 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.122.0: a família de ícones da suíte (marca/icones) e os ícones do produto no head (ss_app_icons_tag)
+
+Pedido de minhasuite/issues#431. **Acréscimo; API igual** (`ss_favicon_tag` sem argumentos sai idêntico).
+
+- **Família de ícones** em `marca/icones/`: um SVG de 100×100 por produto (os 10 aprovados em 29/12/2026, com
+  preenchimento), a prévia `familia.png` e o gerador `marca/icones/gerar <produto>|--todos [--saida <pasta>]`, que roda
+  só em container (Chromium do Playwright) e exporta o adaptativo do Android (frente, fundo em degradê e
+  monocromático), o splash, o ícone cheio, o da Play (512), o favicon SVG e `.ico`, o apple-touch, os do PWA (normal e maskable)
+  e a cor sólida (`cores.json`). Os PNG não são commitados aqui: cada produto commita o que usa. Regras e lista do
+  que sai em [`marca/icones/README.md`](marca/icones/README.md).
+- **`ss_app_icons_tag(icon: "/icon.svg", ico: "/favicon.ico", apple_touch: "/apple-touch-icon.png", manifest:
+  "/manifest.webmanifest")`** (`ComponentesUi::Helpers`): no `<head>`, o `<link rel="icon">` do SVG (pelo
+  `ss_favicon_tag`), o `.ico` com `sizes="any"`, o `apple-touch-icon` de 180 e o `<link rel="manifest">`. Cada caminho
+  troca por argumento; `nil` ou `""` tira a linha. Tudo sai escapado. Teste em `rails/test/helpers_test.rb` e
+  `rails/sample/test/components/v1_122_0_web_test.rb`.
+
+```erb
+<%# no <head>, uma vez, no lugar do ss_favicon_tag %>
+<%= ss_app_icons_tag %>
+<%# produto sem PWA %>
+<%= ss_app_icons_tag(manifest: nil) %>
+```
+
+O piloto é o Meu Financeiro (app, web e Play); os outros produtos sobem nas próximas partes da issue.
 
 ## v1.121.0: o pacote meulog (cliente do meulog para os apps)
 
@@ -6642,6 +6668,7 @@ em `rails/catalogo/index.html` (seções de `rails/sample/script/catalogo_v019.r
 | Botão de ícone que envia | — | `IconButtonComponent(type: :submit, form:, name:, value:)` | `<button type="submit" class="…">` com ícone |
 | Cor da barra do navegador | — | `ss_theme_color_tag(color = nil, dark: false)` | `<meta name="theme-color" content="#5A45E8">` |
 | Ícone da aba do navegador | — (o app tem o ícone do lançador) | `ss_favicon_tag(href = nil, type: nil)`: `/icon.svg` por padrão, `type` pela extensão ou explícito | `<link rel="icon" href="/icon.svg" type="image/svg+xml">` em cada layout |
+| Ícones do produto no head (aba, `.ico`, iPhone, PWA) | — (o app tem o ícone do lançador, gerado pelo `marca/icones/gerar`) | `ss_app_icons_tag(icon:, ico:, apple_touch:, manifest:)`: os 4 links com os caminhos do `marca/icones/gerar`; `nil` tira a linha | `<link rel="icon">`, `<link rel="apple-touch-icon">` e `<link rel="manifest">` à mão em cada layout |
 | Barras num card largo | `SsBarChart` (já mede a largura) | `BarChartComponent(width: 1100, label_every:)`: largura do desenho (viewBox) e rótulos do eixo X de N em N quando não cabem (automático) | gráfico de 30 dias com texto gigante no computador e rótulos encostados |
 
 **Ss::ButtonComponent.** Um botão só para os três jeitos de agir: `href:` (link), sem `href:` (`<button type="button">` do JS,
@@ -7010,6 +7037,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.122.0` (29/12/2026): seção "v1.122.0". Acréscimo: a família de ícones em `marca/icones/` (10 SVGs, `familia.png` e o gerador em container) e `ss_app_icons_tag` (SVG, `.ico`, apple-touch e manifest no `<head>`, cada caminho configurável); `ss_favicon_tag` igual (minhasuite/issues#431).
 - `v1.121.0` (29/12/2026): seção "v1.121.0". Acréscimo, nada muda no `componentes_ui`: o pacote `meulog` (pasta `meulog/`, `path: meulog`), o cliente do meulog que saiu do `sdk/flutter` do meu-log, com DSN, sessão, `identify` e `screen` (minhasuite/issues#417).
 - `v1.120.0` (29/12/2026): seção "v1.120.0". Menor, a assinatura não quebra: o `SsAuthLayout` padrão é o login dos apps e não rola (o cabeçalho desce de degrau pela altura; o formulário não encolhe; área segura em cima e embaixo; com o teclado sobe só o necessário para o campo e o Entrar), `footer:` novo nele, a peça `SsAuthLegalLinks` (Termos de uso | Política de privacidade) e o `scrambleTitle` com padrão `false` no Flutter (padrão, `.folhinha` e `.cartaz`) (minhasuite/issues#428).
 - `v1.119.0` (24/12/2026): seção "v1.119.0". Acréscimo, nada quebra no toque: o D-pad da TV no `SsOpenCard` (anel, OK e `autofocus:`), no `SsSnapCarousel` (setas trocam o item, foco no centro), no `SsListItem(contextActions:)`/`SsContextMenu` (segurar o OK abre o menu, `SsContextMenu.openFromFocus()`), no `SsCameraTile` (foco e OK), no `SsStateBands` (setas entre os trechos), `SsCard(autofocus:)` (e a seta que entra no controle de dentro), o `SsSegmented` e o `SsSearchField` pelo D-pad, a seta que sai do `SsTextField` de várias linhas e o Voltar do detalhe do `SsSplitView` lado a lado, o anel do `SsNotificationTile` em volta do cartão inteiro e o `SsPressable(focusRing:)`/`SsFocusRing(ring:)` (minha-automacao-app#36).

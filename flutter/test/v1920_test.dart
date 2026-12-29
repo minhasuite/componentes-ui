@@ -234,12 +234,12 @@ void main() {
   });
 
   test('versão 1.116.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.121.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.121.0'));
+    expect(ssComponentesUiVersion, '1.122.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.122.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.92.0: carregando que vira check'));
     expect(readme, contains('- `v1.92.0` ('));
-    expect(readme, contains('ref: v1.121.0'));
+    expect(readme, contains('ref: v1.122.0'));
     expect(File('../paridade.yml').readAsStringSync(), contains('v1.92.0: sem par novo'));
     final cat = File('test/catalogo_v1140.dart').readAsStringSync();
     for (final e in ["'carregando'", "'fechando'", "'concluido'", 'filled: true']) {

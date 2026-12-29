@@ -314,6 +314,23 @@ module ComponentesUi
       %(<link rel="icon" href="#{ERB::Util.html_escape(href)}"#{attr_type}>).html_safe
     end
 
+    # Ícones do produto no <head> (v1.122.0), com os arquivos que o marca/icones/gerar põe no public/: o SVG da aba
+    # (pelo ss_favicon_tag), o .ico dos navegadores sem SVG, o atalho do iPhone (180) e o manifest do PWA. Cada
+    # caminho troca por argumento; nil ou "" tira aquela linha.
+    #   <%= ss_app_icons_tag %>
+    #   <%= ss_app_icons_tag(manifest: nil) %>
+    def ss_app_icons_tag(icon: "/icon.svg", ico: "/favicon.ico", apple_touch: "/apple-touch-icon.png",
+                         manifest: "/manifest.webmanifest")
+      tem = ->(v) { !v.to_s.strip.empty? }
+      esc = ->(v) { ERB::Util.html_escape(v.to_s.strip) }
+      tags = []
+      tags << ss_favicon_tag(icon) if tem.(icon)
+      tags << %(<link rel="icon" href="#{esc.(ico)}" sizes="any">) if tem.(ico)
+      tags << %(<link rel="apple-touch-icon" href="#{esc.(apple_touch)}" sizes="180x180">) if tem.(apple_touch)
+      tags << %(<link rel="manifest" href="#{esc.(manifest)}">) if tem.(manifest)
+      tags.join("\n").html_safe
+    end
+
     # Nome da paleta e da família no idioma da página (paletas.rb tem o pt-BR, gerado).
     def ss_palette_name(slug)
       pt = ComponentesUi::PALETAS[slug.to_s] if defined?(ComponentesUi::PALETAS)

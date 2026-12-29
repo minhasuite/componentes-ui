@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Exporta os ícones da família (marca/icones/<produto>.svg) em todos os tamanhos que app, Play e web usam.
+#   marca/icones/gerar <produto>|--todos [--saida <pasta>]
+# Sem --saida, sai em marca/icones/saida/ (ignorada pelo git): uma pasta por produto. Com um produto só, --saida é a
+# pasta desse produto; com --todos, cada produto vai para <pasta>/<produto>/.
+# Roda só em container (Chromium do Playwright, que respeita o feDropShadow): nada de Node no host. Precisa de rede na
+# primeira vez para o npm baixar o pacote playwright. A lista do que sai está no README desta pasta.
+set -euo pipefail
+AQUI=$(cd "$(dirname "$0")" && pwd)
+IMAGEM=${IMAGEM:-mcr.microsoft.com/playwright:v1.56.1-noble}
+ALVO=""; SAIDA=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --saida) SAIDA=${2:?falta a pasta depois de --saida}; shift 2 ;;
+    --todos) ALVO="--todos"; shift ;;
+    -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) echo "opção desconhecida: $1" >&2; exit 2 ;;
+    *) ALVO=$1; shift ;;
+  esac
+done
+[ -n "$ALVO" ] || { echo "uso: marca/icones/gerar <produto>|--todos [--saida <pasta>]" >&2; exit 2; }
+if [ "$ALVO" != "--todos" ] && [ ! -f "$AQUI/$ALVO.svg" ]; then
+  echo "produto sem SVG: $ALVO (há: $(cd "$AQUI" && ls *.svg | sed 's/\.svg$//' | tr '\n' ' '))" >&2; exit 2
+fi
+if [ -z "$SAIDA" ]; then
+  SAIDA="$AQUI/saida"; [ "$ALVO" = "--todos" ] || SAIDA="$AQUI/saida/$ALVO"
+fi
+mkdir -p "$SAIDA"; SAIDA=$(cd "$SAIDA" && pwd)
+NOME="cui-icones-$$"
+trap 'podman rm -f "$NOME" >/dev/null 2>&1 || true' EXIT
+# Rootless: o usuário do container é o root mapeado para o dono da pasta; os PNG saem com o dono de quem rodou.
+podman run --rm --name "$NOME" --memory=2g --memory-swap=2g --ipc=host \
+  -v "$AQUI:/icones:ro,z" -v "$SAIDA:/out:z" "$IMAGEM" bash -ec '
+    mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null
+    npm i --silent --no-audit --no-fund playwright@1.56.1 >/dev/null
+    cp /icones/gerar.mjs . && node gerar.mjs "$1" /out' _ "$ALVO"

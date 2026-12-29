@@ -194,6 +194,38 @@ class HelpersTest < Minitest::Test
     assert_equal '<link rel="icon" href="/a&quot;&gt;&lt;script&gt;.png" type="image/png&quot;&lt;x&gt;">', tag
     refute_includes tag, "<script>"
   end
+
+  # v1.122.0: os ícones do produto no <head> (SVG, .ico, apple-touch e manifest).
+  def test_app_icons_padrao_sai_os_quatro_links
+    esperado = [
+      '<link rel="icon" href="/icon.svg" type="image/svg+xml">',
+      '<link rel="icon" href="/favicon.ico" sizes="any">',
+      '<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">',
+      '<link rel="manifest" href="/manifest.webmanifest">'
+    ].join("\n")
+    assert_equal esperado, ss_app_icons_tag
+    assert_predicate ss_app_icons_tag, :html_safe?
+  end
+
+  def test_app_icons_caminhos_configuraveis_e_nil_tira_a_linha
+    tag = ss_app_icons_tag(icon: "/marca/icon.svg?v=2", ico: "/marca/favicon.ico", apple_touch: "/marca/touch.png",
+                           manifest: "/app.webmanifest")
+    assert_includes tag, '<link rel="icon" href="/marca/icon.svg?v=2" type="image/svg+xml">'
+    assert_includes tag, '<link rel="icon" href="/marca/favicon.ico" sizes="any">'
+    assert_includes tag, '<link rel="apple-touch-icon" href="/marca/touch.png" sizes="180x180">'
+    assert_includes tag, '<link rel="manifest" href="/app.webmanifest">'
+    sem = ss_app_icons_tag(manifest: nil, ico: "")
+    refute_includes sem, "manifest"
+    refute_includes sem, "favicon.ico"
+    assert_equal 2, sem.lines.size
+  end
+
+  def test_app_icons_escapa_e_nao_muda_o_favicon_padrao
+    tag = ss_app_icons_tag(apple_touch: %(/a"><script>.png), manifest: %(/m"><x>))
+    refute_includes tag, "<script>"
+    assert_includes tag, 'href="/a&quot;&gt;&lt;script&gt;.png"'
+    assert_equal '<link rel="icon" href="/icon.svg" type="image/svg+xml">', ss_favicon_tag
+  end
   # v1.81.0: umidade do solo com planta (par do SsSoilMoisture), nas quatro faixas.
   def test_soil_moisture_quatro_faixas
     { dry: "Seco", warn: "Atenção", ok: "Ok" }.each do |band, faixa|
