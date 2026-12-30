@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.125.0
+      ref: v1.126.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.125.0
+      ref: v1.126.0
 ```
 
 ## Acesso
@@ -666,6 +666,44 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.126.0: as peças da raiz do pacote Flutter na grade de 8 (SsSpace)
+
+Parte 2 de minhasuite/issues#447 (card minhasuite/issues#448). **Menor, a assinatura não quebra** (nenhum nome, tipo
+ou parâmetro público mudou), mas **o visual muda alguns px**: todo respiro das peças em `flutter/lib/src/*.dart` (só a
+raiz; as subpastas `v09`, `v10`, `v1100`… `v19/paridade_*` ficam para as próximas partes) sai do `SsSpace` pelo nome,
+e o que estava fora da escala foi para o degrau mais perto pelo uso (6 → 8, 10 → 12, 14 → 16, 20 → 24, 28 → 32;
+2, 3 e 5 → 4; ícone e texto em `fine`/`inGroup`). A trava zera nessa pasta:
+
+```sh
+# na pasta flutter
+dart run componentes_ui:conferir_espacamento $(ls lib/src/*.dart | grep -v '\.g\.dart$')
+# conferir_espacamento: tudo na escala.
+```
+
+- **Nas telas dos produtos pode haver diferença de poucos px.** A maioria das peças cresce 2 a 4 px (linha do
+  `SsSwitchRow`, bolha e campo do chat, cabeçalho da folha, cartões do onboarding e do checklist, prévia da IA).
+  **Caixa de altura fixa em volta de uma peça pode estourar**: confira as telas ao subir a tag (o catálogo deste
+  pacote precisou de caixas um pouco maiores em `SsSwitchRow`, `SsProgress` com marca, `SsChecklistCard`,
+  `SsOfferCard`, `SsPlatform`, `SsAiActionPreview` e `SsAiInboxItem`).
+- **Padrões públicos que mudaram de valor:**
+  - `showSsSheet(padding:)` e `SsSheet(padding:)`: `fromLTRB(20, 0, 20, 16)` → `fromLTRB(24, 0, 24, 16)`; o
+    cabeçalho da folha acompanha (24 dos lados).
+  - `AppTheme` (`inputDecorationTheme.contentPadding`): horizontal `padX - 2` → `padX` (16 no padrão).
+  - O resto dos padrões numéricos fica igual (`SsPagedList(separator: 10)`, `SsProportionBar(height: 14)`, `SsMotion`).
+- **Contas com a densidade** (`d.gap - 2`, `d.padX - 2`, `d.cardPad + 2`) foram para o token sem o ajuste ou para
+  `d.gap - SsSpace.fine`; onde a conta passava da escala num dos degraus, `SsSpace.nearest(...)`. `d.space(n)`
+  ficou como estava (já arredonda).
+- **`SsPlanCard`:** o respiro do cartão foi de 20 para 16 (o do card, `standard`) e o ícone dos recursos fica a 8 do
+  texto, para o botão de assinar continuar à vista no carrossel de 360 dp com texto 1,3×.
+- **`SsSwipeAction`:** o rótulo do botão de ação fica colado ao ícone (o vão de 2 saiu), para o rótulo de duas linhas caber nos
+  56 px da linha.
+- **Exceções (`// ss-space: ok <motivo>`), 13 na raiz**, só onde não é respiro: os pontos e o mapa de calor do
+  `SsCalendar` (1 e 3 px), o anel do `SsColorPicker` (3), o fio de 2 px do `SsProportionBar`, a centralização do
+  texto na altura do campo (`AppTheme` e `ss_fields`), o deslocamento ótico de 2 px do rótulo, da ajuda e do erro do
+  campo, o alinhamento do rodapé do chat com a bolha (✦ de 28 + 8) e o encaixe das colunas do `SsKanban`.
+- A trava segue em `--relatorio` na CI até o pacote inteiro estar na escala. Nenhum produto precisa subir a tag
+  agora.
 
 ## v1.125.0: a tela de ponta a ponta (ssEdgeToEdge e SsSystemBars) e as áreas do sistema pelo scaffold
 
@@ -7262,6 +7300,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.126.0` (30/12/2026): seção "v1.126.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças da raiz de `flutter/lib/src` foram para a grade de 8 pelo `SsSpace` (6 → 8, 10 → 12, 14 → 16, 20 → 24); caixa de altura fixa em volta de uma peça pode estourar. Padrões que mudaram: `showSsSheet`/`SsSheet` `padding` 20 → 24 dos lados e o `contentPadding` horizontal do campo no `AppTheme` (`padX - 2` → `padX`). As subpastas ficam para as próximas partes; a trava segue em `--relatorio` na CI (minhasuite/issues#448).
 - `v1.125.0` (30/12/2026): seção "v1.125.0". Menor, a assinatura não quebra: `ssEdgeToEdge()` (o helper do `main` e da volta da tela cheia) e `SsSystemBars` (no `builder:` do `MaterialApp`: ícones das barras pelo tema e a faixa da cor da superfície só sob os 3 botões). Padrão que mudou: o `SsAdaptiveScaffold` largo recua o corpo da direita (3 botões no paisagem) e tira a esquerda e a direita do `MediaQuery` do corpo. No app: chamar o helper, pôr o `SsSystemBars`, tirar o `SystemChrome` à mão e o `SafeArea` duplicado das telas do shell (minhasuite/issues#462).
 - `v1.124.0` (30/12/2026): seção "v1.124.0". **Muda o visual da densidade** no web e no app (linhas, gaps e cards mudam alguns px: o card do padrão vai de 20 para 16 px no web, o do compacto de 14 para 12, o confortável vai a 24 de lateral nos dois e de card no app, e as linhas do app sobem 2 px), porque os respiros das três densidades passam a sair só da escala nova `SsSpace` (4, 8, 12, 16, 24, 32, 48) e ficam iguais no web e no app; `SsDensity.space(v)` arredonda para a escala. Acréscimo: `SsSpace` e a trava `dart run componentes_ui:conferir_espacamento` (minhasuite/issues#447). Confira as telas ao subir.
 - `v1.123.0` (30/12/2026): seção "v1.123.0". Acréscimo, nada muda fora das peças novas: `SsAttentionLine` (a linha que resume os avisos e a folha da lista, com `SsAttentionItem`/`SsAttentionAction`), `SsFabScaffold`/`SsFabScope` (o respiro do botão flutuante dado pelo pacote no `SsScreenHeader` e no `safeListPadding`, que some sem o botão e não dobra), `SsHeroSlot` (a marca do herói) e o `ssHomeScreenCheck` no `testing.dart` (herói primeiro, nada sob o botão, 4 modos e PNG) (minhasuite/issues#438).
