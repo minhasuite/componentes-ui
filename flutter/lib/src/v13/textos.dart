@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../ss_fields.dart' show SsFieldHelper;
 
 /// Texto longo (termos, privacidade, ajuda): os [children] (parágrafos,
@@ -109,7 +110,11 @@ class SsProseList extends StatelessWidget {
                   ),
                   SizedBox(width: d.space(10)),
                   Expanded(
-                    child: Padding(padding: const EdgeInsets.only(top: 2), child: Text(i)),
+                    child: Padding(
+                      // ss-space: ok centra a 1ª linha do texto no círculo do número
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(i),
+                    ),
                   ),
                 ],
               ),
@@ -119,7 +124,7 @@ class SsProseList extends StatelessWidget {
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
+      spacing: SsSpace.fine,
       children: [
         for (final i in items)
           Row(
@@ -147,7 +152,7 @@ class SsIntro extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = SsDensity.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: d.gap * 1.2),
+      padding: EdgeInsets.only(bottom: d.gap),
       child: Text(
         text,
         style: TextStyle(color: SsColors.of(context).muted, fontSize: d.font(AppType.set), height: 1.5),

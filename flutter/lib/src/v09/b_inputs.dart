@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../format.dart';
 import '../motion.dart';
 import '../ss_list.dart';
@@ -131,7 +132,7 @@ class _SsSplitSliderState extends State<SsSplitSlider> {
       children: [
         for (var i = 0; i < widget.entries.length; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.only(bottom: SsSpace.standard),
             child: _SplitRow(
               name: widget.entries[i].name,
               cents: _v[i],
@@ -147,7 +148,7 @@ class _SsSplitSliderState extends State<SsSplitSlider> {
           ),
         if (widget.showTotal)
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: SsSpace.fine),
             child: Row(
               children: [
                 Expanded(
@@ -216,7 +217,7 @@ class _SplitRow extends StatelessWidget {
         Row(
           children: [
             SsAvatar(name, size: dn.iconTile - 12),
-            SizedBox(width: dn.gap - 2),
+            SizedBox(width: dn.gap),
             Expanded(
               child: Text(
                 name,
@@ -436,7 +437,7 @@ class _SsVerticalSliderState extends State<SsVerticalSlider> {
           child: Container(
             width: widget.width,
             height: widget.height,
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(SsSpace.fine),
             decoration: BoxDecoration(
               color: c.field,
               borderRadius: BorderRadius.circular(widget.width / 2),
@@ -476,7 +477,7 @@ class _SsVerticalSliderState extends State<SsVerticalSlider> {
                           boxShadow: const [BoxShadow(color: Color(0x33141628), blurRadius: 8, offset: Offset(0, 2))],
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
                           child: FittedBox(
                             child: Text(
                               _fmt(widget.value),
@@ -634,7 +635,7 @@ class _SsDialState extends State<SsDial> {
                           style: AppTheme.number(context, size: widget.size * .17, color: c.ink),
                         ),
                         if (widget.caption != null) ...[
-                          const SizedBox(height: 6),
+                          const SizedBox(height: SsSpace.inGroup),
                           Text(
                             widget.caption!,
                             style: TextStyle(color: c.muted, fontSize: AppType.sub, fontWeight: FontWeight.w600),
@@ -820,7 +821,7 @@ class _SsHoldToConfirmState extends State<SsHoldToConfirm> with SingleTickerProv
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Icon(icon, size: d.iconSize, color: fg),
-        SizedBox(width: d.gap - 4),
+        SizedBox(width: d.gap),
         Flexible(
           child: Text(
             text,
@@ -872,7 +873,7 @@ class _SsHoldToConfirmState extends State<SsHoldToConfirm> with SingleTickerProv
                   fit: StackFit.expand,
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: d.padX + 4),
+                      padding: EdgeInsets.symmetric(horizontal: d.padX),
                       child: conteudo(
                         enabled ? (widget.danger ? c.dangerText : c.accentText) : c.muted,
                         widget.icon,
@@ -885,7 +886,7 @@ class _SsHoldToConfirmState extends State<SsHoldToConfirm> with SingleTickerProv
                       child: ColoredBox(
                         color: _ok ? AppColors.success : cor,
                         child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: d.padX + 4),
+                          padding: EdgeInsets.symmetric(horizontal: d.padX),
                           child: conteudo(
                             AppColors.onDark,
                             _ok ? Icons.check_rounded : widget.icon,
@@ -1035,7 +1036,7 @@ class _SsSwipeToConfirmState extends State<SsSwipeToConfirm> with SingleTickerPr
                 return AnimatedContainer(
                   duration: SsMotion.base,
                   height: h,
-                  padding: const EdgeInsets.all(4),
+                  padding: const EdgeInsets.all(SsSpace.fine),
                   decoration: BoxDecoration(
                     color: done ? AppColors.success : c.field,
                     borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -1057,7 +1058,7 @@ class _SsSwipeToConfirmState extends State<SsSwipeToConfirm> with SingleTickerPr
                       ),
                       Center(
                         child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: thumb + 8),
+                          padding: EdgeInsets.symmetric(horizontal: thumb + SsSpace.inGroup),
                           child: Opacity(
                             opacity: done ? 1 : (1 - p * 1.4).clamp(0.0, 1.0),
                             child: Text(
@@ -1553,7 +1554,7 @@ class _SsMorphButtonState extends State<SsMorphButton> {
                           children: [
                             if (widget.icon != null) ...[
                               Icon(widget.icon, color: AppColors.onDark, size: d.iconSize),
-                              SizedBox(width: d.gap - 4),
+                              SizedBox(width: d.gap),
                             ],
                             Flexible(
                               child: Text(
@@ -1624,7 +1625,7 @@ class _SsMorphButtonState extends State<SsMorphButton> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (lead != null) ...[lead, SizedBox(width: d.gap - 4)],
+          if (lead != null) ...[lead, SizedBox(width: d.gap)],
           Flexible(
             child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: texto),
           ),

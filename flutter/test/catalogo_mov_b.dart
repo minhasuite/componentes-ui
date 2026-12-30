@@ -447,7 +447,7 @@ final catalogoMovB = <Componente>[
             ),
           ),
         ),
-        tamanho: const Size(360, 240),
+        tamanho: const Size(360, 250),
       ),
       Estado(
         'pontos',

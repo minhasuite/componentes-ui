@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../motion_view.dart';
 import '../ss_badge.dart';
@@ -287,7 +288,7 @@ class _SsStateBandsState extends State<SsStateBands> {
         children: [
           for (var i = 0; i < widget.rows.length; i++)
             Padding(
-              padding: EdgeInsets.only(bottom: i == widget.rows.length - 1 ? 0 : 8),
+              padding: EdgeInsets.only(bottom: i == widget.rows.length - 1 ? 0 : SsSpace.inGroup),
               child: SsStateBandRow(
                 row: widget.rows[i],
                 from: from,
@@ -307,9 +308,9 @@ class _SsStateBandsState extends State<SsStateBands> {
           if (widget.axis)
             Padding(
               padding: EdgeInsets.only(
-                left: top ? 0 : widget.labelWidth + 10,
-                right: top || widget.rows.every((r) => r.current == null) ? 0 : 84 + 10,
-                top: 6,
+                left: top ? 0 : widget.labelWidth + SsSpace.betweenItems,
+                right: top || widget.rows.every((r) => r.current == null) ? 0 : 84 + SsSpace.betweenItems,
+                top: SsSpace.inGroup,
               ),
               child: SsTimeAxis(from: from, to: to, locale: widget.locale, utcOffset: widget.utcOffset),
             ),
@@ -409,7 +410,7 @@ class SsStateBandRow extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: row.segments.isEmpty
                     ? Padding(
-                        padding: const EdgeInsets.only(left: 8),
+                        padding: const EdgeInsets.only(left: SsSpace.inGroup),
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -457,17 +458,20 @@ class SsStateBandRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Padding(padding: const EdgeInsets.only(bottom: 3), child: nome),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: SsSpace.fine),
+                  child: nome,
+                ),
                 barra,
               ],
             )
           : Row(
               children: [
                 SizedBox(width: labelWidth, child: nome),
-                const SizedBox(width: 10),
+                const SizedBox(width: SsSpace.betweenItems),
                 Expanded(child: barra),
                 if (currentWidth != null) ...[
-                  const SizedBox(width: 10),
+                  const SizedBox(width: SsSpace.betweenItems),
                   SizedBox(
                     width: currentWidth,
                     child: Text(
@@ -537,7 +541,7 @@ class SsStateBandRow extends StatelessWidget {
                     height: 8,
                     decoration: BoxDecoration(color: cor, borderRadius: BorderRadius.circular(2)),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: SsSpace.inGroup),
                   Flexible(
                     child: Text(
                       s.text,
@@ -552,7 +556,7 @@ class SsStateBandRow extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: SsSpace.fine),
               Text(
                 '${fmt.when(s.from)} – ${fmt.hm(s.to)} · ${fmt.duration(s.to.difference(s.from))}',
                 style: AppTheme.number(context, size: SsDensity.of(context).font(AppType.micro), color: c.muted),

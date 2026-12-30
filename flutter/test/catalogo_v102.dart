@@ -351,7 +351,7 @@ final catalogoV102 = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 330),
+        tamanho: const Size(360, 340),
       ),
     ],
   ),

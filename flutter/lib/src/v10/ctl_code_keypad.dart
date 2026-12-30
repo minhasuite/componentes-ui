@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_button.dart';
 import '../ss_strings.dart';
@@ -254,7 +255,7 @@ class _SsCodeKeypadState extends State<SsCodeKeypad> with SingleTickerProviderSt
             children: [
               for (var i = 0; i < total; i++)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                  padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup),
                   child: _Ponto(
                     cheio: i < _code.length,
                     cor: cor,
@@ -292,7 +293,7 @@ class _SsCodeKeypadState extends State<SsCodeKeypad> with SingleTickerProviderSt
             mainAxisSize: MainAxisSize.min,
             children: [
               SsCheckMark(value: true, color: c.success, size: 18),
-              const SizedBox(width: 6),
+              const SizedBox(width: SsSpace.inGroup),
               Text(
                 widget.successText ?? _s.done,
                 style: TextStyle(color: c.successText, fontWeight: FontWeight.w700, fontSize: d.font(AppType.sub)),

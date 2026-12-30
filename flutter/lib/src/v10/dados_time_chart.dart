@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../motion_view.dart';
 import '../skeleton.dart';
@@ -421,7 +422,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
           children: [
             SkeletonBox(height: widget.height, radius: AppRadius.thumb),
             if (widget.legend) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: SsSpace.betweenItems),
               const Align(
                 alignment: Alignment.centerLeft,
                 child: SizedBox(width: 160, child: SkeletonBox(height: 14)),
@@ -448,7 +449,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.show_chart_rounded, color: c.muted2, size: 32),
-              const SizedBox(height: 6),
+              const SizedBox(height: SsSpace.inGroup),
               Text(
                 widget.emptyText ?? _s.chartNoReadings,
                 style: TextStyle(color: c.muted, fontSize: SsDensity.of(context).font(AppType.sub)),
@@ -527,7 +528,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
                             ),
                             for (var i = 0; i < widget.bands.length; i++)
                               Padding(
-                                padding: const EdgeInsets.only(top: 8),
+                                padding: const EdgeInsets.only(top: SsSpace.inGroup),
                                 child: SsStateBandRow(
                                   row: widget.bands[i],
                                   from: janela.$1,
@@ -539,7 +540,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
                                   index: i,
                                 ),
                               ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: SsSpace.inGroup),
                             SsTimeAxis(
                               from: janela.$1,
                               to: janela.$2,
@@ -579,7 +580,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
             },
           ),
           if (widget.legend && (widget.series.length > 1 || widget.legendAlways)) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: SsSpace.betweenItems),
             _legenda(context, cores, fmt),
           ],
         ],
@@ -600,8 +601,8 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
   Widget _legenda(BuildContext context, List<Color> cores, SsTimeFormat fmt) {
     final c = SsColors.of(context);
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: SsSpace.inGroup,
+      runSpacing: SsSpace.inGroup,
       children: [
         for (var i = 0; i < widget.series.length; i++)
           Builder(
@@ -638,7 +639,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
                             border: Border.all(color: cores[i], width: 1.5),
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: SsSpace.inGroup),
                         Text(
                           s.name,
                           style: TextStyle(
@@ -649,7 +650,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
                           ),
                         ),
                         if (widget.showValues) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: SsSpace.inGroup),
                           Text(
                             fmt.value(_valorLegenda(s), unit: s.unit, decimals: s.decimals),
                             style: AppTheme.number(
@@ -659,7 +660,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
                             ),
                           ),
                         ] else if (s.unit != null) ...[
-                          const SizedBox(width: 4),
+                          const SizedBox(width: SsSpace.fine),
                           Text(
                             s.unit!,
                             style: TextStyle(fontSize: SsDensity.of(context).font(AppType.label), color: c.muted),
@@ -679,11 +680,11 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
   Widget _balao(BuildContext context, SsTimeFormat fmt, DateTime t, List<Color> cores, Map<String, Color> bandCores) {
     final c = SsColors.of(context);
     Widget linha(Widget marca, String nome, String valor) => Padding(
-      padding: const EdgeInsets.only(top: 3),
+      padding: const EdgeInsets.only(top: SsSpace.fine),
       child: Row(
         children: [
           marca,
-          const SizedBox(width: 6),
+          const SizedBox(width: SsSpace.inGroup),
           Expanded(
             child: Text(
               nome,
@@ -692,7 +693,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
               style: TextStyle(fontSize: SsDensity.of(context).font(AppType.label), color: c.ink2),
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: SsSpace.inGroup),
           Text(
             valor,
             style: AppTheme.number(context, size: SsDensity.of(context).font(AppType.meta), color: c.ink),
@@ -790,7 +791,7 @@ class _BotaoVerTudo extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.zoom_out_map_rounded, size: 14, color: c.accentText),
-                const SizedBox(width: 4),
+                const SizedBox(width: SsSpace.fine),
                 Text(
                   label,
                   style: TextStyle(

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_badge.dart' show SsTone;
 import '../ss_card.dart';
@@ -35,7 +36,7 @@ class SsRows extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
-    final padding = this.padding ?? EdgeInsets.symmetric(horizontal: d.padX - 4, vertical: d.space(4));
+    final padding = this.padding ?? EdgeInsets.symmetric(horizontal: d.padX, vertical: d.space(4));
     final col = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -292,7 +293,7 @@ class SsCallout extends StatelessWidget {
       container: true,
       liveRegion: urgente,
       child: Container(
-        padding: EdgeInsets.fromLTRB(d.padX - 4, d.padX - 4, d.padX - 2, d.padX - 4),
+        padding: EdgeInsets.fromLTRB(d.padX, d.padX, d.padX, d.padX),
         decoration: BoxDecoration(
           color: Color.alphaBlend(cores.soft, c.surface),
           borderRadius: BorderRadius.circular(d.radiusField),
@@ -320,7 +321,7 @@ class SsCallout extends StatelessWidget {
                     ),
                   if (message != null)
                     Padding(
-                      padding: EdgeInsets.only(top: title == null ? 0 : 2),
+                      padding: EdgeInsets.only(top: title == null ? 0 : SsSpace.fine),
                       child: Text(
                         message!,
                         style: TextStyle(color: c.ink2, fontSize: d.font(AppType.sub), height: 1.4),
@@ -400,7 +401,15 @@ class _SsCodeBlockState extends State<SsCodeBlock> {
     if (!widget.wrap) {
       texto = SingleChildScrollView(scrollDirection: Axis.horizontal, child: texto);
     }
-    texto = Padding(padding: EdgeInsets.fromLTRB(12, 12, widget.copy ? 48 : 12, 12), child: texto);
+    texto = Padding(
+      padding: EdgeInsets.fromLTRB(
+        SsSpace.betweenItems,
+        SsSpace.betweenItems,
+        widget.copy ? SsSpace.block : SsSpace.betweenItems,
+        SsSpace.betweenItems,
+      ),
+      child: texto,
+    );
     if (widget.maxHeight != null) {
       texto = ConstrainedBox(
         constraints: BoxConstraints(maxHeight: widget.maxHeight!),
@@ -642,7 +651,7 @@ class SsDivider extends StatelessWidget {
         children: [
           Expanded(child: Divider(thickness: 1, color: c.line)),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: d.padX - 4),
+            padding: EdgeInsets.symmetric(horizontal: d.padX),
             child: Text(
               label!,
               style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta), fontWeight: FontWeight.w700),

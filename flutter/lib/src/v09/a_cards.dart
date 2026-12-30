@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../motion_view.dart';
 import '../ss_badge.dart' show SsTone;
@@ -121,7 +122,7 @@ class SsMosaicTile extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.all(SsDensity.of(context).cardPad + 2),
+                  padding: EdgeInsets.all(SsDensity.of(context).cardPad),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -141,17 +142,17 @@ class SsMosaicTile extends StatelessWidget {
                         ),
                       ),
                       if (facts?.isNotEmpty ?? false) ...[
-                        const SizedBox(height: 8),
+                        const SizedBox(height: SsSpace.inGroup),
                         // Uma linha só (a altura do bloco é fixa): o que não cabe rola de lado.
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
-                            spacing: 6,
+                            spacing: SsSpace.inGroup,
                             children: [for (final f in facts!) f.onTap == null ? mudo(_FactPill(f)) : _FactPill(f)],
                           ),
                         ),
                       ] else if (caption != null) ...[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: SsSpace.fine),
                         Text(
                           caption!.toUpperCase(),
                           maxLines: 1,
@@ -213,11 +214,11 @@ class _FactPill extends StatelessWidget {
     final pill = DecoratedBox(
       decoration: BoxDecoration(color: fundo, borderRadius: BorderRadius.circular(999)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (fact.icon != null) ...[Icon(fact.icon, size: 14, color: cor), const SizedBox(width: 4)],
+            if (fact.icon != null) ...[Icon(fact.icon, size: 14, color: cor), const SizedBox(width: SsSpace.fine)],
             Text(
               fact.label,
               style: TextStyle(color: cor, fontSize: AppType.meta, fontWeight: FontWeight.w700),
@@ -550,21 +551,21 @@ class SsBoardingPass extends StatelessWidget {
           style: AppTheme.number(context, size: 30, weight: FontWeight.w500, color: c.ink).copyWith(letterSpacing: 1),
         ),
         if (city != null) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: SsSpace.fine),
           Text(
             city,
             style: TextStyle(color: c.muted, fontSize: AppType.sub, fontWeight: FontWeight.w600),
           ),
         ],
         if (date != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: SsSpace.betweenItems),
           Text(
             date,
             style: TextStyle(color: c.ink2, fontSize: AppType.sub, fontWeight: FontWeight.w700),
           ),
         ],
         if (time != null) ...[
-          const SizedBox(height: 2),
+          const SizedBox(height: SsSpace.fine),
           Text(
             time,
             style: AppTheme.number(context, size: AppType.set, color: c.muted),
@@ -573,7 +574,12 @@ class SsBoardingPass extends StatelessWidget {
       ],
     );
     final top = Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+      padding: const EdgeInsets.fromLTRB(
+        SsSpace.betweenGroups,
+        SsSpace.standard,
+        SsSpace.betweenGroups,
+        SsSpace.standard,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -610,7 +616,7 @@ class SsBoardingPass extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SsSpace.fine),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -619,9 +625,9 @@ class SsBoardingPass extends StatelessWidget {
             ],
           ),
           if (fields.isNotEmpty) ...[
-            const SizedBox(height: 18),
+            const SizedBox(height: SsSpace.standard),
             Wrap(
-              runSpacing: 14,
+              runSpacing: SsSpace.standard,
               children: [
                 for (final (k, v) in fields)
                   FractionallySizedBox(
@@ -633,7 +639,7 @@ class SsBoardingPass extends StatelessWidget {
                           k,
                           style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w600),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: SsSpace.fine),
                         Text(
                           v,
                           style: TextStyle(color: c.ink, fontSize: AppType.body, fontWeight: FontWeight.w800),
@@ -649,7 +655,15 @@ class SsBoardingPass extends StatelessWidget {
     );
     return SsTicketCard(
       top: top,
-      bottom: Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 18), child: footer ?? const SizedBox(height: 8)),
+      bottom: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          SsSpace.betweenGroups,
+          SsSpace.standard,
+          SsSpace.betweenGroups,
+          SsSpace.standard,
+        ),
+        child: footer ?? const SizedBox(height: SsSpace.inGroup),
+      ),
       badge: onQr == null
           ? null
           : Semantics(
@@ -875,7 +889,7 @@ class SsStatusTabCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 20),
+                      const SizedBox(width: SsSpace.betweenGroups),
                       if (people.isNotEmpty) SsAvatarStack(people, size: 28),
                       const Spacer(),
                       if (progress != null) ...[
@@ -893,22 +907,22 @@ class SsStatusTabCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: SsSpace.inGroup),
                         Text(
                           '${(progress! * 100).round()}%',
                           style: AppTheme.number(context, size: AppType.meta, color: c.ink2),
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: SsSpace.fine),
                       ],
                     ],
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad - 2, 4, d.cardPad),
+                  padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad, SsSpace.fine, d.cardPad),
                   child: Row(
                     children: [
                       SsShapeIcon(icon, color: c.isDark ? c.page : c.ink, filled: true, iconColor: fill, size: 54),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: SsSpace.standard),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

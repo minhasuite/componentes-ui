@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_badge.dart' show SsTone;
 import '../ss_card.dart';
@@ -81,7 +82,7 @@ class SsCardHeader extends StatelessWidget {
             children: [
               if (eyebrow != null && eyebrow!.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
+                  padding: const EdgeInsets.only(bottom: SsSpace.fine),
                   child: Text(
                     eyebrow!.toUpperCase(),
                     maxLines: 1,
@@ -105,7 +106,7 @@ class SsCardHeader extends StatelessWidget {
               ),
               if (subtitle != null && subtitle!.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: SsSpace.fine),
                   child: Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: subtitleStyle(context)),
                 ),
             ],
@@ -175,7 +176,7 @@ class SsKpiCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(d.radiusCard),
         child: SsCard(
           onTap: onTap,
-          padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad, d.cardPad, temSpark ? 0 : d.cardPad * .9),
+          padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad, d.cardPad, temSpark ? 0 : d.cardPad),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -183,7 +184,7 @@ class SsKpiCard extends StatelessWidget {
               ExcludeSemantics(
                 child: SsCardHeader(title: label, subtitle: caption, icon: icon, tone: tone, titleMaxLines: 2),
               ),
-              SizedBox(height: d.gap * .7),
+              SizedBox(height: d.space(SsSpace.inGroup)),
               ExcludeSemantics(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
@@ -199,11 +200,11 @@ class SsKpiCard extends StatelessWidget {
                 ),
               ),
               if (delta != null || hint != null) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: SsSpace.inGroup),
                 Row(
                   children: [
                     ?delta,
-                    if (delta != null && hint != null) const SizedBox(width: 6),
+                    if (delta != null && hint != null) const SizedBox(width: SsSpace.inGroup),
                     if (hint != null)
                       Flexible(
                         child: Text(
@@ -216,7 +217,7 @@ class SsKpiCard extends StatelessWidget {
                   ],
                 ),
               ],
-              if (temSpark) ...[const SizedBox(height: 8), SsSparkline(spark!, height: 36, color: tone)],
+              if (temSpark) ...[const SizedBox(height: SsSpace.inGroup), SsSparkline(spark!, height: 36, color: tone)],
             ],
           ),
         ),
@@ -281,7 +282,7 @@ class SsRankList extends StatelessWidget {
         children: [
           for (final (n, it) in items.indexed)
             Padding(
-              padding: EdgeInsets.only(top: n == 0 ? 0 : d.gap * .8),
+              padding: EdgeInsets.only(top: n == 0 ? 0 : d.gap),
               child: SsReveal(
                 index: n,
                 child: _LinhaRank(
@@ -334,7 +335,7 @@ class _LinhaRank extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: d.gap * .8),
+          SizedBox(width: d.space(SsSpace.inGroup)),
         ],
         Expanded(
           child: Column(
@@ -354,7 +355,7 @@ class _LinhaRank extends StatelessWidget {
                       style: TextStyle(color: c.ink, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: SsSpace.inGroup),
                   Text.rich(
                     TextSpan(
                       text: item.value,
@@ -372,7 +373,7 @@ class _LinhaRank extends StatelessWidget {
                 ],
               ),
               if (fracao != null) ...[
-                const SizedBox(height: 5),
+                const SizedBox(height: SsSpace.fine),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                   child: Container(
@@ -396,7 +397,7 @@ class _LinhaRank extends StatelessWidget {
               ],
               if (item.caption != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 3),
+                  padding: const EdgeInsets.only(top: SsSpace.fine),
                   child: Text(
                     item.caption!,
                     maxLines: 1,

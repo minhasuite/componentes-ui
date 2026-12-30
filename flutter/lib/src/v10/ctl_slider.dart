@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../format.dart';
 import '../motion.dart';
 import '../ss_fields.dart' show SsFieldHelper;
@@ -496,7 +497,7 @@ class _SsSliderState extends State<SsSlider> {
     final dur = reduceMotion(context) ? Duration.zero : SsMotion.indicator;
     final dn = SsDensity.of(context);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: dn.padX + 2),
+      padding: EdgeInsets.symmetric(horizontal: dn.padX),
       child: ExcludeSemantics(
         child: Row(
           children: [
@@ -550,7 +551,7 @@ class _Bolha extends StatelessWidget {
         _DentroDaLargura(
           x: x,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
             decoration: BoxDecoration(
               color: cor,
               borderRadius: BorderRadius.circular(10),

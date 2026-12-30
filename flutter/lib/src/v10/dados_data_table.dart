@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../motion_view.dart';
 import '../skeleton.dart';
@@ -223,9 +224,9 @@ class SsDataTable extends StatelessWidget {
         ? AppTheme.number(context, size: d.font(AppType.set), color: c.ink)
         : TextStyle(fontSize: d.font(AppType.set), color: c.ink);
     if (foot) estilo = estilo.copyWith(fontWeight: FontWeight.w800);
-    // Célula: 8×8 / 12×12 / 16×16 (horizontal pelo padX, vertical pela linha).
+    // Célula: 8×8 / 12×12 / 16×16 (horizontal pelo vão da densidade, vertical pela linha).
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: d.padX - 4, vertical: d.rowPadV + 2),
+      padding: EdgeInsets.symmetric(horizontal: d.gap, vertical: d.rowPadV),
       child: Align(
         alignment: col.numeric ? Alignment.centerRight : Alignment.centerLeft,
         child: DefaultTextStyle.merge(style: estilo, child: child),
@@ -430,7 +431,7 @@ class SsDataTable extends StatelessWidget {
                 child: texto,
               ),
             ),
-            const SizedBox(width: 2),
+            const SizedBox(width: SsSpace.fine),
             SsSortArrow(active: ativa, ascending: sortAscending),
           ],
         ),
@@ -484,7 +485,7 @@ class SsDataTable extends StatelessWidget {
                   child: InkWell(
                     onTap: rows[r].onTap,
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: d.padX - 2, vertical: d.rowPadV),
+                      padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: d.rowPadV),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -584,7 +585,7 @@ class SsDataTable extends StatelessWidget {
     final peso = foot ? FontWeight.w800 : FontWeight.w700;
     final pequeno = TextStyle(fontSize: d.font(AppType.meta), color: c.muted);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: d.padX - 2, vertical: d.rowPadV),
+      padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: d.rowPadV),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -698,7 +699,7 @@ class SsDataTable extends StatelessWidget {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: d.padX - 2, vertical: d.rowPadV),
+      padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: d.rowPadV),
       decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(d.radiusCard - 2)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -747,7 +748,10 @@ class SsDataTable extends StatelessWidget {
       return Column(
         children: [
           for (var i = 0; i < loadingRows; i++)
-            const Padding(padding: EdgeInsets.only(bottom: 10), child: SkeletonBox(height: 96, radius: 16)),
+            const Padding(
+              padding: EdgeInsets.only(bottom: SsSpace.betweenItems),
+              child: SkeletonBox(height: 96, radius: 16),
+            ),
         ],
       );
     }
@@ -759,27 +763,31 @@ class SsDataTable extends StatelessWidget {
           Container(height: d.rowPadV * 2 + 20, color: c.field),
           for (var i = 0; i < loadingRows; i++)
             Container(
-              padding: EdgeInsets.symmetric(horizontal: d.padX - 4, vertical: d.rowPadV + 4),
+              padding: EdgeInsets.symmetric(horizontal: d.gap, vertical: d.rowPadV),
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: c.line)),
               ),
-              child: Row(
-                children: [
-                  for (var k = 0; k < columns.length; k++)
-                    Expanded(
-                      flex: columns[k].flex,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Align(
-                          alignment: columns[k].numeric ? Alignment.centerRight : Alignment.centerLeft,
-                          child: FractionallySizedBox(
-                            widthFactor: k == 0 ? .8 : .5,
-                            child: const SkeletonBox(height: 12),
+              // A linha de carregando tem a altura da linha de texto (20), como o cabeçalho acima: nada pula ao carregar.
+              child: SizedBox(
+                height: 20,
+                child: Row(
+                  children: [
+                    for (var k = 0; k < columns.length; k++)
+                      Expanded(
+                        flex: columns[k].flex,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup),
+                          child: Align(
+                            alignment: columns[k].numeric ? Alignment.centerRight : Alignment.centerLeft,
+                            child: FractionallySizedBox(
+                              widthFactor: k == 0 ? .8 : .5,
+                              child: const SkeletonBox(height: 12),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
         ],

@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.126.0
+      ref: v1.127.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.126.0
+      ref: v1.127.0
 ```
 
 ## Acesso
@@ -666,6 +666,61 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.127.0: as peças das pastas v09, v10, v12 e v13 do pacote Flutter na grade de 8 (SsSpace)
+
+Parte 3 de minhasuite/issues#447 (card minhasuite/issues#449). **Menor, a assinatura não quebra** (nenhum nome, tipo
+ou parâmetro público mudou), mas **o visual muda alguns px**: todo respiro das peças em `flutter/lib/src/v09`, `v10`,
+`v12` e `v13` sai do `SsSpace` pelo nome ou de token da densidade (`d.gap`, `d.padX`, `d.cardPad`, `d.rowPadV`,
+`d.space(v)`), e o que estava fora da escala foi para o degrau mais perto pela regra do `SsSpace.nearest` (2, 3 e 5 →
+4; 6 e 7 → 8; 9, 10 e 14 → 12 ou 16; 18 → 16; 20 e 22 → 24; 28 → 32; 40 e 52 → 48). As contas com número em cima
+do token (`d.cardPad + 2`, `d.padX - 4`, `d.gap * .8`) saíram: ficou o token puro, ou `d.space(...)` onde a conta mudava
+de degrau com a densidade. A trava zera nas quatro pastas e o `conferir_espacamento_pastas_test` (lista
+`ssSpacePastasMigradas`) não deixa voltarem a errar:
+
+```sh
+# na pasta flutter
+dart run bin/conferir_espacamento.dart lib/src/v09 lib/src/v10 lib/src/v12 lib/src/v13
+# conferir_espacamento: tudo na escala.
+```
+
+- **Peças que mudam de tamanho de forma visível** (o resto muda 1 a 2 px):
+  - cards com respiro de 20 → 24: `SsBoardingPass`, `SsStatusTabCard`, `SsGoalCard`, `SsWalletCard`;
+  - cards que somavam ou tiravam da densidade e passam ao `cardPad` puro: `SsDuoStat` e `SsPopOutCard` (+4),
+    `SsQrCard` (−4), `SsRecurringCard` (+6 embaixo; o horário agora corta com reticências em vez de estourar no
+    card estreito);
+  - `SsHeroSplash` e `SsIllustratedSplit`: lados 28 → 32, topo do texto 52 → 48; `SsProfileHero`: fim 40 → 48;
+    `SsLockScreen`: 28 → 32;
+  - linhas e chips que usavam `padX - 4`/`padX - 6`: `SsCountTabs`, linha do `SsAgendaList`, legenda do
+    `SsExplodedDonut`, `SsCallout`, `SsDivider` com rótulo e `SsRows` ficam 4 a 6 px mais largos
+    por dentro; `SsHoldToConfirm` e `SsMorphButton` ganham 4 entre ícone e texto; o `SsFab` estendido perde 4 de
+    cada lado (`padX + 4` → `padX`);
+  - `SsPriceBoard`: cabeçalho e linhas com o vão da densidade dos lados (12 no padrão; as linhas tinham 10), 8 entre o
+    ícone e o nome e 4 entre o código e a variação, para os números caberem inteiros; `SsWeekdayPicker`: os atalhos
+    com 12 dos lados (eram 14), para "Todos os dias / Dias úteis / Fim de semana" seguirem numa linha em 360;
+    pílulas de fato do `SsMosaicTile` com 8 dos lados (eram 10) e o respiro do bloco no `cardPad` (era `+ 2`);
+  - `SsDataTable`: a célula fica com 8/12/16 na horizontal (o vão da densidade; era `padX - 4`, 8/12/20) e com a
+    linha da densidade na vertical (era `rowPadV + 2`): a linha fica 4 px mais baixa; a linha de carregando
+    acompanha;
+  - `SsDeviceTile`: o respiro interno é `d.space(12)` (8/12/16; era `cardPad - 4`, 8/12/20), igual no padrão;
+  - `SsKpiCard`: o vão do cabeçalho ao valor é `d.space(8)` (era `gap * .7`); `SsRankList`: 8 entre o número e o
+    nome (era `gap * .8`);
+  - `SsPhotoCard`: o respiro do texto sobre a foto é o `cardPad` (era `cardPad * .9`) e o topo
+    com subtítulo 40 → 48; `SsMasonry` sem `spacing:` usa `d.space(24)` (16/24/32; era `gap * 1.67`, 13/20/27).
+- **Padrões públicos que mudaram de valor:** nenhum valor padrão de parâmetro mudou de px (`padding:` de
+  `SsLogbook`/`SsLogbook.sliver` continua `only(bottom: 24)`, agora `SsSpace.betweenGroups`). O padrão calculado do
+  `SsRows(padding:)` passa de `symmetric(horizontal: padX - 4, vertical: space(4))` a `symmetric(horizontal: padX,
+  vertical: space(4))`, e o do `SsMasonry(spacing:)` está acima.
+- **Exceções (`// ss-space: ok <motivo>`), 7 nas quatro pastas**, só onde não é respiro: o anel de seleção de 3 px
+  da miniatura do `SsThumbRail`, o ponto de não lido do `SsNoticeCard` centrado na 1ª linha do título (com o
+  título e a hora assentados na mesma linha, 1 e 3 px), o texto do `SsProseList` numerado centrado no círculo do número
+  e a hora e o título do `SsLogbook` centrados na marca (contas com a altura da marca).
+- **Confira ao subir:** caixa de altura fixa em volta dessas peças pode estourar. O catálogo deste pacote precisou de
+  caixas um pouco maiores em `SsAgendaList` (+10), `SsSnapCarousel` com contador, `SsExplodedDonut`, `SsCallout` e
+  `SsPriceBoard` (+2 a +10). O `espacamento_v09_v13_densidades_test`
+  renderiza as peças dessas pastas nas três densidades, em claro e escuro, sem estouro.
+- Ficam para as próximas partes as pastas `v1xx` (`v100`, `v1100`, `v1120`…) e o CSS do web; a trava segue em
+  `--relatorio` na CI. Nenhum produto precisa subir a tag agora.
 
 ## v1.126.0: as peças da raiz do pacote Flutter na grade de 8 (SsSpace)
 
@@ -7303,6 +7358,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.127.0` (30/12/2026): seção "v1.127.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças de `flutter/lib/src/v09`, `v10`, `v12` e `v13` foram para a grade de 8 pelo `SsSpace` e pelos tokens da densidade (sem conta com número em cima do token); cards com 20 → 24, `SsDataTable` com a célula em 8/12/16, e caixa de altura fixa em volta de uma peça pode estourar. Nenhum valor padrão de parâmetro mudou; 7 exceções com motivo. A trava zera nas quatro pastas (`conferir_espacamento_pastas_test`) e segue em `--relatorio` na CI (minhasuite/issues#449).
 - `v1.126.0` (30/12/2026): seção "v1.126.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças da raiz de `flutter/lib/src` foram para a grade de 8 pelo `SsSpace` (6 → 8, 10 → 12, 14 → 16, 20 → 24); caixa de altura fixa em volta de uma peça pode estourar. Padrões que mudaram: `showSsSheet`/`SsSheet` `padding` 20 → 24 dos lados e o `contentPadding` horizontal do campo no `AppTheme` (`padX - 2` → `padX`). As subpastas ficam para as próximas partes; a trava segue em `--relatorio` na CI (minhasuite/issues#448).
 - `v1.125.0` (30/12/2026): seção "v1.125.0". Menor, a assinatura não quebra: `ssEdgeToEdge()` (o helper do `main` e da volta da tela cheia) e `SsSystemBars` (no `builder:` do `MaterialApp`: ícones das barras pelo tema e a faixa da cor da superfície só sob os 3 botões). Padrão que mudou: o `SsAdaptiveScaffold` largo recua o corpo da direita (3 botões no paisagem) e tira a esquerda e a direita do `MediaQuery` do corpo. No app: chamar o helper, pôr o `SsSystemBars`, tirar o `SystemChrome` à mão e o `SafeArea` duplicado das telas do shell (minhasuite/issues#462).
 - `v1.124.0` (30/12/2026): seção "v1.124.0". **Muda o visual da densidade** no web e no app (linhas, gaps e cards mudam alguns px: o card do padrão vai de 20 para 16 px no web, o do compacto de 14 para 12, o confortável vai a 24 de lateral nos dois e de card no app, e as linhas do app sobem 2 px), porque os respiros das três densidades passam a sair só da escala nova `SsSpace` (4, 8, 12, 16, 24, 32, 48) e ficam iguais no web e no app; `SsDensity.space(v)` arredonda para a escala. Acréscimo: `SsSpace` e a trava `dart run componentes_ui:conferir_espacamento` (minhasuite/issues#447). Confira as telas ao subir.

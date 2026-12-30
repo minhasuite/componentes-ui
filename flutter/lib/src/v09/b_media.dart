@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_strings.dart';
 import '../v11140/focus.dart' show ssFocusVisible;
@@ -84,7 +85,7 @@ class SsAttachBar extends StatelessWidget {
                           );
                         },
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: SsSpace.inGroup),
                       Text(
                         items[i].label,
                         maxLines: 1,
@@ -359,7 +360,7 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
     final a = t.abs();
     final p = _profundidadeEm(a);
     Widget card = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup),
       child: _focavel(i, widget.itemBuilder(context, i)),
     );
     // Sem filtro no central (d≈0): o desfoque só entra quando há o que desfocar.
@@ -443,7 +444,7 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
                   child: Semantics(
                     label: SsStrings.of(context).itemOf(i + 1, widget.itemCount),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup),
                       child: _focavel(i, widget.itemBuilder(context, i)),
                     ),
                   ),
@@ -451,11 +452,11 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
               ),
             ),
           ),
-        if (_indicador != SsCarouselIndicator.none) const SizedBox(height: 12),
+        if (_indicador != SsCarouselIndicator.none) const SizedBox(height: SsSpace.betweenItems),
         switch (_indicador) {
           SsCarouselIndicator.none => const SizedBox.shrink(),
           SsCarouselIndicator.counter => Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenItems, vertical: SsSpace.inGroup),
             decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(AppRadius.pill)),
             child: Text(
               '${_atual + 1}/${widget.itemCount}',
@@ -466,7 +467,7 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
           SsCarouselIndicator.dots => ExcludeSemantics(
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: 6,
+              spacing: SsSpace.inGroup,
               children: [
                 for (var i = 0; i < widget.itemCount; i++)
                   AnimatedContainer(
@@ -637,9 +638,9 @@ class _SsThumbRailState extends State<SsThumbRail> {
           Expanded(
             child: ListView.separated(
               controller: _s,
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.symmetric(vertical: SsSpace.fine),
               itemCount: widget.count,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: SsSpace.betweenItems),
               itemBuilder: (context, i) {
                 final on = i == widget.selected;
                 return Center(
@@ -659,6 +660,7 @@ class _SsThumbRailState extends State<SsThumbRail> {
                           curve: SsMotion.spring,
                           width: widget.thumbSize,
                           height: widget.thumbSize,
+                          // ss-space: ok anel de seleção de 3 px em volta da miniatura
                           padding: const EdgeInsets.all(3),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(AppRadius.field + 3),
