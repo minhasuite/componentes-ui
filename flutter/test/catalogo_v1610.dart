@@ -178,7 +178,7 @@ final _cartao = Componente(
           onReview: () {},
         ),
       ),
-      tamanho: const Size(390, 680),
+      tamanho: const Size(390, 696),
     ),
     Estado(
       'pendente-simples',
@@ -195,7 +195,7 @@ final _cartao = Componente(
           onReject: () {},
         ),
       ),
-      tamanho: const Size(390, 480),
+      tamanho: const Size(390, 496),
     ),
     Estado(
       'humano',
@@ -212,7 +212,7 @@ final _cartao = Componente(
           onReject: () {},
         ),
       ),
-      tamanho: const Size(390, 420),
+      tamanho: const Size(390, 436),
     ),
     Estado(
       'enviando',
@@ -231,7 +231,7 @@ final _cartao = Componente(
           onReview: () {},
         ),
       ),
-      tamanho: const Size(390, 520),
+      tamanho: const Size(390, 536),
       aguarde: 300,
     ),
     Estado(
@@ -249,7 +249,7 @@ final _cartao = Componente(
           onPrepareAgain: () {},
         ),
       ),
-      tamanho: const Size(390, 340),
+      tamanho: const Size(390, 356),
     ),
     Estado(
       'expirado-sem-acao',
@@ -263,7 +263,7 @@ final _cartao = Componente(
           state: SsApprovalState.expired,
         ),
       ),
-      tamanho: const Size(390, 200),
+      tamanho: const Size(390, 216),
     ),
     Estado(
       'aprovado',
@@ -279,7 +279,7 @@ final _cartao = Componente(
           now: agora,
         ),
       ),
-      tamanho: const Size(390, 300),
+      tamanho: const Size(390, 316),
     ),
     Estado(
       'recusado',
@@ -294,7 +294,7 @@ final _cartao = Componente(
           now: agora,
         ),
       ),
-      tamanho: const Size(390, 200),
+      tamanho: const Size(390, 216),
     ),
     // v1.62.0 (meu-gestor#198): falhou e aviso de mudança.
     Estado(
@@ -310,7 +310,7 @@ final _cartao = Componente(
           onEdit: () {},
         ),
       ),
-      tamanho: const Size(390, 320),
+      tamanho: const Size(390, 336),
     ),
     Estado(
       'aviso-mudanca',
@@ -329,7 +329,7 @@ final _cartao = Componente(
           onReject: () {},
         ),
       ),
-      tamanho: const Size(390, 560),
+      tamanho: const Size(390, 576),
     ),
   ],
 );

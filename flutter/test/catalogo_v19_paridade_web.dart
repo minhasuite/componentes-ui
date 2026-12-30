@@ -192,6 +192,7 @@ final _v19ParidadeWeb = <Componente>[
             ),
           ),
         ),
+        tamanho: const Size(360, 112),
       ),
     ],
   ),

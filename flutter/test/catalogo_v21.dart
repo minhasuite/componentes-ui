@@ -108,7 +108,7 @@ final _v21 = <String, (List<String>, List<Estado>)>{
             ],
           ),
         ),
-        tamanho: const Size(360, 200),
+        tamanho: const Size(360, 216),
       ),
     ],
   ),

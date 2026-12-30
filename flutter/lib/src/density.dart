@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
+import 'space.dart';
 import 'ss_controls.dart' show SsSegmented;
 import 'ss_strings.dart';
 
@@ -61,16 +62,19 @@ class SsDensity extends ThemeExtension<SsDensity> {
   /// Botão só de ícone (`SsIconButton`), o desenho: 36 / 40 / 44.
   final double iconButton;
 
-  /// Respiro lateral de botão, campo e linha: 12 / 16 / 20.
+  /// Respiro lateral de botão, campo e linha: 12 / 16 / 24 (`--ss-pad-x` no web).
+  /// Como os outros respiros abaixo, só valores do [SsSpace] (v1.124.0).
   final double padX;
 
-  /// Espaço entre itens (ícone e texto, chips, linhas de formulário): 8 / 12 / 14.
+  /// Espaço entre itens (ícone e texto, chips, linhas de formulário): 8 / 12 / 16
+  /// (`--ss-gap` no web).
   final double gap;
 
-  /// Respiro vertical da linha de lista (`SsListItem`, `SsRows`): 6 / 10 / 14.
+  /// Respiro vertical da linha de lista (`SsListItem`, `SsRows`): 8 / 12 / 16
+  /// (`--ss-row-py` no web).
   final double rowPadV;
 
-  /// Respiro do card (`SsCard`, tiles): 12 / 16 / 20.
+  /// Respiro do card (`SsCard`, tiles): 12 / 16 / 24 (`--ss-card-pad` no web).
   final double cardPad;
 
   /// Raio de campo e botão: 12 / 14 / 16.
@@ -107,7 +111,7 @@ class SsDensity extends ThemeExtension<SsDensity> {
     iconButton: 36,
     padX: 12,
     gap: 8,
-    rowPadV: 6,
+    rowPadV: 8,
     cardPad: 12,
     radiusField: 12,
     radiusCard: 16,
@@ -128,7 +132,7 @@ class SsDensity extends ThemeExtension<SsDensity> {
     iconButton: 40,
     padX: 16,
     gap: 12,
-    rowPadV: 10,
+    rowPadV: 12,
     cardPad: 16,
     radiusField: 14,
     radiusCard: 18,
@@ -147,10 +151,10 @@ class SsDensity extends ThemeExtension<SsDensity> {
     chipHeight: 38,
     segmentHeight: 46,
     iconButton: 44,
-    padX: 20,
-    gap: 14,
-    rowPadV: 14,
-    cardPad: 20,
+    padX: 24,
+    gap: 16,
+    rowPadV: 16,
+    cardPad: 24,
     radiusField: 16,
     radiusCard: 20,
     iconSize: 22,
@@ -182,8 +186,11 @@ class SsDensity extends ThemeExtension<SsDensity> {
   /// Fonte de controle na densidade (`d.font(AppType.body)`).
   double font(double size) => size * fontScale;
 
-  /// Respiro sem token próprio, na escala da densidade (`d.space(10)`).
-  double space(double v) => v * spaceScale;
+  /// Respiro sem token próprio, na escala da densidade (`d.space(16)`): `v * spaceScale`
+  /// arredondado para o [SsSpace] mais perto (v1.124.0), então sempre um valor da escala.
+  /// ≤ 0 vira 0, empate vai para o maior (`space(10)` no padrão dá 12) e acima de 48 vai
+  /// para o múltiplo de 8 mais perto. Ver [SsSpace.nearest].
+  double space(double v) => SsSpace.nearest(v * spaceScale);
 
   /// Altura que leva em conta o alvo de toque: o maior entre [h] e [minTarget].
   double target(double h) => math.max(h, minTarget);

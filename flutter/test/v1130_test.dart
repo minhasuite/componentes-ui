@@ -309,6 +309,10 @@ void main() {
     });
 
     testWidgets('na folha, com o SsChatActionCard(onReview:)', (t) async {
+      // v1.124.0: com os respiros da densidade na escala a folha cresce uns px; tela de 800 × 700 para o Aplicar caber.
+      t.view.physicalSize = const Size(800, 700);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
       List<SsAiChange>? r;
       await _pump(
         t,

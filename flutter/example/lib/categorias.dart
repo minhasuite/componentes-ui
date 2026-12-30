@@ -138,7 +138,13 @@ final _porSlug = <String, Categoria>{
   // Fundação
   for (final s in [
     'ss-paletas', 'ss-gradient4', 'ss-oled', 'ss-tinted-shadow', 'ss-glass', 'ss-glow', 'ss-texture', //
-    'ss-squircle', 'ss-palette-picker', 'ss-density', 'ss-density-picker', 'ss-brand-from-colors', 'ss-icons',
+    'ss-squircle',
+    'ss-palette-picker',
+    'ss-density',
+    'ss-space',
+    'ss-density-picker',
+    'ss-brand-from-colors',
+    'ss-icons',
     'ss-series-ink', 'ss-high-contrast', 'ss-appearance-panel', 'ss-icon-tile', 'ss-icon-tile-image',
     'ss-shape-icon', 'ss-locale-picker', 'ss-aurora-background', 'ss-fit', 'ss-fit-title', 'ss-prose',
     'ss-code-block', 'ss-divider', 'ss-link-text', 'ss-monogram', 'ss-field-label-icon',

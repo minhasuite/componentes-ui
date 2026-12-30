@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.123.0
+      ref: v1.124.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.123.0
+      ref: v1.124.0
 ```
 
 ## Acesso
@@ -666,6 +666,87 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.124.0: escala de espaçamento (SsSpace), densidade na grade de 8 e a trava
+
+Pedido de minhasuite/issues#447 (ui-design, seção 1: grade de 8, 4 só para ajuste fino). **Muda o visual da
+densidade** (alguns px em linhas, gaps e cards, no web e no app; tabela abaixo); fora isso é acréscimo. As peças
+ainda escrevem número solto: a troca delas pelo `SsSpace` vem nas próximas partes do card (1b no Flutter, 1c nos CSS
+da gem), e a trava fica em modo relatório até lá.
+
+### A escala
+
+`SsSpace` (Flutter, `package:componentes_ui/componentes_ui.dart`), com o nome pelo uso. No web são os mesmos px na
+escala do Tailwind (4 px por passo).
+
+| Nome | px | Tailwind | Quando usar |
+|---|---|---|---|
+| `SsSpace.fine` | 4 | `p-1`, `gap-1` | ajuste fino: ícone colado no texto, selo junto do título. Nunca entre peças |
+| `SsSpace.inGroup` | 8 | `p-2`, `gap-2` | dentro do grupo: rótulo e campo, ícone e texto, chips lado a lado |
+| `SsSpace.betweenItems` | 12 | `p-3`, `gap-3` | entre itens de uma lista ou de um formulário |
+| `SsSpace.standard` | 16 | `p-4`, `gap-4` | o padrão: margem da tela no celular, respiro do card, entre cards |
+| `SsSpace.betweenGroups` | 24 | `p-6`, `gap-6` | entre grupos: um bloco de campos e o seguinte |
+| `SsSpace.betweenSections` | 32 | `p-8`, `gap-8` | entre seções de uma tela |
+| `SsSpace.block` | 48 | `p-12`, `gap-12` | bloco: topo de tela vazia, ilustração e o texto do estado, fim da rolagem |
+
+```dart
+Padding(padding: const EdgeInsets.all(SsSpace.standard), child: ...)
+const SizedBox(height: SsSpace.betweenGroups)
+Wrap(spacing: SsSpace.inGroup, runSpacing: SsSpace.inGroup, children: ...)
+```
+
+`SsSpace.values` é a lista em ordem crescente; `SsSpace.nearest(v)` dá o valor da escala mais perto.
+
+### A densidade nos mesmos px (web ↔ app)
+
+Os respiros das três densidades agora só usam a escala e são iguais nos dois lados (alturas de controle, raio, ícone
+e fonte não são espaçamento e não mudaram):
+
+| Web (`v11_densidade.css`) | Flutter (`SsDensity`) | Compacta | Padrão | Confortável |
+|---|---|---|---|---|
+| `--ss-gap` | `gap` | 8 (era 8) | 12 (era 12) | 16 (era 16 no web, 14 no app) |
+| `--ss-row-py` | `rowPadV` | 8 (era 7,2 no web, 6 no app) | 12 (era 12 no web, 10 no app) | 16 (era 16 no web, 14 no app) |
+| `--ss-pad-x` | `padX` | 12 (era 12) | 16 (era 16) | 24 (era 20) |
+| `--ss-card-pad` | `cardPad` | 12 (era 14 no web, 12 no app) | **16 (era 20 no web)**, 16 no app | 24 (era 24 no web, 20 no app) |
+| `--ss-pad-y` | (só no web) | 4 (era 4,8) | 8 (era 8) | 12 (era 10,4) |
+
+`SsDensity.space(v)` (o respiro sem token próprio das peças, `v × spaceScale`) passa a **arredondar para o valor da
+escala mais perto**: ≤ 0 vira 0, empate vai para o maior (`space(10)` no padrão dá 12) e acima de 48 vai para o
+múltiplo de 8 mais perto (`space(64)` continua 64). Exemplos: `space(10)` dá 8 no compacto (7,5), 12 no padrão e 12
+no confortável. As cerca de 300 chamadas nas peças mudam alguns px; é esperado.
+
+**Confira ao subir:** caixa de altura fixa em volta de uma peça (grade com `childAspectRatio`, `SizedBox(height:)`
+com lista dentro) pode estourar uns px, principalmente no confortável. No catálogo deste pacote foi o que aconteceu:
+várias caixas de captura subiram 16 px e a grade de `SsDeviceTile` passou de `childAspectRatio: 1.05` para `1`
+(no confortável, o tile empilhado não cabia). No compacto, a linha do `SsListItem` sem subtítulo passa de 44 para 48
+de desenho (o toque já era 48).
+
+### A trava (`conferir_espacamento`)
+
+Acusa número literal fora da escala (o 0 passa) em `EdgeInsets.all/symmetric/only/fromLTRB`,
+`SizedBox(height:/width:)` sem filho (com `child:` é tamanho, não respiro), `Gap(n)` e `spacing:`/`runSpacing:`.
+Comentário, doc e texto não contam; arquivo gerado (`*.g.dart`, `*.freezed.dart`) fica de fora. Valor que vem de
+variável ou token (`SsSpace.x`, `d.gap`) não é conferido.
+
+```bash
+# num app (com o componentes_ui na v1.124.0 ou mais nova), na pasta do pubspec:
+dart run componentes_ui:conferir_espacamento lib               # sai com 1 se achar algo (para a CI)
+dart run componentes_ui:conferir_espacamento --relatorio lib   # lista arquivo:linha:valor e a contagem por pasta; sai com 0
+```
+
+Exceção por linha, com o motivo (sem motivo não vale), no fim da linha ou sozinha na linha de cima:
+
+```dart
+const SizedBox(height: 6), // ss-space: ok o desenho do cartão pede 6 entre bandeira e número
+```
+
+Na CI deste pacote a trava roda com `--relatorio` sobre `flutter/lib` (não reprova); vira bloqueante quando a última
+fatia da migração das peças fechar. Nos apps, cada um liga a trava bloqueante no card de migração dele.
+
+**Catálogo:** `ss-space` em `flutter/test/catalogo_v11240.dart` e em `rails/catalogo/index.html` (a régua e a mesma
+linha de lista e card nas três densidades). Testes: `flutter/test/v11240_test.dart`,
+`flutter/test/conferir_espacamento_test.dart`, `rails/sample/test/components/v1_124_0_web_test.rb` e
+`v11_densidade_test.rb`.
 
 ## v1.123.0: hierarquia da tela inicial (SsAttentionLine, SsFabScaffold e SsHeroSlot) e o ssHomeScreenCheck
 
@@ -7088,7 +7169,7 @@ migração). Tudo aditivo; nada quebra da v0.13. Vitrine Rails: grupo "Painéis 
 ```bash
 # Flutter (na raiz do repo)
 podman run --rm --security-opt label=disable -v "$PWD":/r -w /r/flutter -v flutter_pub350:/root/.pub-cache localhost/flutter:3.50.0 \
-  bash -c 'git config --global --add safe.directory "*"; flutter pub get; dart format --set-exit-if-changed lib test example; flutter analyze; flutter test'
+  bash -c 'git config --global --add safe.directory "*"; flutter pub get; dart format --set-exit-if-changed lib test example bin; flutter analyze; dart run bin/conferir_espacamento.dart --relatorio lib; flutter test'
 # Capturas da densidade (compacta, padrão, confortável; claro e escuro): DENSIDADE_SAIDA=<pasta> flutter test test/densidade_test.dart
 # Rails
 podman run --rm -v "$PWD":/r -w /r/rails/sample -v cui_sample_gems:/usr/local/bundle localhost/ci-ruby:3.3-suite \
@@ -7107,6 +7188,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.124.0` (30/12/2026): seção "v1.124.0". **Muda o visual da densidade** no web e no app (linhas, gaps e cards mudam alguns px: o card do padrão vai de 20 para 16 px no web, o do compacto de 14 para 12, o confortável vai a 24 de lateral nos dois e de card no app, e as linhas do app sobem 2 px), porque os respiros das três densidades passam a sair só da escala nova `SsSpace` (4, 8, 12, 16, 24, 32, 48) e ficam iguais no web e no app; `SsDensity.space(v)` arredonda para a escala. Acréscimo: `SsSpace` e a trava `dart run componentes_ui:conferir_espacamento` (minhasuite/issues#447). Confira as telas ao subir.
 - `v1.123.0` (30/12/2026): seção "v1.123.0". Acréscimo, nada muda fora das peças novas: `SsAttentionLine` (a linha que resume os avisos e a folha da lista, com `SsAttentionItem`/`SsAttentionAction`), `SsFabScaffold`/`SsFabScope` (o respiro do botão flutuante dado pelo pacote no `SsScreenHeader` e no `safeListPadding`, que some sem o botão e não dobra), `SsHeroSlot` (a marca do herói) e o `ssHomeScreenCheck` no `testing.dart` (herói primeiro, nada sob o botão, 4 modos e PNG) (minhasuite/issues#438).
 - `v1.122.0` (29/12/2026): seção "v1.122.0". Acréscimo: a família de ícones em `marca/icones/` (10 SVGs, `familia.png` e o gerador em container) e `ss_app_icons_tag` (SVG, `.ico`, apple-touch e manifest no `<head>`, cada caminho configurável); `ss_favicon_tag` igual (minhasuite/issues#431).
 - `v1.121.0` (29/12/2026): seção "v1.121.0". Acréscimo, nada muda no `componentes_ui`: o pacote `meulog` (pasta `meulog/`, `path: meulog`), o cliente do meulog que saiu do `sdk/flutter` do meu-log, com DSN, sessão, `identify` e `screen` (minhasuite/issues#417).
