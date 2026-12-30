@@ -74,26 +74,26 @@ class _SsTipState extends State<SsTip> with SingleTickerProviderStateMixin {
       child: FadeTransition(
         opacity: anim,
         child: Container(
-          padding: EdgeInsets.fromLTRB(d.padX - 2, d.rowPadV + 2, SsSpace.fine, d.rowPadV),
+          padding: EdgeInsets.fromLTRB(d.padX, d.rowPadV, SsSpace.fine, d.rowPadV),
           decoration: BoxDecoration(color: c.accentSoft, borderRadius: BorderRadius.circular(d.radiusCard)),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 2),
+                padding: const EdgeInsets.only(top: SsSpace.fine),
                 child: Icon(widget.icon, color: c.accentText, size: d.iconSize),
               ),
-              SizedBox(width: d.gap - 2),
+              SizedBox(width: d.gap),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: SsSpace.fine),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (widget.title != null)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 2),
+                          padding: const EdgeInsets.only(bottom: SsSpace.fine),
                           child: Text(
                             widget.title!,
                             style: TextStyle(color: c.ink, fontSize: AppType.set, fontWeight: FontWeight.w800),

@@ -28,7 +28,7 @@ class SsSection extends StatelessWidget {
         minSize: Size(0, d.minTarget),
         child: Row(
           children: [
-            if (icon != null) ...[Icon(icon, size: 16, color: c.muted), const SizedBox(width: 6)],
+            if (icon != null) ...[Icon(icon, size: 16, color: c.muted), const SizedBox(width: SsSpace.inGroup)],
             Expanded(
               child: Text(
                 title.toUpperCase(),

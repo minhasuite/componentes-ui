@@ -54,7 +54,7 @@ class _Arrasto<T> {
   final int index;
 }
 
-const _gap = 12.0;
+const _gap = SsSpace.betweenItems;
 
 class _SsKanbanState<T extends Object> extends State<SsKanban<T>> {
   final _scroll = ScrollController();
@@ -117,9 +117,11 @@ class _SsKanbanState<T extends Object> extends State<SsKanban<T>> {
       controller: _scroll,
       scrollDirection: Axis.horizontal,
       physics: _Encaixe(widget.columnWidth + _gap),
-      padding: const EdgeInsets.symmetric(horizontal: 16 - _gap / 2),
+      // ss-space: ok metade do vão entre colunas, para a 1ª coluna ficar a 16 da borda (encaixe)
+      padding: const EdgeInsets.symmetric(horizontal: SsSpace.standard - _gap / 2),
       itemCount: widget.columns.length,
       itemBuilder: (context, i) => Padding(
+        // ss-space: ok metade do vão entre colunas de cada lado (encaixe)
         padding: const EdgeInsets.symmetric(horizontal: _gap / 2),
         child: SizedBox(width: widget.columnWidth, child: _coluna(widget.columns[i])),
       ),
@@ -154,7 +156,7 @@ class _SsKanbanState<T extends Object> extends State<SsKanban<T>> {
               label: SsStrings.of(context).cardsCount(col.title, n),
               excludeSemantics: true,
               child: Padding(
-                padding: EdgeInsets.fromLTRB(d.cardPad - 2, d.cardPad - 2, d.cardPad - 4, d.space(8)),
+                padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad, d.gap, d.space(8)),
                 child: Row(
                   children: [
                     Container(
@@ -172,7 +174,7 @@ class _SsKanbanState<T extends Object> extends State<SsKanban<T>> {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
                       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(99)),
                       child: Text(
                         '$n',
@@ -185,7 +187,7 @@ class _SsKanbanState<T extends Object> extends State<SsKanban<T>> {
             ),
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(d.cardPad - 6, 0, d.cardPad - 6, d.cardPad - 6),
+                padding: EdgeInsets.fromLTRB(d.gap, 0, d.gap, d.gap),
                 children: [
                   for (var i = 0; i < n; i++) _card(col, i),
                   if (_alvo == (col.id, n)) _Vaga(altura: _tamanho?.height),
@@ -277,7 +279,7 @@ class _Vaga extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: SsSpace.inGroup),
     child: CustomPaint(
       painter: _Tracejado(SsColors.of(context).accent),
-      child: SizedBox(height: (altura ?? 72) - 8),
+      child: SizedBox(height: (altura ?? 72) - SsSpace.inGroup),
     ),
   );
 }

@@ -766,7 +766,8 @@ class AppTheme {
         hintStyle: TextStyle(color: muted),
         labelStyle: TextStyle(color: muted),
         floatingLabelStyle: TextStyle(color: accent),
-        contentPadding: EdgeInsets.symmetric(horizontal: d.padX - 2, vertical: (d.fieldHeight - 26) / 2),
+        // ss-space: ok centraliza a linha de texto (26) na altura do campo: medida, não respiro
+        contentPadding: EdgeInsets.symmetric(horizontal: d.padX, vertical: (d.fieldHeight - 26) / 2),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(d.radiusField), borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(d.radiusField),

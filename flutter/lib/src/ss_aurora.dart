@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'space.dart';
 
 /// As três cores da aurora a partir da marca: a clara, a principal e uma
 /// vizinha fria (matiz −32°, o azul do gradiente violeta; no verde, um
@@ -83,7 +84,8 @@ class _SsAuroraCardState extends State<SsAuroraCard> with SingleTickerProviderSt
                 child: IconTheme.merge(
                   data: const IconThemeData(color: AppColors.onDark),
                   child: Padding(
-                    padding: widget.padding ?? EdgeInsets.all(SsDensity.of(context).cardPad + 4),
+                    padding:
+                        widget.padding ?? EdgeInsets.all(SsSpace.nearest(SsDensity.of(context).cardPad + SsSpace.fine)),
                     child: widget.child,
                   ),
                 ),

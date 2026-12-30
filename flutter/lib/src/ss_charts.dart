@@ -345,7 +345,7 @@ class _SsPillBarsState extends State<SsPillBars> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: SsSpace.inGroup),
                         Text(
                           widget.labels[i],
                           style: TextStyle(

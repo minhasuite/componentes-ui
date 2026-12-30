@@ -60,7 +60,7 @@ class SsValueRow extends StatelessWidget {
     final row = ConstrainedBox(
       constraints: BoxConstraints(minHeight: d.fieldHeight - 8),
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: d.rowPadV - 2),
+        padding: EdgeInsets.symmetric(vertical: d.rowPadV),
         child: LayoutBuilder(
           builder: (context, box) => Row(
             children: [

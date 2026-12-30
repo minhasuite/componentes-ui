@@ -554,7 +554,7 @@ class SsGoogleButton extends StatelessWidget {
                 borderRadius: radius,
                 border: Border.all(color: s.outlineVariant),
               ),
-              padding: const EdgeInsets.all(13),
+              padding: const EdgeInsets.all(SsSpace.betweenItems),
               // O asset vem espelhado e de cabeça para baixo: girar 180° corrige.
               child: Transform.flip(flipX: true, flipY: true, child: Image.asset('assets/branding/google_g.png')),
             ),

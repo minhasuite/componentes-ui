@@ -260,7 +260,7 @@ final catalogoOnda3b = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 270),
+        tamanho: const Size(360, 288),
       ),
     ],
   ),

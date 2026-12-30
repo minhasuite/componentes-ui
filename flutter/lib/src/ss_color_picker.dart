@@ -91,7 +91,7 @@ class SsColorPicker extends StatelessWidget {
           },
         ),
     ];
-    final grade = Wrap(spacing: 10, runSpacing: 10, children: fichas);
+    final grade = Wrap(spacing: SsSpace.betweenItems, runSpacing: SsSpace.betweenItems, children: fichas);
     if (label == null) return grade;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -148,6 +148,7 @@ class _Ficha extends StatelessWidget {
           child: AnimatedContainer(
             duration: rm ? Duration.zero : SsMotion.base,
             curve: SsMotion.bounce,
+            // ss-space: ok folga de 3 px entre a ficha e o anel de seleção de 2 px (desenho)
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -260,7 +261,7 @@ class _SsColorPickerSheetState extends State<SsColorPickerSheet> {
                 border: Border.all(color: c.ink.withValues(alpha: .14)),
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: SsSpace.standard),
             Expanded(
               child: SsTextField(
                 label: s.colorHex,
@@ -279,13 +280,13 @@ class _SsColorPickerSheetState extends State<SsColorPickerSheet> {
         ),
         if (_erro != null)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: SsSpace.inGroup),
             child: Text(
               _erro!,
               style: TextStyle(color: c.dangerText, fontSize: AppType.meta, fontWeight: FontWeight.w600),
             ),
           ),
-        const SizedBox(height: 14),
+        const SizedBox(height: SsSpace.standard),
         SsSlider(
           label: s.colorHue,
           showValue: true,
@@ -318,7 +319,7 @@ class _SsColorPickerSheetState extends State<SsColorPickerSheet> {
           format: (v) => pct(v / 100),
           onChanged: (v) => _muda(_hsv.withValue(v / 100)),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: SsSpace.standard),
         SsButton(label: s.confirm, icon: Icons.check_rounded, onPressed: _usar),
       ],
     );

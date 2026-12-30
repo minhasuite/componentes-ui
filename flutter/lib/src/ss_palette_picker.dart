@@ -171,7 +171,7 @@ class _SsPalettePickerState extends State<SsPalettePicker> {
                 SizedBox(height: _chipTop),
                 ficha,
                 if (widget.showNames) ...[
-                  const SizedBox(height: _ringGap + 4),
+                  const SizedBox(height: _ringGap + SsSpace.fine),
                   Text(
                     p.nome,
                     maxLines: 1,

@@ -66,7 +66,7 @@ class SsGauge extends StatelessWidget {
                     ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SsSpace.inGroup),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -75,7 +75,7 @@ class SsGauge extends StatelessWidget {
                 height: 8,
                 decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: SsSpace.inGroup),
               // v1.14.5: a faixa quebra linha (texto grande, cartão estreito) em vez de estourar.
               Flexible(
                 child: Text(
@@ -232,7 +232,7 @@ class SsCountdownRing extends StatelessWidget {
                   numero,
                   style: AppTheme.number(context, size: size * .28, weight: FontWeight.w500, color: texto),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: SsSpace.fine),
                 Text(
                   label,
                   style: TextStyle(

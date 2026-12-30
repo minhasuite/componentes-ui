@@ -249,11 +249,11 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(SsSpace.standard, 6, SsSpace.inGroup, 6),
+              padding: const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.inGroup, SsSpace.inGroup, SsSpace.inGroup),
               child: Row(
                 children: [
                   Icon(Icons.search_rounded, size: 22, color: c.accent),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: SsSpace.betweenItems),
                   Expanded(
                     child: TextField(
                       controller: _ctrl,
@@ -270,7 +270,7 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
                         filled: false,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                        contentPadding: const EdgeInsets.symmetric(vertical: SsSpace.standard),
                         hintText: widget.hint ?? SsStrings.of(context).commandHint,
                         hintStyle: TextStyle(color: c.muted, fontSize: AppType.md, fontWeight: FontWeight.w500),
                       ),
@@ -307,7 +307,7 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
                     )
                   : ListView(
                       shrinkWrap: true,
-                      padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, 0, SsSpace.inGroup, 10),
+                      padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, 0, SsSpace.inGroup, SsSpace.betweenItems),
                       children: linhas,
                     ),
             ),
@@ -342,7 +342,7 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
             widget.onSelected(cmd);
           },
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: d.rowPadV - 3),
+            padding: EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: d.rowPadV - SsSpace.fine),
             child: Row(
               children: [
                 Container(
@@ -363,7 +363,7 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             rotulo,
-                            const SizedBox(height: 1),
+                            const SizedBox(height: SsSpace.fine),
                             Text.rich(
                               TextSpan(
                                 children: _destaque(

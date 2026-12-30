@@ -64,7 +64,7 @@ class SsChatBubble extends StatelessWidget {
           style: TextStyle(color: fg, fontSize: AppType.body, height: 1.4),
         );
     final bolha = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: SsSpace.standard, vertical: SsSpace.betweenItems),
       decoration: BoxDecoration(
         color: fromMe ? c.accent : c.surface,
         borderRadius: BorderRadius.only(
@@ -92,7 +92,7 @@ class SsChatBubble extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: SsSpace.fine),
                 conteudo,
               ],
             ),
@@ -130,7 +130,12 @@ class SsChatBubble extends StatelessWidget {
             if (rodape.isNotEmpty)
               Padding(
                 // Com o ✦, o horário alinha com a bolha (28 + 8).
-                padding: EdgeInsets.only(top: 3, left: marca ? 40 : SsSpace.fine, right: SsSpace.fine),
+                padding: EdgeInsets.only(
+                  top: SsSpace.fine,
+                  // ss-space: ok alinha o rodapé com a bolha: o ✦ tem 28 px (medida de desenho) + o vão
+                  left: marca ? 28 + SsSpace.inGroup : SsSpace.fine,
+                  right: SsSpace.fine,
+                ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: rodape),
               ),
           ],
@@ -192,7 +197,7 @@ class _Status extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.error_outline_rounded, size: 14, color: AppColors.danger),
-          const SizedBox(width: 3),
+          const SizedBox(width: SsSpace.fine),
           Text(
             SsStrings.of(context).chatNotSent,
             style: TextStyle(color: c.dangerText, fontSize: AppType.label, fontWeight: FontWeight.w700),
@@ -222,20 +227,20 @@ class SsChatDivider extends StatelessWidget {
       label: label,
       child: ExcludeSemantics(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: SsSpace.betweenItems),
           child: Row(
             children: [
               linha,
-              const SizedBox(width: 10),
+              const SizedBox(width: SsSpace.betweenItems),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenItems, vertical: SsSpace.fine),
                 decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(999)),
                 child: Text(
                   label,
                   style: TextStyle(color: c.muted, fontSize: AppType.label, fontWeight: FontWeight.w700),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: SsSpace.betweenItems),
               linha,
             ],
           ),
@@ -329,7 +334,7 @@ class _SsThinkingState extends State<SsThinking> with SingleTickerProviderStateM
               const SsAiMark(),
               const SizedBox(width: SsSpace.inGroup),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                padding: const EdgeInsets.symmetric(horizontal: SsSpace.standard, vertical: SsSpace.betweenItems),
                 decoration: BoxDecoration(
                   color: c.surface,
                   borderRadius: const BorderRadius.only(
@@ -356,7 +361,7 @@ class _SsThinkingState extends State<SsThinking> with SingleTickerProviderStateM
                       ),
                     ),
                     if (widget.text != null) ...[
-                      const SizedBox(width: 10),
+                      const SizedBox(width: SsSpace.betweenItems),
                       Text(
                         widget.text!,
                         style: TextStyle(color: c.muted, fontSize: AppType.sub, fontWeight: FontWeight.w600),
@@ -477,7 +482,7 @@ class SsChatInput extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: SsSpace.inGroup),
                 child: Wrap(
                   spacing: SsSpace.inGroup,
-                  runSpacing: 6,
+                  runSpacing: SsSpace.inGroup,
                   children: [
                     for (final a in attachments)
                       SsInputChip(a.name, icon: a.icon, onDeleted: sending ? null : a.onRemove),
@@ -528,11 +533,11 @@ class SsChatInput extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               borderSide: BorderSide(color: c.accent, width: 1.5),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            contentPadding: const EdgeInsets.symmetric(horizontal: SsSpace.standard, vertical: SsSpace.standard),
           ),
         ),
       ),
-      const SizedBox(width: 6),
+      const SizedBox(width: SsSpace.inGroup),
       ListenableBuilder(
         listenable: controller,
         builder: (context, _) {

@@ -138,7 +138,7 @@ class SsOfferCard extends StatelessWidget {
           ),
         if ((unit ?? '').isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 3),
+            padding: const EdgeInsets.only(top: SsSpace.fine),
             child: Text(
               unit!,
               maxLines: 1,
@@ -149,7 +149,7 @@ class SsOfferCard extends StatelessWidget {
           ),
         if ((savings ?? '').isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: SsSpace.inGroup),
             child: Text(
               savings!,
               maxLines: 2,
@@ -221,16 +221,20 @@ class SsOfferCard extends StatelessWidget {
               child: priceBox,
             ),
           ],
-          if (menu != null) Padding(padding: const EdgeInsets.only(left: 2), child: menu),
+          if (menu != null)
+            Padding(
+              padding: const EdgeInsets.only(left: SsSpace.fine),
+              child: menu,
+            ),
         ],
       ),
     );
     final body = Padding(
       padding: EdgeInsets.fromLTRB(
-        d.cardPad - 2,
-        best ? 26 : d.cardPad - 4,
-        menu == null ? d.cardPad - 2 : SsSpace.fine,
-        actions.isEmpty ? d.cardPad - 4 : SsSpace.fine,
+        d.cardPad,
+        best ? SsSpace.betweenGroups : d.gap,
+        menu == null ? d.cardPad : SsSpace.fine,
+        actions.isEmpty ? d.gap : SsSpace.fine,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -243,7 +247,12 @@ class SsOfferCard extends StatelessWidget {
           ],
           if (badges.isNotEmpty) ...[
             SizedBox(height: d.space(8)),
-            Wrap(spacing: 6, runSpacing: SsSpace.fine, crossAxisAlignment: WrapCrossAlignment.center, children: badges),
+            Wrap(
+              spacing: SsSpace.inGroup,
+              runSpacing: SsSpace.fine,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: badges,
+            ),
           ],
           if ((meta ?? '').isNotEmpty) ...[
             const SizedBox(height: SsSpace.fine),
@@ -281,7 +290,7 @@ class SsOfferCard extends StatelessWidget {
                 right: menu == null ? 16 : 52,
                 child: ExcludeSemantics(
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, 3, 10, SsSpace.fine),
+                    padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.fine, SsSpace.inGroup, SsSpace.fine),
                     decoration: const BoxDecoration(
                       color: AppColors.success,
                       borderRadius: BorderRadius.vertical(bottom: Radius.circular(8)),
@@ -290,7 +299,7 @@ class SsOfferCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(Icons.check_rounded, size: 13, color: AppColors.inkLight),
-                        const SizedBox(width: 3),
+                        const SizedBox(width: SsSpace.fine),
                         Text(
                           s.cheapestBadge,
                           style: const TextStyle(
@@ -413,13 +422,18 @@ class SsSourceChip extends StatelessWidget {
       label: semanticLabel ?? name,
       excludeSemantics: true,
       child: Container(
-        padding: EdgeInsets.fromLTRB(3, 3, trailing == null ? 10 : 6, 3),
+        padding: EdgeInsets.fromLTRB(
+          SsSpace.fine,
+          SsSpace.fine,
+          trailing == null ? SsSpace.betweenItems : SsSpace.inGroup,
+          SsSpace.fine,
+        ),
         decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(AppRadius.pill)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox.square(dimension: 22, child: Center(child: lead)),
-            const SizedBox(width: 6),
+            const SizedBox(width: SsSpace.inGroup),
             Flexible(
               child: Text(
                 name,

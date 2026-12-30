@@ -68,13 +68,13 @@ class SsPlanLimit extends StatelessWidget {
             style: TextStyle(color: c.ink, fontSize: AppType.lg, fontWeight: FontWeight.w800, height: 1.25),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: SsSpace.inGroup),
         Text(
           message,
           textAlign: TextAlign.center,
           style: TextStyle(color: c.muted, fontSize: AppType.set, height: 1.45),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: SsSpace.betweenGroups),
         SsButton(
           label: upgradeLabel ?? SsStrings.of(context).seePlans,
           icon: Icons.workspace_premium_outlined,
@@ -175,7 +175,7 @@ class SsPlanLocked extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: SsSpace.betweenItems),
           Text(
             text,
             style: TextStyle(color: c.ink2, fontSize: AppType.sub, height: 1.45),
@@ -250,7 +250,7 @@ class SsQuota extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (var i = 0; i < limit; i++) ...[
-                          if (i > 0) const SizedBox(width: 3),
+                          if (i > 0) const SizedBox(width: SsSpace.fine),
                           Expanded(
                             child: DecoratedBox(
                               decoration: BoxDecoration(

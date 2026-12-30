@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'app_theme.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 import 'v19/paridade_web/hide_on_scroll.dart';
 
@@ -429,7 +430,7 @@ class _Tab extends StatelessWidget {
               duration: SsMotion.short,
               child: SsNavItem.withBadge(Icon(item.icon, color: c.muted, size: 24), item.badge),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: SsSpace.fine),
             // v0.25: o rótulo fica sempre, e o da aba atual na tinta da marca, embaixo do círculo.
             // v0.25.1: o AnimatedDefaultTextStyle troca o estilo herdado inteiro; sem a família do
             // tema o rótulo caía na fonte do sistema (e em caixinhas nas capturas de teste).

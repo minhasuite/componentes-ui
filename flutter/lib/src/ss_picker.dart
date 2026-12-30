@@ -315,14 +315,19 @@ class _SsPickerSheetState<T> extends State<SsPickerSheet<T>> {
           children: [
             Center(
               child: Container(
-                margin: const EdgeInsets.only(top: 10, bottom: 6),
+                margin: const EdgeInsets.only(top: SsSpace.betweenItems, bottom: SsSpace.inGroup),
                 width: 38,
                 height: 5,
                 decoration: BoxDecoration(color: c.muted2, borderRadius: BorderRadius.circular(AppRadius.pill)),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, SsSpace.inGroup, 20, SsSpace.betweenItems),
+              padding: const EdgeInsets.fromLTRB(
+                SsSpace.betweenGroups,
+                SsSpace.inGroup,
+                SsSpace.betweenGroups,
+                SsSpace.betweenItems,
+              ),
               child: SsSheetHeader(widget.title),
             ),
             Padding(
@@ -353,7 +358,7 @@ class _SsPickerSheetState<T> extends State<SsPickerSheet<T>> {
               ),
             ),
             SizedBox(height: 2, child: _loading && _result.isNotEmpty ? const LinearProgressIndicator() : null),
-            const SizedBox(height: 6),
+            const SizedBox(height: SsSpace.inGroup),
             Expanded(child: body),
           ],
         ),

@@ -261,7 +261,7 @@ class _SsStepperState extends State<SsStepper> {
       onDecrease: on && value > widget.min ? () => _bump(-1) : null,
       child: Container(
         height: alto,
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(SsSpace.inGroup),
         decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(d.radiusField)),
         child: Row(
           children: [
@@ -288,7 +288,7 @@ class _SsStepperState extends State<SsStepper> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: SsSpace.fine, bottom: 5),
+          padding: const EdgeInsets.only(left: SsSpace.fine, bottom: SsSpace.fine),
           child: ExcludeSemantics(
             child: Text(
               widget.label!.toUpperCase(),

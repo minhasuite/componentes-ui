@@ -231,7 +231,7 @@ class SsButton extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, size: small ? d.iconSize - 2 : d.iconSize + 2, color: fg),
-            SizedBox(height: d.gap / 2),
+            SizedBox(height: d.gap - SsSpace.fine),
           ],
           // Uma linha que encolhe (nunca "…"): três atalhos lado a lado no celular estreito.
           FittedBox(
@@ -251,7 +251,7 @@ class SsButton extends StatelessWidget {
         children: [
           if (icon != null) ...[
             Icon(icon, size: small ? d.iconSize - 4 : d.iconSize, color: fg),
-            SizedBox(width: d.gap - 4),
+            SizedBox(width: d.gap - SsSpace.fine),
           ],
           Flexible(
             child: Text(
@@ -262,7 +262,7 @@ class SsButton extends StatelessWidget {
             ),
           ),
           if (trailingIcon != null) ...[
-            SizedBox(width: d.gap - 6),
+            SizedBox(width: d.gap - SsSpace.fine),
             Icon(trailingIcon, size: small ? d.iconSize - 4 : d.iconSize - 2, color: fg),
           ],
         ],
@@ -345,8 +345,8 @@ class SsButton extends StatelessWidget {
               borderRadius: radius,
               child: Padding(
                 padding: stacked
-                    ? EdgeInsets.symmetric(horizontal: SsSpace.fine, vertical: d.gap - 2)
-                    : EdgeInsets.symmetric(horizontal: small ? d.padX - 4 : d.padX + 2),
+                    ? EdgeInsets.symmetric(horizontal: SsSpace.fine, vertical: d.gap)
+                    : EdgeInsets.symmetric(horizontal: small ? d.gap : d.padX),
                 // widthFactor 1 sem expand: dentro de Wrap/Align o botão fica do tamanho do texto.
                 child: Center(widthFactor: expand ? null : 1, child: content),
               ),

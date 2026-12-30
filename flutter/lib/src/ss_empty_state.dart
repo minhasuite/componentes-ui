@@ -49,14 +49,14 @@ class SsEmptyState extends StatelessWidget {
             (illustration != null
                 ? SsIllustrationArt(illustration!, size: compact ? 80 : 120)
                 : EmptyIllustration(icon: icon, size: compact ? 72 : 112)),
-        const SizedBox(height: 14),
+        const SizedBox(height: SsSpace.standard),
         Text(
           title,
           textAlign: TextAlign.center,
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.lg, color: c.ink),
         ),
         if (subtitle != null) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: SsSpace.inGroup),
           Text(
             subtitle!,
             textAlign: TextAlign.center,

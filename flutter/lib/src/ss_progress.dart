@@ -84,7 +84,7 @@ class SsProgress extends StatelessWidget {
                     style: TextStyle(fontSize: AppType.micro, fontWeight: FontWeight.w700, color: c.muted),
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: SsSpace.fine),
                 bar,
               ],
             ),
@@ -248,6 +248,7 @@ class _SsProportionBarState extends State<SsProportionBar> {
                             onTap: () => _toca(i),
                             child: AnimatedContainer(
                               duration: SsMotion.short,
+                              // ss-space: ok fio de 2 px entre os segmentos da barra
                               margin: EdgeInsets.only(right: i == partes.length - 1 ? 0 : 2),
                               color: tom(i),
                             ),
@@ -260,10 +261,10 @@ class _SsProportionBarState extends State<SsProportionBar> {
           ),
         ),
         if (widget.legend) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: SsSpace.betweenItems),
           Wrap(
-            spacing: 14,
-            runSpacing: 6,
+            spacing: SsSpace.standard,
+            runSpacing: SsSpace.inGroup,
             children: [
               for (var i = 0; i < partes.length; i++)
                 if (!contagem || partes[i].$1 > 0)
@@ -285,7 +286,7 @@ class _SsProportionBarState extends State<SsProportionBar> {
                               height: 8,
                               decoration: BoxDecoration(color: tom(i), shape: BoxShape.circle),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: SsSpace.inGroup),
                             if (contagem) ...[
                               Text(
                                 f.qty(partes[i].$1),
@@ -307,7 +308,7 @@ class _SsProportionBarState extends State<SsProportionBar> {
                               ),
                             ),
                             if (!contagem) ...[
-                              const SizedBox(width: 5),
+                              const SizedBox(width: SsSpace.fine),
                               Text(
                                 '${partes[i].$4}%',
                                 style: AppTheme.number(context, size: AppType.meta, color: apagado),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Estado de sincronização de quem salva primeiro no aparelho e envia depois.
@@ -93,7 +94,7 @@ class SsSyncStatus extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: onTap == null ? 28 : 36),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenItems),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -101,7 +102,7 @@ class SsSyncStatus extends StatelessWidget {
                       Icon(Icons.refresh_rounded, size: 14, color: cor)
                     else
                       _Ponto(cor: cor, pulsa: state == SsSyncState.sending),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: SsSpace.inGroup),
                     Text(
                       t,
                       style: TextStyle(color: texto, fontSize: AppType.meta, fontWeight: FontWeight.w700),

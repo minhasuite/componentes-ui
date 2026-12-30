@@ -123,7 +123,7 @@ class SsListItem extends StatelessWidget {
                     style: TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w700),
                   ),
                   if (subtitle != null) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: SsSpace.fine),
                     Text(
                       subtitle!,
                       maxLines: subtitleMaxLines ?? maxLines,
@@ -139,7 +139,7 @@ class SsListItem extends StatelessWidget {
               ),
             ),
             if (value != null) ...[
-              SizedBox(width: d.gap - 2),
+              SizedBox(width: d.gap),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -161,7 +161,7 @@ class SsListItem extends StatelessWidget {
                 ],
               ),
             ],
-            if (trailing != null) ...[SizedBox(width: d.gap - 4), trailing!],
+            if (trailing != null) ...[SizedBox(width: d.gap - SsSpace.fine), trailing!],
           ],
         ),
       ),

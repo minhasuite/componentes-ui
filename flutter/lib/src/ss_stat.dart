@@ -221,7 +221,7 @@ class SsDelta extends StatelessWidget {
       null => (c.muted, c.field),
     };
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 3, SsSpace.inGroup, 3),
+      padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.fine, SsSpace.inGroup, SsSpace.fine),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -231,7 +231,7 @@ class SsDelta extends StatelessWidget {
             size: 13,
             color: fg,
           ),
-          const SizedBox(width: 2),
+          const SizedBox(width: SsSpace.fine),
           Text(
             text,
             style: AppTheme.number(context, size: AppType.meta, weight: FontWeight.w500, color: fg),
@@ -312,7 +312,7 @@ class SsStatCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad - 2, d.cardPad, hasSpark ? SsSpace.fine : d.cardPad),
+                padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad, d.cardPad, hasSpark ? SsSpace.fine : d.cardPad),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -320,7 +320,7 @@ class SsStatCard extends StatelessWidget {
                     // longa não cabe ao lado do ícone (2 colunas de 360 a 1,6×), o ícone sobe e o rótulo fica com a
                     // largura toda, sem partir a palavra no meio.
                     _StatLabel(label: label, icon: _iconBox(c)),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: SsSpace.betweenItems),
                     // Encolhe em vez de estourar na grade de 2 colunas em 360 dp.
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -332,7 +332,7 @@ class SsStatCard extends StatelessWidget {
                       Row(
                         children: [
                           ?delta,
-                          if (delta != null && caption != null) const SizedBox(width: 6),
+                          if (delta != null && caption != null) const SizedBox(width: SsSpace.inGroup),
                           if (caption != null)
                             Flexible(
                               child: Text(

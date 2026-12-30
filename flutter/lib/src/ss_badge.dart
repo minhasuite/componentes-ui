@@ -73,7 +73,7 @@ class SsBadge extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: micro ? SsSpace.inGroup : SsSpace.betweenItems,
-          vertical: micro ? 3 : 5,
+          vertical: SsSpace.fine,
         ),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
         child: Row(
@@ -88,7 +88,7 @@ class SsBadge extends StatelessWidget {
                 height: 6,
                 decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
               ),
-              const SizedBox(width: 5),
+              const SizedBox(width: SsSpace.fine),
             ],
             // v0.15.2: rótulo longo num Wrap/coluna estreita encolhe com "…" em vez de estourar.
             Flexible(
@@ -160,7 +160,7 @@ class SsSeal extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(9, SsSpace.fine, 10, SsSpace.fine),
+      padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.fine, SsSpace.inGroup, SsSpace.fine),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(8),
@@ -235,7 +235,7 @@ class SsStatusBadge extends StatelessWidget {
       label: text,
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.fine, 10, SsSpace.fine),
+        padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.fine, SsSpace.inGroup, SsSpace.fine),
         decoration: BoxDecoration(color: t.soft, borderRadius: BorderRadius.circular(AppRadius.pill)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -245,7 +245,7 @@ class SsStatusBadge extends StatelessWidget {
               height: 6,
               decoration: BoxDecoration(color: t.solid, shape: BoxShape.circle),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: SsSpace.fine),
             Flexible(
               child: Text(
                 text,

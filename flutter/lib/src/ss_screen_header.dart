@@ -274,7 +274,7 @@ class _Delegate extends SliverPersistentHeaderDelegate {
                               ),
                               if (h.subtitle != null)
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 2),
+                                  padding: const EdgeInsets.only(top: SsSpace.fine),
                                   child: Text(
                                     h.subtitle!,
                                     maxLines: 1,
@@ -298,7 +298,10 @@ class _Delegate extends SliverPersistentHeaderDelegate {
             top: top,
             height: _bar,
             child: Padding(
-              padding: EdgeInsets.only(left: leading == null ? 20 : SsSpace.inGroup, right: SsSpace.betweenItems),
+              padding: EdgeInsets.only(
+                left: leading == null ? SsSpace.standard : SsSpace.inGroup,
+                right: SsSpace.betweenItems,
+              ),
               child: Row(
                 children: [
                   if (leading != null)

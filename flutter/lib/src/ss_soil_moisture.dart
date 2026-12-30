@@ -201,7 +201,7 @@ class SsSoilMoisture extends StatelessWidget {
                 height: compacto ? 6 : 8,
                 decoration: BoxDecoration(color: folha, shape: BoxShape.circle),
               ),
-              SizedBox(width: compacto ? 3 : 6),
+              SizedBox(width: compacto ? SsSpace.fine : SsSpace.inGroup),
             ],
             Flexible(
               child: Text(

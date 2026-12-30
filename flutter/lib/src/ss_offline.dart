@@ -105,9 +105,9 @@ class _SsOfflineBannerState extends State<SsOfflineBanner> with SingleTickerProv
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(
                           SsSpace.standard,
-                          acao ? 2 : 7,
-                          acao ? 6 : SsSpace.standard,
-                          acao ? 2 : 7,
+                          acao ? SsSpace.fine : SsSpace.inGroup,
+                          acao ? SsSpace.inGroup : SsSpace.standard,
+                          acao ? SsSpace.fine : SsSpace.inGroup,
                         ),
                         child: Row(
                           children: [
@@ -123,7 +123,7 @@ class _SsOfflineBannerState extends State<SsOfflineBanner> with SingleTickerProv
                                         size: 17,
                                         color: fg,
                                       ),
-                                      const SizedBox(width: 10),
+                                      const SizedBox(width: SsSpace.betweenItems),
                                       Expanded(
                                         child: Text(
                                           texto,

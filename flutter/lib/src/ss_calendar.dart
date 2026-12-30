@@ -202,7 +202,7 @@ class SsMonthGrid extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 3),
+            const SizedBox(height: SsSpace.fine),
             SizedBox(
               height: 4,
               child: Row(
@@ -212,6 +212,7 @@ class SsMonthGrid extends StatelessWidget {
                     Container(
                       width: 4,
                       height: 4,
+                      // ss-space: ok fio de 1 px entre os pontos de 4 px do dia (desenho)
                       margin: const EdgeInsets.symmetric(horizontal: 1),
                       decoration: BoxDecoration(color: fora ? p.withValues(alpha: .4) : p, shape: BoxShape.circle),
                     ),
@@ -325,6 +326,7 @@ class _SsHeatCalendarState extends State<SsHeatCalendar> {
     final dom = DateTime(ini.year, ini.month, ini.day - ini.weekday % 7);
     final cols = ((DateTime(fim.year, fim.month, fim.day).difference(dom).inHours / 24).round() ~/ 7) + 1;
     final fmt = widget.format ?? (double v) => qty(v);
+    // ss-space: ok vão de 3 px entre as células do mapa de calor (desenho, igual ao da legenda)
     const gap = 3.0;
 
     return Column(
@@ -439,6 +441,7 @@ class SsHeatLegend extends StatelessWidget {
             Container(
               width: 10,
               height: 10,
+              // ss-space: ok vão de 3 px entre os quadradinhos de 10 px da legenda do mapa de calor (desenho)
               margin: const EdgeInsets.only(left: 3),
               decoration: BoxDecoration(color: _nivel(c, n), borderRadius: BorderRadius.circular(2.5)),
             ),

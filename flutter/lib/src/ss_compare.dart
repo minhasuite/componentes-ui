@@ -134,7 +134,7 @@ class _Rotulo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: SsSpace.fine),
+      padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
       decoration: BoxDecoration(color: Colors.black.withValues(alpha: .5), borderRadius: BorderRadius.circular(99)),
       child: Text(
         text,

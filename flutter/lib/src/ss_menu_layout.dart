@@ -233,7 +233,7 @@ class _SsMenuViewState extends State<SsMenuView> {
                   flex: 0,
                   child: Container(
                     constraints: const BoxConstraints(maxWidth: 120),
-                    padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
                     decoration: BoxDecoration(
                       color: s.onSurfaceVariant.withValues(alpha: .14),
                       borderRadius: BorderRadius.circular(999),
@@ -379,7 +379,7 @@ class SsMenuRow extends StatelessWidget {
     return SsMenuCard(
       onTap: item.onTap,
       onLongPress: item.onLongPress,
-      padding: EdgeInsets.symmetric(horizontal: d.padX - 2, vertical: d.rowPadV + 2),
+      padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: d.rowPadV),
       child: Row(
         children: [
           _MenuIcon(item.icon, color),
@@ -399,7 +399,7 @@ class SsMenuRow extends StatelessWidget {
                   ),
                 ),
                 if (item.subtitle != null && item.subtitle!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: SsSpace.fine),
                   Text(
                     item.subtitle!,
                     maxLines: 2,
@@ -441,7 +441,7 @@ class SsMenuSwitch extends StatelessWidget {
   Widget build(BuildContext context) => SsMenuCard(
     // v1.116.0: o anel do D-pad/teclado na linha inteira (o ListTile é o foco; a chave de dentro sai da navegação).
     focusRing: true,
-    padding: EdgeInsets.symmetric(horizontal: icon == null ? SsSpace.fine : 0, vertical: 2),
+    padding: EdgeInsets.symmetric(horizontal: icon == null ? SsSpace.fine : 0, vertical: SsSpace.fine),
     // O interruptor da suíte (a bolinha estica, amassa no fim e a cor escorre
     // na trilha), na cor primária do tema.
     child: MergeSemantics(
@@ -570,7 +570,7 @@ class SsMenuCard extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: EdgeInsets.only(bottom: d.gap - 2),
+      padding: EdgeInsets.only(bottom: d.gap),
       child: (focusRing ?? onTap != null) ? SsFocusRing(radius: radius, child: card) : card,
     );
   }

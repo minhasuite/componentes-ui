@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 
 import 'app_theme.dart';
+import 'space.dart';
 import 'v1110/cupertino.dart';
 import 'v1110/platform.dart';
 import 'density.dart';
@@ -162,7 +163,7 @@ class _Menu extends StatelessWidget {
             border: c.isDark ? Border.all(color: c.line) : null,
             boxShadow: AppShadows.sheet,
           ),
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(vertical: SsSpace.inGroup),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -222,7 +223,7 @@ class _Menu extends StatelessWidget {
         padding: EdgeInsets.only(left: rect.left),
         child: SizedBox(width: rect.width, child: levantado),
       ),
-      const SizedBox(height: 10),
+      const SizedBox(height: SsSpace.betweenItems),
       Padding(
         padding: EdgeInsets.only(left: esquerda),
         child: menu,

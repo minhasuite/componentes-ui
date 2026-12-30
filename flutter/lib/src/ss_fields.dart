@@ -193,6 +193,7 @@ class SsFieldLabel extends StatelessWidget {
       style: TextStyle(color: c.ink2, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w700),
     );
     return Padding(
+      // ss-space: ok deslocamento ótico de 2 px do rótulo sobre a borda arredondada do campo
       padding: EdgeInsets.only(left: 2, bottom: d.space(6)),
       child: icon == null
           ? label
@@ -215,6 +216,7 @@ class SsFieldHelper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
+    // ss-space: ok deslocamento ótico de 2 px da ajuda sobre a borda arredondada do campo
     padding: EdgeInsets.only(top: SsDensity.of(context).space(6), left: 2),
     child: Text(
       text,
@@ -236,11 +238,12 @@ class _ErrorLine extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Padding(
-        padding: const EdgeInsets.only(top: 6, left: 2),
+        // ss-space: ok deslocamento ótico de 2 px do ícone de erro sobre a borda arredondada do campo
+        padding: const EdgeInsets.only(top: SsSpace.inGroup, left: 2),
         child: Row(
           children: [
             Icon(Icons.error_outline_rounded, size: 16, color: cor),
-            const SizedBox(width: 5),
+            const SizedBox(width: SsSpace.fine),
             Expanded(
               child: Text(
                 text,
@@ -572,7 +575,8 @@ class _SsTextFieldState extends State<SsTextField> with SingleTickerProviderStat
         filled: true,
         fillColor: off || ro ? c.fieldOff : (on ? c.surface : c.field),
         // Padrão 14/14 (52 de altura); a densidade muda a altura pela folga vertical.
-        contentPadding: EdgeInsets.symmetric(horizontal: d.padX - 2, vertical: (d.fieldHeight - 24) / 2),
+        // ss-space: ok centraliza a linha de texto (24) na altura do campo: medida, não respiro
+        contentPadding: EdgeInsets.symmetric(horizontal: d.padX, vertical: (d.fieldHeight - 24) / 2),
         isDense: d.isCompact,
         enabledBorder: borda(Colors.transparent),
         disabledBorder: borda(Colors.transparent),
@@ -1176,7 +1180,7 @@ class _SsAmountKeypadState extends State<SsAmountKeypad> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(liveRegion: true, child: Center(child: SsAmount(money(_c, f), size: 44))),
-        const SizedBox(height: 14),
+        const SizedBox(height: SsSpace.standard),
         for (final linha in [
           const ['1', '2', '3'],
           const ['4', '5', '6'],
@@ -1333,8 +1337,8 @@ class SsDateField extends StatelessWidget {
       children: [
         if (label != null) SsFieldLabel(label!),
         Wrap(
-          spacing: d.gap - 4,
-          runSpacing: d.gap - 4,
+          spacing: d.gap - SsSpace.fine,
+          runSpacing: d.gap - SsSpace.fine,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             for (final (nome, dia) in atalhos)
@@ -1502,7 +1506,7 @@ class SsChoiceField<T> extends StatelessWidget {
                   onTap: enabled ? () => _abrir(context, field) : null,
                   child: Container(
                     height: d.fieldHeight,
-                    padding: EdgeInsets.symmetric(horizontal: d.padX - 2),
+                    padding: EdgeInsets.symmetric(horizontal: d.padX),
                     decoration: BoxDecoration(
                       // v1.18: desabilitado com o fundo apagado do SsTextField(enabled: false).
                       color: enabled ? c.field : c.fieldOff,
@@ -1514,10 +1518,7 @@ class SsChoiceField<T> extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        if (icon != null) ...[
-                          Icon(icon, size: d.iconSize + 1, color: c.muted),
-                          SizedBox(width: d.gap - 2),
-                        ],
+                        if (icon != null) ...[Icon(icon, size: d.iconSize + 1, color: c.muted), SizedBox(width: d.gap)],
                         Expanded(
                           child: Text(
                             texto ?? hint,
@@ -1598,7 +1599,7 @@ class _SsChoiceListState<T> extends State<SsChoiceList<T>> {
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: d.minTarget),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: d.rowPadV + 2),
+                  padding: EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: d.rowPadV),
                   child: Row(
                     children: [
                       Expanded(
@@ -1667,7 +1668,7 @@ class SsSwitchRow extends StatelessWidget {
                 onChanged!(!value);
               },
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: SsSpace.fine, vertical: d.rowPadV - 2),
+          padding: EdgeInsets.symmetric(horizontal: SsSpace.fine, vertical: d.rowPadV),
           child: Row(
             children: [
               if (icon != null) ...[SsIconTile(icon!, size: d.iconTile - 4), SizedBox(width: d.gap)],
@@ -1684,7 +1685,7 @@ class SsSwitchRow extends StatelessWidget {
                       ),
                     ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: SsSpace.fine),
                       Text(
                         subtitle!,
                         style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
@@ -2072,7 +2073,7 @@ class SsTimeField extends StatelessWidget {
               onTap: enabled ? () => _abrir(context) : null,
               child: Container(
                 height: d.fieldHeight,
-                padding: EdgeInsets.only(left: d.padX - 2, right: SsSpace.fine),
+                padding: EdgeInsets.only(left: d.padX, right: SsSpace.fine),
                 decoration: BoxDecoration(
                   color: enabled ? c.field : c.fieldOff,
                   borderRadius: BorderRadius.circular(d.radiusField),
@@ -2082,7 +2083,7 @@ class SsTimeField extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(Icons.schedule_rounded, size: d.iconSize + 1, color: c.muted),
-                    SizedBox(width: d.gap - 2),
+                    SizedBox(width: d.gap),
                     Expanded(
                       child: texto == null
                           ? Text(
@@ -2105,7 +2106,7 @@ class SsTimeField extends StatelessWidget {
                         icon: Icon(Icons.close_rounded, size: 18, color: c.muted),
                       )
                     else
-                      const SizedBox(width: 10),
+                      const SizedBox(width: SsSpace.betweenItems),
                   ],
                 ),
               ),
@@ -2172,7 +2173,7 @@ class SsCheckRow extends StatelessWidget {
                           ),
                         ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: SsSpace.fine),
                       Text(
                         subtitle!,
                         style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
@@ -2252,7 +2253,7 @@ class SsRadioGroup<T> extends StatelessWidget {
             children: [
               if (label != null && !hideLabel) ExcludeSemantics(child: SsFieldLabel(label!)),
               if (inline)
-                Wrap(spacing: d.gap + 4, children: itens)
+                Wrap(spacing: SsSpace.nearest(d.gap + SsSpace.fine), children: itens)
               else
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: itens),
               if (field.errorText != null)
@@ -2294,7 +2295,7 @@ class _SsRadio extends StatelessWidget {
           child: Opacity(
             opacity: on ? 1 : .5,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
+              padding: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -2308,7 +2309,7 @@ class _SsRadio extends StatelessWidget {
                       border: Border.all(color: selected ? c.accent : c.muted2, width: selected ? 6 : 2),
                     ),
                   ),
-                  SizedBox(width: d.gap - 4),
+                  SizedBox(width: d.gap - SsSpace.fine),
                   Flexible(
                     child: Text(
                       text,

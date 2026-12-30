@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'density.dart';
+import 'space.dart';
 
 /// Título de bloco dentro de uma tela de detalhe ("Histórico", "Diário"),
 /// com uma linha de explicação e uma ação qualquer à direita (botão, "+").
@@ -31,7 +32,7 @@ class SsSectionHeader extends StatelessWidget {
         minSize: Size(0, d.minTarget),
         child: Row(
           children: [
-            if (icon != null) ...[Icon(icon, size: 20, color: c.accent), SizedBox(width: d.gap - 4)],
+            if (icon != null) ...[Icon(icon, size: 20, color: c.accent), SizedBox(width: d.gap - SsSpace.fine)],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,7 +53,7 @@ class SsSectionHeader extends StatelessWidget {
                   ),
                   if (subtitle != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: SsSpace.fine),
                       child: Text(
                         subtitle!,
                         maxLines: 2,
@@ -65,7 +66,7 @@ class SsSectionHeader extends StatelessWidget {
             // v1.9.2: a ação ("Ver todos", "+") com 48 de toque e no leitor de tela, sem mudar o desenho. É um
             // alvo só: para várias ações, monte cada uma com o próprio alvo (SsButton, SsIconButton) num Row.
             if (action != null) ...[
-              SizedBox(width: d.gap - 4),
+              SizedBox(width: d.gap - SsSpace.fine),
               SsTapTarget(semantics: !(action is Flex || action is Wrap), child: action!),
             ],
           ],

@@ -79,7 +79,7 @@ class _CardSkeleton extends StatelessWidget {
     );
     final d = SsDensity.of(context);
     return Container(
-      padding: EdgeInsets.all(d.cardPad + 2),
+      padding: EdgeInsets.all(d.cardPad),
       decoration: BoxDecoration(color: base, borderRadius: BorderRadius.circular(d.radiusCard - 2)),
       child: Row(
         children: [

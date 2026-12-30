@@ -139,13 +139,13 @@ class _Linha extends StatelessWidget {
             const SizedBox(width: SsSpace.betweenItems),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.only(bottom: last ? 0 : 20, top: 2),
+                padding: EdgeInsets.only(bottom: last ? 0 : SsSpace.betweenGroups, top: SsSpace.fine),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (item.time != null || item.alert)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 3),
+                        padding: const EdgeInsets.only(bottom: SsSpace.fine),
                         child: Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
                           spacing: SsSpace.fine,
@@ -179,7 +179,7 @@ class _Linha extends StatelessWidget {
                     ),
                     if (item.subtitle != null)
                       Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.only(top: SsSpace.fine),
                         child: Text(
                           item.subtitle!,
                           style: TextStyle(fontSize: AppType.sub, color: c.muted),

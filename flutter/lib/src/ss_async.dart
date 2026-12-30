@@ -156,7 +156,7 @@ class SsInlineAsync<T> extends StatelessWidget {
           child: Row(
             children: [
               Icon(offline ? Icons.cloud_off_rounded : Icons.error_outline, size: 20, color: c.muted),
-              const SizedBox(width: 10),
+              const SizedBox(width: SsSpace.betweenItems),
               Expanded(
                 child: Text(
                   _mensagem(context, value.error!, isOffline, errorMessage),
@@ -843,7 +843,8 @@ class SsPagedListState<T> extends State<SsPagedList<T>> {
     final w = widget;
     final header = w.header;
     final padding =
-        w.padding ?? const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.betweenItems, SsSpace.standard, 96);
+        w.padding ??
+        const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.betweenItems, SsSpace.standard, SsSpace.block * 2);
     if (_ultima == null) {
       return [
         if (header != null)
