@@ -667,6 +667,66 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.127.0: o CSS da gem na escala de espaçamento e a trava do CSS
+
+Parte 5a de minhasuite/issues#447 (card minhasuite/issues#451). **Menor, nenhuma classe nem token mudou de nome**, mas
+**muda o visual de respiro no web**: todo `padding`, `margin`, `gap` e `scroll-padding` de `engine.css`, dos sete
+`v09_*.css` e do `safe_area_web.css` saiu da escala `SsSpace` (4, 8, 12, 16, 24, 32, 48 px; acima de 48, múltiplos de
+8). Cada valor foi para o passo mais perto (empate vai para o maior, como o `SsDensity.space`): `.35rem` → `.25rem`,
+`.45rem`/`.6rem` → `.5rem`, `.9rem` → `1rem`, `1.25rem` → `1.5rem`; o que ficava abaixo de 2 px (`.05rem`, `.1rem`)
+foi para 0. As contas com a densidade (`calc(var(--ss-pad-x) * .85)`, `calc(var(--ss-card-pad) * .8)`…) viraram o
+token mais perto nas três densidades (o próprio, `--ss-gap` ou `--ss-pad-y`), sem multiplicador quebrado.
+
+- **Nas telas dos produtos a diferença é de poucos px** (a maioria das peças anda 1 a 4 px). Confira as telas ao
+  subir a tag (Financeiro, Vendas e Gestor sobem juntos). Peças que mudaram **mais de 4 px**:
+  - `.ss-empty`: `2.75rem 1rem 2.5rem` → `3rem 1rem 3rem` (8 px a mais embaixo).
+  - `.ss-choice`: a lateral direita (lugar do chevron) de `2.6rem` para `3rem` e o respiro dos tokens sem o ajuste
+    (`pad-y * 1.1/1.2` → `pad-y`, `pad-x * .9` → `pad-x`): até 6 px no confortável.
+  - `.ss-dialog-body`: `card-pad * 1.2` em cima e `* .8` embaixo → `card-pad` e `--ss-gap` (até 5 px no confortável).
+  - `.ss-file-drop-zone`: `card-pad * 1.2` → `card-pad` (até 5 px no confortável).
+- **Também mudou de jeito:** o chevron do `select.ss-input` fica a `.5rem` da borda (era `.75rem`) para não
+  encostar no texto com o `padding-right: 2rem`; os marcadores do `.ss-progress`, do `.ss-compare` e o ponto do
+  `.ss-wizard-steps` centralizam por `translate: -50%` em vez da margem negativa de meio tamanho; a barra do topo
+  (`.ss-shell-top`) usa `--ss-pad-y` em vez de `pad-y * 1.2` e o `--ss-top-room` (v1.20.0) acompanha (`pad-y * 2`).
+  A folha de impressão (`.ss-print`) saiu de mm para a escala (16 mm → `4rem`, 4 mm → `16px`…).
+
+### A trava do CSS (`trava_espacamento_test.rb`)
+
+Teste da vitrine (`rails/sample/test/components/trava_espacamento_test.rb`, regra em `test/support/trava_espacamento.rb`)
+que lê os CSS de `rails/app/assets/tailwind/componentes_ui/`, tira os comentários e confere `padding`/`padding-*`
+(inclui `-inline`/`-block`), `margin`/`margin-*`, `gap`, `row-gap`, `column-gap` e `scroll-padding*`, também dentro de
+`@media` e `@keyframes`. Ficam de fora `inset`, `top/right/bottom/left`, custom properties (`--x: ...`), altura,
+largura, raio, fonte e ícone.
+
+- **Passam:** `0`, `auto`, `inherit`/`initial`/`unset`; 4/8/12/16/24/32/48 px e o mesmo em rem (`.25`, `.5`, `.75`,
+  `1`, `1.5`, `2`, `3`); acima de 48, múltiplos de 8 (`3.5rem`, `4rem`, `5rem`…); o negativo desses; `%`, `vw`, `vh`,
+  `dvh`, `svh`; `env(safe-area-*)`; `var(...)`. Em `calc`/`min`/`max`/`clamp` cada literal com unidade segue a mesma
+  regra, e multiplicador ou divisor não inteiro num token de respiro (`--ss-gap`, `--ss-pad-x`, `--ss-pad-y`,
+  `--ss-row-py`, `--ss-card-pad`) reprova (`calc(var(--ss-pad-x) * .85)`). `1px`, `2px`, `em` e `mm` reprovam.
+- **Exceção** com o motivo (sem motivo não vale), no fim da linha ou sozinha na linha de cima, a mesma regra do
+  `conferir_espacamento` do Flutter:
+
+  ```css
+  .ss-ai-card { position: relative; padding: 1.5px; /* ss-space: ok espessura da borda em degradê */
+  ```
+
+  Até 20 nos CSS migrados (o teste conta). Hoje são 6: a malha do mapa de calor (`.ss-heat`, 3 px), as divisórias de
+  2 px das barras segmentadas (`.ss-proportion`, `.ss-allot-bar`), a borda em degradê do `.ss-ai-card` (1,5 px) e as
+  frestas óticas de 2 px entre eventos da agenda (`.ss-agenda-event`) e barras do gantt (`.ss-gantt-bar`).
+- **Reprova** em `engine.css`, `v09_fundacao.css`, `v09_layout.css`, `v09_dados.css`, `v09_cards.css`,
+  `v09_forms.css`, `v09_feedback.css`, `v09_acabamento.css` e `safe_area_web.css` (lista `MIGRADOS` no teste). **Os
+  demais CSS ficam em modo relatório** até as próximas partes de minhasuite/issues#447 (5b: `v10_*` a `v13_*` e
+  `v1100`–`v1340`; 5c: `v14_*` em diante, e a trava passa a reprovar todos): o teste imprime a contagem por arquivo e
+  não falha.
+
+```bash
+# em rails/sample
+bin/rails test test/components/trava_espacamento_test.rb                       # reprova os migrados; conta os demais
+SS_SPACE_RELATORIO=1 bin/rails test test/components/trava_espacamento_test.rb  # lista arquivo:linha:valor de todos
+```
+
+Testes: `trava_espacamento_test.rb` e `v1_127_0_web_test.rb`. Nenhum produto precisa subir a tag agora.
+
 ## v1.127.0: as peças das pastas v09, v10, v12 e v13 do pacote Flutter na grade de 8 (SsSpace)
 
 Parte 3 de minhasuite/issues#447 (card minhasuite/issues#449). **Menor, a assinatura não quebra** (nenhum nome, tipo
@@ -7358,6 +7418,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.127.0` (30/12/2026): seção "v1.127.0". Menor, nenhuma classe muda de nome, mas **o visual de respiro do web muda alguns px**: padding, margin e gap de `engine.css`, dos `v09_*.css` e do `safe_area_web.css` foram para a escala `SsSpace` (passo mais perto; as contas com multiplicador da densidade viraram o token mais perto). Mais de 4 px só em `.ss-empty`, `.ss-choice`, `.ss-dialog-body` e `.ss-file-drop-zone`. Acréscimo: a trava do CSS (`trava_espacamento_test.rb`, exceção `/* ss-space: ok <motivo> */`), que reprova esses arquivos e só relata os demais (minhasuite/issues#451). Confira as telas ao subir.
 - `v1.127.0` (30/12/2026): seção "v1.127.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças de `flutter/lib/src/v09`, `v10`, `v12` e `v13` foram para a grade de 8 pelo `SsSpace` e pelos tokens da densidade (sem conta com número em cima do token); cards com 20 → 24, `SsDataTable` com a célula em 8/12/16, e caixa de altura fixa em volta de uma peça pode estourar. Nenhum valor padrão de parâmetro mudou; 7 exceções com motivo. A trava zera nas quatro pastas (`conferir_espacamento_pastas_test`) e segue em `--relatorio` na CI (minhasuite/issues#449).
 - `v1.126.0` (30/12/2026): seção "v1.126.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças da raiz de `flutter/lib/src` foram para a grade de 8 pelo `SsSpace` (6 → 8, 10 → 12, 14 → 16, 20 → 24); caixa de altura fixa em volta de uma peça pode estourar. Padrões que mudaram: `showSsSheet`/`SsSheet` `padding` 20 → 24 dos lados e o `contentPadding` horizontal do campo no `AppTheme` (`padX - 2` → `padX`). As subpastas ficam para as próximas partes; a trava segue em `--relatorio` na CI (minhasuite/issues#448).
 - `v1.125.0` (30/12/2026): seção "v1.125.0". Menor, a assinatura não quebra: `ssEdgeToEdge()` (o helper do `main` e da volta da tela cheia) e `SsSystemBars` (no `builder:` do `MaterialApp`: ícones das barras pelo tema e a faixa da cor da superfície só sob os 3 botões). Padrão que mudou: o `SsAdaptiveScaffold` largo recua o corpo da direita (3 botões no paisagem) e tira a esquerda e a direita do `MediaQuery` do corpo. No app: chamar o helper, pôr o `SsSystemBars`, tirar o `SystemChrome` à mão e o `SafeArea` duplicado das telas do shell (minhasuite/issues#462).
