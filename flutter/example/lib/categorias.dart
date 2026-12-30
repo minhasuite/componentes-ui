@@ -149,7 +149,13 @@ final _porSlug = <String, Categoria>{
     s: fundacao,
   // Navegação e moldura
   for (final s in [
-    'ss-nav-bar', 'ss-nav-bar-centro', 'ss-side-rail', 'ss-screen-header', 'ss-tabs-underline', //
+    'ss-nav-bar',
+    'ss-nav-bar-centro',
+    'ss-side-rail',
+    'ss-screen-header',
+    'ss-fab-scaffold',
+    'ss-hero-slot',
+    'ss-tabs-underline', //
     'ss-curved-header', 'ss-count-tabs', 'ss-step-top-bar', 'ss-top-bar', 'ss-command-palette', 'ss-tabs-view',
     'ss-side-menu', 'ss-nav-scaffold', 'ss-split', 'ss-aside-layout', 'ss-section', 'ss-section-header',
     'ss-section-icon', 'ss-fullscreen',
@@ -262,7 +268,7 @@ final _porSlug = <String, Categoria>{
     'ss-chat', 'ss-chat-action-card', 'ss-chat-divider', 'ss-ai-insight-card', 'ss-assistant', 'ss-mic-button', //
     'ss-pulse-avatar',
     'ss-quote',
-    'ss-notice-card',
+    'ss-notice-card', 'ss-attention-line',
     'ss-tv-notice',
     'ss-tv-confirm',
     'ss-callout',

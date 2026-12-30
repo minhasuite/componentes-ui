@@ -644,6 +644,10 @@ class SsStrings {
     this.failedShort = 'Não deu certo',
     // v1.102.0: rótulo fixo do SsLikeButton (o estado vai no toggled).
     this.likeLabel = 'Curtir',
+    // v1.123.0: a linha que resume os avisos (SsAttentionLine) e a folha da lista.
+    this.attentionCount = _v11230AttentionCountPt,
+    this.attentionTitle = 'Pedem atenção',
+    this.attentionOpenHint = 'Abre a lista de avisos',
   });
 
   /// Idioma destes textos (também o do calendário do [SsDateField]).
@@ -1579,6 +1583,15 @@ class SsStrings {
   /// v1.102.0: rótulo padrão do [SsLikeButton] ("Curtir"). É fixo: marcado ou não, o estado vai no
   /// `toggled` da semântica, sem trocar para "Descurtir" (o leitor anunciaria em dobro).
   final String likeLabel;
+
+  /// v1.123.0: o texto do [SsAttentionLine] com dois ou mais avisos ("3 coisas pedem atenção").
+  final String Function(int n) attentionCount;
+
+  /// v1.123.0: título da folha do [SsAttentionLine] ("Pedem atenção").
+  final String attentionTitle;
+
+  /// v1.123.0: o que o leitor de tela diz que a linha de avisos faz ("Abre a lista de avisos").
+  final String attentionOpenHint;
   final String sessionsRevokeOthers;
   final String sessionsRevokeOthersTitle;
   final String sessionsRevokeOthersMessage;
@@ -2870,6 +2883,9 @@ class SsStrings {
     sessionsRevokeMessage: (d) => '$d will need to sign in again.',
     failedShort: "Didn't work",
     likeLabel: 'Like',
+    attentionCount: (n) => '$n things need attention',
+    attentionTitle: 'Needs attention',
+    attentionOpenHint: 'Opens the list of notices',
   );
 
   /// Espanhol.
@@ -3512,6 +3528,9 @@ class SsStrings {
     sessionsRevokeMessage: (d) => '$d tendrá que entrar de nuevo.',
     failedShort: 'No funcionó',
     likeLabel: 'Me gusta',
+    attentionCount: (n) => '$n cosas requieren atención',
+    attentionTitle: 'Requieren atención',
+    attentionOpenHint: 'Abre la lista de avisos',
   );
 
   /// Todos os textos (as funções com argumentos de exemplo), para teste.
@@ -4127,6 +4146,9 @@ class SsStrings {
     'sessionsRevokeMessage': sessionsRevokeMessage('Moto G'),
     'failedShort': failedShort,
     'likeLabel': likeLabel,
+    'attentionCount': attentionCount(3),
+    'attentionTitle': attentionTitle,
+    'attentionOpenHint': attentionOpenHint,
   };
 
   /// Os idiomas prontos.
@@ -5483,3 +5505,5 @@ String _v1510SessionsLastUsedPt(String w) => 'último uso $w';
 String _v1510SessionsSincePt(String w) => 'desde $w';
 
 String _v1510SessionsRevokeMessagePt(String d) => '$d vai precisar entrar de novo.';
+
+String _v11230AttentionCountPt(int n) => '$n coisas pedem atenção';

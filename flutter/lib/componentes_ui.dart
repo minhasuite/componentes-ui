@@ -223,3 +223,7 @@ export 'src/v11180/tv_confirm.dart' show SsTvConfirm;
 // v1.116.0: acordar o quiosque/protetor pelo teclado e pelo controle remoto da TV.
 export 'src/v11160/key_wake.dart' show SsKeyWake;
 export 'src/v11160/focus_edge.dart' show SsFocusEdge;
+// v1.123.0: hierarquia da tela inicial (ui-design 4b): a marca do herói, o respiro do botão flutuante dado pelo
+// pacote (SsFabScaffold/SsFabScope) e a linha que resume os avisos com a folha da lista.
+export 'src/v11230/hierarquia.dart'
+    show SsHeroSlot, SsFabScope, SsFabScaffold, SsAttentionLine, SsAttentionItem, SsAttentionAction;

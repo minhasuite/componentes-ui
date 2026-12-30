@@ -14,6 +14,7 @@ import '../ss_fit.dart';
 import '../ss_strings.dart';
 import '../v1110/platform.dart';
 import '../v11140/focus.dart';
+import '../v11230/hierarquia.dart' show SsFabScope, SsFabRegistration;
 
 /// Visual do [SsIconButton].
 enum SsIconButtonVariant {
@@ -445,6 +446,8 @@ class SsFab extends StatelessWidget {
       child: SsPressable(onTap: onPressed, enabled: on, scale: .94, child: corpo),
     );
     if (shown == null && (tooltip ?? label) != null) w = Tooltip(message: tooltip ?? label!, child: w);
+    // v1.123.0: dentro do SsFabScope (o SsFabScaffold), o botão avisa que está na tela e a rolagem ganha o respiro.
+    if (SsFabScope.isIn(context)) w = SsFabRegistration(clearance: clearance(context), child: w);
     return w;
   }
 }
