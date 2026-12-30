@@ -301,6 +301,11 @@ class SsAttentionLine extends StatelessWidget {
   static String textOf(BuildContext context, List<SsAttentionItem> items) =>
       items.length == 1 ? items.first.title : SsStrings.of(context).attentionCount(items.length);
 
+  /// O corpo da folha (a lista dos avisos com os toques, as ações e o [footer]), para quem monta a folha à mão,
+  /// como o catálogo. Dentro de uma rota: o toque num item fecha a rota antes de agir.
+  static Widget list(List<SsAttentionItem> items, {List<SsAttentionAction> footer = const []}) =>
+      _SsAttentionList(items: items, footer: footer);
+
   /// Abre a folha com os avisos (o mesmo que o toque na linha).
   static Future<void> open(
     BuildContext context,

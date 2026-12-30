@@ -74,20 +74,7 @@ final _linha = Componente(
     Estado(
       'folha',
       'a folha com os avisos',
-      (_) => SsSheet(
-        title: 'Pedem atenção',
-        child: Builder(
-          builder: (context) => Column(
-            children: [
-              for (final i in [_sugestao, _alerta, _acerto])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: SsAttentionLine(items: [i]),
-                ),
-            ],
-          ),
-        ),
-      ),
+      (_) => SsSheet(title: 'Pedem atenção', child: SsAttentionLine.list([_sugestao, _alerta, _acerto])),
       tamanho: const Size(360, 360),
     ),
   ],

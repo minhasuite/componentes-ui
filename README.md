@@ -681,7 +681,7 @@ flutuante sem cobrir). **Acréscimo; nada muda para quem não usa as peças nova
   `SsAttentionItem(title:, subtitle:, tone:, icon:, onTap:, actions:)` mostra o toque (com ›) e/ou os botões
   (`SsAttentionAction(label, onPressed, primary:)`), e o `footer:` vira links no fim ("Ver todos os alertas"). A
   folha fecha antes de chamar o toque ou o botão. Leitor de tela: o texto da linha e "Abre a lista de avisos"
-  (`attentionOpenHint`). `SsAttentionLine.open(context, items)` abre a mesma folha de fora.
+  (`attentionOpenHint`). `SsAttentionLine.open(context, items)` abre a mesma folha de fora, e `SsAttentionLine.list(items)` é só o corpo dela.
 - **`SsFabScaffold(body:, floatingActionButton:, bottomNavigationBar:)`** (ou `SsFabScope(child: Scaffold(...))`): o
   `SsFab` de dentro se registra, e o fim da rolagem do `SsScreenHeader` ganha uma fatia do `SsFab.clearance` (altura
   do botão + 16 da margem do Scaffold + 16 de respiro). Sem o botão na tela (quem só lê, um `Consumer` que devolve
