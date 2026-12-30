@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_list.dart';
 import 'ss_strings.dart';
 
@@ -52,7 +53,7 @@ Future<void> showSsCommandPalette(
       child: Align(
         alignment: Alignment.topCenter,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(SsSpace.betweenItems),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: SsCommandPalette(
@@ -248,7 +249,7 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+              padding: const EdgeInsets.fromLTRB(SsSpace.standard, 6, SsSpace.inGroup, 6),
               child: Row(
                 children: [
                   Icon(Icons.search_rounded, size: 22, color: c.accent),
@@ -297,14 +298,18 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
             Flexible(
               child: lista.isEmpty && !_busy
                   ? Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(SsSpace.betweenGroups),
                       child: Text(
                         SsStrings.of(context).nothingFoundFor(_ctrl.text.trim()),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: c.muted, fontSize: AppType.sub),
                       ),
                     )
-                  : ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(8, 0, 8, 10), children: linhas),
+                  : ListView(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, 0, SsSpace.inGroup, 10),
+                      children: linhas,
+                    ),
             ),
           ],
         ),
@@ -337,7 +342,7 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
             widget.onSelected(cmd);
           },
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: d.rowPadV - 3),
+            padding: EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: d.rowPadV - 3),
             child: Row(
               children: [
                 Container(

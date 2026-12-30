@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'motion.dart';
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Um passo do [SsTimeline]. [done] = já passou (nó cheio), [current] = é
@@ -135,7 +136,7 @@ class _Linha extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: SsSpace.betweenItems),
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(bottom: last ? 0 : 20, top: 2),
@@ -147,7 +148,7 @@ class _Linha extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 3),
                         child: Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 4,
+                          spacing: SsSpace.fine,
                           children: [
                             if (item.alert) Icon(Icons.warning_amber_rounded, size: 14, color: c.dangerText),
                             if (item.time != null)
@@ -184,7 +185,11 @@ class _Linha extends StatelessWidget {
                           style: TextStyle(fontSize: AppType.sub, color: c.muted),
                         ),
                       ),
-                    if (item.child != null) Padding(padding: const EdgeInsets.only(top: 8), child: item.child),
+                    if (item.child != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: SsSpace.inGroup),
+                        child: item.child,
+                      ),
                   ],
                 ),
               ),

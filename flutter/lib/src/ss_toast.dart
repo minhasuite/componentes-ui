@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_theme.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Pílula escura (igual nos dois temas) com ícone, texto curto e uma ação
@@ -52,7 +53,7 @@ class SsToast extends StatelessWidget {
     final c = SsColors.of(context);
     Widget pilula = Container(
       constraints: const BoxConstraints(minHeight: 52),
-      padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+      padding: const EdgeInsets.fromLTRB(SsSpace.standard, 6, SsSpace.inGroup, 6),
       decoration: BoxDecoration(
         color: background,
         borderRadius: const BorderRadius.all(Radius.circular(AppRadius.pill)),
@@ -87,7 +88,7 @@ class SsToast extends StatelessWidget {
                   child: Text(actionLabel!),
                 ),
               ] else
-                const SizedBox(width: 8),
+                const SizedBox(width: SsSpace.inGroup),
             ],
           ),
         ),

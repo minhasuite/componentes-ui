@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_badge.dart';
 import 'ss_list.dart';
 import 'ss_strings.dart';
@@ -124,7 +125,7 @@ class SsOfferCard extends StatelessWidget {
         ),
         if ((oldPrice ?? '').isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: SsSpace.fine),
             child: Text(
               oldPrice!,
               maxLines: 1,
@@ -175,7 +176,7 @@ class SsOfferCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(estimate ? Icons.build_outlined : (kindIcon ?? Icons.sell_outlined), size: 13, color: c.muted),
-              const SizedBox(width: 4),
+              const SizedBox(width: SsSpace.fine),
               Flexible(
                 child: Text(
                   tipo.toUpperCase(),
@@ -228,8 +229,8 @@ class SsOfferCard extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(
         d.cardPad - 2,
         best ? 26 : d.cardPad - 4,
-        menu == null ? d.cardPad - 2 : 4,
-        actions.isEmpty ? d.cardPad - 4 : 4,
+        menu == null ? d.cardPad - 2 : SsSpace.fine,
+        actions.isEmpty ? d.cardPad - 4 : SsSpace.fine,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -242,10 +243,10 @@ class SsOfferCard extends StatelessWidget {
           ],
           if (badges.isNotEmpty) ...[
             SizedBox(height: d.space(8)),
-            Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: badges),
+            Wrap(spacing: 6, runSpacing: SsSpace.fine, crossAxisAlignment: WrapCrossAlignment.center, children: badges),
           ],
           if ((meta ?? '').isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: SsSpace.fine),
             ExcludeSemantics(
               child: Text(
                 meta!,
@@ -280,7 +281,7 @@ class SsOfferCard extends StatelessWidget {
                 right: menu == null ? 16 : 52,
                 child: ExcludeSemantics(
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(8, 3, 10, 4),
+                    padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, 3, 10, SsSpace.fine),
                     decoration: const BoxDecoration(
                       color: AppColors.success,
                       borderRadius: BorderRadius.vertical(bottom: Radius.circular(8)),
@@ -370,7 +371,7 @@ class SsDealBadge extends StatelessWidget {
       label: text,
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
         decoration: BoxDecoration(
           color: t.soft,
           borderRadius: BorderRadius.circular(6),
@@ -428,7 +429,7 @@ class SsSourceChip extends StatelessWidget {
               ),
             ),
             if (trailing != null) ...[
-              const SizedBox(width: 4),
+              const SizedBox(width: SsSpace.fine),
               IconTheme.merge(
                 data: IconThemeData(size: 14, color: c.muted),
                 child: trailing!,

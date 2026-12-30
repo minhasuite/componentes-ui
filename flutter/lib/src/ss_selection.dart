@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_context_menu.dart';
 import 'ss_odometer.dart';
 import 'ss_strings.dart';
@@ -44,7 +45,7 @@ class _SsSelectionBarState extends State<SsSelectionBar> {
           child: SafeArea(
             top: false,
             child: Container(
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              margin: const EdgeInsets.fromLTRB(SsSpace.betweenItems, 0, SsSpace.betweenItems, SsSpace.betweenItems),
               height: 60,
               padding: const EdgeInsets.symmetric(horizontal: 6),
               decoration: BoxDecoration(

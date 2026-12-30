@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'app_theme.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_button.dart';
 import 'ss_fields.dart';
 import 'ss_sheet.dart';
@@ -294,7 +295,7 @@ class _SsColorPickerSheetState extends State<SsColorPickerSheet> {
           format: (v) => '${v.round()}°',
           onChanged: (v) => _muda(_hsv.withHue(v)),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SsSpace.inGroup),
         SsSlider(
           label: s.colorSaturation,
           showValue: true,
@@ -307,7 +308,7 @@ class _SsColorPickerSheetState extends State<SsColorPickerSheet> {
           format: (v) => pct(v / 100),
           onChanged: (v) => _muda(_hsv.withSaturation(v / 100)),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SsSpace.inGroup),
         SsSlider(
           label: s.colorBrightness,
           showValue: true,

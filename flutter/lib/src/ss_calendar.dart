@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'app_theme.dart';
 import 'format.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// "Outubro 2026". Sem [strings], em português; nos widgets, passe
@@ -263,7 +264,7 @@ class SsMonthGrid extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SsSpace.fine),
           for (var s = 0; s < dias.length; s += 7)
             Row(children: [for (final d in dias.sublist(s, s + 7)) Expanded(child: dia(d))]),
         ],
@@ -363,7 +364,7 @@ class _SsHeatCalendarState extends State<SsHeatCalendar> {
             );
           },
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SsSpace.inGroup),
         Row(
           children: [
             Expanded(
@@ -441,7 +442,7 @@ class SsHeatLegend extends StatelessWidget {
               margin: const EdgeInsets.only(left: 3),
               decoration: BoxDecoration(color: _nivel(c, n), borderRadius: BorderRadius.circular(2.5)),
             ),
-          const SizedBox(width: 4),
+          const SizedBox(width: SsSpace.fine),
           Text(t.more, style: s),
         ],
       ),

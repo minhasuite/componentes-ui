@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'motion.dart';
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Meia-lua com faixas ([bands]: `(até, rótulo, cor)`, em ordem, a última até
@@ -58,7 +59,10 @@ class SsGauge extends StatelessWidget {
                   ? null
                   : Align(
                       alignment: Alignment.bottomCenter,
-                      child: Padding(padding: const EdgeInsets.only(bottom: 4), child: center),
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: SsSpace.fine),
+                        child: center,
+                      ),
                     ),
             ),
           ),

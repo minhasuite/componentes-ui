@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'space.dart';
 
 enum SsBadgeVariant {
   accent,
@@ -70,14 +71,17 @@ class SsBadge extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: micro ? 8 : 12, vertical: micro ? 3 : 5),
+        padding: EdgeInsets.symmetric(
+          horizontal: micro ? SsSpace.inGroup : SsSpace.betweenItems,
+          vertical: micro ? 3 : 5,
+        ),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
               Icon(icon, size: micro ? 11 : 13, color: fg),
-              const SizedBox(width: 4),
+              const SizedBox(width: SsSpace.fine),
             ] else if (dot) ...[
               Container(
                 width: 6,
@@ -156,7 +160,7 @@ class SsSeal extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(9, 4, 10, 4),
+      padding: const EdgeInsets.fromLTRB(9, SsSpace.fine, 10, SsSpace.fine),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(8),
@@ -166,7 +170,7 @@ class SsSeal extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 14, color: c.accentText), const SizedBox(width: 4)],
+          if (icon != null) ...[Icon(icon, size: 14, color: c.accentText), const SizedBox(width: SsSpace.fine)],
           Text(
             text.toUpperCase(),
             style: TextStyle(
@@ -231,7 +235,7 @@ class SsStatusBadge extends StatelessWidget {
       label: text,
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(8, 4, 10, 4),
+        padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.fine, 10, SsSpace.fine),
         decoration: BoxDecoration(color: t.soft, borderRadius: BorderRadius.circular(AppRadius.pill)),
         child: Row(
           mainAxisSize: MainAxisSize.min,

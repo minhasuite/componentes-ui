@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'space.dart';
 import 'ss_button.dart';
 import 'ss_sheet.dart';
 import 'ss_strings.dart';
@@ -56,9 +57,9 @@ class SsPlanLimit extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(height: 8),
+        const SizedBox(height: SsSpace.inGroup),
         const _Cadeado(size: 64),
-        const SizedBox(height: 16),
+        const SizedBox(height: SsSpace.standard),
         Semantics(
           header: true,
           child: Text(
@@ -82,7 +83,7 @@ class SsPlanLimit extends StatelessWidget {
             onUpgrade();
           },
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: SsSpace.fine),
         TextButton(
           onPressed: () {
             Navigator.maybePop(context);
@@ -144,7 +145,7 @@ class SsPlanLocked extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(SsSpace.standard),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -156,7 +157,7 @@ class SsPlanLocked extends StatelessWidget {
           Row(
             children: [
               const _Cadeado(size: 36),
-              const SizedBox(width: 12),
+              const SizedBox(width: SsSpace.betweenItems),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,7 +180,7 @@ class SsPlanLocked extends StatelessWidget {
             text,
             style: TextStyle(color: c.ink2, fontSize: AppType.sub, height: 1.45),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SsSpace.betweenItems),
           SsButton(
             label: upgradeLabel ?? SsStrings.of(context).seePlans,
             small: true,
@@ -262,8 +263,8 @@ class SsQuota extends StatelessWidget {
                       ],
                     ),
             ),
-            const SizedBox(width: 8),
-            if (icone != null) ...[Icon(icone, size: 14, color: cor), const SizedBox(width: 4)],
+            const SizedBox(width: SsSpace.inGroup),
+            if (icone != null) ...[Icon(icone, size: 14, color: cor), const SizedBox(width: SsSpace.fine)],
             // v1.9.1: rótulo longo ou texto grande quebra em até 2 linhas e termina em "…" (estourava).
             Flexible(
               child: Text(

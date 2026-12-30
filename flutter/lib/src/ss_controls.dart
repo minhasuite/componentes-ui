@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 import 'v11140/focus.dart' show SsFocusTarget, ssFocusVisible, ssOkKeys;
 
@@ -45,7 +46,7 @@ class SsSegmented<T> extends StatelessWidget {
     final i = segments.indexWhere((s) => s.$1 == value).clamp(0, n - 1);
     final seg = Container(
       height: d.segmentHeight,
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(SsSpace.fine),
       decoration: BoxDecoration(
         color: onDark ? AppColors.onDark.withValues(alpha: .1) : c.field,
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -358,7 +359,7 @@ class SsChipBar extends StatefulWidget {
   const SsChipBar({
     super.key,
     required this.children,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.padding = const EdgeInsets.symmetric(horizontal: SsSpace.standard),
     this.fade = false,
     this.wrapAbove,
     this.currentIndex,

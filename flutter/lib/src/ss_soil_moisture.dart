@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'motion.dart';
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Faixa da umidade do solo (a regra de qual faixa é do produto; a peça só desenha).
@@ -190,7 +191,7 @@ class SsSoilMoisture extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: SsSpace.fine),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [

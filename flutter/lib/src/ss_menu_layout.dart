@@ -6,6 +6,7 @@ import 'density.dart';
 import 'ss_controls.dart' show SsSegmented;
 import 'ss_fields.dart' show SsSwitch;
 import 'ss_async.dart' show SsSelfScrolling;
+import 'space.dart';
 import 'ss_strings.dart';
 import 'v130/appearance.dart' show SsAppearanceController, SsAppearancePanel;
 import 'v1840/theme_reveal.dart' show ThemeRevealArea;
@@ -149,7 +150,7 @@ class _SsMenuViewState extends State<SsMenuView> {
     final q = _query.trim().toLowerCase();
 
     final searchField = Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: SsSpace.betweenItems),
       child: TextField(
         controller: _search,
         focusNode: _searchFocus,
@@ -183,7 +184,7 @@ class _SsMenuViewState extends State<SsMenuView> {
         searchField,
         if (found.isEmpty)
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(SsSpace.standard),
             child: Text(
               str.menuNothingFound(_query.trim()),
               textAlign: TextAlign.center,
@@ -206,7 +207,7 @@ class _SsMenuViewState extends State<SsMenuView> {
                   style: TextStyle(color: s.primary, fontWeight: FontWeight.w800),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: SsSpace.betweenItems),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,12 +228,12 @@ class _SsMenuViewState extends State<SsMenuView> {
                 ),
               ),
               if (w.badge != null) ...[
-                const SizedBox(width: 8),
+                const SizedBox(width: SsSpace.inGroup),
                 Flexible(
                   flex: 0,
                   child: Container(
                     constraints: const BoxConstraints(maxWidth: 120),
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: 3),
                     decoration: BoxDecoration(
                       color: s.onSurfaceVariant.withValues(alpha: .14),
                       borderRadius: BorderRadius.circular(999),
@@ -247,7 +248,7 @@ class _SsMenuViewState extends State<SsMenuView> {
                 ),
               ],
               if (w.onProfile != null) ...[
-                const SizedBox(width: 4),
+                const SizedBox(width: SsSpace.fine),
                 Icon(Icons.chevron_right, color: s.onSurfaceVariant),
               ],
             ],
@@ -259,7 +260,7 @@ class _SsMenuViewState extends State<SsMenuView> {
             child: Row(
               children: [
                 Icon(Icons.workspace_premium, color: s.primary),
-                const SizedBox(width: 12),
+                const SizedBox(width: SsSpace.betweenItems),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,12 +291,12 @@ class _SsMenuViewState extends State<SsMenuView> {
           children: [
             if (w.appearanceController != null)
               SsMenuCard(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(SsSpace.betweenItems),
                 child: SsAppearancePanel(controller: w.appearanceController!),
               )
             else if (w.onThemeMode != null)
               SsMenuCard(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(SsSpace.betweenItems),
                 // O segmented da suíte (pílula que desliza com mola).
                 // v1.84.0: com um SsThemeReveal acima, claro ↔ escuro se espalha em círculo a partir do toque.
                 child: ThemeRevealArea(
@@ -316,7 +317,7 @@ class _SsMenuViewState extends State<SsMenuView> {
             for (final i in w.about) SsMenuRow(i),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SsSpace.betweenItems),
         if (w.onDeleteAccount != null) ...[
           SizedBox(
             height: dd.controlHeight,
@@ -332,7 +333,7 @@ class _SsMenuViewState extends State<SsMenuView> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SsSpace.inGroup),
         ],
         SizedBox(
           height: dd.controlHeight,
@@ -353,7 +354,12 @@ class _SsMenuViewState extends State<SsMenuView> {
 
     final list = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      padding: const EdgeInsets.fromLTRB(
+        SsSpace.standard,
+        SsSpace.betweenItems,
+        SsSpace.standard,
+        SsSpace.betweenSections,
+      ),
       children: children,
     );
     return w.onRefresh == null ? list : RefreshIndicator(onRefresh: w.onRefresh!, child: list);
@@ -404,7 +410,7 @@ class SsMenuRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: SsSpace.inGroup),
           item.trailing ??
               (item.onTap == null ? const SizedBox.shrink() : Icon(Icons.chevron_right, color: s.onSurfaceVariant)),
         ],
@@ -435,7 +441,7 @@ class SsMenuSwitch extends StatelessWidget {
   Widget build(BuildContext context) => SsMenuCard(
     // v1.116.0: o anel do D-pad/teclado na linha inteira (o ListTile é o foco; a chave de dentro sai da navegação).
     focusRing: true,
-    padding: EdgeInsets.symmetric(horizontal: icon == null ? 4 : 0, vertical: 2),
+    padding: EdgeInsets.symmetric(horizontal: icon == null ? SsSpace.fine : 0, vertical: 2),
     // O interruptor da suíte (a bolinha estica, amassa no fim e a cor escorre
     // na trilha), na cor primária do tema.
     child: MergeSemantics(
@@ -476,7 +482,7 @@ class SsMenuGroup extends StatelessWidget {
       child: ExpansionTile(
         initiallyExpanded: open,
         maintainState: true,
-        tilePadding: const EdgeInsets.symmetric(horizontal: 4),
+        tilePadding: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
         childrenPadding: EdgeInsets.zero,
         title: Text(
           title.toUpperCase(),

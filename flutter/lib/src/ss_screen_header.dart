@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'density.dart';
+import 'space.dart';
 import 'ss_async.dart';
 import 'motion.dart';
 import 'ss_strings.dart';
@@ -297,10 +298,14 @@ class _Delegate extends SliverPersistentHeaderDelegate {
             top: top,
             height: _bar,
             child: Padding(
-              padding: EdgeInsets.only(left: leading == null ? 20 : 8, right: 12),
+              padding: EdgeInsets.only(left: leading == null ? 20 : SsSpace.inGroup, right: SsSpace.betweenItems),
               child: Row(
                 children: [
-                  if (leading != null) Padding(padding: const EdgeInsets.only(right: 4), child: leading),
+                  if (leading != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: SsSpace.fine),
+                      child: leading,
+                    ),
                   Expanded(
                     child: ExcludeSemantics(
                       excluding: small == 0,
@@ -319,8 +324,16 @@ class _Delegate extends SliverPersistentHeaderDelegate {
                       ),
                     ),
                   ),
-                  if (h.summary != null) Padding(padding: const EdgeInsets.only(right: 8), child: h.summary),
-                  for (final a in h.actions) Padding(padding: const EdgeInsets.only(left: 4), child: a),
+                  if (h.summary != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: SsSpace.inGroup),
+                      child: h.summary,
+                    ),
+                  for (final a in h.actions)
+                    Padding(
+                      padding: const EdgeInsets.only(left: SsSpace.fine),
+                      child: a,
+                    ),
                 ],
               ),
             ),
@@ -339,7 +352,7 @@ class _Delegate extends SliverPersistentHeaderDelegate {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(right: 12),
+          padding: const EdgeInsets.only(right: SsSpace.betweenItems),
           child: ConstrainedBox(constraints: const BoxConstraints(maxHeight: 40, maxWidth: 56), child: l),
         ),
         Expanded(child: titulo),

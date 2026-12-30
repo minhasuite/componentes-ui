@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'app_theme.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Comparador antes/depois (foto da planta, do treino): [before] à esquerda
@@ -133,7 +134,7 @@ class _Rotulo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: SsSpace.fine),
       decoration: BoxDecoration(color: Colors.black.withValues(alpha: .5), borderRadius: BorderRadius.circular(99)),
       child: Text(
         text,

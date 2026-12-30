@@ -4,6 +4,7 @@ import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
 import 'ss_badge.dart' show SsTone;
+import 'space.dart';
 import 'v1930/magnetic.dart';
 
 enum SsButtonVariant { primary, ghost, success, danger }
@@ -344,7 +345,7 @@ class SsButton extends StatelessWidget {
               borderRadius: radius,
               child: Padding(
                 padding: stacked
-                    ? EdgeInsets.symmetric(horizontal: 4, vertical: d.gap - 2)
+                    ? EdgeInsets.symmetric(horizontal: SsSpace.fine, vertical: d.gap - 2)
                     : EdgeInsets.symmetric(horizontal: small ? d.padX - 4 : d.padX + 2),
                 // widthFactor 1 sem expand: dentro de Wrap/Align o botão fica do tamanho do texto.
                 child: Center(widthFactor: expand ? null : 1, child: content),

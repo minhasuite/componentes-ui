@@ -6,6 +6,7 @@ import 'app_theme.dart';
 import 'format.dart';
 import 'motion.dart';
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 import 'v1140/scrub.dart';
 import 'v19/transicoes/chart_transition.dart';
@@ -338,7 +339,7 @@ class SsChartEmpty extends StatelessWidget {
         painter: _Tracejado(c.line),
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(SsSpace.standard),
             child: Text(
               text,
               textAlign: TextAlign.center,

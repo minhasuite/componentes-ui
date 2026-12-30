@@ -6,6 +6,7 @@ import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart' show SsHaptics;
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_button.dart';
 import 'ss_list.dart';
 import 'ss_sheet.dart';
@@ -304,7 +305,7 @@ class _SsPromptDialogState extends State<SsPromptDialog> {
               widget.message!,
               style: TextStyle(color: SsColors.of(context).ink2, fontSize: AppType.sub),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SsSpace.betweenItems),
           ],
           TextFormField(
             controller: _texto,
@@ -479,7 +480,7 @@ class _SsBlockingIndicatorState extends State<SsBlockingIndicator> {
         widget.onCancel != null && (widget.cancelAfter == null || _segundos >= widget.cancelAfter!.inSeconds);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenGroups),
         child: Semantics(
           liveRegion: true,
           label: tempo == null ? texto : '$texto. $tempo',
@@ -499,7 +500,7 @@ class _SsBlockingIndicatorState extends State<SsBlockingIndicator> {
                             dimension: 24,
                             child: CircularProgressIndicator(strokeWidth: 2.6, color: c.accent),
                           ),
-                      SizedBox(width: widget.art == null ? 14 : 16),
+                      SizedBox(width: widget.art == null ? 14 : SsSpace.standard),
                       Flexible(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,

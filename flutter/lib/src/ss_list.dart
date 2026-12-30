@@ -7,6 +7,7 @@ import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
 import 'ss_badge.dart' show SsTone;
+import 'space.dart';
 import 'ss_context_menu.dart';
 import 'ss_strings.dart';
 import 'ss_swipe.dart';
@@ -107,7 +108,7 @@ class SsListItem extends StatelessWidget {
       autofocus: autofocus,
       borderRadius: BorderRadius.circular(d.radiusField),
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 4, vertical: d.rowPadV),
+        padding: EdgeInsets.symmetric(horizontal: SsSpace.fine, vertical: d.rowPadV),
         child: Row(
           children: [
             if (lead != null) ...[lead, SizedBox(width: d.gap)],
@@ -151,7 +152,7 @@ class SsListItem extends StatelessWidget {
                     ),
                   ),
                   if (valueCaption != null) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: SsSpace.fine),
                     Text(
                       valueCaption!,
                       style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
@@ -219,7 +220,7 @@ class SsGroupHeader extends StatelessWidget {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(4, d.space(18), 4, d.space(6)),
+      padding: EdgeInsets.fromLTRB(SsSpace.fine, d.space(18), SsSpace.fine, d.space(6)),
       child: Row(
         children: [
           Expanded(
@@ -335,7 +336,7 @@ class SsAvatar extends StatelessWidget {
                   child: Container(
                     constraints: BoxConstraints(minWidth: math.max(18, size * .4)),
                     height: math.max(18, size * .4),
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: c.accent,

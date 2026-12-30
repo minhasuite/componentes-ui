@@ -8,6 +8,7 @@ import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart' show SsMotion;
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Uma coluna do [SsKanban]: [id] estável, [title], os [items] na ordem e a
@@ -139,7 +140,7 @@ class _SsKanbanState<T extends Object> extends State<SsKanban<T>> {
       onAcceptWithDetails: (d) => _solta(d.data, col.id, n),
       builder: (context, _, _) => AnimatedContainer(
         duration: SsMotion.short,
-        margin: const EdgeInsets.symmetric(vertical: 8),
+        margin: const EdgeInsets.symmetric(vertical: SsSpace.inGroup),
         decoration: BoxDecoration(
           color: destacada ? c.accentSoft : c.field,
           borderRadius: BorderRadius.circular(AppRadius.card),
@@ -161,7 +162,7 @@ class _SsKanbanState<T extends Object> extends State<SsKanban<T>> {
                       height: 9,
                       decoration: BoxDecoration(color: col.color ?? c.accent, shape: BoxShape.circle),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: SsSpace.inGroup),
                     Expanded(
                       child: Text(
                         col.title,
@@ -171,7 +172,7 @@ class _SsKanbanState<T extends Object> extends State<SsKanban<T>> {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: 2),
                       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(99)),
                       child: Text(
                         '$n',
@@ -216,7 +217,7 @@ class _SsKanbanState<T extends Object> extends State<SsKanban<T>> {
         children: [
           if (_alvo == (col.id, i)) _Vaga(altura: _tamanho?.height),
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: SsSpace.inGroup),
             // Os cards chegam em cascata, com mola, quando a coluna aparece.
             child: SsInViewReveal(
               index: i,
@@ -273,7 +274,7 @@ class _Vaga extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.only(bottom: SsSpace.inGroup),
     child: CustomPaint(
       painter: _Tracejado(SsColors.of(context).accent),
       child: SizedBox(height: (altura ?? 72) - 8),

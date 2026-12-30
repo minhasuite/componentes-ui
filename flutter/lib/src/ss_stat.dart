@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'density.dart';
+import 'space.dart';
 import 'ss_list.dart';
 import 'motion.dart';
 import 'motion_view.dart';
@@ -220,7 +221,7 @@ class SsDelta extends StatelessWidget {
       null => (c.muted, c.field),
     };
     return Container(
-      padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
+      padding: const EdgeInsets.fromLTRB(6, 3, SsSpace.inGroup, 3),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppRadius.pill)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -311,7 +312,7 @@ class SsStatCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad - 2, d.cardPad, hasSpark ? 4 : d.cardPad),
+                padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad - 2, d.cardPad, hasSpark ? SsSpace.fine : d.cardPad),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -327,7 +328,7 @@ class SsStatCard extends StatelessWidget {
                       child: SsAmount(value, size: valueSize, countUp: true, roll: true, animate: animate),
                     ),
                     if (delta != null || caption != null) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: SsSpace.inGroup),
                       Row(
                         children: [
                           ?delta,
@@ -388,13 +389,17 @@ class _StatLabel extends StatelessWidget {
         if (acima) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [icon!, const SizedBox(height: 8), texto],
+            children: [
+              icon!,
+              const SizedBox(height: SsSpace.inGroup),
+              texto,
+            ],
           );
         }
         return Row(
           children: [
             icon!,
-            const SizedBox(width: 8),
+            const SizedBox(width: SsSpace.inGroup),
             Expanded(child: texto),
           ],
         );

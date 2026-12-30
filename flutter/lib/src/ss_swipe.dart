@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import 'app_theme.dart';
 import 'motion.dart';
+import 'space.dart';
 
 /// Um lado do [SsSwipeAction]: o fundo [color] com [icon] e [label] que
 /// aparece ao deslizar, e o que acontece ao soltar depois do limite.
@@ -455,7 +456,7 @@ class _SwipeButtonState extends State<_SwipeButton> {
             child: ClipRect(
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [

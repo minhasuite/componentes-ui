@@ -9,6 +9,7 @@ import 'app_theme.dart';
 import 'motion.dart';
 import 'safe_list_padding.dart';
 import 'skeleton.dart';
+import 'space.dart';
 import 'ss_aurora.dart';
 import 'ss_empty_state.dart';
 import 'ss_error_view.dart';
@@ -151,7 +152,7 @@ class SsInlineAsync<T> extends StatelessWidget {
       return Semantics(
         liveRegion: true,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: SsSpace.inGroup),
           child: Row(
             children: [
               Icon(offline ? Icons.cloud_off_rounded : Icons.error_outline, size: 20, color: c.muted),
@@ -436,7 +437,7 @@ class SsLoadMore extends StatelessWidget {
       return ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: SsSpace.inGroup),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -841,7 +842,8 @@ class SsPagedListState<T> extends State<SsPagedList<T>> {
   List<Widget> _slivers(BuildContext context) {
     final w = widget;
     final header = w.header;
-    final padding = w.padding ?? const EdgeInsets.fromLTRB(16, 12, 16, 96);
+    final padding =
+        w.padding ?? const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.betweenItems, SsSpace.standard, 96);
     if (_ultima == null) {
       return [
         if (header != null)

@@ -10,6 +10,7 @@ import 'app_theme.dart';
 import 'density.dart';
 import 'format.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_button.dart';
 import 'ss_controls.dart';
 import 'ss_list.dart';
@@ -1107,7 +1108,7 @@ class _SsAmountKeypadState extends State<SsAmountKeypad> {
     final operador = RegExp(r'^[÷×−+±]$');
     Widget tecla(String k) => Expanded(
       child: Padding(
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(SsSpace.fine),
         child: Semantics(
           button: true,
           label: k == _apaga ? s.backspaceHold : (k == '±' ? s.toggleSign : k),
@@ -1149,7 +1150,7 @@ class _SsAmountKeypadState extends State<SsAmountKeypad> {
               child: SsAmount('${f.prefix}${_t.isEmpty ? '0' : _t}${f.suffix}', size: 30),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SsSpace.fine),
           Text(
             vale && conta
                 ? '= ${f.money(v)}'
@@ -1157,7 +1158,7 @@ class _SsAmountKeypadState extends State<SsAmountKeypad> {
             textAlign: TextAlign.right,
             style: TextStyle(color: vale ? c.muted : c.dangerText),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SsSpace.inGroup),
           for (final linha in [
             const ['7', '8', '9', '÷'],
             const ['4', '5', '6', '×'],
@@ -1165,7 +1166,7 @@ class _SsAmountKeypadState extends State<SsAmountKeypad> {
             [f.decimalSeparator, '0', _apaga, '+'],
           ])
             Row(children: [for (final k in linha) tecla(k)]),
-          const SizedBox(height: 12),
+          const SizedBox(height: SsSpace.betweenItems),
           SsButton(label: s.confirm, icon: Icons.check_rounded, onPressed: vale ? () => _ok(v) : null),
         ],
       );
@@ -1183,7 +1184,7 @@ class _SsAmountKeypadState extends State<SsAmountKeypad> {
           [widget.signed ? '±' : '00', '0', _apaga],
         ])
           Row(children: [for (final k in linha) tecla(k)]),
-        const SizedBox(height: 12),
+        const SizedBox(height: SsSpace.betweenItems),
         SsButton(label: s.confirm, icon: Icons.check_rounded, onPressed: () => _ok(_c)),
       ],
     );
@@ -1573,11 +1574,11 @@ class _SsChoiceListState<T> extends State<SsChoiceList<T>> {
       children: [
         if (widget.options.length > 8) ...[
           SsSearchField(onChanged: (v) => setState(() => _q = v)),
-          const SizedBox(height: 8),
+          const SizedBox(height: SsSpace.inGroup),
         ],
         if (itens.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
+            padding: const EdgeInsets.symmetric(vertical: SsSpace.betweenGroups),
             child: Text(
               SsStrings.of(context).nothingFound,
               textAlign: TextAlign.center,
@@ -1597,7 +1598,7 @@ class _SsChoiceListState<T> extends State<SsChoiceList<T>> {
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: d.minTarget),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: d.rowPadV + 2),
+                  padding: EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: d.rowPadV + 2),
                   child: Row(
                     children: [
                       Expanded(
@@ -1666,7 +1667,7 @@ class SsSwitchRow extends StatelessWidget {
                 onChanged!(!value);
               },
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4, vertical: d.rowPadV - 2),
+          padding: EdgeInsets.symmetric(horizontal: SsSpace.fine, vertical: d.rowPadV - 2),
           child: Row(
             children: [
               if (icon != null) ...[SsIconTile(icon!, size: d.iconTile - 4), SizedBox(width: d.gap)],
@@ -2071,7 +2072,7 @@ class SsTimeField extends StatelessWidget {
               onTap: enabled ? () => _abrir(context) : null,
               child: Container(
                 height: d.fieldHeight,
-                padding: EdgeInsets.only(left: d.padX - 2, right: 4),
+                padding: EdgeInsets.only(left: d.padX - 2, right: SsSpace.fine),
                 decoration: BoxDecoration(
                   color: enabled ? c.field : c.fieldOff,
                   borderRadius: BorderRadius.circular(d.radiusField),
@@ -2149,7 +2150,7 @@ class SsCheckRow extends StatelessWidget {
               }
             : null,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4, vertical: d.rowPadV),
+          padding: EdgeInsets.symmetric(horizontal: SsSpace.fine, vertical: d.rowPadV),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

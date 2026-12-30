@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'density.dart';
+import 'space.dart';
 import 'v192/pecas.dart' show SsDot;
 
 /// Título de seção ("VENCE LOGO") com ação opcional à direita e, desde a
@@ -21,7 +22,7 @@ class SsSection extends StatelessWidget {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(4, d.space(20), 4, d.space(8)),
+      padding: EdgeInsets.fromLTRB(SsSpace.fine, d.space(20), SsSpace.fine, d.space(8)),
       // v1.9.2: o toque na sobra de 48 (acima e abaixo da linha) chega à ação; o desenho não muda.
       child: SsTapTarget(
         minSize: Size(0, d.minTarget),
@@ -48,7 +49,7 @@ class SsSection extends StatelessWidget {
                   onPressed: onAction,
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup),
                   ),
                   child: Text(action!, style: TextStyle(fontSize: d.font(AppType.sub))),
                 ),

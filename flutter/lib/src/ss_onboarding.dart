@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'illustrations.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_button.dart';
 import 'ss_progress.dart';
 import 'ss_strings.dart';
@@ -120,7 +121,7 @@ class _SsOnboardingState extends State<SsOnboarding> {
               itemBuilder: (_, i) {
                 final p = widget.pages[i];
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenSections),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -147,7 +148,12 @@ class _SsOnboardingState extends State<SsOnboarding> {
           ),
           SsPageDots(count: widget.pages.length, index: _i),
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+            padding: const EdgeInsets.fromLTRB(
+              SsSpace.betweenGroups,
+              SsSpace.betweenGroups,
+              SsSpace.betweenGroups,
+              SsSpace.standard,
+            ),
             child: SsButton(
               label: _last
                   ? widget.doneLabel ?? SsStrings.of(context).start
@@ -207,7 +213,7 @@ class _SsChecklistCardState extends State<SsChecklistCard> {
     final pronto = _all(widget.items);
     final s = SsStrings.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+      padding: const EdgeInsets.fromLTRB(SsSpace.standard, 14, SsSpace.standard, SsSpace.inGroup),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -242,11 +248,11 @@ class _SsChecklistCardState extends State<SsChecklistCard> {
                 ? Semantics(
                     liveRegion: true,
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 4, bottom: 6),
+                      padding: const EdgeInsets.only(top: SsSpace.fine, bottom: 6),
                       child: Row(
                         children: [
                           const Icon(Icons.celebration_rounded, color: AppColors.success, size: 20),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: SsSpace.inGroup),
                           Expanded(
                             child: Text(
                               s.allDone,
@@ -301,7 +307,7 @@ class _Passo extends StatelessWidget {
                   child: const Icon(Icons.check_rounded, size: 14, color: AppColors.onDark),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: SsSpace.betweenItems),
               Expanded(
                 child: Align(
                   alignment: Alignment.centerLeft,

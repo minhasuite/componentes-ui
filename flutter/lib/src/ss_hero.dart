@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'v1140/mesh_background.dart';
 
 /// Herói com o gradiente da marca: rótulo, o número grande (DM Mono), uma
@@ -140,7 +141,7 @@ class SsHeroCard extends StatelessWidget {
         label,
         style: const TextStyle(color: AppColors.onDark, fontSize: AppType.sub, fontWeight: FontWeight.w600),
       ),
-      const SizedBox(height: 4),
+      const SizedBox(height: SsSpace.fine),
       Text(
         value,
         style: AppTheme.number(context, size: AppType.statNum, color: AppColors.onDark),
@@ -173,7 +174,7 @@ class SsHeroChip extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 14, color: AppColors.onDark),
-        const SizedBox(width: 4),
+        const SizedBox(width: SsSpace.fine),
         Flexible(
           child: Text(
             text,

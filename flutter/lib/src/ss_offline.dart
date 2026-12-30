@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Faixa fina no topo de [child]: desce com mola quando [offline] vira
@@ -102,7 +103,12 @@ class _SsOfflineBannerState extends State<SsOfflineBanner> with SingleTickerProv
                     child: SafeArea(
                       bottom: false,
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(16, acao ? 2 : 7, acao ? 6 : 16, acao ? 2 : 7),
+                        padding: EdgeInsets.fromLTRB(
+                          SsSpace.standard,
+                          acao ? 2 : 7,
+                          acao ? 6 : SsSpace.standard,
+                          acao ? 2 : 7,
+                        ),
                         child: Row(
                           children: [
                             Expanded(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'space.dart';
 import 'v1110/cupertino.dart';
 import 'v1110/platform.dart';
 import 'motion_view.dart';
@@ -272,7 +273,10 @@ class _SsPickerSheetState<T> extends State<SsPickerSheet<T>> {
     ];
     final Widget body;
     if (extras.isNotEmpty && _result.isEmpty) {
-      body = ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 16), children: extras);
+      body = ListView(
+        padding: const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.fine, SsSpace.standard, SsSpace.standard),
+        children: extras,
+      );
     } else if (_loading && _result.isEmpty) {
       body = const Center(child: CircularProgressIndicator());
     } else if (_error != null) {
@@ -289,7 +293,7 @@ class _SsPickerSheetState<T> extends State<SsPickerSheet<T>> {
       );
     } else {
       body = ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+        padding: const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.fine, SsSpace.standard, SsSpace.standard),
         itemCount: extras.length + _result.length,
         itemBuilder: (context, i) {
           if (i < extras.length) return extras[i];
@@ -317,9 +321,12 @@ class _SsPickerSheetState<T> extends State<SsPickerSheet<T>> {
                 decoration: BoxDecoration(color: c.muted2, borderRadius: BorderRadius.circular(AppRadius.pill)),
               ),
             ),
-            Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 12), child: SsSheetHeader(widget.title)),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.fromLTRB(20, SsSpace.inGroup, 20, SsSpace.betweenItems),
+              child: SsSheetHeader(widget.title),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: SsSpace.standard),
               child: Row(
                 children: [
                   Expanded(
@@ -332,7 +339,7 @@ class _SsPickerSheetState<T> extends State<SsPickerSheet<T>> {
                     ),
                   ),
                   for (final a in widget.actions) ...[
-                    const SizedBox(width: 4),
+                    const SizedBox(width: SsSpace.fine),
                     SsIconButton(
                       icon: a.icon,
                       tooltip: a.tooltip,

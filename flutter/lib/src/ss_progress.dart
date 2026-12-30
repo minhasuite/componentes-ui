@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'app_theme.dart';
 import 'motion.dart';
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Barra de progresso do design system: 100% é sucesso (verde). Cresce de 0
@@ -275,7 +276,7 @@ class _SsProportionBarState extends State<SsProportionBar> {
                       borderRadius: BorderRadius.circular(8),
                       onTap: () => _toca(i),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        padding: const EdgeInsets.symmetric(vertical: SsSpace.fine),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -295,7 +296,7 @@ class _SsProportionBarState extends State<SsProportionBar> {
                                   color: tinta,
                                 ),
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: SsSpace.fine),
                             ],
                             Text(
                               partes[i].$2,

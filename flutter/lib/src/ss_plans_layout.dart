@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'space.dart';
 import 'ss_strings.dart';
 import 'v09/b_media.dart' show SsSnapCarousel;
 
@@ -143,7 +144,12 @@ class SsPlansView extends StatelessWidget {
     return pago >= 0 ? pago : 0;
   }
 
-  static const _listPad = EdgeInsets.fromLTRB(16, 8, 16, 32);
+  static const _listPad = EdgeInsets.fromLTRB(
+    SsSpace.standard,
+    SsSpace.inGroup,
+    SsSpace.standard,
+    SsSpace.betweenSections,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +196,7 @@ class SsPlansView extends StatelessWidget {
                     Row(
                       children: [
                         Icon(Icons.workspace_premium, color: tierColor),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: SsSpace.inGroup),
                         Expanded(
                           child: Text(
                             currentName,
@@ -209,14 +215,14 @@ class SsPlansView extends StatelessWidget {
                       ),
                     for (final l in currentLines)
                       Padding(
-                        padding: const EdgeInsets.only(top: 4),
+                        padding: const EdgeInsets.only(top: SsSpace.fine),
                         child: Text(l, style: TextStyle(color: s.onSurfaceVariant, fontSize: 13.5)),
                       ),
                     if (currentExtra != null) ...[const SizedBox(height: 10), currentExtra!],
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SsSpace.standard),
               if (yearly != null && onYearly != null) ...[
                 SizedBox(
                   width: double.infinity,
@@ -233,13 +239,13 @@ class SsPlansView extends StatelessWidget {
                     onSelectionChanged: (v) => onYearly!(v.first),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: SsSpace.betweenItems),
               ],
             ])
               lado(w),
             if (offers.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.only(bottom: SsSpace.standard),
                 child: _PlansCarousel(
                   // Chave estável: trocar Mensal/Anual não recria o carrossel
                   // (ele fica no plano em que estava).
@@ -272,10 +278,10 @@ class SsPlansView extends StatelessWidget {
                 Text(footnote!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12.5)),
               ],
               if (onRestore != null || onManage != null) ...[
-                const SizedBox(height: 8),
+                const SizedBox(height: SsSpace.inGroup),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
+                  spacing: SsSpace.inGroup,
+                  runSpacing: SsSpace.fine,
                   children: [
                     if (onRestore != null)
                       TextButton.icon(
@@ -344,7 +350,7 @@ class SsPlanCard extends StatelessWidget {
   Widget _corpo(BuildContext context, ColorScheme s, SsPlanOffer o, Color color, String? badge) {
     final topo = <Widget>[
       Wrap(
-        spacing: 8,
+        spacing: SsSpace.inGroup,
         runSpacing: 6,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
@@ -356,7 +362,7 @@ class SsPlanCard extends StatelessWidget {
         ],
       ),
       if (o.price != null) ...[
-        const SizedBox(height: 4),
+        const SizedBox(height: SsSpace.fine),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
@@ -396,7 +402,7 @@ class SsPlanCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.check_circle, color: color, size: 19),
-              const SizedBox(width: 8),
+              const SizedBox(width: SsSpace.inGroup),
               Text(
                 SsStrings.of(context).currentPlan,
                 style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w700),
@@ -557,7 +563,7 @@ Future<void> showSsPlanCompare(
     child: ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * .85),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(SsSpace.standard, 0, SsSpace.standard, SsSpace.standard),
         child: SsPlanCompareTable(rows, current: current, highlight: highlight, names: names),
       ),
     ),
@@ -602,14 +608,14 @@ class SsPlanCompareTable extends StatelessWidget {
           str.comparePlans,
           style: TextStyle(color: s.onSurface, fontSize: 18, fontWeight: FontWeight.w800),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SsSpace.betweenItems),
         _box(
           context,
           padding: EdgeInsets.zero,
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+                padding: const EdgeInsets.fromLTRB(14, SsSpace.betweenItems, 14, SsSpace.inGroup),
                 child: Row(
                   children: [
                     const Expanded(flex: 3, child: SizedBox.shrink()),
@@ -650,7 +656,7 @@ class SsPlanCompareTable extends StatelessWidget {
 }
 
 Widget _pill(String text, Color color) => Container(
-  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+  padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: 3),
   decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(999)),
   child: Text(
     text,
@@ -663,7 +669,7 @@ Widget _box(
   required Widget child,
   Color? border,
   double width = 1,
-  EdgeInsetsGeometry padding = const EdgeInsets.all(16),
+  EdgeInsetsGeometry padding = const EdgeInsets.all(SsSpace.standard),
 }) {
   final s = Theme.of(context).colorScheme;
   return Container(

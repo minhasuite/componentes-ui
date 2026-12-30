@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'motion.dart';
+import 'space.dart';
 
 /// Seletor de paleta: faixa horizontal rolável de fichas redondas com o
 /// gradiente de 4 paradas de cada paleta e o nome embaixo (ou só no tooltip).
@@ -25,7 +26,7 @@ class SsPalettePicker extends StatefulWidget {
     this.paletas = SsPaleta.todas,
     this.showNames = true,
     this.chipSize = 38,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12),
+    this.padding = const EdgeInsets.symmetric(horizontal: SsSpace.betweenItems),
   });
 
   final SsBrand value;

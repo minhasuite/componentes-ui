@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'space.dart';
 import 'ss_button.dart';
 import 'ss_strings.dart';
 
@@ -17,19 +18,19 @@ class SsErrorView extends StatelessWidget {
     final c = SsColors.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(SsSpace.betweenGroups),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.error_outline, size: 40, color: c.muted),
-            const SizedBox(height: 12),
+            const SizedBox(height: SsSpace.betweenItems),
             Text(
               message,
               textAlign: TextAlign.center,
               style: TextStyle(color: c.ink2, fontSize: AppType.body),
             ),
             if (onRetry != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: SsSpace.standard),
               SsButton(
                 label: SsStrings.of(context).retry,
                 icon: Icons.refresh,
