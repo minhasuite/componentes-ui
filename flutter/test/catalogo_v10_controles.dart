@@ -106,7 +106,7 @@ Widget _grade(List<Widget> tiles) => Padding(
     crossAxisCount: 2,
     mainAxisSpacing: 12,
     crossAxisSpacing: 12,
-    childAspectRatio: 1.05,
+    childAspectRatio: 1, // v1.124.0: era 1,05; no confortável o card (24) empilhado não cabia
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
     children: tiles,
@@ -156,7 +156,7 @@ final List<Componente> catalogoV10Controles = [
             onTap: () {},
           ),
         ]),
-        tamanho: const Size(360, 380),
+        tamanho: const Size(360, 440),
       ),
       Estado(
         'situacoes',
@@ -172,14 +172,14 @@ final List<Componente> catalogoV10Controles = [
             ],
           ),
         ),
-        tamanho: const Size(360, 300),
+        tamanho: const Size(360, 316),
         aguarde: 200,
       ),
       Estado(
         'largo-rodape',
         'largo com slider de brilho no rodapé',
         (_) => const Padding(padding: EdgeInsets.all(16), child: _LuzDemo(wide: true, on: true, footer: true)),
-        tamanho: const Size(360, 180),
+        tamanho: const Size(360, 196),
       ),
       Estado(
         'acao-cor-luz',
@@ -210,7 +210,7 @@ final List<Componente> catalogoV10Controles = [
             onToggle: (_) {},
           ),
         ]),
-        tamanho: const Size(360, 380),
+        tamanho: const Size(360, 428),
       ),
       Estado(
         'estreito',
@@ -231,7 +231,7 @@ final List<Componente> catalogoV10Controles = [
             ],
           ),
         ),
-        tamanho: const Size(360, 160),
+        tamanho: const Size(360, 176),
       ),
     ],
   ),

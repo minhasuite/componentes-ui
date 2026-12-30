@@ -77,7 +77,7 @@ final Map<String, (List<String>, List<Estado>)> _v19 = {
             child: const SsTextField(label: 'Observação'),
           ),
         ),
-        tamanho: const Size(360, 110),
+        tamanho: const Size(360, 126),
       ),
     ],
   ),

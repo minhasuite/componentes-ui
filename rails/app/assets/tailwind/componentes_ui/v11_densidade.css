@@ -3,7 +3,20 @@
    ajuste de fonte. Troca no <html> ou em qualquer contêiner (vale para o que está dentro):
      <html data-ss-density="compact|comfortable">   (sem atributo = padrão)
      <section data-ss-density="compact"> tabela densa numa tela padrão </section>
-   Toque: no compacto com ponteiro grosso (celular) os controles voltam a 40 px. */
+   Toque: no compacto com ponteiro grosso (celular) os controles voltam a 40 px.
+
+   v1.124.0: os respiros só com valores da escala (SsSpace: 4, 8, 12, 16, 24, 32, 48 px;
+   16 px = 1rem) e os mesmos px do SsDensity do Flutter:
+
+     token web       | Flutter (SsDensity) | compacta | padrão | confortável
+     ----------------+---------------------+----------+--------+------------
+     --ss-gap        | gap                 |  8 .5rem | 12 .75 | 16 1rem
+     --ss-row-py     | rowPadV             |  8 .5rem | 12 .75 | 16 1rem
+     --ss-pad-x      | padX                | 12 .75   | 16 1   | 24 1.5rem
+     --ss-card-pad   | cardPad             | 12 .75   | 16 1   | 24 1.5rem
+     --ss-pad-y      | (só no web)         |  4 .25   |  8 .5  | 12 .75rem
+
+   Alturas, raio, ícone e fonte não são espaçamento e ficam como estavam. */
 
 :root, [data-ss-density="standard"] {
   --ss-density: standard;
@@ -17,7 +30,7 @@
   --ss-gap: .75rem;            /* entre itens */
   --ss-row-py: .75rem;         /* respiro vertical de linha (tabela, lista) */
   --ss-row-h: 3rem;            /* linha mínima (switch, lista, menu) */
-  --ss-card-pad: 1.25rem;      /* .ss-card-pad e tiles */
+  --ss-card-pad: 1rem;         /* .ss-card-pad e tiles: 16 (era 20) */
   --ss-radius: 12px;           /* campo e botão */
   --ss-radius-card: 20px;
   --ss-font-scale: 1;
@@ -37,11 +50,11 @@
   --ss-chip-h: 1.75rem;
   --ss-target: 2.25rem;
   --ss-pad-x: .75rem;
-  --ss-pad-y: .3rem;
+  --ss-pad-y: .25rem;
   --ss-gap: .5rem;
-  --ss-row-py: .45rem;
+  --ss-row-py: .5rem;
   --ss-row-h: 2.5rem;
-  --ss-card-pad: .875rem;
+  --ss-card-pad: .75rem;
   --ss-radius: 10px;
   --ss-radius-card: 16px;
   --ss-font-scale: .9375;
@@ -60,8 +73,8 @@
   --ss-field-h: 2.875rem;
   --ss-chip-h: 2.25rem;
   --ss-target: 3rem;
-  --ss-pad-x: 1.25rem;
-  --ss-pad-y: .65rem;
+  --ss-pad-x: 1.5rem;
+  --ss-pad-y: .75rem;
   --ss-gap: 1rem;
   --ss-row-py: 1rem;
   --ss-row-h: 3.5rem;

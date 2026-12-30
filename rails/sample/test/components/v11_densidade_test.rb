@@ -30,10 +30,41 @@ class V11DensidadeTest < ComponentTest
 
   test "padrões de antes nos tokens da densidade padrão" do
     std = CSS.join("v11_densidade.css").read[/:root, \[data-ss-density="standard"\] \{(.*?)\n\}/m, 1]
-    { "--ss-control-h" => "2.5rem", "--ss-radius" => "12px", "--ss-radius-card" => "20px", "--ss-card-pad" => "1.25rem",
+    { "--ss-control-h" => "2.5rem", "--ss-radius" => "12px", "--ss-radius-card" => "20px", "--ss-card-pad" => "1rem",
       "--ss-switch-w" => "46px", "--ss-switch-h" => "28px", "--ss-font-scale" => "1" }.each do |k, v|
       assert_match(/#{Regexp.escape(k)}: #{Regexp.escape(v)};/, std, k)
     end
+  end
+
+  # v1.124.0: respiros só da escala (SsSpace: 4, 8, 12, 16, 24, 32, 48 px) e os mesmos px do SsDensity do Flutter.
+  ESPACO = {
+    "compact" => { "--ss-gap" => 8, "--ss-row-py" => 8, "--ss-pad-x" => 12, "--ss-card-pad" => 12, "--ss-pad-y" => 4 },
+    "standard" => { "--ss-gap" => 12, "--ss-row-py" => 12, "--ss-pad-x" => 16, "--ss-card-pad" => 16, "--ss-pad-y" => 8 },
+    "comfortable" => { "--ss-gap" => 16, "--ss-row-py" => 16, "--ss-pad-x" => 24, "--ss-card-pad" => 24, "--ss-pad-y" => 12 }
+  }.freeze
+
+  test "respiros da densidade na escala e iguais ao Flutter" do
+    css = CSS.join("v11_densidade.css").read
+    blocos = {
+      "standard" => css[/:root, \[data-ss-density="standard"\] \{(.*?)\n\}/m, 1],
+      "compact" => css[/^\[data-ss-density="compact"\] \{(.*?)\n\}/m, 1],
+      "comfortable" => css[/^\[data-ss-density="comfortable"\] \{(.*?)\n\}/m, 1]
+    }
+    dart = GEM.join("../flutter/lib/src/density.dart").read
+    flutter = { "--ss-gap" => "gap", "--ss-row-py" => "rowPadV", "--ss-pad-x" => "padX", "--ss-card-pad" => "cardPad" }
+    ESPACO.each do |nome, tokens|
+      tokens.each do |t, px|
+        rem = blocos[nome][/#{Regexp.escape(t)}: ([\d.]+)rem;/, 1]
+        assert rem, "#{nome} #{t} em rem"
+        assert_in_delta px, rem.to_f * 16, 0.001, "#{nome} #{t}"
+        assert_includes [4, 8, 12, 16, 24, 32, 48], px
+      end
+      dart_bloco = dart[/static const #{nome} = SsDensity\._\((.*?)\);/m, 1]
+      flutter.each do |t, campo|
+        assert_match(/#{campo}: #{tokens[t]},/, dart_bloco, "#{nome}: #{campo} do Flutter = #{t} do web")
+      end
+    end
+    %w[.3rem .45rem .65rem .875rem 1.25rem].each { |v| refute_match(/--ss-(gap|row-py|pad-x|pad-y|card-pad): #{Regexp.escape(v)};/, css) }
   end
 
   test "componentes leem os tokens (nada de altura solta nos controles principais)" do

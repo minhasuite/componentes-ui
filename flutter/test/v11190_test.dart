@@ -60,11 +60,11 @@ void main() {
   tearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
 
   test('versão 1.119.0', () {
-    expect(ssComponentesUiVersion, '1.123.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.123.0'));
+    expect(ssComponentesUiVersion, '1.124.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.124.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.119.0'));
-    expect(readme, contains('ref: v1.123.0'));
+    expect(readme, contains('ref: v1.124.0'));
   });
 
   testWidgets('SsOpenCard: autofocus, anel no foco do D-pad e o OK abre', (t) async {

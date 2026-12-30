@@ -55,7 +55,7 @@ final Map<String, (List<String>, List<Estado>)> _v25 = {
             child: SizedBox(),
           ),
         ),
-        tamanho: const Size(390, 110),
+        tamanho: const Size(390, 126),
       ),
     ],
   ),

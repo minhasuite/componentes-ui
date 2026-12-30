@@ -144,6 +144,8 @@ import 'catalogo_v11180.dart';
 import 'catalogo_v11200.dart';
 // v1.123.0 a hierarquia da tela inicial: linha de avisos, respiro do botão flutuante e marca do herói (comV11230).
 import 'catalogo_v11230.dart';
+// v1.124.0 a escala de espaçamento: a régua do SsSpace e as três densidades na grade de 8 (comV11240).
+import 'catalogo_v11240.dart';
 // v1.102.0 o botão de curtir com o coração de líquido (comV11020).
 import 'catalogo_v11020.dart';
 // v1.103.0 o título que se decifra na entrada e no onboarding (comV11030).
@@ -242,7 +244,7 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV11230(comV11200(comV11180(comV11170(comV11160(comV11150(_ate11140))))));
+final catalogo = comV11240(comV11230(comV11200(comV11180(comV11170(comV11160(comV11150(_ate11140)))))));
 
 final _ate11140 = comV11140(
   comV11100(
@@ -1118,7 +1120,7 @@ final _catalogo = comV08(<Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 260),
+        tamanho: const Size(360, 276),
       ),
     ],
   ),

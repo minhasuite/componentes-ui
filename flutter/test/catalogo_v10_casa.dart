@@ -231,7 +231,7 @@ final catalogoV10Casa = <Componente>[
             ),
           ),
         ),
-        tamanho: const Size(360, 300),
+        tamanho: const Size(360, 316),
       ),
       Estado(
         'paused',
@@ -248,7 +248,7 @@ final catalogoV10Casa = <Componente>[
             onPlayPause: _nada,
           ),
         ),
-        tamanho: const Size(360, 300),
+        tamanho: const Size(360, 316),
       ),
       Estado(
         'buffering',
@@ -261,7 +261,7 @@ final catalogoV10Casa = <Componente>[
             onPlayPause: _nada,
           ),
         ),
-        tamanho: const Size(360, 200),
+        tamanho: const Size(360, 216),
       ),
       Estado(
         'idle',
@@ -276,7 +276,7 @@ final catalogoV10Casa = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 400),
+        tamanho: const Size(360, 416),
       ),
       Estado(
         'tv-controles',
@@ -306,7 +306,7 @@ final catalogoV10Casa = <Componente>[
             ),
           ),
         ),
-        tamanho: const Size(360, 290),
+        tamanho: const Size(360, 306),
       ),
       Estado(
         'volume-mudo',
@@ -325,7 +325,7 @@ final catalogoV10Casa = <Componente>[
             onPower: _nada,
           ),
         ),
-        tamanho: const Size(360, 260),
+        tamanho: const Size(360, 276),
       ),
     ],
   ),

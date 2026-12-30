@@ -11,6 +11,7 @@ export 'src/motion_view.dart';
 export 'src/safe_list_padding.dart';
 export 'src/section.dart';
 export 'src/skeleton.dart';
+export 'src/space.dart';
 export 'src/ss_action_button.dart';
 export 'src/ss_async.dart';
 export 'src/ss_async_sliver.dart';

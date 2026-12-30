@@ -139,7 +139,7 @@ final _v1110 = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 180),
+        tamanho: const Size(360, 196),
       ),
       Estado(
         'ios',
@@ -154,7 +154,7 @@ final _v1110 = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 232),
+        tamanho: const Size(360, 248),
         plataforma: _ios,
       ),
     ],

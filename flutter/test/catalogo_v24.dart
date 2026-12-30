@@ -85,7 +85,7 @@ final Map<String, (List<String>, List<Estado>)> _v24 = {
             footer: const [Text(''), Text('Total'), Text(''), Text(''), Text(r'R$ 2.418,84')],
           ),
         ),
-        tamanho: const Size(360, 330),
+        tamanho: const Size(360, 346),
       ),
     ],
   ),

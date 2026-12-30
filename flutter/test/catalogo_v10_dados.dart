@@ -613,21 +613,21 @@ final catalogoV10Dados = <Componente>[
         'larga',
         'tabela (ordenável, sem ordem)',
         (_) => _pad(const TabelaDemo()),
-        tamanho: const Size(640, 300),
+        tamanho: const Size(640, 316),
         aguarde: 900,
       ),
       Estado(
         'ordenada',
         'ordenada por consumo, decrescente',
         (_) => _pad(const TabelaDemo(coluna: 1, asc: false)),
-        tamanho: const Size(640, 300),
+        tamanho: const Size(640, 316),
         aguarde: 900,
       ),
       Estado(
         'celular',
         'celular: cartões e fichas de ordenar',
         (_) => _pad(const TabelaDemo(coluna: 1, asc: false)),
-        tamanho: const Size(360, 640),
+        tamanho: const Size(360, 688),
         aguarde: 900,
       ),
       Estado(
@@ -636,7 +636,7 @@ final catalogoV10Dados = <Componente>[
         (_) => _pad(
           const SsDataTable(columns: [SsDataColumn('Aparelho'), SsDataColumn('Consumo', numeric: true)], rows: []),
         ),
-        tamanho: const Size(360, 260),
+        tamanho: const Size(360, 276),
       ),
       Estado(
         'carregando',
@@ -652,7 +652,7 @@ final catalogoV10Dados = <Componente>[
             rows: [],
           ),
         ),
-        tamanho: const Size(640, 260),
+        tamanho: const Size(640, 276),
       ),
     ],
   ),

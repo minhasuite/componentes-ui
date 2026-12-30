@@ -246,30 +246,34 @@ void main() {
       h.dispose();
     });
 
-    testWidgets('SsListItem com leading e sem subtítulo: 44 desenhado, 48 no toque e no leitor', (t) async {
-      final h = t.ensureSemantics();
-      var toques = 0;
-      await t.pumpWidget(
-        _app(
-          // Numa lista (o uso real): o respiro acima da linha é dela, e o toque ali chega à linha.
-          ListView(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: SsListItem(title: 'Ana', leading: const SsAvatar('Ana', size: 32), onTap: () => toques++),
-              ),
-            ],
+    testWidgets(
+      'SsListItem com leading e sem subtítulo: 48 desenhado no compacto (v1.124.0), 48 no toque e no leitor',
+      (t) async {
+        final h = t.ensureSemantics();
+        var toques = 0;
+        await t.pumpWidget(
+          _app(
+            // Numa lista (o uso real): o respiro acima da linha é dela, e o toque ali chega à linha.
+            ListView(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: SsListItem(title: 'Ana', leading: const SsAvatar('Ana', size: 32), onTap: () => toques++),
+                ),
+              ],
+            ),
+            SsDensity.compact,
           ),
-          SsDensity.compact,
-        ),
-      );
-      final r = t.getRect(find.byType(InkWell));
-      expect(r.height, 44); // o desenho é o mesmo
-      expect(_noDe(t, find.text('Ana')).height, greaterThanOrEqualTo(48));
-      await t.tapAt(Offset(r.center.dx, r.top - 1)); // na sobra de cima
-      expect(toques, 1);
-      h.dispose();
-    });
+        );
+        final r = t.getRect(find.byType(InkWell));
+        // v1.124.0: o respiro da linha no compacto foi de 6 para 8 (grade de 8), então o desenho já tem os 48.
+        expect(r.height, 48);
+        expect(_noDe(t, find.text('Ana')).height, greaterThanOrEqualTo(48));
+        await t.tapAt(Offset(r.center.dx, r.top + 1));
+        expect(toques, 1);
+        h.dispose();
+      },
+    );
 
     testWidgets('SsListItem com trailing: a linha cresce até 48 e o botão de dentro continua um nó próprio', (t) async {
       final h = t.ensureSemantics();
