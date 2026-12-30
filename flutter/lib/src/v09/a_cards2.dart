@@ -5,6 +5,7 @@ import 'package:flutter/physics.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../motion_view.dart';
 import '../ss_stat.dart' show SsAmount;
@@ -90,7 +91,7 @@ class SsWalletCard extends StatelessWidget {
               ],
             ),
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(SsSpace.betweenGroups),
               child: DefaultTextStyle.merge(
                 style: const TextStyle(color: AppColors.onDark),
                 child: Column(
@@ -117,12 +118,12 @@ class SsWalletCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     _FitAmount(amount),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: SsSpace.fine),
                     Text(
                       label,
                       style: const TextStyle(color: muted, fontSize: AppType.sub, fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: SsSpace.betweenItems),
                     Row(
                       children: [
                         if (holder != null)
@@ -142,7 +143,7 @@ class SsWalletCard extends StatelessWidget {
                             style: AppTheme.number(context, size: AppType.sub, color: muted),
                           ),
                         if (network != null) ...[
-                          const SizedBox(width: 10),
+                          const SizedBox(width: SsSpace.betweenItems),
                           Text(
                             network!.toUpperCase(),
                             style: const TextStyle(
@@ -421,7 +422,7 @@ class SsPopOutCard extends StatelessWidget {
         children: [
           Container(
             margin: EdgeInsets.only(top: popOut),
-            padding: EdgeInsets.fromLTRB(d.cardPad, imageHeight - popOut + 10, d.cardPad - 4, d.cardPad - 4),
+            padding: EdgeInsets.fromLTRB(d.cardPad, imageHeight - popOut + SsSpace.betweenItems, d.cardPad, d.cardPad),
             decoration: BoxDecoration(
               color: bg,
               borderRadius: BorderRadius.circular(AppRadius.cardActive),
@@ -444,7 +445,7 @@ class SsPopOutCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: c.muted, fontSize: AppType.meta),
                   ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SsSpace.inGroup),
                 Row(
                   children: [
                     if (price != null)
@@ -549,7 +550,7 @@ class SsDuoStat extends StatelessWidget {
                   duration: dur,
                   curve: Curves.easeOutCubic,
                   constraints: BoxConstraints(minHeight: d.controlHeight + 24),
-                  padding: EdgeInsets.symmetric(horizontal: d.cardPad - 2, vertical: d.cardPad - 4),
+                  padding: EdgeInsets.symmetric(horizontal: d.cardPad, vertical: d.cardPad),
                   decoration: BoxDecoration(
                     color: i == index ? null : c.surface,
                     gradient: i == index ? grad : null,
@@ -566,7 +567,7 @@ class SsDuoStat extends StatelessWidget {
                           curve: SsMotion.spring,
                           child: Icon(items[i].icon, size: 22, color: i == index ? AppColors.onDark : c.muted),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: SsSpace.betweenItems),
                       ],
                       Expanded(
                         child: Column(
@@ -583,7 +584,7 @@ class SsDuoStat extends StatelessWidget {
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: SsSpace.fine),
                             _FitAmount(items[i].value, size: AppType.lg, color: i == index ? AppColors.onDark : c.ink),
                           ],
                         ),
@@ -622,7 +623,12 @@ class SsGoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 14),
+      padding: const EdgeInsets.fromLTRB(
+        SsSpace.betweenGroups,
+        SsSpace.betweenGroups,
+        SsSpace.betweenGroups,
+        SsSpace.standard,
+      ),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(AppRadius.cardActive),
@@ -648,13 +654,13 @@ class SsGoalCard extends StatelessWidget {
                   shadows: [Shadow(color: c.accent.withValues(alpha: .45), blurRadius: 24, offset: const Offset(0, 8))],
                 ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: SsSpace.standard),
           Text(
             text,
             textAlign: TextAlign.center,
             style: TextStyle(color: c.ink2, fontSize: AppType.body, fontWeight: FontWeight.w600, height: 1.4),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SsSpace.inGroup),
           TextButton(
             onPressed: onAction,
             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
@@ -668,7 +674,7 @@ class SsGoalCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(color: c.accentText, fontSize: AppType.md, fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: SsSpace.fine),
                   // O sublinhado se desenha do meio para as pontas, depois da arte.
                   SsTweenInView(
                     end: 1,
@@ -715,7 +721,7 @@ class SsQrCard extends StatelessWidget {
     final bg = tone ?? Color.lerp(c.brandTo, c.brandDeep, .35)!;
     final d = SsDensity.of(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: d.cardPad + 4, vertical: d.cardPad + 2),
+      padding: EdgeInsets.symmetric(horizontal: d.cardPad, vertical: d.cardPad),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.cardActive),
@@ -732,12 +738,12 @@ class SsQrCard extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: AppType.sub, fontWeight: FontWeight.w800, letterSpacing: 1.6),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: SsSpace.standard),
             ],
             Center(
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 240),
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(SsSpace.standard),
                 decoration: BoxDecoration(color: AppColors.onDark, borderRadius: BorderRadius.circular(18)),
                 child: Semantics(
                   image: true,
@@ -747,14 +753,14 @@ class SsQrCard extends StatelessWidget {
               ),
             ),
             if (instruction != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: SsSpace.betweenItems),
               Text(
                 instruction!,
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.onDarkSoft, fontSize: AppType.sub),
               ),
             ],
-            if (footer != null) ...[const SizedBox(height: 16), footer!],
+            if (footer != null) ...[const SizedBox(height: SsSpace.standard), footer!],
           ],
         ),
       ),
@@ -796,7 +802,7 @@ class SsRecurringCard extends StatelessWidget {
     return SsPressable(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad, 6, d.cardPad - 6),
+        padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad, SsSpace.inGroup, d.cardPad),
         decoration: BoxDecoration(
           color: c.surface,
           borderRadius: BorderRadius.circular(AppRadius.card),
@@ -830,27 +836,33 @@ class SsRecurringCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.only(right: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        schedule,
-                        style: TextStyle(color: c.ink2, fontSize: AppType.sub, fontWeight: FontWeight.w700),
-                      ),
-                      if (time != null)
+                // Expanded com reticências: no card estreito (dois por linha) e no confortável o horário não estoura.
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: SsSpace.inGroup),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
                         Text(
-                          time!,
-                          style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                          schedule,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: c.ink2, fontSize: AppType.sub, fontWeight: FontWeight.w700),
                         ),
-                    ],
+                        if (time != null)
+                          Text(
+                            time!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: SsSpace.standard),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -926,7 +938,7 @@ class SsFeatureTile extends StatelessWidget {
               style: TextStyle(color: c.ink, fontSize: d.font(AppType.md), fontWeight: FontWeight.w800),
             ),
             if (text != null) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: SsSpace.fine),
               Text(
                 text!,
                 style: TextStyle(color: c.ink2, fontSize: AppType.sub, height: 1.35),

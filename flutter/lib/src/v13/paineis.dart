@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_card.dart';
 import '../ss_strings.dart';
@@ -85,13 +86,13 @@ class SsAsideLayout extends StatelessWidget {
   final Widget? aside;
   final double breakpoint;
 
-  /// Espaço entre o principal e a coluna (padrão: 1,67 × o `gap` da densidade).
+  /// Espaço entre o principal e a coluna (padrão: `SsSpace.betweenGroups` na densidade, 16/24/32).
   final double? spacing;
   final String? asideLabel;
 
   @override
   Widget build(BuildContext context) {
-    final gap = spacing ?? SsDensity.of(context).gap * 1.67;
+    final gap = spacing ?? SsDensity.of(context).space(SsSpace.betweenGroups);
     final side = aside == null
         ? null
         : Semantics(container: true, label: asideLabel, explicitChildNodes: true, child: aside);
@@ -199,7 +200,12 @@ class SsPhotoCard extends StatelessWidget {
                   ),
                 ),
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(d.cardPad * .9, subtitle == null ? 24 : 40, d.cardPad * .9, 10),
+                  padding: EdgeInsets.fromLTRB(
+                    d.cardPad,
+                    subtitle == null ? SsSpace.betweenGroups : SsSpace.block,
+                    d.cardPad,
+                    SsSpace.betweenItems,
+                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -239,7 +245,10 @@ class SsPhotoCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SsSpace.betweenItems,
+                              vertical: SsSpace.fine,
+                            ),
                             child: Text(
                               badge!,
                               style: const TextStyle(
@@ -308,7 +317,7 @@ class _Credito extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Padding(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+      padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.inGroup, SsSpace.inGroup, SsSpace.inGroup),
       child: Text(
         text,
         maxLines: 1,

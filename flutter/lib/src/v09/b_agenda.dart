@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../format.dart';
 import '../motion.dart';
 import '../ss_badge.dart' show SsTone;
@@ -45,7 +46,7 @@ class SsDateStrip extends StatefulWidget {
 
 class _SsDateStripState extends State<SsDateStrip> {
   static const _w = 56.0;
-  static const _gap = 8.0;
+  static const _gap = SsSpace.inGroup;
   ScrollController? _scroll;
   double _viewport = 0;
 
@@ -84,7 +85,7 @@ class _SsDateStripState extends State<SsDateStrip> {
           mainAxisSize: MainAxisSize.min,
           children: [
             SsMonthSwitcher(month: mes, onChanged: (m) => set(() => mes = m)),
-            const SizedBox(height: 8),
+            const SizedBox(height: SsSpace.inGroup),
             SsMonthGrid(
               month: mes,
               selected: widget.selected,
@@ -130,7 +131,7 @@ class _SsDateStripState extends State<SsDateStrip> {
                         ssMonthName(sel, s),
                         style: TextStyle(color: c.ink, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.3),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: SsSpace.inGroup),
                       Icon(Icons.keyboard_arrow_down_rounded, color: c.accentText, size: 26),
                     ],
                   ),
@@ -138,7 +139,7 @@ class _SsDateStripState extends State<SsDateStrip> {
               ),
             ),
           ),
-        if (widget.showHeader) const SizedBox(height: 8),
+        if (widget.showHeader) const SizedBox(height: SsSpace.inGroup),
         LayoutBuilder(
           builder: (context, box) {
             _viewport = box.maxWidth;
@@ -149,7 +150,7 @@ class _SsDateStripState extends State<SsDateStrip> {
               child: SingleChildScrollView(
                 controller: _scroll,
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: SsSpace.standard),
                 child: SizedBox(
                   width: total * (_w + _gap) - _gap,
                   height: 104,
@@ -233,7 +234,7 @@ class _SsDateStripState extends State<SsDateStrip> {
                   textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
                   style: AppTheme.number(context, size: eSel ? 22 : 18, color: fg),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: SsSpace.inGroup),
                 Text(
                   s.weekdaysShort[d.weekday - 1],
                   textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
@@ -243,12 +244,12 @@ class _SsDateStripState extends State<SsDateStrip> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: SsSpace.fine),
                 SizedBox(
                   height: 5,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: 3,
+                    spacing: SsSpace.fine,
                     children: [
                       for (final p in pontos)
                         Container(
@@ -333,7 +334,7 @@ class SsDayAgenda extends StatelessWidget {
   final TimeOfDay? now;
 
   static const _gutter = 58.0;
-  static const _topPad = 8.0;
+  static const _topPad = SsSpace.inGroup;
 
   /// Faixas (coluna, colunas do grupo) de cada evento, na ordem de [events].
   static List<(int, int)> lanes(List<SsAgendaEvent> events) {
@@ -379,8 +380,8 @@ class SsDayAgenda extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          padding: const EdgeInsets.only(bottom: 8),
-          margin: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsets.only(bottom: SsSpace.inGroup),
+          margin: const EdgeInsets.only(bottom: SsSpace.fine),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: c.line, width: 1.5)),
           ),
@@ -390,7 +391,7 @@ class SsDayAgenda extends StatelessWidget {
               SizedBox(
                 width: _gutter,
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 6, right: 6),
+                  padding: const EdgeInsets.only(top: SsSpace.inGroup, right: SsSpace.inGroup),
                   child: ExcludeSemantics(
                     child: Text(
                       s.allDay,
@@ -411,7 +412,7 @@ class SsDayAgenda extends StatelessWidget {
                   children: [
                     for (final (i, e) in allDay.indexed)
                       Padding(
-                        padding: EdgeInsets.only(top: i == 0 ? 0 : 4),
+                        padding: EdgeInsets.only(top: i == 0 ? 0 : SsSpace.fine),
                         child: _DiaTodo(
                           e,
                           e.color ?? e.tone?.colors(context).solid ?? c.series[i % c.series.length],
@@ -543,7 +544,7 @@ class _DiaTodo extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               border: BorderDirectional(start: BorderSide(color: cor, width: 4)),
             ),
-            padding: const EdgeInsets.fromLTRB(9, 5, 10, 5),
+            padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.fine, SsSpace.betweenItems, SsSpace.fine),
             child: Text.rich(
               TextSpan(
                 text: e.title,
@@ -597,13 +598,21 @@ class _Bloco extends StatelessWidget {
                   builder: (context, box) {
                     final baixo = box.maxHeight < 52;
                     return Padding(
-                      padding: EdgeInsets.fromLTRB(10, baixo ? 4 : 8, 10, 4),
+                      padding: EdgeInsets.fromLTRB(
+                        SsSpace.betweenItems,
+                        baixo ? SsSpace.fine : SsSpace.inGroup,
+                        SsSpace.betweenItems,
+                        SsSpace.fine,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              if (e.icon != null) ...[Icon(e.icon, size: 16, color: cor), const SizedBox(width: 6)],
+                              if (e.icon != null) ...[
+                                Icon(e.icon, size: 16, color: cor),
+                                const SizedBox(width: SsSpace.inGroup),
+                              ],
                               Expanded(
                                 child: Text(
                                   e.title,
@@ -615,7 +624,7 @@ class _Bloco extends StatelessWidget {
                             ],
                           ),
                           if (!baixo) ...[
-                            const SizedBox(height: 3),
+                            const SizedBox(height: SsSpace.fine),
                             Text(
                               e.subtitle == null ? faixa : '$faixa · ${e.subtitle}',
                               maxLines: 1,
@@ -818,7 +827,7 @@ class SsAgendaList extends StatelessWidget {
       final base = sel ?? (days.isEmpty ? _dia(today ?? DateTime.now()) : _dia(days.first.date));
       out.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.only(bottom: SsSpace.inGroup),
           child: SsDateStrip(
             selected: base,
             today: today,
@@ -849,7 +858,7 @@ class SsAgendaList extends StatelessWidget {
       if (d.events.isEmpty) {
         out.add(
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
+            padding: const EdgeInsets.fromLTRB(SsSpace.fine, SsSpace.fine, SsSpace.fine, SsSpace.inGroup),
             child: Text(
               emptyLabel ?? s.agendaEmptyDay,
               style: TextStyle(color: c.muted, fontSize: AppType.sub, fontStyle: FontStyle.italic),
@@ -894,7 +903,12 @@ class _CabecalhoDia extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     final texto = Padding(
-      padding: EdgeInsets.fromLTRB(4, primeiro ? 4 : 14, 4, 6),
+      padding: EdgeInsets.fromLTRB(
+        SsSpace.fine,
+        primeiro ? SsSpace.fine : SsSpace.standard,
+        SsSpace.fine,
+        SsSpace.inGroup,
+      ),
       child: Row(
         children: [
           if (selecionado) ...[
@@ -903,7 +917,7 @@ class _CabecalhoDia extends StatelessWidget {
               height: 8,
               decoration: BoxDecoration(color: c.accent, shape: BoxShape.circle),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: SsSpace.inGroup),
           ],
           Expanded(
             child: Text(
@@ -968,7 +982,7 @@ class _LinhaAgenda extends StatelessWidget {
                 children: [
                   Container(width: 4, color: cor),
                   Padding(
-                    padding: EdgeInsets.fromLTRB(d.padX - 4, d.rowPadV, 0, d.rowPadV),
+                    padding: EdgeInsets.fromLTRB(d.padX, d.rowPadV, 0, d.rowPadV),
                     child: Container(
                       width: largura,
                       alignment: AlignmentDirectional.centerStart,
@@ -1015,7 +1029,7 @@ class _LinhaAgenda extends StatelessWidget {
                   ),
                   Expanded(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(8, d.rowPadV, d.padX - 4, d.rowPadV),
+                      padding: EdgeInsets.fromLTRB(SsSpace.inGroup, d.rowPadV, d.padX, d.rowPadV),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -1028,7 +1042,7 @@ class _LinhaAgenda extends StatelessWidget {
                           ),
                           if (e.detail != null)
                             Padding(
-                              padding: const EdgeInsets.only(top: 2),
+                              padding: const EdgeInsets.only(top: SsSpace.fine),
                               child: Text(
                                 e.detail!,
                                 maxLines: 1,
@@ -1042,7 +1056,7 @@ class _LinhaAgenda extends StatelessWidget {
                   ),
                   if (e.onTap != null)
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.only(right: SsSpace.inGroup),
                       child: Icon(Icons.chevron_right_rounded, color: c.muted2, size: 20),
                     ),
                 ],

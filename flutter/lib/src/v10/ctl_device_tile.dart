@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_dialogs.dart' show showSsConfirm;
 import '../ss_strings.dart';
@@ -213,7 +214,7 @@ class SsDeviceTile extends StatelessWidget {
       children: [
         if (erro) ...[
           Icon(Icons.error_outline_rounded, size: d.iconSize - 6, color: c.dangerText),
-          const SizedBox(width: 4),
+          const SizedBox(width: SsSpace.fine),
         ],
         Flexible(
           child: AnimatedSwitcher(
@@ -234,7 +235,11 @@ class SsDeviceTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
-        children: [nome, const SizedBox(height: 2), estado],
+        children: [
+          nome,
+          const SizedBox(height: SsSpace.fine),
+          estado,
+        ],
       ),
     );
 
@@ -313,7 +318,7 @@ class SsDeviceTile extends StatelessWidget {
     final dica = onPress != null ? pressLabel ?? s.deviceRun : detailsLabel ?? s.openDetails;
     // v1.14.4: o respiro do cartão vai para dentro do nó do leitor de tela (que passa a cobrir o cartão,
     // fora o rodapé, com pelo menos 48 de altura); o desenho é o mesmo.
-    final pad = d.cardPad - 4;
+    final pad = d.space(SsSpace.betweenItems);
     Widget tile = AnimatedContainer(
       duration: dur,
       curve: Curves.easeOut,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_controls.dart';
 import '../ss_strings.dart';
@@ -111,7 +112,7 @@ class _SsIconPickerState extends State<SsIconPicker> {
                   ),
                 )
               : GridView.builder(
-                  padding: const EdgeInsets.all(4),
+                  padding: const EdgeInsets.all(SsSpace.fine),
                   // Célula até 48 / 56 / 60.
                   gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: d.controlHeight + 8,
@@ -292,7 +293,7 @@ class SsLocalePicker extends StatelessWidget {
                   onChanged(l.code);
                 },
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: d.rowPadV + 3),
+                  padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: d.rowPadV),
                   child: Row(
                     children: [
                       Container(
@@ -355,7 +356,7 @@ class SsLocalePicker extends StatelessWidget {
           onSystem!();
         },
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: d.rowPadV + 3),
+          padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: d.rowPadV),
           child: Row(
             children: [
               Container(

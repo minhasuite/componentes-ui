@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_strings.dart';
 import '../v11140/focus.dart';
@@ -135,7 +136,7 @@ class SsWeatherCard extends StatelessWidget {
       if (wind != null) (Icons.air_rounded, windLabel, '${wind!.round()} $windUnit'),
     ];
     return Container(
-      padding: EdgeInsets.all(dn.cardPad + 2),
+      padding: EdgeInsets.all(dn.cardPad),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(dn.radiusCard),
@@ -180,7 +181,7 @@ class SsWeatherCard extends StatelessWidget {
                         ),
                       Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 10,
+                        spacing: SsSpace.betweenItems,
                         children: [
                           Text(
                             texto,
@@ -195,7 +196,7 @@ class SsWeatherCard extends StatelessWidget {
                       ),
                       if (min != null || max != null)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2),
+                          padding: const EdgeInsets.only(top: SsSpace.fine),
                           child: Text(
                             [
                               if (max != null) '$maxLabel ${_t(max!)}',
@@ -214,8 +215,8 @@ class SsWeatherCard extends StatelessWidget {
           if (pilulas.isNotEmpty) ...[
             SizedBox(height: dn.space(14)),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: SsSpace.inGroup,
+              runSpacing: SsSpace.inGroup,
               children: [
                 for (final (icon, label, v) in pilulas)
                   Semantics(
@@ -228,12 +229,12 @@ class SsWeatherCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(icon, size: 15, color: c.muted),
-                          const SizedBox(width: 5),
+                          const SizedBox(width: SsSpace.fine),
                           Text(
                             label,
                             style: TextStyle(color: c.muted, fontSize: dn.font(AppType.label)),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: SsSpace.inGroup),
                           Text(
                             v,
                             style: AppTheme.number(context, size: dn.font(AppType.meta), color: c.ink),
@@ -254,7 +255,7 @@ class SsWeatherCard extends StatelessWidget {
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: forecast.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 4),
+                separatorBuilder: (_, _) => const SizedBox(width: SsSpace.fine),
                 itemBuilder: (context, i) {
                   final f = forecast[i];
                   final txt = conditionLabels[f.condition] ?? '';
@@ -275,9 +276,9 @@ class SsWeatherCard extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: SsSpace.inGroup),
                           SsWeatherIcon(f.condition, size: 26),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: SsSpace.fine),
                           Text(
                             _t(f.temp),
                             style: AppTheme.number(context, size: dn.font(AppType.sub), color: c.ink),
@@ -295,7 +296,7 @@ class SsWeatherCard extends StatelessWidget {
                           // Por dia: a chance de chuva vai embaixo da mínima, com a gota.
                           if (f.min != null && f.precip != null)
                             Padding(
-                              padding: const EdgeInsets.only(top: 2),
+                              padding: const EdgeInsets.only(top: SsSpace.fine),
                               child: _Chuva(f.precip!, size: AppType.label),
                             ),
                         ],
@@ -323,7 +324,7 @@ class _Chuva extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Icon(Icons.water_drop_rounded, size: size + 1, color: _corChuva),
-      const SizedBox(width: 2),
+      const SizedBox(width: SsSpace.fine),
       Text(
         '$pct%',
         style: AppTheme.number(context, size: size, color: _corChuva),
@@ -785,7 +786,7 @@ class _SsScanRadarState extends State<SsScanRadar> with SingleTickerProviderStat
       return Row(
         children: [
           radar,
-          const SizedBox(width: 14),
+          const SizedBox(width: SsSpace.standard),
           Expanded(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -805,10 +806,10 @@ class _SsScanRadarState extends State<SsScanRadar> with SingleTickerProviderStat
                   ),
                 ),
                 if (itens.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: SsSpace.inGroup),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+                    spacing: SsSpace.inGroup,
+                    runSpacing: SsSpace.inGroup,
                     children: [
                       for (final it in itens)
                         _ChipItem(
@@ -835,7 +836,7 @@ class _SsScanRadarState extends State<SsScanRadar> with SingleTickerProviderStat
       mainAxisSize: MainAxisSize.min,
       children: [
         radar,
-        const SizedBox(height: 12),
+        const SizedBox(height: SsSpace.betweenItems),
         Semantics(
           liveRegion: true,
           child: Text(
@@ -843,7 +844,7 @@ class _SsScanRadarState extends State<SsScanRadar> with SingleTickerProviderStat
             style: TextStyle(color: vazio ? c.muted : c.ink, fontWeight: FontWeight.w800, fontSize: AppType.md),
           ),
         ),
-        if (retry != null) ...[const SizedBox(height: 8), retry],
+        if (retry != null) ...[const SizedBox(height: SsSpace.inGroup), retry],
       ],
     );
   }
@@ -900,7 +901,7 @@ class _ChipItem extends StatelessWidget {
           enabled: onTap != null,
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
+            padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.fine, SsSpace.betweenItems, SsSpace.fine),
             decoration: BoxDecoration(
               color: c.surface,
               borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -911,7 +912,7 @@ class _ChipItem extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(item.icon, size: 16, color: c.accentText),
-                const SizedBox(width: 4),
+                const SizedBox(width: SsSpace.fine),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 96),
                   child: Text(

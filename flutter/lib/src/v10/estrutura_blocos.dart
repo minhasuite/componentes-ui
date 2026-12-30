@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_badge.dart';
 import '../ss_dialogs.dart' show showSsConfirm;
@@ -196,7 +197,7 @@ class _SsBlockListState extends State<SsBlockList> {
       final b = widget.blocks[i];
       return Padding(
         key: ValueKey(b.id),
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.only(bottom: SsSpace.inGroup),
         child: _BlocoView(
           block: b,
           index: i,
@@ -313,7 +314,7 @@ class _BlocoView extends StatelessWidget {
               borderRadius: BorderRadius.circular(d.radiusField + 2),
               onTap: temCorpo ? () => onOpen(!open) : null,
               child: Padding(
-                padding: EdgeInsets.fromLTRB(4, d.rowPadV - 4, 4, d.rowPadV - 4),
+                padding: EdgeInsets.fromLTRB(SsSpace.fine, d.rowPadV, SsSpace.fine, d.rowPadV),
                 child: Row(
                   children: [
                     if (dragHandle)
@@ -322,13 +323,13 @@ class _BlocoView extends StatelessWidget {
                         child: Tooltip(
                           message: l.drag!,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: SsSpace.fine, vertical: SsSpace.inGroup),
                             child: Icon(Icons.drag_indicator_rounded, size: d.iconSize, color: c.muted2),
                           ),
                         ),
                       )
                     else
-                      const SizedBox(width: 8),
+                      const SizedBox(width: SsSpace.inGroup),
                     Opacity(
                       opacity: b.enabled ? 1 : .45,
                       child: Container(
@@ -396,11 +397,11 @@ class _BlocoView extends StatelessWidget {
             Semantics(
               liveRegion: true,
               child: Padding(
-                padding: EdgeInsets.fromLTRB(d.padX - 2, 0, d.padX - 2, d.space(10)),
+                padding: EdgeInsets.fromLTRB(d.padX, 0, d.padX, d.space(10)),
                 child: Row(
                   children: [
                     Icon(Icons.error_outline_rounded, size: d.iconSize - 5, color: c.dangerText),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: SsSpace.inGroup),
                     Expanded(
                       child: Text(
                         b.error!,
@@ -424,7 +425,7 @@ class _BlocoView extends StatelessWidget {
                   decoration: BoxDecoration(
                     border: Border(top: BorderSide(color: c.line)),
                   ),
-                  padding: EdgeInsets.fromLTRB(d.padX - 2, d.space(12), d.space(10), d.space(4)),
+                  padding: EdgeInsets.fromLTRB(d.padX, d.space(12), d.space(10), d.space(4)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -435,7 +436,7 @@ class _BlocoView extends StatelessWidget {
                         ),
                       if (b.children.isNotEmpty)
                         Container(
-                          padding: const EdgeInsets.only(left: 10),
+                          padding: const EdgeInsets.only(left: SsSpace.betweenItems),
                           decoration: BoxDecoration(
                             border: Border(left: BorderSide(color: t.solid.withValues(alpha: .4), width: 2)),
                           ),
@@ -545,7 +546,7 @@ class _SsCollapsibleState extends State<SsCollapsible> {
             borderRadius: BorderRadius.circular(d.radiusField),
             onTap: _toggle,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: d.rowPadV),
+              padding: EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: d.rowPadV),
               child: Row(
                 children: [
                   AnimatedRotation(
@@ -554,7 +555,7 @@ class _SsCollapsibleState extends State<SsCollapsible> {
                     curve: SsMotion.bounce,
                     child: Icon(Icons.chevron_right_rounded, color: c.muted),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: SsSpace.fine),
                   if (widget.icon != null) ...[
                     Icon(widget.icon, size: d.iconSize - 2, color: c.ink2),
                     SizedBox(width: d.space(6)),
@@ -581,7 +582,7 @@ class _SsCollapsibleState extends State<SsCollapsible> {
                   if (widget.count != null) ...[
                     SizedBox(width: d.space(8)),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                      padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
                       decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(AppRadius.pill)),
                       child: Text(
                         '${widget.count}',
@@ -592,7 +593,7 @@ class _SsCollapsibleState extends State<SsCollapsible> {
                   if (widget.subtitle == null) const Spacer() else SizedBox(width: d.space(8)),
                   if (widget.label != null)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
                       decoration: BoxDecoration(color: t.soft, borderRadius: BorderRadius.circular(AppRadius.pill)),
                       child: Text(
                         widget.label!,
@@ -606,7 +607,10 @@ class _SsCollapsibleState extends State<SsCollapsible> {
         ),
         SsSpringReveal(
           expanded: _open,
-          child: Padding(padding: EdgeInsets.fromLTRB(6, 2, 6, d.space(8)), child: widget.child),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.fine, SsSpace.inGroup, d.space(8)),
+            child: widget.child,
+          ),
         ),
       ],
     );

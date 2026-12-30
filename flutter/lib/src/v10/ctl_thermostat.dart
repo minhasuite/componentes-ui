@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../format.dart';
 import '../motion.dart';
 import '../ss_badge.dart';
@@ -339,7 +340,7 @@ class _SsThermostatState extends State<SsThermostat> {
                               dimension: 12,
                               child: CircularProgressIndicator(strokeWidth: 2, value: reduce ? .3 : null, color: tone),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: SsSpace.inGroup),
                           ],
                           Flexible(
                             child: Text(
@@ -355,7 +356,7 @@ class _SsThermostatState extends State<SsThermostat> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: SsSpace.fine),
                       AnimatedOpacity(
                         opacity: off && !widget.adjustWhenOff ? .45 : 1,
                         duration: reduce ? Duration.zero : SsMotion.fast,
@@ -365,7 +366,7 @@ class _SsThermostatState extends State<SsThermostat> {
                         ),
                       ),
                       if (linhaAtual != null) ...[
-                        const SizedBox(height: 6),
+                        const SizedBox(height: SsSpace.inGroup),
                         Text(
                           linhaAtual,
                           textAlign: TextAlign.center,
@@ -422,7 +423,7 @@ class _SsThermostatState extends State<SsThermostat> {
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SsSpace.fine),
           // Linha de 48 no mínimo: no compacto o −/+ desenha 44 e o toque na sobra
           // (até 48) cai dentro da linha.
           ConstrainedBox(
@@ -553,7 +554,7 @@ class _ModeChip extends StatelessWidget {
     return AnimatedContainer(
       duration: dur,
       constraints: BoxConstraints(minHeight: d.controlHeight - 8),
-      padding: EdgeInsets.symmetric(horizontal: d.padX - 2),
+      padding: EdgeInsets.symmetric(horizontal: d.padX),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         color: selected ? Color.alphaBlend(tone.withValues(alpha: c.isDark ? .22 : .14), c.surface) : c.surface,

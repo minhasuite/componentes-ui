@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_strings.dart';
 
@@ -244,7 +245,7 @@ class _SsFlowDiagramState extends State<SsFlowDiagram> with SingleTickerProvider
                           Icon(SsFlowDiagram.iconOf(n), color: cor, size: r * .62),
                           if (n.value != null)
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
@@ -261,7 +262,7 @@ class _SsFlowDiagramState extends State<SsFlowDiagram> with SingleTickerProvider
                         ],
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: SsSpace.fine),
                     Text(
                       [n.label, ?n.caption].join(' · '),
                       maxLines: 1,
@@ -593,7 +594,7 @@ class SsDPad extends StatelessWidget {
 
     Widget gangorra(String titulo, SsDPadKey mais, SsDPadKey menos, IconData iMais, IconData iMenos) => Container(
       width: d.iconButton + 16,
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: SsSpace.fine),
       decoration: BoxDecoration(
         color: c.field,
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -737,7 +738,7 @@ class _BotaoExtra extends StatelessWidget {
               highlightColor: c.accent.withValues(alpha: .1),
               child: Container(
                 constraints: BoxConstraints(minHeight: d.controlHeight - 4),
-                padding: EdgeInsets.symmetric(horizontal: d.padX - 2),
+                padding: EdgeInsets.symmetric(horizontal: d.padX),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

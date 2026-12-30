@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_badge.dart';
 import '../ss_button.dart';
@@ -103,7 +104,7 @@ class SsNoticeCard extends StatelessWidget {
     final t = _tone.colors(context);
     final raio = BorderRadius.circular(d.radiusCard);
     Widget corpo = Padding(
-      padding: EdgeInsets.fromLTRB(d.cardPad - 2, d.cardPad - 2, d.space(8), d.cardPad - 2),
+      padding: EdgeInsets.fromLTRB(d.cardPad, d.cardPad, d.space(8), d.cardPad),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -123,7 +124,8 @@ class SsNoticeCard extends StatelessWidget {
                   children: [
                     if (unread)
                       Padding(
-                        padding: const EdgeInsets.only(top: 7, right: 7),
+                        // ss-space: ok centra o ponto de 8 na 1ª linha do título
+                        padding: const EdgeInsets.only(top: 7, right: SsSpace.inGroup),
                         child: Semantics(
                           label: SsStrings.of(context).unread,
                           child: Container(
@@ -135,6 +137,7 @@ class SsNoticeCard extends StatelessWidget {
                       ),
                     Expanded(
                       child: Padding(
+                        // ss-space: ok assenta o título na mesma linha do ponto e da hora
                         padding: const EdgeInsets.only(top: 1),
                         child: Text(
                           title,
@@ -144,7 +147,8 @@ class SsNoticeCard extends StatelessWidget {
                     ),
                     if (time != null)
                       Padding(
-                        padding: const EdgeInsets.only(left: 8, top: 3),
+                        // ss-space: ok hora (fonte menor) alinhada à base do título
+                        padding: const EdgeInsets.only(left: SsSpace.inGroup, top: 3),
                         child: Text(
                           time!,
                           style: AppTheme.number(context, size: d.font(AppType.label), color: c.muted),
@@ -154,7 +158,7 @@ class SsNoticeCard extends StatelessWidget {
                 ),
                 if (text != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 3),
+                    padding: const EdgeInsets.only(top: SsSpace.fine),
                     child: Text(
                       text!,
                       style: TextStyle(color: c.ink2, fontSize: d.font(AppType.sub), height: 1.35),
@@ -162,7 +166,7 @@ class SsNoticeCard extends StatelessWidget {
                   ),
                 if (image != null)
                   Padding(
-                    padding: EdgeInsets.only(top: d.space(10), right: 6),
+                    padding: EdgeInsets.only(top: d.space(10), right: SsSpace.inGroup),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(AppRadius.thumb),
                       child: AspectRatio(aspectRatio: 16 / 9, child: image),
@@ -170,7 +174,7 @@ class SsNoticeCard extends StatelessWidget {
                   ),
                 if (actions.isNotEmpty)
                   Padding(
-                    padding: EdgeInsets.only(top: d.gap, right: 6),
+                    padding: EdgeInsets.only(top: d.gap, right: SsSpace.inGroup),
                     child: Wrap(
                       spacing: d.space(8),
                       runSpacing: d.space(8),
@@ -189,7 +193,7 @@ class SsNoticeCard extends StatelessWidget {
                   ),
                 if (footer != null)
                   Container(
-                    margin: EdgeInsets.only(top: d.gap, right: 6),
+                    margin: EdgeInsets.only(top: d.gap, right: SsSpace.inGroup),
                     padding: EdgeInsets.only(top: d.space(10)),
                     decoration: BoxDecoration(
                       border: Border(
@@ -215,7 +219,7 @@ class SsNoticeCard extends StatelessWidget {
               icon: Icon(Icons.close_rounded, size: d.iconSize, color: c.muted),
             )
           else
-            const SizedBox(width: 6),
+            const SizedBox(width: SsSpace.inGroup),
         ],
       ),
     );
@@ -592,7 +596,7 @@ class _SsLockScreenState extends State<SsLockScreen> {
         SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(28),
+              padding: const EdgeInsets.all(SsSpace.betweenSections),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -608,7 +612,7 @@ class _SsLockScreenState extends State<SsLockScreen> {
                     child: widget.appIcon ?? const Icon(Icons.lock_rounded, size: 40, color: AppColors.onDark),
                   ),
                   if (widget.title != null) ...[
-                    const SizedBox(height: 18),
+                    const SizedBox(height: SsSpace.standard),
                     Text(
                       widget.title!,
                       textAlign: TextAlign.center,
@@ -619,7 +623,7 @@ class _SsLockScreenState extends State<SsLockScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 8),
+                  const SizedBox(height: SsSpace.inGroup),
                   Text(
                     widget.message ?? _s.lockMessage,
                     textAlign: TextAlign.center,
@@ -627,11 +631,14 @@ class _SsLockScreenState extends State<SsLockScreen> {
                   ),
                   if (widget.error != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 12),
+                      padding: const EdgeInsets.only(top: SsSpace.betweenItems),
                       child: Semantics(
                         liveRegion: true,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SsSpace.betweenItems,
+                            vertical: SsSpace.inGroup,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.danger.withValues(alpha: .9),
                             borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -647,7 +654,7 @@ class _SsLockScreenState extends State<SsLockScreen> {
                         ),
                       ),
                     ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: SsSpace.betweenSections),
                   AnimatedSwitcher(
                     duration: rm ? Duration.zero : SsMotion.slow,
                     switchInCurve: SsMotion.bounce,
@@ -686,7 +693,7 @@ class _SsLockScreenState extends State<SsLockScreen> {
                           ),
                   ),
                   if (widget.pinFallback != null) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: SsSpace.betweenItems),
                     TextButton(
                       onPressed: () => setState(() => _pin = !_pin),
                       style: TextButton.styleFrom(foregroundColor: AppColors.onDark),

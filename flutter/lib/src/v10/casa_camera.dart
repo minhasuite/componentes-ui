@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_strings.dart';
 import '../v11140/focus.dart' show SsFocusTarget;
@@ -166,7 +167,7 @@ class SsCameraTile extends StatelessWidget {
                       right: actions.isNotEmpty && !apagado ? 12 + 44.0 * actions.length : 12,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        spacing: 6,
+                        spacing: SsSpace.inGroup,
                         children: [
                           if (idadeEmbaixo) _Selo.age(ageFormat(age!)),
                           if (selo != null) Flexible(child: selo),
@@ -199,12 +200,12 @@ class SsCameraTile extends StatelessWidget {
                           );
                           if (box.maxHeight < 110) {
                             return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenItems),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(icone, color: AppColors.onDarkMuted, size: 18),
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: SsSpace.inGroup),
                                   Flexible(
                                     child: FittedBox(
                                       fit: BoxFit.scaleDown,
@@ -212,7 +213,7 @@ class SsCameraTile extends StatelessWidget {
                                     ),
                                   ),
                                   if (onRetry != null) ...[
-                                    const SizedBox(width: 4),
+                                    const SizedBox(width: SsSpace.fine),
                                     IconButton(
                                       tooltip: retryLabel,
                                       onPressed: onRetry,
@@ -231,15 +232,15 @@ class SsCameraTile extends StatelessWidget {
                           return FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: SsSpace.standard, vertical: SsSpace.fine),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(icone, color: AppColors.onDarkMuted, size: 30),
-                                  const SizedBox(height: 6),
+                                  const SizedBox(height: SsSpace.inGroup),
                                   Text(msg, textAlign: TextAlign.center, style: estiloMsg),
                                   if (onRetry != null) ...[
-                                    const SizedBox(height: 10),
+                                    const SizedBox(height: SsSpace.betweenItems),
                                     SsPressable(
                                       child: TextButton.icon(
                                         onPressed: onRetry,
@@ -293,7 +294,7 @@ class SsCameraTile extends StatelessWidget {
                             visualDensity: VisualDensity.compact,
                           ),
                         ),
-                        child: Row(mainAxisSize: MainAxisSize.min, spacing: 4, children: actions),
+                        child: Row(mainAxisSize: MainAxisSize.min, spacing: SsSpace.fine, children: actions),
                       ),
                     ),
                 ],
@@ -319,7 +320,7 @@ class _Selo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
     decoration: BoxDecoration(
       color: live ? AppColors.danger : const Color(0x80000000),
       borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -331,12 +332,12 @@ class _Selo extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            margin: const EdgeInsets.only(right: 5),
+            margin: const EdgeInsets.only(right: SsSpace.fine),
             decoration: const BoxDecoration(color: AppColors.onDark, shape: BoxShape.circle),
           )
         else if (!status)
           const Padding(
-            padding: EdgeInsets.only(right: 4),
+            padding: EdgeInsets.only(right: SsSpace.fine),
             child: Icon(Icons.schedule_rounded, size: 12, color: AppColors.onDark),
           ),
         Flexible(
@@ -596,11 +597,11 @@ class SsMediaPlayer extends StatelessWidget {
                         ),
                       if (source != null)
                         Padding(
-                          padding: const EdgeInsets.only(top: 6),
+                          padding: const EdgeInsets.only(top: SsSpace.inGroup),
                           child: Row(
                             children: [
                               Icon(Icons.speaker_rounded, size: 14, color: c.accentText),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: SsSpace.fine),
                               Flexible(
                                 child: Text(
                                   source!,
@@ -679,7 +680,7 @@ class SsMediaPlayer extends StatelessWidget {
               Row(
                 // Sem volume absoluto (TV por IR): mudo, − e + juntos no meio.
                 mainAxisAlignment: volume == null ? MainAxisAlignment.center : MainAxisAlignment.start,
-                spacing: volume == null ? 12 : 0,
+                spacing: volume == null ? SsSpace.betweenItems : 0,
                 children: [
                   if (onMute != null)
                     IconButton(

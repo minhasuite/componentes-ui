@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../format.dart';
 import '../motion.dart';
 import '../motion_view.dart';
@@ -486,7 +487,7 @@ class _SsExplodedDonutState extends State<SsExplodedDonut>
                               sel == null ? totalLabel : widget.slices[sel].label,
                               style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w700),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: SsSpace.fine),
                             ConstrainedBox(
                               constraints: BoxConstraints(maxWidth: widget.size * .5),
                               child: FittedBox(
@@ -497,7 +498,7 @@ class _SsExplodedDonutState extends State<SsExplodedDonut>
                               ),
                             ),
                             if (sel != null && total > 0) ...[
-                              const SizedBox(height: 4),
+                              const SizedBox(height: SsSpace.fine),
                               Text(
                                 '${(widget.slices[sel].value / total * 100).round()}%',
                                 style: AppTheme.number(context, size: AppType.meta, color: c.muted),
@@ -514,11 +515,11 @@ class _SsExplodedDonutState extends State<SsExplodedDonut>
           ),
         ),
         if (widget.legend) ...[
-          const SizedBox(height: 14),
+          const SizedBox(height: SsSpace.standard),
           Wrap(
             alignment: WrapAlignment.center,
-            spacing: 6,
-            runSpacing: 2,
+            spacing: SsSpace.inGroup,
+            runSpacing: SsSpace.fine,
             children: [
               for (var i = 0; i < widget.slices.length; i++)
                 Semantics(
@@ -533,7 +534,7 @@ class _SsExplodedDonutState extends State<SsExplodedDonut>
                     child: AnimatedContainer(
                       duration: SsMotion.fast,
                       constraints: BoxConstraints(minHeight: SsDensity.of(context).iconButton),
-                      padding: EdgeInsets.symmetric(horizontal: SsDensity.of(context).padX - 6, vertical: 6),
+                      padding: EdgeInsets.symmetric(horizontal: SsDensity.of(context).padX, vertical: SsSpace.inGroup),
                       decoration: BoxDecoration(
                         color: i == sel ? cores[i].withValues(alpha: c.isDark ? .22 : .14) : Colors.transparent,
                         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -546,7 +547,7 @@ class _SsExplodedDonutState extends State<SsExplodedDonut>
                             height: 9,
                             decoration: BoxDecoration(color: cores[i], shape: BoxShape.circle),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: SsSpace.inGroup),
                           Text(
                             widget.slices[i].label,
                             style: TextStyle(
@@ -684,7 +685,7 @@ class SsBigRing extends StatelessWidget {
                         style: AppTheme.number(context, size: size * .24, weight: FontWeight.w400, color: c.ink),
                       ),
                       if (caption != null) ...[
-                        const SizedBox(height: 6),
+                        const SizedBox(height: SsSpace.inGroup),
                         Text(
                           caption!,
                           textAlign: TextAlign.center,
@@ -810,10 +811,10 @@ class _SsFloatingBarsState extends State<SsFloatingBars> {
     return Container(
       height: widget.height,
       padding: EdgeInsets.fromLTRB(
-        SsDensity.of(context).cardPad + 2,
         SsDensity.of(context).cardPad,
-        SsDensity.of(context).cardPad + 2,
-        SsDensity.of(context).cardPad - 2,
+        SsDensity.of(context).cardPad,
+        SsDensity.of(context).cardPad,
+        SsDensity.of(context).cardPad,
       ),
       decoration: BoxDecoration(
         color: fundo,
@@ -844,7 +845,7 @@ class _SsFloatingBarsState extends State<SsFloatingBars> {
                   ),
               ],
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: SsSpace.betweenItems),
           if (widget.values.isNotEmpty && widget.treatZeroAsEmpty && SsChartScale.allZero(widget.values))
             Expanded(
               child: Center(
@@ -891,7 +892,10 @@ class _SsFloatingBarsState extends State<SsFloatingBars> {
                                       opacity: i == _sel ? 1 : 0,
                                       duration: SsMotion.fast,
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: SsSpace.inGroup,
+                                          vertical: SsSpace.fine,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: AppColors.onDark,
                                           borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -912,7 +916,7 @@ class _SsFloatingBarsState extends State<SsFloatingBars> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 6),
+                                const SizedBox(height: SsSpace.inGroup),
                                 Flexible(
                                   child: FractionallySizedBox(
                                     heightFactor: hi == 0
@@ -928,7 +932,7 @@ class _SsFloatingBarsState extends State<SsFloatingBars> {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: SsSpace.inGroup),
                                 Text(
                                   widget.labels[i],
                                   maxLines: 1,

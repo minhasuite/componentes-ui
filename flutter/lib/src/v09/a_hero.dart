@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_button.dart';
 import 'a_cards.dart' show SsShape, SsShapeIcon;
@@ -61,7 +62,12 @@ class SsHeroSplash extends StatelessWidget {
             ),
           ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(28, 32, 28, 32),
+          padding: const EdgeInsets.fromLTRB(
+            SsSpace.betweenSections,
+            SsSpace.betweenSections,
+            SsSpace.betweenSections,
+            SsSpace.betweenSections,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.end,
@@ -83,7 +89,7 @@ class SsHeroSplash extends StatelessWidget {
                 ),
               ),
               if (text != null) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: SsSpace.standard),
                 SsReveal(
                   index: 1,
                   child: Text(
@@ -92,7 +98,7 @@ class SsHeroSplash extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 32),
+              const SizedBox(height: SsSpace.betweenSections),
               SsReveal(
                 index: 2,
                 child: actionLabel != null
@@ -204,7 +210,12 @@ class SsIllustratedSplit extends StatelessWidget {
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(32, 24, 32, 48),
+                padding: const EdgeInsets.fromLTRB(
+                  SsSpace.betweenSections,
+                  SsSpace.betweenGroups,
+                  SsSpace.betweenSections,
+                  SsSpace.block,
+                ),
                 child: Center(child: art),
               ),
             ),
@@ -213,7 +224,12 @@ class SsIllustratedSplit extends StatelessWidget {
             clipper: _TopCurve(),
             child: Container(
               color: c.surface,
-              padding: EdgeInsets.fromLTRB(28, 52, 28, 20 + MediaQuery.paddingOf(context).bottom),
+              padding: EdgeInsets.fromLTRB(
+                SsSpace.betweenSections,
+                SsSpace.block,
+                SsSpace.betweenSections,
+                SsSpace.betweenGroups + MediaQuery.paddingOf(context).bottom,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -226,7 +242,7 @@ class SsIllustratedSplit extends StatelessWidget {
                           AnimatedContainer(
                             duration: dur,
                             curve: SsMotion.spring,
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            margin: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
                             width: i == page ? 22 : 7,
                             height: 7,
                             decoration: BoxDecoration(
@@ -236,7 +252,7 @@ class SsIllustratedSplit extends StatelessWidget {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: SsSpace.standard),
                   ],
                   Text(
                     title,
@@ -244,7 +260,7 @@ class SsIllustratedSplit extends StatelessWidget {
                     style: TextStyle(color: c.ink, fontSize: 26, fontWeight: FontWeight.w800, height: 1.2),
                   ),
                   if (text != null) ...[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: SsSpace.betweenItems),
                     Text(
                       text!,
                       textAlign: TextAlign.center,
@@ -252,7 +268,7 @@ class SsIllustratedSplit extends StatelessWidget {
                     ),
                   ],
                   if (actionLabel != null) ...[
-                    const SizedBox(height: 24),
+                    const SizedBox(height: SsSpace.betweenGroups),
                     SsButton(label: actionLabel!, onPressed: onAction),
                   ],
                   if (secondaryLabel != null)

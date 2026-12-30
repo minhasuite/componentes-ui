@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_fit.dart';
 import '../ss_strings.dart';
@@ -325,7 +326,11 @@ class SsTopBar extends StatelessWidget implements PreferredSizeWidget {
       actionsIconTheme: IconThemeData(color: fg),
       systemOverlayStyle: claro || c.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       actions: [
-        for (final a in actions) Padding(padding: const EdgeInsets.only(left: 4), child: a),
+        for (final a in actions)
+          Padding(
+            padding: const EdgeInsets.only(left: SsSpace.fine),
+            child: a,
+          ),
         SizedBox(width: d.space(8)),
       ],
       bottom: bottom,
@@ -413,7 +418,7 @@ class SsFab extends StatelessWidget {
       child: Container(
         height: h,
         constraints: BoxConstraints(minWidth: h),
-        padding: EdgeInsets.symmetric(horizontal: shown == null ? 0 : d.padX + 4),
+        padding: EdgeInsets.symmetric(horizontal: shown == null ? 0 : d.padX),
         decoration: BoxDecoration(
           color: c.accentSolid,
           borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -574,18 +579,21 @@ class _SsSplashState extends State<SsSplash> {
       child: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(32),
+            padding: const EdgeInsets.all(SsSpace.betweenSections),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (widget.logo != null) ...[SizedBox(height: 72, child: widget.logo), const SizedBox(height: 16)],
+                if (widget.logo != null) ...[
+                  SizedBox(height: 72, child: widget.logo),
+                  const SizedBox(height: SsSpace.standard),
+                ],
                 if (widget.title != null) ...[
                   Text(
                     widget.title!,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: c.ink, fontSize: AppType.headerTitle, fontWeight: FontWeight.w800),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: SsSpace.betweenGroups),
                 ],
                 AnimatedOpacity(
                   duration: dur,
@@ -595,7 +603,7 @@ class _SsSplashState extends State<SsSplash> {
                     children: [
                       const SsSpinner(size: 28),
                       if (widget.message != null) ...[
-                        const SizedBox(height: 14),
+                        const SizedBox(height: SsSpace.standard),
                         Text(
                           widget.message!,
                           textAlign: TextAlign.center,

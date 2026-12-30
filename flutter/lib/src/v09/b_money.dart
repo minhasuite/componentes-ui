@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../format.dart';
 import '../motion.dart';
 import '../motion_view.dart';
@@ -56,7 +57,7 @@ class SsLevelCard extends StatelessWidget {
     String mil(int n) => f.integer(n);
     final d = SsDensity.of(context);
     return Container(
-      padding: EdgeInsets.all(d.cardPad + 2),
+      padding: EdgeInsets.all(d.cardPad),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -78,7 +79,7 @@ class SsLevelCard extends StatelessWidget {
               SsBadge(level, icon: Icons.workspace_premium_rounded),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SsSpace.inGroup),
           Semantics(
             label: s.pointsCount(mil(points)),
             excludeSemantics: true,
@@ -100,9 +101,9 @@ class SsLevelCard extends StatelessWidget {
             ),
           ),
           if (nextLevel != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: SsSpace.standard),
             SsProgress(progress.clamp(0.0, 1.0)),
-            const SizedBox(height: 8),
+            const SizedBox(height: SsSpace.inGroup),
             Row(
               children: [
                 Expanded(
@@ -119,9 +120,9 @@ class SsLevelCard extends StatelessWidget {
             ),
           ],
           if (entries.isNotEmpty) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: SsSpace.standard),
             Divider(color: c.line, height: 1),
-            const SizedBox(height: 4),
+            const SizedBox(height: SsSpace.fine),
             for (var i = 0; i < entries.length; i++)
               SsInViewReveal(
                 index: i,
@@ -129,7 +130,7 @@ class SsLevelCard extends StatelessWidget {
                   label: s.spentEarned(entries[i].title, money(entries[i].cents, f), entries[i].points),
                   excludeSemantics: true,
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: d.rowPadV - 2),
+                    padding: EdgeInsets.symmetric(vertical: d.rowPadV),
                     child: Row(
                       children: [
                         SsIconTile(entries[i].icon, size: d.iconTile - 6),
@@ -144,7 +145,7 @@ class SsLevelCard extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(color: c.ink, fontSize: AppType.set, fontWeight: FontWeight.w700),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: SsSpace.fine),
                               Text(
                                 money(entries[i].cents, f),
                                 style: AppTheme.number(context, size: AppType.meta, color: c.muted),
@@ -153,7 +154,7 @@ class SsLevelCard extends StatelessWidget {
                           ),
                         ),
                         Icon(Icons.arrow_forward_rounded, size: 16, color: c.muted2),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: SsSpace.inGroup),
                         Text(
                           '+${mil(entries[i].points)}',
                           style: AppTheme.number(context, size: AppType.body, color: c.successText),
@@ -229,7 +230,7 @@ class SsPriceBoard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(d.padX - 4, 0, d.padX - 4, 6),
+          padding: EdgeInsets.fromLTRB(d.gap, 0, d.gap, SsSpace.inGroup),
           child: Row(
             children: [
               Expanded(child: Text(s.asset, style: cab)),
@@ -268,11 +269,8 @@ class SsPriceBoard extends StatelessWidget {
         onTap: onTap == null ? null : () => onTap!(i),
         child: AnimatedContainer(
           duration: SsMotion.fast,
-          padding: EdgeInsets.symmetric(
-            horizontal: SsDensity.of(context).padX - 6,
-            vertical: SsDensity.of(context).rowPadV,
-          ),
-          margin: const EdgeInsets.only(bottom: 2),
+          padding: EdgeInsets.symmetric(horizontal: SsDensity.of(context).gap, vertical: SsDensity.of(context).rowPadV),
+          margin: const EdgeInsets.only(bottom: SsSpace.fine),
           decoration: BoxDecoration(
             color: on ? c.accentSoft : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadius.field),
@@ -280,7 +278,7 @@ class SsPriceBoard extends StatelessWidget {
           child: Row(
             children: [
               r.leading ?? SsIconTile(r.icon ?? Icons.currency_exchange_rounded, size: 38, circle: true),
-              const SizedBox(width: 10),
+              const SizedBox(width: SsSpace.inGroup),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -291,7 +289,7 @@ class SsPriceBoard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: c.ink, fontSize: AppType.set, fontWeight: FontWeight.w700),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: SsSpace.fine),
                     Row(
                       children: [
                         if (r.code != null)
@@ -303,7 +301,7 @@ class SsPriceBoard extends StatelessWidget {
                               style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w600),
                             ),
                           ),
-                        if (r.code != null && ch != null) const SizedBox(width: 6),
+                        if (r.code != null && ch != null) const SizedBox(width: SsSpace.fine),
                         if (ch != null) ...[
                           Icon(
                             ch > 0

@@ -198,7 +198,7 @@ class _Atalho extends StatelessWidget {
     return AnimatedContainer(
       duration: reduceMotion(context) ? Duration.zero : SsMotion.fast,
       constraints: BoxConstraints(minHeight: d.chipHeight),
-      padding: EdgeInsets.symmetric(horizontal: d.padX - 2),
+      padding: EdgeInsets.symmetric(horizontal: d.gap),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         color: marcado ? c.accentSoft : c.surface,

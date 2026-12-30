@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../ss_nav_bar.dart' show SsNavItem;
 import '../ss_strings.dart';
@@ -67,7 +68,7 @@ class SsTabsUnderline extends StatefulWidget {
 }
 
 class _SsTabsUnderlineState extends State<SsTabsUnderline> {
-  static const _pad = 16.0; // folga de cada lado do nome, no modo rolável
+  static const _pad = SsSpace.standard; // folga de cada lado do nome, no modo rolável
   static const _icone = 18.0;
   static const _iconeEmCima = 20.0;
   final _rolagem = ScrollController();
@@ -200,7 +201,7 @@ class _SsTabsUnderlineState extends State<SsTabsUnderline> {
     if (widget.stacked) {
       // Ícone em cima; o nome encolhe (sem reticências) para caber na aba.
       rotulo = Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -216,7 +217,7 @@ class _SsTabsUnderlineState extends State<SsTabsUnderline> {
       rotulo = icone == null
           ? texto
           : Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -468,7 +469,12 @@ class SsCurvedHeader extends StatelessWidget {
           child: IconTheme.merge(
             data: const IconThemeData(color: AppColors.onDark),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(8, top + 8, 8, 12),
+              padding: EdgeInsets.fromLTRB(
+                SsSpace.inGroup,
+                top + SsSpace.inGroup,
+                SsSpace.inGroup,
+                SsSpace.betweenItems,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -477,7 +483,7 @@ class SsCurvedHeader extends StatelessWidget {
                     height: 48,
                     child: Row(
                       children: [
-                        if (leading != null) leading! else const SizedBox(width: 8),
+                        if (leading != null) leading! else const SizedBox(width: SsSpace.inGroup),
                         Expanded(
                           child: Text(
                             title,
@@ -498,14 +504,18 @@ class SsCurvedHeader extends StatelessWidget {
                   ),
                   if (subtitle != null)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(8, 2, 8, 0),
+                      padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.fine, SsSpace.inGroup, 0),
                       child: Text(
                         subtitle!,
                         textAlign: leading == null && actions.isEmpty ? TextAlign.start : TextAlign.center,
                         style: const TextStyle(color: AppColors.onDarkMuted, fontSize: AppType.sub),
                       ),
                     ),
-                  if (bottom != null) Padding(padding: const EdgeInsets.fromLTRB(8, 12, 8, 0), child: bottom),
+                  if (bottom != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.betweenItems, SsSpace.inGroup, 0),
+                      child: bottom,
+                    ),
                 ],
               ),
             ),
@@ -587,7 +597,7 @@ class SsSideRail extends StatelessWidget {
               child: Container(
                 width: width,
                 margin: const EdgeInsets.only(right: _circle / 2),
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: SsSpace.standard),
                 color: c.accent,
                 child: IconTheme.merge(
                   data: const IconThemeData(color: AppColors.onDark),
@@ -720,7 +730,7 @@ class SsSideRail extends StatelessWidget {
             Container(
               width: width,
               margin: const EdgeInsets.only(right: _circle / 2),
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: const EdgeInsets.symmetric(vertical: SsSpace.standard),
               color: c.accent,
               child: IconTheme.merge(
                 data: const IconThemeData(color: AppColors.onDark),
@@ -888,7 +898,7 @@ class _SsBellDotState extends State<SsBellDot> with SingleTickerProviderStateMix
                       child: Container(
                         constraints: BoxConstraints(minWidth: widget.showCount ? 18 : 10, minHeight: 10),
                         height: widget.showCount ? 18 : 10,
-                        padding: EdgeInsets.symmetric(horizontal: widget.showCount ? 5 : 0),
+                        padding: EdgeInsets.symmetric(horizontal: widget.showCount ? SsSpace.fine : 0),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: c.accent,
@@ -983,7 +993,7 @@ class _SsCountTabsState extends State<SsCountTabs> {
     final d = SsDensity.of(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.symmetric(horizontal: d.padX - 4),
+      padding: EdgeInsets.symmetric(horizontal: d.padX),
       child: Stack(
         key: _area,
         children: [
@@ -1123,7 +1133,7 @@ class SsStepTopBar extends StatelessWidget {
                   icon: Icon(Icons.arrow_back_rounded, color: c.ink),
                 )
               else
-                const SizedBox(width: 16),
+                const SizedBox(width: SsSpace.standard),
               Semantics(
                 label: s.stepOf(step, total),
                 excludeSemantics: true,
@@ -1182,14 +1192,14 @@ class SsStepTopBar extends StatelessWidget {
                     style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                   ),
                 ),
-              const SizedBox(width: 8),
+              const SizedBox(width: SsSpace.inGroup),
             ],
           ),
         ),
         // A barrinha anda como minhoca: a cabeça (com a faísca) passa um pouco
         // e o corpo alcança.
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: SsSpace.standard),
           child: SsWormProgress(value: step / total),
         ),
       ],

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../motion_view.dart';
 import '../ss_aurora.dart';
@@ -48,7 +49,7 @@ class SsPeoplePicker extends StatelessWidget {
           duration: dur,
           curve: SsMotion.spring,
           width: 76,
-          padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
+          padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.betweenItems, SsSpace.inGroup, SsSpace.inGroup),
           decoration: BoxDecoration(
             color: on ? c.accentSoft : c.surface,
             borderRadius: BorderRadius.circular(38),
@@ -58,14 +59,14 @@ class SsPeoplePicker extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               top,
-              const SizedBox(height: 6),
+              const SizedBox(height: SsSpace.inGroup),
               Text(
                 nome,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: on ? c.accentText : c.ink, fontSize: AppType.meta, fontWeight: FontWeight.w700),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: SsSpace.inGroup),
               badge,
             ],
           ),
@@ -74,11 +75,11 @@ class SsPeoplePicker extends StatelessWidget {
       height: 132,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: SsDensity.of(context).padX, vertical: 4),
+        padding: EdgeInsets.symmetric(horizontal: SsDensity.of(context).padX, vertical: SsSpace.fine),
         children: [
           if (onAdd != null)
             Padding(
-              padding: const EdgeInsets.only(right: 10),
+              padding: const EdgeInsets.only(right: SsSpace.betweenItems),
               child: Semantics(
                 button: true,
                 label: addLabel,
@@ -94,14 +95,14 @@ class SsPeoplePicker extends StatelessWidget {
                       child: Icon(Icons.person_add_alt_1_rounded, color: c.ink2, size: 22),
                     ),
                     nome: addLabel,
-                    badge: const SizedBox(height: 22),
+                    badge: SizedBox.fromSize(size: const Size(0, 22)),
                   ),
                 ),
               ),
             ),
           for (final p in people)
             Padding(
-              padding: const EdgeInsets.only(right: 10),
+              padding: const EdgeInsets.only(right: SsSpace.betweenItems),
               child: Semantics(
                 button: true,
                 checked: selected.contains(p),
@@ -376,7 +377,7 @@ class SsStoryRing extends StatelessWidget {
                     onAdd!();
                   },
                   child: Padding(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(SsSpace.fine),
                     child: Container(
                       width: size * .34,
                       height: size * .34,
@@ -404,7 +405,7 @@ class SsStoryRing extends StatelessWidget {
           children: [
             anel,
             if (caption != null) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: SsSpace.inGroup),
               SizedBox(
                 width: size + 4,
                 child: ExcludeSemantics(
@@ -520,7 +521,12 @@ class SsProfileHero extends StatelessWidget {
       clipper: _CurvaClipper(),
       child: Container(
         color: c.accentSoft,
-        padding: EdgeInsets.fromLTRB(8, MediaQuery.paddingOf(context).top + 4, 8, 40),
+        padding: EdgeInsets.fromLTRB(
+          SsSpace.inGroup,
+          MediaQuery.paddingOf(context).top + SsSpace.fine,
+          SsSpace.inGroup,
+          SsSpace.block,
+        ),
         child: Column(
           children: [
             SizedBox(height: 48, child: Row(children: [?leading, const Spacer(), ...actions])),
@@ -537,14 +543,14 @@ class SsProfileHero extends StatelessWidget {
                 child: photo == null ? _Iniciais(name) : Image(image: photo!, fit: BoxFit.cover, semanticLabel: name),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: SsSpace.standard),
             Text(
               name,
               textAlign: TextAlign.center,
               style: TextStyle(color: c.ink, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.3),
             ),
             if (status != null) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: SsSpace.fine),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -554,7 +560,7 @@ class SsProfileHero extends StatelessWidget {
                       height: 8,
                       decoration: const BoxDecoration(color: AppColors.success, shape: BoxShape.circle),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: SsSpace.inGroup),
                   ],
                   Flexible(
                     child: Text(
@@ -566,7 +572,7 @@ class SsProfileHero extends StatelessWidget {
               ),
             ],
             if (metrics.isNotEmpty) ...[
-              const SizedBox(height: 18),
+              const SizedBox(height: SsSpace.standard),
               IntrinsicHeight(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -579,7 +585,7 @@ class SsProfileHero extends StatelessWidget {
                         child: Column(
                           children: [
                             Text(metrics[i].$1, style: AppTheme.number(context, size: 24, color: c.ink)),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: SsSpace.fine),
                             Text(
                               metrics[i].$2,
                               style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w600),
@@ -871,7 +877,7 @@ class _CallButtonState extends State<_CallButton> {
             ),
           ),
           if (widget.labels) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: SsSpace.inGroup),
             Text(
               a.label,
               style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w600),

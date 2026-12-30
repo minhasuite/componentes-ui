@@ -633,7 +633,7 @@ final catalogoV09B = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 560),
+        tamanho: const Size(360, 570),
       ),
       Estado(
         'vazio',
@@ -740,7 +740,7 @@ final catalogoV09B = <Componente>[
             itemBuilder: (_, i) => _Foto(i, icon: Icons.landscape_outlined),
           ),
         ),
-        tamanho: const Size(360, 230),
+        tamanho: const Size(360, 240),
       ),
       Estado(
         'profundidade',
@@ -845,7 +845,7 @@ final catalogoV09B = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 320),
+        tamanho: const Size(360, 330),
         aguarde: 1000,
       ),
       Estado(
@@ -864,7 +864,7 @@ final catalogoV09B = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 320),
+        tamanho: const Size(360, 330),
         aguarde: 1000,
       ),
     ],

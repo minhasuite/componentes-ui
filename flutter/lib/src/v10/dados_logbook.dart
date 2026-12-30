@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../motion.dart';
 import '../motion_view.dart';
 import '../skeleton.dart';
@@ -74,7 +75,7 @@ class SsLogbook extends StatefulWidget implements SsSelfScrolling {
     this.now,
     this.locale,
     this.background,
-    this.padding = const EdgeInsets.only(bottom: 24),
+    this.padding = const EdgeInsets.only(bottom: SsSpace.betweenGroups),
     this.shrinkWrap = false,
     this.physics,
     this.controller,
@@ -109,7 +110,7 @@ class SsLogbook extends StatefulWidget implements SsSelfScrolling {
     this.now,
     this.locale,
     this.background,
-    this.padding = const EdgeInsets.only(bottom: 24),
+    this.padding = const EdgeInsets.only(bottom: SsSpace.betweenGroups),
     this.autoLoad = true,
     this.todayLabel,
     this.yesterdayLabel,
@@ -337,7 +338,10 @@ class _SsLogbookState extends State<SsLogbook> {
   // Vazio e erro: ocupam o resto da tela na caixa; no sliver, um bloco com folga.
   Widget _preenche(Widget filho) => widget._sliver
       ? SliverToBoxAdapter(
-          child: Padding(padding: const EdgeInsets.symmetric(vertical: 32), child: filho),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: SsSpace.betweenSections),
+            child: filho,
+          ),
         )
       : SliverFillRemaining(hasScrollBody: false, child: filho);
 
@@ -354,7 +358,7 @@ class _SsLogbookState extends State<SsLogbook> {
             style: estilo.copyWith(color: c.dangerText),
           ),
           if (widget.onRetry != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: SsSpace.inGroup),
             SsButton(
               label: widget.retryLabel ?? _s.retry,
               icon: Icons.refresh_rounded,
@@ -373,7 +377,7 @@ class _SsLogbookState extends State<SsLogbook> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: c.accent)),
-            const SizedBox(width: 10),
+            const SizedBox(width: SsSpace.betweenItems),
             Text(widget.loadingMoreLabel ?? _s.loadingEllipsis, style: estilo),
           ],
         ),
@@ -392,7 +396,7 @@ class _SsLogbookState extends State<SsLogbook> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.flag_outlined, size: 16, color: c.muted2),
-          const SizedBox(width: 6),
+          const SizedBox(width: SsSpace.inGroup),
           Text(widget.endLabel ?? _s.logbookEnd, style: estilo),
         ],
       );
@@ -400,13 +404,13 @@ class _SsLogbookState extends State<SsLogbook> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (widget.showEnd) fim,
-          if (widget.showEnd && widget.endAction != null) const SizedBox(height: 6),
+          if (widget.showEnd && widget.endAction != null) const SizedBox(height: SsSpace.inGroup),
           ?widget.endAction,
         ],
       );
     }
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+      padding: const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.standard, SsSpace.standard, SsSpace.inGroup),
       child: Center(
         child: AnimatedSwitcher(duration: reduceMotion(context) ? Duration.zero : SsMotion.fast, child: filho),
       ),
@@ -431,7 +435,7 @@ class _Cabecalho extends SliverPersistentHeaderDelegate {
     child: Container(
       color: fundo,
       alignment: Alignment.centerLeft,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.inGroup, SsSpace.standard, SsSpace.fine),
       child: Text(
         titulo.toUpperCase(),
         style: TextStyle(
@@ -471,7 +475,7 @@ class _Linha extends StatelessWidget {
           SizedBox(
             width: 52,
             child: Padding(
-              padding: EdgeInsets.only(top: (tam - 14) / 2),
+              padding: EdgeInsets.only(top: (tam - 14) / 2), // ss-space: ok centra a hora (14 de altura) na marca
               child: Text(
                 hora,
                 textAlign: TextAlign.right,
@@ -511,13 +515,14 @@ class _Linha extends StatelessWidget {
           SizedBox(width: d.gap),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(top: (tam - 22) / 2, bottom: last ? 4 : d.space(14)),
+              // ss-space: ok centra a 1ª linha do título (22 de altura) na marca
+              padding: EdgeInsets.only(top: (tam - 22) / 2, bottom: last ? SsSpace.fine : d.space(14)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
+                    spacing: SsSpace.inGroup,
+                    runSpacing: SsSpace.fine,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
@@ -526,7 +531,7 @@ class _Linha extends StatelessWidget {
                       ),
                       if (e.state != null)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
                           decoration: BoxDecoration(
                             color: neutro ? c.field : tom.soft,
                             borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -544,7 +549,7 @@ class _Linha extends StatelessWidget {
                   ),
                   if (e.detail != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: SsSpace.fine),
                       child: Text(
                         e.detail!,
                         style: TextStyle(fontSize: d.font(AppType.meta), color: c.muted),
@@ -564,10 +569,16 @@ class _Linha extends StatelessWidget {
       button: e.onTap != null,
       excludeSemantics: true,
       child: e.onTap == null
-          ? Padding(padding: const EdgeInsets.only(top: 4), child: corpo)
+          ? Padding(
+              padding: const EdgeInsets.only(top: SsSpace.fine),
+              child: corpo,
+            )
           : InkWell(
               onTap: e.onTap,
-              child: Padding(padding: const EdgeInsets.only(top: 4), child: corpo),
+              child: Padding(
+                padding: const EdgeInsets.only(top: SsSpace.fine),
+                child: corpo,
+              ),
             ),
     );
   }
@@ -578,20 +589,20 @@ class _LinhaFantasma extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.fromLTRB(16, 10, 16, 10),
+    padding: EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.betweenItems, SsSpace.standard, SsSpace.betweenItems),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(width: 36, child: SkeletonBox(height: 12)),
-        SizedBox(width: 12),
+        SizedBox(width: SsSpace.betweenItems),
         SizedBox(width: 32, child: SkeletonBox(height: 32, radius: 10)),
-        SizedBox(width: 12),
+        SizedBox(width: SsSpace.betweenItems),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               FractionallySizedBox(widthFactor: .7, child: SkeletonBox(height: 14)),
-              SizedBox(height: 6),
+              SizedBox(height: SsSpace.inGroup),
               FractionallySizedBox(widthFactor: .45, child: SkeletonBox(height: 11)),
             ],
           ),
@@ -613,19 +624,19 @@ class _Erro extends StatelessWidget {
     final c = SsColors.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(SsSpace.betweenGroups),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.cloud_off_rounded, size: 40, color: c.muted),
-            const SizedBox(height: 12),
+            const SizedBox(height: SsSpace.betweenItems),
             Text(
               msg,
               textAlign: TextAlign.center,
               style: TextStyle(color: c.ink2, fontSize: AppType.body),
             ),
             if (onRetry != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: SsSpace.standard),
               SsButton(
                 label: retry,
                 icon: Icons.refresh_rounded,
