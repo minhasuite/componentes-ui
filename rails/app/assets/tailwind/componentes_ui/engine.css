@@ -510,6 +510,7 @@
   .ss-bubble-ai { max-width: 100%; background: var(--surface); padding: 1rem; border-radius: 4px 18px 18px 18px; box-shadow: var(--shadow-card); }
   .ss-bubble-ai p + p, .ss-bubble-ai p + ul, .ss-bubble-ai ul + p { margin-top: .5rem; }
   .ss-bubble-ai ul { list-style: disc; padding-left: 1rem; }
+  .ss-dots { display: inline-flex; align-items: center; gap: .25rem; }
   .ss-dots span { display: inline-block; width: .45rem; height: .45rem; margin: 0; border-radius: 999px; background: var(--accent);
                   animation: ss-dot 1.2s infinite ease-in-out; }
   .ss-dots span:nth-child(2) { animation-delay: .15s; }
