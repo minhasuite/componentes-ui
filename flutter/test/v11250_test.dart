@@ -95,13 +95,22 @@ void main() {
         testWidgets('um SafeArea dentro do shell não dobra a folga', (tester) async {
           _aparelho(tester, nav);
           final chave = GlobalKey();
+          final topo = GlobalKey();
           await tester.pumpWidget(
             _app(
               _shell(
                 SafeArea(
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: SizedBox(key: chave, height: 10, width: 10),
+                  child: Stack(
+                    children: [
+                      Align(
+                        alignment: Alignment.topCenter,
+                        child: SizedBox(key: topo, height: 10, width: 10),
+                      ),
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: SizedBox(key: chave, height: 10, width: 10),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -113,8 +122,7 @@ void main() {
           // O corpo termina na borda de cima da barra (barHeight + nav) e o SafeArea só tira a faixa do círculo.
           expect(fim, _tamanho.height - nav - SsNavBar.barHeight - SsNavBar.rise);
           // E o topo do SafeArea é só a barra de status, uma vez.
-          final safe = tester.widget<SafeArea>(find.byType(SafeArea).first);
-          expect(safe, isNotNull);
+          expect(tester.getRect(find.byKey(topo)).top, _status);
         });
 
         testWidgets('o rodapé do SsAuthLayout fica acima da barra', (tester) async {
