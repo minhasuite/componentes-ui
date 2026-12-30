@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'space.dart';
 
 /// Skeleton loader reutilizável: uma lista de "cartões-fantasma" que pulsam
 /// suavemente enquanto os dados carregam. Substitui os spinners nas listas,
@@ -46,7 +47,7 @@ class _SkeletonListState extends State<SkeletonList> with SingleTickerProviderSt
         final t = 0.45 + _c.value * 0.4; // opacidade pulsando 0.45–0.85
         final d = SsDensity.of(context);
         return ListView(
-          padding: widget.padding ?? EdgeInsets.fromLTRB(d.padX, d.gap, d.padX, 24),
+          padding: widget.padding ?? EdgeInsets.fromLTRB(d.padX, d.gap, d.padX, SsSpace.betweenGroups),
           children: [
             for (var i = 0; i < widget.count; i++)
               Padding(
@@ -78,17 +79,21 @@ class _CardSkeleton extends StatelessWidget {
     );
     final d = SsDensity.of(context);
     return Container(
-      padding: EdgeInsets.all(d.cardPad + 2),
+      padding: EdgeInsets.all(d.cardPad),
       decoration: BoxDecoration(color: base, borderRadius: BorderRadius.circular(d.radiusCard - 2)),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [bar(180, 15), const SizedBox(height: 12), bar(120, 12)],
+              children: [
+                bar(180, 15),
+                const SizedBox(height: SsSpace.betweenItems),
+                bar(120, 12),
+              ],
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: SsSpace.standard),
           bar(64, 26),
         ],
       ),

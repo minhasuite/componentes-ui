@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'space.dart';
 import 'ss_async.dart';
 import 'v19/movimento/skeleton_switch.dart';
 
@@ -29,7 +30,7 @@ class SsAsyncSliver<T> extends StatefulWidget {
     required this.value,
     required this.data,
     this.onRetry,
-    this.padding = const EdgeInsets.fromLTRB(16, 4, 16, 24),
+    this.padding = const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.fine, SsSpace.standard, SsSpace.betweenGroups),
     this.loading,
     this.isEmpty,
     this.empty,

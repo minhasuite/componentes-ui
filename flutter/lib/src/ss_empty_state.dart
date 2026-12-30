@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'illustrations.dart';
+import 'space.dart';
 import 'ss_button.dart';
 import 'ss_card.dart';
 import 'v19/transicoes/illustrations.dart';
@@ -48,14 +49,14 @@ class SsEmptyState extends StatelessWidget {
             (illustration != null
                 ? SsIllustrationArt(illustration!, size: compact ? 80 : 120)
                 : EmptyIllustration(icon: icon, size: compact ? 72 : 112)),
-        const SizedBox(height: 14),
+        const SizedBox(height: SsSpace.standard),
         Text(
           title,
           textAlign: TextAlign.center,
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.lg, color: c.ink),
         ),
         if (subtitle != null) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: SsSpace.inGroup),
           Text(
             subtitle!,
             textAlign: TextAlign.center,
@@ -63,20 +64,20 @@ class SsEmptyState extends StatelessWidget {
           ),
         ],
         if (actionLabel != null && onAction != null) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: SsSpace.standard),
           SsButton(label: actionLabel!, expand: false, onPressed: onAction),
         ],
       ],
     );
     if (compact) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: SsSpace.standard),
         child: Center(child: corpo),
       );
     }
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(SsSpace.betweenGroups),
         child: SsCard(child: corpo),
       ),
     );

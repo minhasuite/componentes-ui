@@ -47,12 +47,12 @@ final _rodape = Componente(
     'Sem footer, a linha fica igual à da v1.61.0.',
   ],
   estados: [
-    Estado('sem-voto', 'item com o voto sem escolha', (_) => _caixa(), tamanho: const Size(390, 300)),
+    Estado('sem-voto', 'item com o voto sem escolha', (_) => _caixa(), tamanho: const Size(390, 308)),
     Estado(
       'marcado',
       'voto marcado em Útil',
       (_) => _caixa(voto: SsFeedbackVote.useful),
-      tamanho: const Size(390, 300),
+      tamanho: const Size(390, 308),
     ),
   ],
 );

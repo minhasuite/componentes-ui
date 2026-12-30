@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_context_menu.dart';
 import 'ss_odometer.dart';
 import 'ss_strings.dart';
@@ -44,9 +45,9 @@ class _SsSelectionBarState extends State<SsSelectionBar> {
           child: SafeArea(
             top: false,
             child: Container(
-              margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              margin: const EdgeInsets.fromLTRB(SsSpace.betweenItems, 0, SsSpace.betweenItems, SsSpace.betweenItems),
               height: 60,
-              padding: const EdgeInsets.symmetric(horizontal: 6),
+              padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup),
               decoration: BoxDecoration(
                 color: c.headerBg,
                 borderRadius: BorderRadius.circular(AppRadius.card),
@@ -61,7 +62,7 @@ class _SsSelectionBarState extends State<SsSelectionBar> {
                     icon: const Icon(Icons.close_rounded, color: AppColors.onDarkIcon),
                   ),
                   SsOdometer('$_ultimo', size: AppType.md, weight: FontWeight.w700, color: AppColors.onDark),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: SsSpace.inGroup),
                   Expanded(
                     child: Text(
                       SsStrings.of(context).selectedCount(_ultimo),
@@ -143,7 +144,7 @@ class SsSelectable extends StatelessWidget {
                   alignment: Alignment.centerRight,
                   widthFactor: selecting ? 1 : 0,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 6, right: 10),
+                    padding: const EdgeInsets.only(left: SsSpace.inGroup, right: SsSpace.betweenItems),
                     child: AnimatedScale(
                       scale: selecting ? 1 : 0,
                       duration: d,

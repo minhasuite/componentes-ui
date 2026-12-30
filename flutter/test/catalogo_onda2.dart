@@ -423,6 +423,7 @@ final catalogoOnda2 = <Componente>[
           (_) => _pad(
             SsSwitchRow(title: 'Lembrar vencimentos', subtitle: 'Avisa um dia antes', value: v, onChanged: (_) {}),
           ),
+          tamanho: const Size(360, 104),
         ),
       Estado(
         'desabilitado',
@@ -430,6 +431,7 @@ final catalogoOnda2 = <Componente>[
         (_) => _pad(
           const SsSwitchRow(title: 'Lembrar vencimentos', subtitle: 'Só no plano Pro', value: false, onChanged: null),
         ),
+        tamanho: const Size(360, 104),
       ),
     ],
   ),

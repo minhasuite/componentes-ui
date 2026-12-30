@@ -170,6 +170,7 @@ final Map<String, (List<String>, List<Estado>)> _v08 = {
             onChanged: (_) {},
           ),
         ),
+        tamanho: const Size(360, 104),
       ),
     ],
   ),

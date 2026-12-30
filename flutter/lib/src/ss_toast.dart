@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_theme.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Pílula escura (igual nos dois temas) com ícone, texto curto e uma ação
@@ -52,7 +53,7 @@ class SsToast extends StatelessWidget {
     final c = SsColors.of(context);
     Widget pilula = Container(
       constraints: const BoxConstraints(minHeight: 52),
-      padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+      padding: const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.inGroup, SsSpace.inGroup, SsSpace.inGroup),
       decoration: BoxDecoration(
         color: background,
         borderRadius: const BorderRadius.all(Radius.circular(AppRadius.pill)),
@@ -68,7 +69,10 @@ class SsToast extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, size: 20, color: tone ?? c.brand.accentDark), const SizedBox(width: 10)],
+              if (icon != null) ...[
+                Icon(icon, size: 20, color: tone ?? c.brand.accentDark),
+                const SizedBox(width: SsSpace.betweenItems),
+              ],
               Flexible(
                 child: Text(
                   message,
@@ -76,7 +80,7 @@ class SsToast extends StatelessWidget {
                 ),
               ),
               if (actionLabel != null) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: SsSpace.inGroup),
                 TextButton(
                   onPressed: onAction,
                   style: TextButton.styleFrom(
@@ -87,7 +91,7 @@ class SsToast extends StatelessWidget {
                   child: Text(actionLabel!),
                 ),
               ] else
-                const SizedBox(width: 8),
+                const SizedBox(width: SsSpace.inGroup),
             ],
           ),
         ),

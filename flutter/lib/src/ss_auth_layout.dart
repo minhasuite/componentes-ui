@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'space.dart';
 import 'ss_auth_folhinha.dart';
 import 'ss_strings.dart';
 import 'ss_button.dart';
@@ -368,7 +369,7 @@ class _SsAuthLayoutState extends State<SsAuthLayout> {
           style: _titleStyle(s, step),
           scramble: widget.scrambleTitle,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: SsSpace.fine),
         Text(widget.subtitle, textAlign: TextAlign.center, style: _subtitleStyle(s, step)),
         SizedBox(height: step.gapForm),
       ],
@@ -390,7 +391,7 @@ class SsAuthLegalLinks extends StatelessWidget {
   final ValueChanged<String> onOpen;
 
   /// Folga de cada lado do link (o alvo cresce para fora do texto).
-  static const double _pad = 6;
+  static const double _pad = SsSpace.inGroup;
 
   /// Até onde a fonte do rodapé desce para os dois links caberem numa linha (com fonte grande em tela estreita).
   static const double minScale = 1.2;
@@ -483,12 +484,12 @@ class SsAuthProviders extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
+    padding: const EdgeInsets.only(top: SsSpace.betweenItems),
     child: providers.length == 1
         ? providers.single
         : Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 12,
+            spacing: SsSpace.betweenItems,
             children: [for (final p in providers) Flexible(child: p)],
           ),
   );
@@ -510,8 +511,8 @@ class SsAuthError extends StatelessWidget {
 
   Widget _caixa(Color error) {
     return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(top: SsSpace.betweenItems),
+      padding: const EdgeInsets.all(SsSpace.betweenItems),
       decoration: BoxDecoration(
         color: error.withValues(alpha: .08),
         border: Border.all(color: error.withValues(alpha: .3)),
@@ -553,7 +554,7 @@ class SsGoogleButton extends StatelessWidget {
                 borderRadius: radius,
                 border: Border.all(color: s.outlineVariant),
               ),
-              padding: const EdgeInsets.all(13),
+              padding: const EdgeInsets.all(SsSpace.betweenItems),
               // O asset vem espelhado e de cabeça para baixo: girar 180° corrige.
               child: Transform.flip(flipX: true, flipY: true, child: Image.asset('assets/branding/google_g.png')),
             ),

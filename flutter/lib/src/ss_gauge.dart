@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'motion.dart';
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Meia-lua com faixas ([bands]: `(até, rótulo, cor)`, em ordem, a última até
@@ -58,11 +59,14 @@ class SsGauge extends StatelessWidget {
                   ? null
                   : Align(
                       alignment: Alignment.bottomCenter,
-                      child: Padding(padding: const EdgeInsets.only(bottom: 4), child: center),
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: SsSpace.fine),
+                        child: center,
+                      ),
                     ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: SsSpace.inGroup),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -71,7 +75,7 @@ class SsGauge extends StatelessWidget {
                 height: 8,
                 decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: SsSpace.inGroup),
               // v1.14.5: a faixa quebra linha (texto grande, cartão estreito) em vez de estourar.
               Flexible(
                 child: Text(
@@ -228,7 +232,7 @@ class SsCountdownRing extends StatelessWidget {
                   numero,
                   style: AppTheme.number(context, size: size * .28, weight: FontWeight.w500, color: texto),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: SsSpace.fine),
                 Text(
                   label,
                   style: TextStyle(

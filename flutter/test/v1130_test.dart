@@ -256,6 +256,10 @@ void main() {
 
     testWidgets('antes e depois, marcar e desmarcar, aplicar as marcadas e desfazer', (t) async {
       List<SsAiChange>? aplicadas, desfeitas;
+      // v1.126.0: com os respiros na grade a prévia passa dos 600 de altura; a tela do teste cresce para o Aplicar caber.
+      t.view.physicalSize = const Size(800, 700);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
       await _pump(
         t,
         SsAiActionPreview(

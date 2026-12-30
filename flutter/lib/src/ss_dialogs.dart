@@ -6,6 +6,7 @@ import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart' show SsHaptics;
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_button.dart';
 import 'ss_list.dart';
 import 'ss_sheet.dart';
@@ -152,7 +153,7 @@ class _SsConfirmDialogState extends State<SsConfirmDialog> {
               style: TextStyle(color: c.ink2, height: 1.4),
             ),
           if (word != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: SsSpace.standard),
             TextField(
               controller: _texto,
               autofocus: true,
@@ -304,7 +305,7 @@ class _SsPromptDialogState extends State<SsPromptDialog> {
               widget.message!,
               style: TextStyle(color: SsColors.of(context).ink2, fontSize: AppType.sub),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SsSpace.betweenItems),
           ],
           TextFormField(
             controller: _texto,
@@ -479,7 +480,7 @@ class _SsBlockingIndicatorState extends State<SsBlockingIndicator> {
         widget.onCancel != null && (widget.cancelAfter == null || _segundos >= widget.cancelAfter!.inSeconds);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenGroups),
         child: Semantics(
           liveRegion: true,
           label: tempo == null ? texto : '$texto. $tempo',
@@ -487,7 +488,7 @@ class _SsBlockingIndicatorState extends State<SsBlockingIndicator> {
             color: c.surface,
             borderRadius: BorderRadius.circular(AppRadius.card),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+              padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenGroups, vertical: SsSpace.standard),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -499,7 +500,7 @@ class _SsBlockingIndicatorState extends State<SsBlockingIndicator> {
                             dimension: 24,
                             child: CircularProgressIndicator(strokeWidth: 2.6, color: c.accent),
                           ),
-                      SizedBox(width: widget.art == null ? 14 : 16),
+                      SizedBox(width: SsSpace.standard),
                       Flexible(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -510,7 +511,7 @@ class _SsBlockingIndicatorState extends State<SsBlockingIndicator> {
                               style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: AppType.body),
                             ),
                             if (tempo != null) ...[
-                              const SizedBox(height: 2),
+                              const SizedBox(height: SsSpace.fine),
                               Text(
                                 tempo,
                                 style: TextStyle(color: c.muted, fontSize: AppType.label, fontWeight: FontWeight.w600),
@@ -522,7 +523,7 @@ class _SsBlockingIndicatorState extends State<SsBlockingIndicator> {
                     ],
                   ),
                   if (mostraCancelar) ...[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: SsSpace.betweenItems),
                     TextButton(
                       onPressed: _cancelado
                           ? null
@@ -653,7 +654,7 @@ class _Empilhados extends StatelessWidget {
           variant: danger ? SsButtonVariant.danger : SsButtonVariant.primary,
           onPressed: onConfirm,
         ),
-      SizedBox(height: SsDensity.of(context).gap - 4),
+      SizedBox(height: SsDensity.of(context).gap - SsSpace.fine),
       // v1.114.0: abre com o foco no Cancelar (o D-pad da TV e o teclado não confirmam sem querer).
       SsButton(label: cancelLabel, variant: SsButtonVariant.ghost, onPressed: onCancel, autofocus: true),
     ],

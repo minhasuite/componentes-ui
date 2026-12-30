@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 
 /// Ajuste numérico "− valor +": o número (DM Mono) rola na direção da
@@ -231,7 +232,7 @@ class _SsStepperState extends State<SsStepper> {
               children: [
                 Text(text, style: numStyle),
                 if (widget.unit != null) ...[
-                  const SizedBox(width: 4),
+                  const SizedBox(width: SsSpace.fine),
                   Text(
                     widget.unit!,
                     style: TextStyle(color: c.muted, fontSize: AppType.sub, fontWeight: FontWeight.w600),
@@ -260,7 +261,7 @@ class _SsStepperState extends State<SsStepper> {
       onDecrease: on && value > widget.min ? () => _bump(-1) : null,
       child: Container(
         height: alto,
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(SsSpace.inGroup),
         decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(d.radiusField)),
         child: Row(
           children: [
@@ -287,7 +288,7 @@ class _SsStepperState extends State<SsStepper> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 5),
+          padding: const EdgeInsets.only(left: SsSpace.fine, bottom: SsSpace.fine),
           child: ExcludeSemantics(
             child: Text(
               widget.label!.toUpperCase(),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'v1140/mesh_background.dart';
 
 /// Herói com o gradiente da marca: rótulo, o número grande (DM Mono), uma
@@ -78,7 +79,7 @@ class SsHeroCard extends StatelessWidget {
   Widget _custom(BuildContext context) {
     final c = SsColors.of(context);
     final r = BorderRadius.circular(radius ?? AppRadius.card);
-    Widget body = Padding(padding: padding ?? EdgeInsets.all(SsDensity.of(context).cardPad + 2), child: child);
+    Widget body = Padding(padding: padding ?? EdgeInsets.all(SsDensity.of(context).cardPad), child: child);
     body = DefaultTextStyle.merge(
       style: const TextStyle(color: AppColors.onDark),
       child: IconTheme.merge(
@@ -120,11 +121,11 @@ class SsHeroCard extends StatelessWidget {
     if (mesh) {
       return SsMeshBackground(
         radius: AppRadius.card,
-        child: Padding(padding: EdgeInsets.all(SsDensity.of(context).cardPad + 2), child: conteudo),
+        child: Padding(padding: EdgeInsets.all(SsDensity.of(context).cardPad), child: conteudo),
       );
     }
     return Container(
-      padding: EdgeInsets.all(SsDensity.of(context).cardPad + 2),
+      padding: EdgeInsets.all(SsDensity.of(context).cardPad),
       decoration: BoxDecoration(
         gradient: LinearGradient(colors: [SsColors.of(context).brandFrom, SsColors.of(context).brandTo]),
         borderRadius: BorderRadius.circular(AppRadius.card),
@@ -140,7 +141,7 @@ class SsHeroCard extends StatelessWidget {
         label,
         style: const TextStyle(color: AppColors.onDark, fontSize: AppType.sub, fontWeight: FontWeight.w600),
       ),
-      const SizedBox(height: 4),
+      const SizedBox(height: SsSpace.fine),
       Text(
         value,
         style: AppTheme.number(context, size: AppType.statNum, color: AppColors.onDark),
@@ -150,7 +151,10 @@ class SsHeroCard extends StatelessWidget {
           caption!,
           style: TextStyle(color: AppColors.onDark.withValues(alpha: 0.8), fontSize: AppType.sub),
         ),
-      if (chips.isNotEmpty) ...[const SizedBox(height: 10), Wrap(spacing: 6, runSpacing: 6, children: chips)],
+      if (chips.isNotEmpty) ...[
+        const SizedBox(height: SsSpace.betweenItems),
+        Wrap(spacing: SsSpace.inGroup, runSpacing: SsSpace.inGroup, children: chips),
+      ],
     ],
   );
 }
@@ -164,7 +168,7 @@ class SsHeroChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenItems, vertical: SsSpace.fine),
     decoration: BoxDecoration(
       color: AppColors.onDark.withValues(alpha: 0.16),
       borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -173,7 +177,7 @@ class SsHeroChip extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 14, color: AppColors.onDark),
-        const SizedBox(width: 4),
+        const SizedBox(width: SsSpace.fine),
         Flexible(
           child: Text(
             text,

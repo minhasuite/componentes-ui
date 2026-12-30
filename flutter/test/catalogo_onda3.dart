@@ -278,7 +278,7 @@ final catalogoOnda3 = <Componente>[
         'marca',
         'com marca de hoje',
         (_) => _pad(const SsProgress(.42, marker: .6, markerLabel: 'hoje')),
-        tamanho: const Size(360, 64),
+        tamanho: const Size(360, 72),
         aguarde: 700,
       ),
       Estado(

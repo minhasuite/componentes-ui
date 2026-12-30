@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'space.dart';
 
 /// Linha "rótulo … valor" de detalhe, recibo ou resumo. O rótulo à esquerda
 /// nunca é espremido (até 60% da largura); quem cede é o valor: em DM Mono
@@ -59,7 +60,7 @@ class SsValueRow extends StatelessWidget {
     final row = ConstrainedBox(
       constraints: BoxConstraints(minHeight: d.fieldHeight - 8),
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: d.rowPadV - 2),
+        padding: EdgeInsets.symmetric(vertical: d.rowPadV),
         child: LayoutBuilder(
           builder: (context, box) => Row(
             children: [
@@ -100,7 +101,10 @@ class SsValueRow extends StatelessWidget {
               Expanded(
                 child: Align(alignment: Alignment.centerRight, child: valueText),
               ),
-              if (onTap != null) ...[const SizedBox(width: 4), Icon(Icons.chevron_right_rounded, color: c.muted2)],
+              if (onTap != null) ...[
+                const SizedBox(width: SsSpace.fine),
+                Icon(Icons.chevron_right_rounded, color: c.muted2),
+              ],
             ],
           ),
         ),

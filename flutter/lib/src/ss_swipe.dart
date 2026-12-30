@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import 'app_theme.dart';
 import 'motion.dart';
+import 'space.dart';
 
 /// Um lado do [SsSwipeAction]: o fundo [color] com [icon] e [label] que
 /// aparece ao deslizar, e o que acontece ao soltar depois do limite.
@@ -369,7 +370,7 @@ class _SsSwipeActionState extends State<SsSwipeAction> with TickerProviderStateM
         child: Align(
           alignment: dx > 0 ? Alignment.centerLeft : Alignment.centerRight,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenGroups),
             child: Opacity(
               opacity: progress < .25 ? progress * 4 : 1,
               child: Column(
@@ -386,7 +387,7 @@ class _SsSwipeActionState extends State<SsSwipeAction> with TickerProviderStateM
                       child: Icon(side.icon, color: AppColors.onDark, size: 24),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: SsSpace.fine),
                   Text(
                     side.label,
                     style: const TextStyle(
@@ -455,7 +456,7 @@ class _SwipeButtonState extends State<_SwipeButton> {
             child: ClipRect(
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -466,7 +467,7 @@ class _SwipeButtonState extends State<_SwipeButton> {
                           child: Icon(side.icon, color: AppColors.onDark, size: 22),
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      // Sem vão: ícone de 22 + rótulo de até duas linhas cabem nos 56 px da linha (o desenho do ícone já tem folga).
                       // O rótulo só entra quando o botão já tem largura para ele (nada de texto cortado no meio).
                       // v1.106.0: até duas linhas, quebrando no espaço ("Calar / assunto" cabe nos 80 px).
                       Opacity(

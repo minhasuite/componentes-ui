@@ -223,19 +223,19 @@ final catalogoOnda4 = <Componente>[
       'Ao completar o último passo: confete, vibração de sucesso e "Tudo pronto!" com "Fechar".',
     ],
     estados: [
-      Estado('inicio', 'nenhum feito', (_) => _pad(SsChecklistCard(items: _passos(0))), tamanho: const Size(360, 300)),
+      Estado('inicio', 'nenhum feito', (_) => _pad(SsChecklistCard(items: _passos(0))), tamanho: const Size(360, 336)),
       Estado(
         'riscando',
         'passo sendo riscado',
         (_) => _pad(_Troca<int>(1, 2, (v) => SsChecklistCard(items: _passos(v)))),
-        tamanho: const Size(360, 300),
+        tamanho: const Size(360, 336),
         aguarde: 140,
       ),
       Estado(
         'pronto',
         'tudo feito',
         (_) => _pad(SsChecklistCard(items: _passos(4), onDismiss: _nada)),
-        tamanho: const Size(360, 340),
+        tamanho: const Size(360, 356),
       ),
     ],
   ),

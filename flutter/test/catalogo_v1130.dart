@@ -163,7 +163,7 @@ final _v1130 = <Componente>[
         'padrao',
         'três alterações, duas marcadas',
         (_) => _pad(SsAiActionPreview(changes: _mudancas, onApply: (_) async {}, onAdjust: () {}, onCancel: () {})),
-        tamanho: const Size(360, 720),
+        tamanho: const Size(360, 736),
       ),
       Estado(
         'chat',

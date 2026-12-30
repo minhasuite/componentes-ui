@@ -6,6 +6,7 @@ import 'app_theme.dart';
 import 'format.dart';
 import 'motion.dart';
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 import 'v1140/scrub.dart';
 import 'v19/transicoes/chart_transition.dart';
@@ -254,7 +255,7 @@ class _Balao extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenItems, vertical: SsSpace.inGroup),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(AppRadius.thumb),
@@ -272,7 +273,7 @@ class _Balao extends StatelessWidget {
           for (var s = 0; s < series.length; s++)
             if (i < series[s].values.length)
               Padding(
-                padding: const EdgeInsets.only(top: 3),
+                padding: const EdgeInsets.only(top: SsSpace.fine),
                 child: Row(
                   children: [
                     Container(
@@ -280,7 +281,7 @@ class _Balao extends StatelessWidget {
                       height: 7,
                       decoration: BoxDecoration(color: cores[s].$2, shape: BoxShape.circle),
                     ),
-                    const SizedBox(width: 5),
+                    const SizedBox(width: SsSpace.fine),
                     if (series[s].name != null)
                       Flexible(
                         child: Text(
@@ -338,7 +339,7 @@ class SsChartEmpty extends StatelessWidget {
         painter: _Tracejado(c.line),
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(SsSpace.standard),
             child: Text(
               text,
               textAlign: TextAlign.center,

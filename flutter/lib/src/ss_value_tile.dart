@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 import 'density.dart';
+import 'space.dart';
 import 'ss_stat.dart';
 
 /// Linha de lista com nome + valor sem espremer o nome: o nome vai até 2
@@ -87,8 +88,8 @@ class SsValueTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(color: c.muted, fontSize: AppType.meta),
           ),
-        if (details != null) ...[const SizedBox(height: 4), details!],
-        if (below && valueBox != null) ...[const SizedBox(height: 4), valueBox],
+        if (details != null) ...[const SizedBox(height: SsSpace.fine), details!],
+        if (below && valueBox != null) ...[const SizedBox(height: SsSpace.fine), valueBox],
       ],
     );
     final row = Padding(
@@ -105,7 +106,7 @@ class SsValueTile extends StatelessWidget {
                 child: valueBox,
               ),
             ],
-            if (trailing != null) ...[const SizedBox(width: 4), trailing!],
+            if (trailing != null) ...[const SizedBox(width: SsSpace.fine), trailing!],
           ],
         ),
       ),

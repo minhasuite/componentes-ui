@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 import 'v1110/platform.dart';
 import 'v1140/detent_sheet.dart';
@@ -30,7 +31,12 @@ Future<T?> showSsSheet<T>(
   String? subtitle,
   IconData? icon,
   bool dismissible = true,
-  EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(20, 0, 20, 16),
+  EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(
+    SsSpace.betweenGroups,
+    0,
+    SsSpace.betweenGroups,
+    SsSpace.standard,
+  ),
   List<double>? detents,
   int initialDetent = 0,
   bool useRootNavigator = true,
@@ -75,7 +81,7 @@ class SsSheet extends StatelessWidget {
     this.title,
     this.subtitle,
     this.icon,
-    this.padding = const EdgeInsets.fromLTRB(20, 0, 20, 16),
+    this.padding = const EdgeInsets.fromLTRB(SsSpace.betweenGroups, 0, SsSpace.betweenGroups, SsSpace.standard),
     this.showClose,
   });
 
@@ -107,7 +113,7 @@ class SsSheet extends StatelessWidget {
                 children: [
                   Center(
                     child: Container(
-                      margin: const EdgeInsets.only(top: 10, bottom: 6),
+                      margin: const EdgeInsets.only(top: SsSpace.betweenItems, bottom: SsSpace.inGroup),
                       width: 38,
                       height: 5,
                       decoration: BoxDecoration(color: c.muted2, borderRadius: BorderRadius.circular(AppRadius.pill)),
@@ -115,11 +121,19 @@ class SsSheet extends StatelessWidget {
                   ),
                   if (title != null)
                     Padding(
-                      padding: EdgeInsets.fromLTRB(20, 8, fechar ? 48 : 20, 4),
+                      padding: EdgeInsets.fromLTRB(
+                        SsSpace.betweenGroups,
+                        SsSpace.inGroup,
+                        fechar ? SsSpace.block : SsSpace.betweenGroups,
+                        SsSpace.fine,
+                      ),
                       child: SsSheetHeader(title!, subtitle: subtitle, icon: icon),
                     ),
                   Flexible(
-                    child: SingleChildScrollView(padding: padding.add(const EdgeInsets.only(top: 8)), child: child),
+                    child: SingleChildScrollView(
+                      padding: padding.add(const EdgeInsets.only(top: SsSpace.inGroup)),
+                      child: child,
+                    ),
                   ),
                 ],
               ),
@@ -192,7 +206,7 @@ class SsSheetHeader extends StatelessWidget {
                   ),
                 ),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 3),
+                  const SizedBox(height: SsSpace.fine),
                   Text(
                     subtitle!,
                     style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub), height: 1.35),

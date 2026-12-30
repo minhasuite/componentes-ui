@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_list.dart';
 import 'ss_strings.dart';
 
@@ -52,7 +53,7 @@ Future<void> showSsCommandPalette(
       child: Align(
         alignment: Alignment.topCenter,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(SsSpace.betweenItems),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
             child: SsCommandPalette(
@@ -248,11 +249,11 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+              padding: const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.inGroup, SsSpace.inGroup, SsSpace.inGroup),
               child: Row(
                 children: [
                   Icon(Icons.search_rounded, size: 22, color: c.accent),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: SsSpace.betweenItems),
                   Expanded(
                     child: TextField(
                       controller: _ctrl,
@@ -269,7 +270,7 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
                         filled: false,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                        contentPadding: const EdgeInsets.symmetric(vertical: SsSpace.standard),
                         hintText: widget.hint ?? SsStrings.of(context).commandHint,
                         hintStyle: TextStyle(color: c.muted, fontSize: AppType.md, fontWeight: FontWeight.w500),
                       ),
@@ -297,14 +298,18 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
             Flexible(
               child: lista.isEmpty && !_busy
                   ? Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(SsSpace.betweenGroups),
                       child: Text(
                         SsStrings.of(context).nothingFoundFor(_ctrl.text.trim()),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: c.muted, fontSize: AppType.sub),
                       ),
                     )
-                  : ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(8, 0, 8, 10), children: linhas),
+                  : ListView(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, 0, SsSpace.inGroup, SsSpace.betweenItems),
+                      children: linhas,
+                    ),
             ),
           ],
         ),
@@ -336,48 +341,52 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
             HapticFeedback.lightImpact();
             widget.onSelected(cmd);
           },
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: d.rowPadV - 3),
-            child: Row(
-              children: [
-                Container(
-                  width: d.iconTile - 8,
-                  height: d.iconTile - 8,
-                  decoration: BoxDecoration(
-                    color: c.accentSoft,
-                    borderRadius: BorderRadius.circular(d.radiusField - 4),
+          // O respiro vertical da linha desce na densidade compacta; o alvo de toque fica em 48.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: d.minTarget),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: d.rowPadV - SsSpace.fine),
+              child: Row(
+                children: [
+                  Container(
+                    width: d.iconTile - 8,
+                    height: d.iconTile - 8,
+                    decoration: BoxDecoration(
+                      color: c.accentSoft,
+                      borderRadius: BorderRadius.circular(d.radiusField - 4),
+                    ),
+                    child: Icon(cmd.icon, size: d.iconSize - 1, color: c.accentText),
                   ),
-                  child: Icon(cmd.icon, size: d.iconSize - 1, color: c.accentText),
-                ),
-                SizedBox(width: d.gap),
-                Expanded(
-                  child: sub.isEmpty
-                      ? rotulo
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            rotulo,
-                            const SizedBox(height: 1),
-                            Text.rich(
-                              TextSpan(
-                                children: _destaque(
-                                  sub,
-                                  TextStyle(
-                                    color: c.muted,
-                                    fontSize: d.font(AppType.meta),
-                                    fontWeight: FontWeight.w500,
+                  SizedBox(width: d.gap),
+                  Expanded(
+                    child: sub.isEmpty
+                        ? rotulo
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              rotulo,
+                              const SizedBox(height: SsSpace.fine),
+                              Text.rich(
+                                TextSpan(
+                                  children: _destaque(
+                                    sub,
+                                    TextStyle(
+                                      color: c.muted,
+                                      fontSize: d.font(AppType.meta),
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                ),
-                if (primeiro) Icon(Icons.keyboard_return_rounded, size: 16, color: c.accentText),
-              ],
+                            ],
+                          ),
+                  ),
+                  if (primeiro) Icon(Icons.keyboard_return_rounded, size: 16, color: c.accentText),
+                ],
+              ),
             ),
           ),
         ),

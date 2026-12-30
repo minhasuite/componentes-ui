@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'motion.dart';
 import 'motion_view.dart';
+import 'space.dart';
 import 'ss_aurora.dart';
 import 'ss_line_chart.dart' show SsChartEmpty;
 import 'ss_strings.dart';
@@ -328,7 +329,7 @@ class _SsPillBarsState extends State<SsPillBars> {
                             style: AppTheme.number(context, size: AppType.micro, color: c.ink),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: SsSpace.fine),
                         Flexible(
                           child: FractionallySizedBox(
                             heightFactor: hi == 0
@@ -344,7 +345,7 @@ class _SsPillBarsState extends State<SsPillBars> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: SsSpace.inGroup),
                         Text(
                           widget.labels[i],
                           style: TextStyle(

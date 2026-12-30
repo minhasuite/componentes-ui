@@ -112,7 +112,7 @@ final _v1110 = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 170),
+        tamanho: const Size(360, 184),
         plataforma: _ios,
       ),
     ],

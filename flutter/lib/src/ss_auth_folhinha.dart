@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 import 'v11030/titulo.dart';
 
@@ -108,7 +109,15 @@ class SsAuthFolhinha extends StatelessWidget {
     return s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
   }
 
-  Widget _cabecalho(BuildContext context, {EdgeInsets padding = const EdgeInsets.fromLTRB(28, 34, 28, 0)}) {
+  Widget _cabecalho(
+    BuildContext context, {
+    EdgeInsets padding = const EdgeInsets.fromLTRB(
+      SsSpace.betweenSections,
+      SsSpace.betweenSections,
+      SsSpace.betweenSections,
+      0,
+    ),
+  }) {
     final c = SsColors.of(context);
     return Padding(
       padding: padding,
@@ -140,7 +149,15 @@ class SsAuthFolhinha extends StatelessWidget {
     );
   }
 
-  Widget _corpo(BuildContext context, {EdgeInsets padding = const EdgeInsets.fromLTRB(28, 24, 28, 28)}) {
+  Widget _corpo(
+    BuildContext context, {
+    EdgeInsets padding = const EdgeInsets.fromLTRB(
+      SsSpace.betweenSections,
+      SsSpace.betweenGroups,
+      SsSpace.betweenSections,
+      SsSpace.betweenSections,
+    ),
+  }) {
     final c = SsColors.of(context);
     return Padding(
       padding: padding,
@@ -154,13 +171,13 @@ class SsAuthFolhinha extends StatelessWidget {
             scramble: scrambleTitle,
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: SsSpace.inGroup),
             Text(
               subtitle!,
               style: TextStyle(color: c.muted, fontSize: AppType.body),
             ),
           ],
-          const SizedBox(height: 20),
+          const SizedBox(height: SsSpace.betweenGroups),
           ...children,
         ],
       ),
@@ -170,7 +187,7 @@ class SsAuthFolhinha extends StatelessWidget {
   Widget _faixa(
     BuildContext context, {
     BorderRadius? radius,
-    EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
+    EdgeInsets padding = const EdgeInsets.symmetric(horizontal: SsSpace.betweenSections, vertical: SsSpace.standard),
   }) {
     final c = SsColors.of(context);
     return Container(
@@ -182,7 +199,7 @@ class SsAuthFolhinha extends StatelessWidget {
             child: Text(product, style: AppTheme.display(context, size: 24, color: AppColors.onDark)),
           ),
           if (tagline != null) ...[
-            const SizedBox(width: 16),
+            const SizedBox(width: SsSpace.standard),
             Flexible(
               child: Text(
                 tagline!,
@@ -234,18 +251,28 @@ class SsAuthFolhinha extends StatelessWidget {
 
   Widget _palco(BuildContext context, Widget miolo) => Center(
     child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 28, 16, 56),
+      padding: const EdgeInsets.fromLTRB(
+        SsSpace.standard,
+        SsSpace.betweenSections,
+        SsSpace.standard,
+        SsSpace.block + SsSpace.inGroup,
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _marca(context),
-            const SizedBox(height: 18),
+            const SizedBox(height: SsSpace.standard),
             miolo,
             if (footer.isNotEmpty) ...[
-              const SizedBox(height: 18),
-              Wrap(alignment: WrapAlignment.center, spacing: 18, runSpacing: 8, children: footer),
+              const SizedBox(height: SsSpace.standard),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: SsSpace.standard,
+                runSpacing: SsSpace.inGroup,
+                children: footer,
+              ),
             ],
           ],
         ),
@@ -261,7 +288,7 @@ class SsAuthFolhinha extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _prego(c),
-        const SizedBox(height: 4),
+        const SizedBox(height: SsSpace.fine),
         Container(
           decoration: BoxDecoration(color: c.surface, boxShadow: _sombra(c)),
           child: Column(
@@ -269,7 +296,12 @@ class SsAuthFolhinha extends StatelessWidget {
             children: [
               _cabecalho(context),
               Container(
-                padding: const EdgeInsets.fromLTRB(28, 4, 28, 20),
+                padding: const EdgeInsets.fromLTRB(
+                  SsSpace.betweenSections,
+                  SsSpace.fine,
+                  SsSpace.betweenSections,
+                  SsSpace.betweenGroups,
+                ),
                 decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: c.ink, width: 2)),
                 ),
@@ -277,10 +309,10 @@ class SsAuthFolhinha extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     _numero(context, _dia, 104),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: SsSpace.standard),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.only(bottom: SsSpace.inGroup),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -323,7 +355,12 @@ class SsAuthFolhinha extends StatelessWidget {
         _faixa(
           context,
           radius: const BorderRadius.vertical(top: Radius.circular(12)),
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 14),
+          padding: const EdgeInsets.fromLTRB(
+            SsSpace.betweenGroups,
+            SsSpace.standard,
+            SsSpace.betweenGroups,
+            SsSpace.standard,
+          ),
         ),
         Container(
           decoration: BoxDecoration(color: c.surface, boxShadow: _sombra(c)),
@@ -332,7 +369,12 @@ class SsAuthFolhinha extends StatelessWidget {
             children: [
               CustomPaint(size: const Size.fromHeight(4), painter: _Picote(c.page)),
               Padding(
-                padding: const EdgeInsets.fromLTRB(28, 16, 28, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  SsSpace.betweenSections,
+                  SsSpace.standard,
+                  SsSpace.betweenSections,
+                  0,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
@@ -352,8 +394,13 @@ class SsAuthFolhinha extends StatelessWidget {
         ),
         ExcludeSemantics(
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 10),
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
+            margin: const EdgeInsets.symmetric(horizontal: SsSpace.betweenItems),
+            padding: const EdgeInsets.fromLTRB(
+              SsSpace.standard,
+              SsSpace.standard,
+              SsSpace.standard,
+              SsSpace.betweenItems,
+            ),
             decoration: BoxDecoration(color: c.surface, boxShadow: _sombra(c)),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -370,7 +417,7 @@ class SsAuthFolhinha extends StatelessWidget {
           ),
         ),
         Container(
-          margin: const EdgeInsets.symmetric(horizontal: 20),
+          margin: const EdgeInsets.symmetric(horizontal: SsSpace.betweenGroups),
           height: 8,
           decoration: BoxDecoration(
             color: c.surface,
@@ -392,23 +439,37 @@ class SsAuthFolhinha extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _prego(c),
-              const SizedBox(height: 4),
+              const SizedBox(height: SsSpace.fine),
               Container(
                 decoration: BoxDecoration(color: c.surface, boxShadow: _sombra(c)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _cabecalho(context, padding: EdgeInsets.fromLTRB(32, largo ? 40 : 26, 32, 0)),
-                    const SizedBox(height: 8),
+                    _cabecalho(
+                      context,
+                      padding: EdgeInsets.fromLTRB(
+                        SsSpace.betweenSections,
+                        largo ? SsSpace.block : SsSpace.betweenGroups,
+                        SsSpace.betweenSections,
+                        0,
+                      ),
+                    ),
+                    const SizedBox(height: SsSpace.inGroup),
                     Center(child: _numero(context, _dia, largo ? 260 : 128)),
-                    SizedBox(height: largo ? 20 : 12),
+                    SizedBox(height: largo ? SsSpace.betweenGroups : SsSpace.betweenItems),
                     Text(
                       _semana(context, _dia),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: AppType.headerTitle),
                     ),
-                    SizedBox(height: largo ? 28 : 16),
-                    _faixa(context, padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 18)),
+                    SizedBox(height: largo ? SsSpace.betweenSections : SsSpace.standard),
+                    _faixa(
+                      context,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: SsSpace.betweenSections,
+                        vertical: SsSpace.standard,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -419,7 +480,7 @@ class SsAuthFolhinha extends StatelessWidget {
         final painel = ColoredBox(
           color: c.surface,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 32),
+            padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenSections, vertical: SsSpace.betweenSections),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -430,10 +491,10 @@ class SsAuthFolhinha extends StatelessWidget {
                 if (largo) const Spacer(),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
-                  child: _corpo(context, padding: const EdgeInsets.symmetric(vertical: 32)),
+                  child: _corpo(context, padding: const EdgeInsets.symmetric(vertical: SsSpace.betweenSections)),
                 ),
                 if (largo) const Spacer(),
-                if (footer.isNotEmpty) Wrap(spacing: 18, runSpacing: 8, children: footer),
+                if (footer.isNotEmpty) Wrap(spacing: SsSpace.standard, runSpacing: SsSpace.inGroup, children: footer),
               ],
             ),
           ),
@@ -444,7 +505,12 @@ class SsAuthFolhinha extends StatelessWidget {
             children: [
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(48, 32, 48, 32),
+                  padding: const EdgeInsets.fromLTRB(
+                    SsSpace.block,
+                    SsSpace.betweenSections,
+                    SsSpace.block,
+                    SsSpace.betweenSections,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -467,12 +533,12 @@ class SsAuthFolhinha extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(SsSpace.standard),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _marca(context, align: TextAlign.start),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: SsSpace.betweenItems),
                     folhinha,
                   ],
                 ),

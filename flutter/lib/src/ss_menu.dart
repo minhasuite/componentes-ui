@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
+import 'space.dart';
 import 'v1110/cupertino.dart';
 import 'v1110/platform.dart';
 import 'density.dart';
@@ -211,7 +212,7 @@ class _MenuRoute extends PopupRoute<int> {
             child: IntrinsicWidth(
               stepWidth: 56,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: const EdgeInsets.symmetric(vertical: SsSpace.inGroup),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -225,7 +226,7 @@ class _MenuRoute extends PopupRoute<int> {
                             child: Container(
                               // 48 (o alvo mínimo) até no compacto; 52 no confortável.
                               constraints: BoxConstraints(minHeight: d.target(d.controlHeight)),
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenItems),
                               alignment: AlignmentDirectional.centerStart,
                               child: SsRouteStagger(index: i, child: SsMenuActionRow(a)),
                             ),

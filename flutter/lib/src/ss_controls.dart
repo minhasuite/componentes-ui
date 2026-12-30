@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_theme.dart';
 import 'density.dart';
 import 'motion.dart';
+import 'space.dart';
 import 'ss_strings.dart';
 import 'v11140/focus.dart' show SsFocusTarget, ssFocusVisible, ssOkKeys;
 
@@ -45,7 +46,7 @@ class SsSegmented<T> extends StatelessWidget {
     final i = segments.indexWhere((s) => s.$1 == value).clamp(0, n - 1);
     final seg = Container(
       height: d.segmentHeight,
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(SsSpace.fine),
       decoration: BoxDecoration(
         color: onDark ? AppColors.onDark.withValues(alpha: .1) : c.field,
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -206,7 +207,7 @@ class SsFilterChip extends StatelessWidget {
     if (cor != null && !cheio) {
       // Bolinha da cor, com o ✓ dentro quando marcada.
       marca = Padding(
-        padding: const EdgeInsets.only(right: 7),
+        padding: const EdgeInsets.only(right: SsSpace.inGroup),
         child: Container(
           width: 18,
           height: 18,
@@ -230,7 +231,7 @@ class SsFilterChip extends StatelessWidget {
             maxWidth: 21,
             alignment: Alignment.centerLeft,
             child: Padding(
-              padding: const EdgeInsets.only(right: 5),
+              padding: const EdgeInsets.only(right: SsSpace.fine),
               child: SsCheckMark(value: selected, size: 16, color: fg, strokeWidth: 2.2),
             ),
           ),
@@ -248,7 +249,7 @@ class SsFilterChip extends StatelessWidget {
             maxWidth: 21,
             alignment: Alignment.centerLeft,
             child: Padding(
-              padding: const EdgeInsets.only(right: 5),
+              padding: const EdgeInsets.only(right: SsSpace.fine),
               child: SizedBox.square(
                 dimension: 16,
                 child: Stack(
@@ -303,7 +304,7 @@ class SsFilterChip extends StatelessWidget {
               child: AnimatedContainer(
                 duration: dur,
                 height: d.chipHeight,
-                padding: EdgeInsets.symmetric(horizontal: d.padX - 4),
+                padding: EdgeInsets.symmetric(horizontal: d.gap),
                 decoration: BoxDecoration(
                   color: fundo,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -358,7 +359,7 @@ class SsChipBar extends StatefulWidget {
   const SsChipBar({
     super.key,
     required this.children,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.padding = const EdgeInsets.symmetric(horizontal: SsSpace.standard),
     this.fade = false,
     this.wrapAbove,
     this.currentIndex,
@@ -718,7 +719,7 @@ class _SsSearchFieldState extends State<SsSearchField> {
 
     final linha = Row(
       children: [
-        if (recolhe) lupa else ...[SizedBox(width: d.padX - 4), lupa, SizedBox(width: d.gap - 4)],
+        if (recolhe) lupa else ...[SizedBox(width: d.gap), lupa, SizedBox(width: d.gap - SsSpace.fine)],
         // v1.9.2: o nó do campo no leitor de tela (e no ssA11yAudit) tem 48, não a altura de dentro da
         // caixa (44; 36 no compacto).
         Expanded(child: campo),
@@ -737,7 +738,7 @@ class _SsSearchFieldState extends State<SsSearchField> {
             ),
           )
         else if (widget.suffix == null || (recolhe && !aberto))
-          SizedBox(width: d.padX - 4),
+          SizedBox(width: d.gap),
         if (!recolhe || aberto) ?widget.suffix,
       ],
     );
