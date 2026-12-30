@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.129.0
+      ref: v1.130.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.129.0
+      ref: v1.130.0
 ```
 
 ## Acesso
@@ -666,6 +666,18 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.130.0: contraste do botão primário no escuro e do selo `ghost`
+
+Card minhasuite/issues#445 (a 4b nas telas iniciais do Meu Personal, Meu Tempo e Minha Automação). **Menor, a
+assinatura não quebra; só a cor muda**, achada pelo `textContrastGuideline` dos testes da tela inicial:
+
+- `SsButton` primário (e quem o usa, como as ações do `SsNotice`): o fundo passa de `accent` para `accentSolid`, o
+  acento que o `SsBrand` já documenta para fundo com texto branco. No escuro o `accent` é claro demais (violeta
+  `#8F7DFF` com branco dava 3,2:1); o `accentSolid` do escuro (`#6D5CF6`) passa de 4,5:1. No claro, nas paletas
+  prontas, é o mesmo tom de antes. O web já pintava o primário com `--grad`, que passa.
+- `SsBadge(variant: SsBadgeVariant.ghost)`: o texto passa de `muted` para `ink2` (o `muted` sobre o `ghostSoft` dava
+  4,2:1 no claro).
 
 ## v1.129.0: as peças das pastas v14 em diante na grade de 8 (SsSpace) e a trava bloqueante na CI
 
@@ -7486,6 +7498,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.130.0` (30/12/2026): seção "v1.130.0". Menor, a assinatura não quebra, só a cor: o `SsButton` primário pinta com o `accentSolid` (no escuro o branco sobre o `accent` dava 3,2:1) e o texto do `SsBadge` `ghost` passa a `ink2` (minhasuite/issues#445).
 - `v1.129.0` (30/12/2026): seção "v1.129.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças de `flutter/lib/src/v14` em diante (`v1xxx`, `v19/*`, `v20`…`v28`) foram para a grade de 8 pelo `SsSpace` e pelos tokens da densidade; mais de 4 px em `SsAuthCartaz`, `SsSideMenu` (linhas 4 px mais altas), pílulas do `SsTreeView` e do `SsWhatsNew`, `SsJobProgress`, `SsNfeCard`, `SsCaptureHub`, `SsChatActionCard` e `SsNewsDialog`. Padrão que mudou: `SsDetentSheet`/`showSsDetentSheet` `padding` 20 → 24 dos lados. 5 exceções com motivo. O pacote inteiro está na escala e **a trava `conferir_espacamento` passa a reprovar na CI** (minhasuite/issues#450). Confira as telas ao subir.
 - `v1.128.0` (30/12/2026): seção "v1.128.0". Menor, nenhuma classe muda de nome, mas **o visual de respiro do web muda alguns px**: padding, margin e gap de `engine.css`, dos `v09_*.css` e do `safe_area_web.css` foram para a escala `SsSpace` (passo mais perto; as contas com multiplicador da densidade viraram o token mais perto). Mais de 4 px só em `.ss-empty`, `.ss-choice`, `.ss-dialog-body` e `.ss-file-drop-zone`. Acréscimo: a trava do CSS (`trava_espacamento_test.rb`, exceção `/* ss-space: ok <motivo> */`), que reprova esses arquivos e só relata os demais (minhasuite/issues#451). Confira as telas ao subir.
 - `v1.127.0` (30/12/2026): seção "v1.127.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças de `flutter/lib/src/v09`, `v10`, `v12` e `v13` foram para a grade de 8 pelo `SsSpace` e pelos tokens da densidade (sem conta com número em cima do token); cards com 20 → 24, `SsDataTable` com a célula em 8/12/16, e caixa de altura fixa em volta de uma peça pode estourar. Nenhum valor padrão de parâmetro mudou; 7 exceções com motivo. A trava zera nas quatro pastas (`conferir_espacamento_pastas_test`) e segue em `--relatorio` na CI (minhasuite/issues#449).
