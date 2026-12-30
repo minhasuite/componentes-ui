@@ -27,7 +27,7 @@
   }
 
   /* ── Moldura: o foco não cai embaixo da barra do topo ── */
-  :root { --ss-top-room: calc(max(var(--ss-control-h) + 1.25rem, var(--ss-control-h) + var(--ss-pad-y) * 2.4) + 1px + env(safe-area-inset-top, 0px) + .75rem); }
+  :root { --ss-top-room: calc(max(var(--ss-control-h) + 1.25rem, var(--ss-control-h) + var(--ss-pad-y) * 2) + 1px + env(safe-area-inset-top, 0px) + .75rem); }
   html:has(.ss-shell-top) { scroll-padding-top: var(--ss-top-room); }
 }
 

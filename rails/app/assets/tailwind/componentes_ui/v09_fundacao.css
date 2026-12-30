@@ -63,7 +63,7 @@
        <span class="ss-swatch-dots"><i></i><i></i><i></i><i></i></span><span class="ss-swatch-bar"></span>
        <span class="ss-swatch-name">Eucalipto</span></button>
      Cores próprias: style="--p1:…;--p2:…;--p3:…;--p4:…". Sem blur (é pequeno e fica na página). */
-  .ss-swatch { display: inline-grid; justify-items: center; gap: .4rem; padding: .55rem .6rem .5rem; border-radius: 22px; cursor: pointer;
+  .ss-swatch { display: inline-grid; justify-items: center; gap: .5rem; padding: .5rem .5rem .5rem; border-radius: 22px; cursor: pointer;
     background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 90%, transparent), color-mix(in srgb, var(--field) 80%, transparent));
     border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); color: var(--ink-2); font: 700 .72rem var(--font-sans);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 6px 16px -10px rgba(20, 22, 40, .3);
@@ -81,9 +81,9 @@
   .ss-swatch-dots i:nth-child(4) { background: var(--p4, var(--sw4)); }
   .ss-swatch-bar { display: block; width: 100%; min-width: 4.5rem; height: .45rem; border-radius: 999px;
     background: linear-gradient(90deg, var(--p1, var(--sw1)), var(--p2, var(--sw2)), var(--p3, var(--sw3)), var(--p4, var(--sw4))); }
-  .ss-swatch-lg .ss-swatch-dots i { width: 3rem; height: 3rem; margin-right: -.8rem; }
+  .ss-swatch-lg .ss-swatch-dots i { width: 3rem; height: 3rem; margin-right: -.75rem; }
   .ss-swatch-lg .ss-swatch-bar { height: .9rem; }
-  .ss-swatch-lg { padding: .9rem 1rem .8rem; border-radius: 30px; gap: .6rem; font-size: .8rem; }
+  .ss-swatch-lg { padding: 1rem 1rem .75rem; border-radius: 30px; gap: .5rem; font-size: .8rem; }
 }
 
 @layer components {
