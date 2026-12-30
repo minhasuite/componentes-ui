@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.127.0
+      ref: v1.128.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.127.0
+      ref: v1.128.0
 ```
 
 ## Acesso
@@ -667,7 +667,7 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
-## v1.127.0: o CSS da gem na escala de espaçamento e a trava do CSS
+## v1.128.0: o CSS da gem na escala de espaçamento e a trava do CSS
 
 Parte 5a de minhasuite/issues#447 (card minhasuite/issues#451). **Menor, nenhuma classe nem token mudou de nome**, mas
 **muda o visual de respiro no web**: todo `padding`, `margin`, `gap` e `scroll-padding` de `engine.css`, dos sete
@@ -7418,7 +7418,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.127.0` (30/12/2026): seção "v1.127.0". Menor, nenhuma classe muda de nome, mas **o visual de respiro do web muda alguns px**: padding, margin e gap de `engine.css`, dos `v09_*.css` e do `safe_area_web.css` foram para a escala `SsSpace` (passo mais perto; as contas com multiplicador da densidade viraram o token mais perto). Mais de 4 px só em `.ss-empty`, `.ss-choice`, `.ss-dialog-body` e `.ss-file-drop-zone`. Acréscimo: a trava do CSS (`trava_espacamento_test.rb`, exceção `/* ss-space: ok <motivo> */`), que reprova esses arquivos e só relata os demais (minhasuite/issues#451). Confira as telas ao subir.
+- `v1.128.0` (30/12/2026): seção "v1.128.0". Menor, nenhuma classe muda de nome, mas **o visual de respiro do web muda alguns px**: padding, margin e gap de `engine.css`, dos `v09_*.css` e do `safe_area_web.css` foram para a escala `SsSpace` (passo mais perto; as contas com multiplicador da densidade viraram o token mais perto). Mais de 4 px só em `.ss-empty`, `.ss-choice`, `.ss-dialog-body` e `.ss-file-drop-zone`. Acréscimo: a trava do CSS (`trava_espacamento_test.rb`, exceção `/* ss-space: ok <motivo> */`), que reprova esses arquivos e só relata os demais (minhasuite/issues#451). Confira as telas ao subir.
 - `v1.127.0` (30/12/2026): seção "v1.127.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças de `flutter/lib/src/v09`, `v10`, `v12` e `v13` foram para a grade de 8 pelo `SsSpace` e pelos tokens da densidade (sem conta com número em cima do token); cards com 20 → 24, `SsDataTable` com a célula em 8/12/16, e caixa de altura fixa em volta de uma peça pode estourar. Nenhum valor padrão de parâmetro mudou; 7 exceções com motivo. A trava zera nas quatro pastas (`conferir_espacamento_pastas_test`) e segue em `--relatorio` na CI (minhasuite/issues#449).
 - `v1.126.0` (30/12/2026): seção "v1.126.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças da raiz de `flutter/lib/src` foram para a grade de 8 pelo `SsSpace` (6 → 8, 10 → 12, 14 → 16, 20 → 24); caixa de altura fixa em volta de uma peça pode estourar. Padrões que mudaram: `showSsSheet`/`SsSheet` `padding` 20 → 24 dos lados e o `contentPadding` horizontal do campo no `AppTheme` (`padX - 2` → `padX`). As subpastas ficam para as próximas partes; a trava segue em `--relatorio` na CI (minhasuite/issues#448).
 - `v1.125.0` (30/12/2026): seção "v1.125.0". Menor, a assinatura não quebra: `ssEdgeToEdge()` (o helper do `main` e da volta da tela cheia) e `SsSystemBars` (no `builder:` do `MaterialApp`: ícones das barras pelo tema e a faixa da cor da superfície só sob os 3 botões). Padrão que mudou: o `SsAdaptiveScaffold` largo recua o corpo da direita (3 botões no paisagem) e tira a esquerda e a direita do `MediaQuery` do corpo. No app: chamar o helper, pôr o `SsSystemBars`, tirar o `SystemChrome` à mão e o `SafeArea` duplicado das telas do shell (minhasuite/issues#462).

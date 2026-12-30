@@ -76,7 +76,7 @@ class V120WebTest < ComponentTest
     assert_includes css, "html:has(.ss-shell-top) { scroll-padding-top: var(--ss-top-room); }"
     assert_match(/--ss-top-room: calc\(max\(var\(--ss-control-h\) \+ 1\.25rem, var\(--ss-control-h\) \+ var\(--ss-pad-y\) \* 2\) \+ 1px \+ env\(safe-area-inset-top, 0px\)/, css)
     assert_includes css, "html:has(.ss-shell-top.is-bare) { scroll-padding-top: 0; }"
-    # A conta segue a da barra (v09_layout.css): mínimo control-h + 1.25rem, padding vertical pad-y (v1.127.0: era pad-y * 1.2).
+    # A conta segue a da barra (v09_layout.css): mínimo control-h + 1.25rem, padding vertical pad-y (v1.128.0: era pad-y * 1.2).
     layout = CSS.join("v09_layout.css").read
     assert_includes layout, "min-height: calc(var(--ss-control-h) + 1.25rem); padding: var(--ss-pad-y) "
   end

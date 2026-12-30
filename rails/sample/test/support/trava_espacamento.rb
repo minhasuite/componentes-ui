@@ -1,4 +1,4 @@
-# v1.127.0: a trava da escala de espaçamento no CSS da gem (o par do conferir_espacamento do Flutter).
+# v1.128.0: a trava da escala de espaçamento no CSS da gem (o par do conferir_espacamento do Flutter).
 # Ruby puro (sem Rails), para rodar também fora do teste:
 #   ruby -r ./test/support/trava_espacamento -e 'puts TravaEspacamento.conferir(Dir["../app/assets/tailwind/componentes_ui/*.css"])'
 #
