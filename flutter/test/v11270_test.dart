@@ -1,6 +1,6 @@
 // v1.127.0 (minhasuite/issues#449, parte 3 da #447): as peças de lib/src/v09, v10, v12 e v13 na grade de 8 pelo
 // SsSpace. A trava zerada nas pastas e o teto de exceções estão no conferir_espacamento_pastas_test; aqui, a versão,
-// a seção do README e a célula da tabela no vão da densidade.
+// a seção do README e os degraus do SsSpace.nearest usados na migração.
 import 'dart:io';
 
 import 'package:componentes_ui/componentes_ui.dart';

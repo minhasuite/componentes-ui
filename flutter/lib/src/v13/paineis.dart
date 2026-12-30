@@ -86,7 +86,7 @@ class SsAsideLayout extends StatelessWidget {
   final Widget? aside;
   final double breakpoint;
 
-  /// Espaço entre o principal e a coluna (padrão: 1,67 × o `gap` da densidade).
+  /// Espaço entre o principal e a coluna (padrão: `SsSpace.betweenGroups` na densidade, 16/24/32).
   final double? spacing;
   final String? asideLabel;
 

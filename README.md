@@ -706,11 +706,11 @@ dart run bin/conferir_espacamento.dart lib/src/v09 lib/src/v10 lib/src/v12 lib/s
   - `SsKpiCard`: o vão do cabeçalho ao valor é `d.space(8)` (era `gap * .7`); `SsRankList`: 8 entre o número e o
     nome (era `gap * .8`);
   - `SsPhotoCard`: o respiro do texto sobre a foto é o `cardPad` (era `cardPad * .9`) e o topo
-    com subtítulo 40 → 48; `SsMasonry` sem `spacing:` usa `d.space(24)` (16/24/32; era `gap * 1.67`, 13/20/27).
+    com subtítulo 40 → 48; `SsAsideLayout` sem `spacing:` usa `d.space(24)` (16/24/32; era `gap * 1.67`, 13/20/27).
 - **Padrões públicos que mudaram de valor:** nenhum valor padrão de parâmetro mudou de px (`padding:` de
   `SsLogbook`/`SsLogbook.sliver` continua `only(bottom: 24)`, agora `SsSpace.betweenGroups`). O padrão calculado do
   `SsRows(padding:)` passa de `symmetric(horizontal: padX - 4, vertical: space(4))` a `symmetric(horizontal: padX,
-  vertical: space(4))`, e o do `SsMasonry(spacing:)` está acima.
+  vertical: space(4))`, e o do `SsAsideLayout(spacing:)` está acima.
 - **Exceções (`// ss-space: ok <motivo>`), 7 nas quatro pastas**, só onde não é respiro: o anel de seleção de 3 px
   da miniatura do `SsThumbRail`, o ponto de não lido do `SsNoticeCard` centrado na 1ª linha do título (com o
   título e a hora assentados na mesma linha, 1 e 3 px), o texto do `SsProseList` numerado centrado no círculo do número
