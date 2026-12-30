@@ -341,48 +341,52 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
             HapticFeedback.lightImpact();
             widget.onSelected(cmd);
           },
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: d.rowPadV - SsSpace.fine),
-            child: Row(
-              children: [
-                Container(
-                  width: d.iconTile - 8,
-                  height: d.iconTile - 8,
-                  decoration: BoxDecoration(
-                    color: c.accentSoft,
-                    borderRadius: BorderRadius.circular(d.radiusField - 4),
+          // O respiro vertical da linha desce na densidade compacta; o alvo de toque fica em 48.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: d.minTarget),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: d.rowPadV - SsSpace.fine),
+              child: Row(
+                children: [
+                  Container(
+                    width: d.iconTile - 8,
+                    height: d.iconTile - 8,
+                    decoration: BoxDecoration(
+                      color: c.accentSoft,
+                      borderRadius: BorderRadius.circular(d.radiusField - 4),
+                    ),
+                    child: Icon(cmd.icon, size: d.iconSize - 1, color: c.accentText),
                   ),
-                  child: Icon(cmd.icon, size: d.iconSize - 1, color: c.accentText),
-                ),
-                SizedBox(width: d.gap),
-                Expanded(
-                  child: sub.isEmpty
-                      ? rotulo
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            rotulo,
-                            const SizedBox(height: SsSpace.fine),
-                            Text.rich(
-                              TextSpan(
-                                children: _destaque(
-                                  sub,
-                                  TextStyle(
-                                    color: c.muted,
-                                    fontSize: d.font(AppType.meta),
-                                    fontWeight: FontWeight.w500,
+                  SizedBox(width: d.gap),
+                  Expanded(
+                    child: sub.isEmpty
+                        ? rotulo
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              rotulo,
+                              const SizedBox(height: SsSpace.fine),
+                              Text.rich(
+                                TextSpan(
+                                  children: _destaque(
+                                    sub,
+                                    TextStyle(
+                                      color: c.muted,
+                                      fontSize: d.font(AppType.meta),
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                ),
-                if (primeiro) Icon(Icons.keyboard_return_rounded, size: 16, color: c.accentText),
-              ],
+                            ],
+                          ),
+                  ),
+                  if (primeiro) Icon(Icons.keyboard_return_rounded, size: 16, color: c.accentText),
+                ],
+              ),
             ),
           ),
         ),

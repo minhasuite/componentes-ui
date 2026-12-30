@@ -391,7 +391,7 @@ class SsAuthLegalLinks extends StatelessWidget {
   final ValueChanged<String> onOpen;
 
   /// Folga de cada lado do link (o alvo cresce para fora do texto).
-  static const double _pad = 6;
+  static const double _pad = SsSpace.inGroup;
 
   /// Até onde a fonte do rodapé desce para os dois links caberem numa linha (com fonte grande em tela estreita).
   static const double minScale = 1.2;

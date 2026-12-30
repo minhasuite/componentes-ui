@@ -696,6 +696,9 @@ dart run componentes_ui:conferir_espacamento $(ls lib/src/*.dart | grep -v '\.g\
   ficou como estava (já arredonda).
 - **`SsPlanCard`:** o respiro do cartão foi de 20 para 16 (o do card, `standard`) e o ícone dos recursos fica a 8 do
   texto, para o botão de assinar continuar à vista no carrossel de 360 dp com texto 1,3×.
+- **`SsCommandPalette`:** a linha do comando tem no mínimo 48 de altura (`d.minTarget`); no compacto ela era de 38
+  e passa a 48. No padrão e no confortável nada muda.
+- **`SsAuthLegalLinks`:** a folga de cada lado do link foi de 6 para 8 (`inGroup`).
 - **`SsSwipeAction`:** o rótulo do botão de ação fica colado ao ícone (o vão de 2 saiu), para o rótulo de duas linhas caber nos
   56 px da linha.
 - **Exceções (`// ss-space: ok <motivo>`), 13 na raiz**, só onde não é respiro: os pontos e o mapa de calor do
