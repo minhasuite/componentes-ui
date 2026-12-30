@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.122.0
+      ref: v1.123.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.122.0
+      ref: v1.123.0
 ```
 
 ## Acesso
@@ -666,6 +666,76 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.123.0: hierarquia da tela inicial (SsAttentionLine, SsFabScaffold e SsHeroSlot) e o ssHomeScreenCheck
+
+Pedido de minhasuite/issues#438 (ui-design 4b: herói primeiro, avisos depois numa linha, uma cor de alerta, botão
+flutuante sem cobrir). **Acréscimo; nada muda para quem não usa as peças novas** (o `SsScreenHeader` e o
+`safeListPadding` só mudam dentro do `SsFabScope`). Só Flutter; o web vem no card da 4b do web.
+
+- **`SsAttentionLine(items:, footer:, sheetTitle:, padding:)`**: a linha que resume os avisos, logo abaixo do herói.
+  Sem aviso, `SizedBox.shrink()` (o `padding:` some junto); com um, o título dele; com dois ou mais,
+  "N coisas pedem atenção ›" (`SsStrings.attentionCount`). No máximo 2 linhas, com reticências, numa cor só: o tom
+  do aviso mais grave (perigo > atenção > sucesso/informação), pelo `SsTone`, sem cor literal. O toque abre a folha
+  (`showSsSheet`, título `SsStrings.attentionTitle`, "Pedem atenção") com todos os avisos; cada
+  `SsAttentionItem(title:, subtitle:, tone:, icon:, onTap:, actions:)` mostra o toque (com ›) e/ou os botões
+  (`SsAttentionAction(label, onPressed, primary:)`), e o `footer:` vira links no fim ("Ver todos os alertas"). A
+  folha fecha antes de chamar o toque ou o botão. Leitor de tela: o texto da linha e "Abre a lista de avisos"
+  (`attentionOpenHint`). `SsAttentionLine.open(context, items)` abre a mesma folha de fora.
+- **`SsFabScaffold(body:, floatingActionButton:, bottomNavigationBar:)`** (ou `SsFabScope(child: Scaffold(...))`): o
+  `SsFab` de dentro se registra, e o fim da rolagem do `SsScreenHeader` ganha uma fatia do `SsFab.clearance` (altura
+  do botão + 16 da margem do Scaffold + 16 de respiro). Sem o botão na tela (quem só lê, um `Consumer` que devolve
+  `SizedBox.shrink()`, seleção ativa) o respiro some. O `safeListPadding` dentro do escopo usa o respiro do escopo
+  (com ou sem `fab:`), e dentro do `SsScreenHeader` não soma de novo. Tire o padding fixo de baixo (96, 112, 128) da
+  tela que passar a usar. `SsFabScope.clearanceOf(context)` dá o valor para quem monta a rolagem à mão.
+- **`SsHeroSlot(child:)`**: a marca do herói, sem efeito visual, que o teste acha.
+- **`ssHomeScreenCheck`** (em `package:componentes_ui/testing.dart`, com `SsHomeMode`, `ssHeroFirstProblems` e
+  `ssFabOverlapProblems`): monta a tela em 4 modos (claro e escuro × texto 1,0 e 1,6×, por
+  `platformBrightnessTestValue`/`textScaleFactorTestValue`) e confere (a) que nada vem antes do `SsHeroSlot` na
+  rolagem dele, fora o cabeçalho e o que casar com `allowBeforeHero:` (estado vazio, onboarding); (b) que, rolando
+  até o fim, nada visível cruza o retângulo do `SsFab` (`requireFab: true` reprova sem ele); (c) com `SHOTS_DIR`
+  (`--dart-define` ou ambiente) ou `shotsDir:`, salva `<name>-<modo>.png` e `<name>-<modo>-fim.png`. Usa as fontes
+  do `ssPreloadFonts()` do `flutter_test_config.dart`, sem fonte do sistema.
+
+```dart
+// a tela
+SsFabScaffold(
+  floatingActionButton: SsFab(icon: Icons.add_rounded, tooltip: 'Novo lançamento', onPressed: novo),
+  body: SsScreenHeader(title: 'Início', slivers: [
+    SliverToBoxAdapter(child: Column(children: [
+      SsHeroSlot(child: SsAuroraCard(child: resultado)),
+      SsAttentionLine(
+        padding: const EdgeInsets.only(top: 12),
+        items: [
+          SsAttentionItem(title: 'Gasto fora do padrão: Fatura Itau', onTap: abrirLancamento),
+          SsAttentionItem(title: 'Parece o pagamento de Rebeca', tone: SsTone.success, actions: [
+            SsAttentionAction('Marcar como acertado', acertar, primary: true),
+            SsAttentionAction('Não é', dispensar),
+          ]),
+        ],
+        footer: [SsAttentionAction('Ver todos os alertas', abrirAlertas)],
+      ),
+      // ...o resto, sem padding fixo para o botão
+    ])),
+  ]),
+)
+
+// o teste (test/inicio_test.dart)
+testWidgets('Início na 4b', (tester) async {
+  await ssHomeScreenCheck(
+    tester,
+    build: (mode) => MeuApp(themeMode: mode.themeMode),
+    prepare: (_) async => router.go('/inicio'),
+    allowBeforeHero: find.byKey(const Key('onboarding')),
+    requireFab: true,
+  );
+});
+```
+
+Teste em `flutter/test/v11230_test.dart` (0, 1 e N avisos, a cor do mais grave, a folha, o leitor, 1,6×; o respiro
+com e sem o botão e sem dobrar; o helper com uma tela que passa e as que falham: aviso antes do herói, item sob o
+botão, sem herói). Catálogo em `flutter/test/catalogo_v11230.dart`. O piloto é o Início do Meu Financeiro; os
+outros apps migram nas próximas partes da issue.
 
 ## v1.122.0: a família de ícones da suíte (marca/icones) e os ícones do produto no head (ss_app_icons_tag)
 
@@ -7037,6 +7107,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.123.0` (30/12/2026): seção "v1.123.0". Acréscimo, nada muda fora das peças novas: `SsAttentionLine` (a linha que resume os avisos e a folha da lista, com `SsAttentionItem`/`SsAttentionAction`), `SsFabScaffold`/`SsFabScope` (o respiro do botão flutuante dado pelo pacote no `SsScreenHeader` e no `safeListPadding`, que some sem o botão e não dobra), `SsHeroSlot` (a marca do herói) e o `ssHomeScreenCheck` no `testing.dart` (herói primeiro, nada sob o botão, 4 modos e PNG) (minhasuite/issues#438).
 - `v1.122.0` (29/12/2026): seção "v1.122.0". Acréscimo: a família de ícones em `marca/icones/` (10 SVGs, `familia.png` e o gerador em container) e `ss_app_icons_tag` (SVG, `.ico`, apple-touch e manifest no `<head>`, cada caminho configurável); `ss_favicon_tag` igual (minhasuite/issues#431).
 - `v1.121.0` (29/12/2026): seção "v1.121.0". Acréscimo, nada muda no `componentes_ui`: o pacote `meulog` (pasta `meulog/`, `path: meulog`), o cliente do meulog que saiu do `sdk/flutter` do meu-log, com DSN, sessão, `identify` e `screen` (minhasuite/issues#417).
 - `v1.120.0` (29/12/2026): seção "v1.120.0". Menor, a assinatura não quebra: o `SsAuthLayout` padrão é o login dos apps e não rola (o cabeçalho desce de degrau pela altura; o formulário não encolhe; área segura em cima e embaixo; com o teclado sobe só o necessário para o campo e o Entrar), `footer:` novo nele, a peça `SsAuthLegalLinks` (Termos de uso | Política de privacidade) e o `scrambleTitle` com padrão `false` no Flutter (padrão, `.folhinha` e `.cartaz`) (minhasuite/issues#428).

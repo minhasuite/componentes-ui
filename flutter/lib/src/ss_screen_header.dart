@@ -9,6 +9,7 @@ import 'motion.dart';
 import 'ss_strings.dart';
 import 'v1110/cupertino.dart' show ssBouncingAlways, ssCupertinoRefresh;
 import 'v1110/platform.dart';
+import 'v11230/hierarquia.dart' show SsFabScope;
 
 /// Tela com título grande que encolhe ao rolar: monta um `CustomScrollView`
 /// com o [SsSliverHeader] e os seus [slivers]. Vai no `body` do Scaffold
@@ -57,15 +58,19 @@ class SsScreenHeader extends StatelessWidget implements SsSelfScrolling {
 
   @override
   Widget build(BuildContext context) {
+    // v1.123.0: dentro do SsFabScope (o SsFabScaffold), o fim da rolagem sobe pelo respiro do botão flutuante, e o
+    // safeListPadding de dentro não soma de novo. Fora do escopo, nada muda.
+    final fim = SsFabScope.sliverEnd(context);
+    Widget marca(Widget w) => fim == null ? w : SsFabScope.consumed(child: w);
     // v1.11.0: no iOS, o puxar do iOS fica logo abaixo do cabeçalho preso (como na barra do sistema).
     if (onRefresh != null && SsPlatform.cupertino(context)) {
-      return _view(refresh: ssCupertinoRefresh(context, onRefresh!), physics: ssBouncingAlways);
+      return marca(_view(refresh: ssCupertinoRefresh(context, onRefresh!), physics: ssBouncingAlways, end: fim));
     }
-    final view = _view();
-    return onRefresh == null ? view : SsPullToRefresh(onRefresh: onRefresh!, child: view);
+    final view = _view(end: fim);
+    return marca(onRefresh == null ? view : SsPullToRefresh(onRefresh: onRefresh!, child: view));
   }
 
-  Widget _view({Widget? refresh, ScrollPhysics? physics}) => CustomScrollView(
+  Widget _view({Widget? refresh, ScrollPhysics? physics, Widget? end}) => CustomScrollView(
     controller: controller,
     physics: physics,
     slivers: [
@@ -83,6 +88,7 @@ class SsScreenHeader extends StatelessWidget implements SsSelfScrolling {
       ),
       ?refresh,
       ...slivers,
+      ?end,
     ],
   );
 }

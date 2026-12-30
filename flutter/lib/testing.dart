@@ -15,6 +15,8 @@ import 'src/ss_odometer.dart' show SsOdometer;
 export 'src/v100/fonts.dart' show ssPreloadFonts;
 // v1.9: a auditoria de acessibilidade para os testes de tela dos apps.
 export 'src/v19/paridade_web/a11y_audit.dart';
+// v1.123.0: o teste da tela inicial (ui-design 4b): herói primeiro, nada sob o botão flutuante, 4 modos e PNG.
+export 'src/v11230/home_check.dart' show ssHomeScreenCheck, ssHeroFirstProblems, ssFabOverlapProblems, SsHomeMode;
 
 /// Finders que entendem o `material_ui` (Flutter 3.50).
 extension SsFinders on CommonFinders {
