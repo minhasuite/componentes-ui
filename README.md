@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.124.0
+      ref: v1.125.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.124.0
+      ref: v1.125.0
 ```
 
 ## Acesso
@@ -666,6 +666,80 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.125.0: a tela de ponta a ponta (ssEdgeToEdge e SsSystemBars) e as áreas do sistema pelo scaffold
+
+Pedido de minhasuite/issues#462 (ui-design 6b: no Android 15+ a tela de ponta a ponta é obrigatória, e a área do
+sistema é do scaffold, nunca do produto). **Menor, a assinatura não quebra.** Só Flutter: barras de status e de
+navegação só existem no Android.
+
+- **`ssEdgeToEdge()`**: o helper do boot. Liga o `SystemUiMode.edgeToEdge` e deixa as barras de status e de
+  navegação transparentes, sem o véu que o Android põe sob os 3 botões. Chamar de novo não tem efeito colateral: é o
+  que a tela cheia (`immersiveSticky`) chama ao sair. Fora do Android, e no teste sem o canal da plataforma, não faz
+  nada.
+- **`SsSystemBars(child:)`**: vai no `builder:` do `MaterialApp`. Um `AnnotatedRegion<SystemUiOverlayStyle>` pelo
+  brilho do tema efetivo: ícones **escuros no claro e claros no escuro**, na barra de status e na de navegação. Com
+  **3 botões** (navegação de `SsSystemBars.threeButtonMin`, 40 dp, ou mais, embaixo ou à direita no modo paisagem),
+  uma faixa da cor da superfície (`SsColors.surface`, a mesma da `SsNavBar` e das folhas) fica atrás dos botões, sem
+  toque e fora do leitor de tela. Com **gestos** (~24 dp), sem faixa: a tela passa por trás. O `systemOverlayStyle`
+  que uma tela pede (o `AppBar` em cor, o cabeçalho da `SsTelaBarra`) continua valendo, porque a região de dentro
+  ganha. `SsSystemBars.styleFor(brightness)` e `SsSystemBars.isThreeButton(context)` ficam para a tela cheia.
+- **Recuo, sem dobrar a folga** (conferido no teste com 3 botões e gestos, claro e escuro): a `SsNavBar` pinta a
+  faixa dela sob os botões e o corpo do `SsNavScaffold` recebe só a faixa do círculo (`SsNavBar.rise`) como
+  `padding.bottom`, então um `SafeArea` dentro do shell não soma a barra do sistema de novo; o `SsScreenHeader`
+  desce o título pela barra de status; o `safeListPadding` deixa o último item acima da barra; o `SsAuthLayout`
+  (padrão, `.cartaz`, `.folhinha`) e o `SsPasswordReset` ficam dentro da área segura, com o teclado como na
+  v1.120.0; a `SsSheet`, a folha de degraus e a de filtros deixam o botão acima da barra.
+- **Padrões que mudaram:** o `SsAdaptiveScaffold` no modo largo recua o corpo da direita uma vez (3 botões
+  no modo paisagem) e tira a esquerda e a direita do `MediaQuery` do corpo (o trilho já cobre a esquerda). Antes o
+  corpo passava sob os botões da direita, e um `SafeArea` de dentro recuava a esquerda de novo ao lado do trilho.
+
+```dart
+// main.dart
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  ssEdgeToEdge();
+  runApp(const ProviderScope(child: MeuApp()));
+}
+
+// app.dart
+MaterialApp.router(
+  theme: AppTheme.light,
+  darkTheme: AppTheme.dark,
+  builder: (context, child) => SsSystemBars(child: child!),
+  routerConfig: router,
+)
+
+// tela cheia legítima (modo cozinha, câmera): esconde ao entrar e volta pelo helper ao sair
+@override
+void initState() {
+  super.initState();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+}
+
+@override
+void dispose() {
+  ssEdgeToEdge();
+  super.dispose();
+}
+```
+
+**O que muda para o app ao subir:**
+
+- O `main` chama o `ssEdgeToEdge()` e o `builder:` do `MaterialApp` põe o `SsSystemBars` (se já há um `builder:`, o
+  `SsSystemBars` vai por fora do que ele monta).
+- Tire o `SystemChrome` e o `SystemUiOverlayStyle` montados à mão; só a tela cheia legítima esconde as barras, e volta
+  chamando o `ssEdgeToEdge()`, nunca `SystemUiMode.edgeToEdge` à mão.
+- Tire o `SafeArea` (e o `MediaQuery.padding` somado à mão) das telas dentro do shell ou do `SsScreenHeader`: o
+  scaffold já recua. Fica o `SafeArea` de tela fora do shell (onboarding, scanner, captura) quando a peça do pacote
+  não cobre.
+- Nada de `statusBarColor`/`navigationBarColor` no `styles.xml`.
+
+Teste em `flutter/test/v11250_test.dart` (status 24 e navegação de 48 e de 24 pelo `tester.view`, no claro e no
+escuro: a `SsNavBar`, o último item de uma lista longa rolada até o fim, o rodapé do `SsAuthLayout` e o botão de uma
+`SsSheet` acima da barra; o `SafeArea` dentro do shell sem dobrar; o brilho dos ícones pelo tema; a faixa só com 3
+botões; a região de dentro ganhando; o paisagem do `SsAdaptiveScaffold`; o `ssEdgeToEdge` chamado duas vezes).
+Catálogo em `flutter/test/catalogo_v11250.dart`.
 
 ## v1.124.0: escala de espaçamento (SsSpace), densidade na grade de 8 e a trava
 
@@ -7188,6 +7262,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.125.0` (30/12/2026): seção "v1.125.0". Menor, a assinatura não quebra: `ssEdgeToEdge()` (o helper do `main` e da volta da tela cheia) e `SsSystemBars` (no `builder:` do `MaterialApp`: ícones das barras pelo tema e a faixa da cor da superfície só sob os 3 botões). Padrão que mudou: o `SsAdaptiveScaffold` largo recua o corpo da direita (3 botões no paisagem) e tira a esquerda e a direita do `MediaQuery` do corpo. No app: chamar o helper, pôr o `SsSystemBars`, tirar o `SystemChrome` à mão e o `SafeArea` duplicado das telas do shell (minhasuite/issues#462).
 - `v1.124.0` (30/12/2026): seção "v1.124.0". **Muda o visual da densidade** no web e no app (linhas, gaps e cards mudam alguns px: o card do padrão vai de 20 para 16 px no web, o do compacto de 14 para 12, o confortável vai a 24 de lateral nos dois e de card no app, e as linhas do app sobem 2 px), porque os respiros das três densidades passam a sair só da escala nova `SsSpace` (4, 8, 12, 16, 24, 32, 48) e ficam iguais no web e no app; `SsDensity.space(v)` arredonda para a escala. Acréscimo: `SsSpace` e a trava `dart run componentes_ui:conferir_espacamento` (minhasuite/issues#447). Confira as telas ao subir.
 - `v1.123.0` (30/12/2026): seção "v1.123.0". Acréscimo, nada muda fora das peças novas: `SsAttentionLine` (a linha que resume os avisos e a folha da lista, com `SsAttentionItem`/`SsAttentionAction`), `SsFabScaffold`/`SsFabScope` (o respiro do botão flutuante dado pelo pacote no `SsScreenHeader` e no `safeListPadding`, que some sem o botão e não dobra), `SsHeroSlot` (a marca do herói) e o `ssHomeScreenCheck` no `testing.dart` (herói primeiro, nada sob o botão, 4 modos e PNG) (minhasuite/issues#438).
 - `v1.122.0` (29/12/2026): seção "v1.122.0". Acréscimo: a família de ícones em `marca/icones/` (10 SVGs, `familia.png` e o gerador em container) e `ss_app_icons_tag` (SVG, `.ico`, apple-touch e manifest no `<head>`, cada caminho configurável); `ss_favicon_tag` igual (minhasuite/issues#431).

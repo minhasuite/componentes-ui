@@ -17,6 +17,8 @@ export 'src/v100/fonts.dart' show ssPreloadFonts;
 export 'src/v19/paridade_web/a11y_audit.dart';
 // v1.123.0: o teste da tela inicial (ui-design 4b): herói primeiro, nada sob o botão flutuante, 4 modos e PNG.
 export 'src/v11230/home_check.dart' show ssHomeScreenCheck, ssHeroFirstProblems, ssFabOverlapProblems, SsHomeMode;
+// v1.125.0: o teste das áreas do sistema (ui-design 6b): 3 botões e gestos, claro e escuro, nada sob as barras, PNG.
+export 'src/v11250/system_area_check.dart' show ssSystemAreaCheck, ssSystemAreaProblems, SsSystemAreaMode;
 
 /// Finders que entendem o `material_ui` (Flutter 3.50).
 extension SsFinders on CommonFinders {

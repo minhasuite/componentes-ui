@@ -300,7 +300,17 @@ class SsAdaptiveScaffold extends StatelessWidget {
               footer: footer,
               edgeToEdge: true,
             ),
-            Expanded(child: body),
+            // v1.125.0: o trilho já cobre a esquerda (a faixa dele vai sob o recorte/os botões), então o corpo não
+            // recua de novo; a direita (3 botões no modo paisagem) recua aqui, uma vez, e sai do MediaQuery para
+            // um SafeArea de dentro não dobrar a folga.
+            Expanded(
+              child: Builder(
+                builder: (context) => Padding(
+                  padding: EdgeInsets.only(right: MediaQuery.paddingOf(context).right),
+                  child: MediaQuery.removePadding(context: context, removeLeft: true, removeRight: true, child: body),
+                ),
+              ),
+            ),
           ],
         ),
       ),

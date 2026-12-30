@@ -126,11 +126,11 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   test('versão 1.120.0', () {
-    expect(ssComponentesUiVersion, '1.124.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.124.0'));
+    expect(ssComponentesUiVersion, '1.125.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.125.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.120.0'));
-    expect(readme, contains('ref: v1.124.0'));
+    expect(readme, contains('ref: v1.125.0'));
   });
 
   group('cabe numa tela só, sem rolar', () {
