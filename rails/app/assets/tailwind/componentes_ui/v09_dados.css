@@ -122,7 +122,7 @@
   .ss-kpi-value .ss-amount { font-size: 1.55rem; }
   .ss-kpi-value .num { font-weight: 500; letter-spacing: -.02em; }
   .ss-kpi-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; font-size: .74rem; color: var(--muted); }
-  .ss-kpi .ss-spark { height: 36px; margin: .5rem -1rem 0; width: calc(100% + 2.2rem); animation-duration: .9s; animation-delay: calc(var(--i, 0) * 90ms + .1s); }
+  .ss-kpi .ss-spark { height: 36px; margin: .5rem calc(-1 * var(--ss-card-pad)) 0; width: calc(100% + var(--ss-card-pad) * 2); animation-duration: .9s; animation-delay: calc(var(--i, 0) * 90ms + .1s); }
   .ss-kpi > :last-child:not(.ss-spark) { margin-bottom: 1rem; }
   @media (max-width: 639px) {
     .ss-kpis { grid-template-columns: 1fr 1fr; }

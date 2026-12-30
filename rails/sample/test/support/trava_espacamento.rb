@@ -15,7 +15,6 @@ module TravaEspacamento
   MARCA = %r{/\*\s*ss-space:\s*ok\s+[^\s*][^*]*\*/}
   TOKENS = /var\(\s*--ss-(?:gap|pad-x|pad-y|row-py|card-pad)\s*\)/
   NUMERO = /(?<![\w.#-])(-?)(\d*\.?\d+)([a-z%]*)/i
-  PALAVRAS = %w[auto inherit initial unset revert none].freeze
   FLUIDAS = %w[% vw vh dvh svh lvh vmin vmax].freeze
 
   Achado = Struct.new(:arquivo, :linha, :propriedade, :valor, :motivo) do
