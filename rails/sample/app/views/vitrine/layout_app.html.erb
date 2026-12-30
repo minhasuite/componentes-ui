@@ -83,7 +83,7 @@
 
 <%= demo "Ss::DrawerComponent", "Painel lateral num <dialog>: abre por link com turbo-frame (ver/editar sem sair da lista) ou por botão data-ss-drawer-open. Esc, X e o fundo fecham.",
          uso: 'render Ss::DrawerComponent.new(id: "painel", title: "Pedido", frame_id: "painel_frame")  ·  link_to "Ver", pedido_path(p), data: { turbo_frame: "painel_frame" }' do %>
-  <div class="ss-card">
+  <div class="ss-card overflow-x-auto">
     <table class="ss-table"><thead><tr><th>Pedido</th><th>Cliente</th><th class="r">Total</th><th></th></tr></thead><tbody>
       <% pedidos.first(3).each do |p| %>
         <tr><td class="num"><%= p[:id] %></td><td><%= p[:cliente] %></td><td class="r num"><%= p[:total] %></td>

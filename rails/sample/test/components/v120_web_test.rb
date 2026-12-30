@@ -74,11 +74,11 @@ class V120WebTest < ComponentTest
   test "moldura: o html com .ss-shell-top ganha scroll-padding-top da altura da barra (token --ss-top-room)" do
     css = CSS.join("v120_web.css").read
     assert_includes css, "html:has(.ss-shell-top) { scroll-padding-top: var(--ss-top-room); }"
-    assert_match(/--ss-top-room: calc\(max\(var\(--ss-control-h\) \+ 1\.25rem, var\(--ss-control-h\) \+ var\(--ss-pad-y\) \* 2\.4\) \+ 1px \+ env\(safe-area-inset-top, 0px\)/, css)
+    assert_match(/--ss-top-room: calc\(max\(var\(--ss-control-h\) \+ 1\.25rem, var\(--ss-control-h\) \+ var\(--ss-pad-y\) \* 2\) \+ 1px \+ env\(safe-area-inset-top, 0px\)/, css)
     assert_includes css, "html:has(.ss-shell-top.is-bare) { scroll-padding-top: 0; }"
-    # A conta segue a da barra (v09_layout.css): mínimo control-h + 1.25rem, padding vertical pad-y * 1.2.
+    # A conta segue a da barra (v09_layout.css): mínimo control-h + 1.25rem, padding vertical pad-y (v1.127.0: era pad-y * 1.2).
     layout = CSS.join("v09_layout.css").read
-    assert_includes layout, "min-height: calc(var(--ss-control-h) + 1.25rem); padding: calc(var(--ss-pad-y) * 1.2)"
+    assert_includes layout, "min-height: calc(var(--ss-control-h) + 1.25rem); padding: var(--ss-pad-y) "
   end
 
   # ── BarChartComponent: rótulos do eixo X que não colam em 360 px (U03) ──

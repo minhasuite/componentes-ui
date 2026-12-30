@@ -3,12 +3,12 @@
    Tudo em cima de .ss-field / .ss-input / .ss-label do engine.css; cor só por token. */
 
 @layer components {
-  .ss-form { display: grid; gap: calc(var(--ss-gap) * 1.33); }
+  .ss-form { display: grid; gap: var(--ss-pad-x); }
   /* Campo ao lado de outro mais alto (com contador) não estica o input. */
   .ss-field { align-content: start; }
-  .ss-req { margin-left: .2rem; color: var(--danger); text-decoration: none; font-weight: 800; cursor: help; }
+  .ss-req { margin-left: .25rem; color: var(--danger); text-decoration: none; font-weight: 800; cursor: help; }
   .ss-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-  .ss-radio-row { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+  .ss-radio-row { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
   .ss-radio-row.is-stacked { flex-direction: column; }
   .ss-field .ss-check input[type="radio"] { accent-color: var(--accent); }
 
@@ -19,29 +19,29 @@
   .ss-affix:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
   .ss-affix > .ss-input { flex: 1; min-width: 0; border: 0; background: transparent; box-shadow: none !important; }
   .ss-affix-pre, .ss-affix-suf { flex: none; font: 500 .85rem var(--font-mono); color: var(--muted); }
-  .ss-affix-pre { padding-left: calc(var(--ss-pad-x) * .85); }
-  .ss-affix-suf { padding-right: calc(var(--ss-pad-x) * .85); }
-  .ss-affix > .ss-affix-pre + .ss-input { padding-left: .45rem; }
+  .ss-affix-pre { padding-left: var(--ss-pad-x); }
+  .ss-affix-suf { padding-right: var(--ss-pad-x); }
+  .ss-affix > .ss-affix-pre + .ss-input { padding-left: .5rem; }
   .ss-field.is-invalid .ss-affix, .ss-affix:has(:user-invalid) { border-color: var(--danger); }
 
   /* Contador de caracteres (counter:): fica embaixo, à direita. */
-  .ss-counter { justify-self: end; margin-top: -.15rem; font-size: .72rem; color: var(--muted); }
+  .ss-counter { justify-self: end; margin-top: -.25rem; font-size: .72rem; color: var(--muted); }
   .ss-counter.is-near { color: var(--warn); font-weight: 500; }
 
   /* ── Combobox ── */
   .ss-combobox-box { position: relative; }
   .ss-combobox-list { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; max-height: 18rem; overflow: auto; margin: 0;
-                      padding: .35rem; list-style: none; border-radius: calc(var(--r-field) + 2px); background: var(--surface); border: 1px solid var(--line);
+                      padding: .25rem; list-style: none; border-radius: calc(var(--r-field) + 2px); background: var(--surface); border: 1px solid var(--line);
                       box-shadow: 0 18px 40px -16px rgba(20, 22, 40, .35); animation: ss-pop .16s cubic-bezier(.2, .8, .2, 1); }
   .ss-combobox-list[hidden] { display: none; }
-  .ss-combobox-list [role="option"] { display: flex; align-items: baseline; gap: var(--ss-gap); padding: calc(var(--ss-row-py) * .73) calc(var(--ss-pad-x) * .75); border-radius: calc(var(--r-field) - 2px);
+  .ss-combobox-list [role="option"] { display: flex; align-items: baseline; gap: var(--ss-gap); padding: var(--ss-pad-y) var(--ss-gap); border-radius: calc(var(--r-field) - 2px);
                                       font-weight: 600; font-size: calc(.9rem * var(--ss-font-scale)); color: var(--ink); cursor: pointer; }
   .ss-combobox-list [role="option"] small { margin-left: auto; font-size: .75rem; font-weight: 500; color: var(--muted); }
   .ss-combobox-list [role="option"]:hover { background: var(--field); }
   .ss-combobox-list [role="option"][aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
   .ss-combobox-list mark { background: none; color: var(--accent); font-weight: 800; text-decoration: underline 2px color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 3px; }
   .ss-combobox-list .is-create { margin-top: .25rem; border-top: 1px dashed var(--line); border-radius: 0 0 10px 10px; color: var(--accent); }
-  .ss-combobox-empty { padding: .9rem; text-align: center; font-size: .85rem; color: var(--muted); }
+  .ss-combobox-empty { padding: 1rem; text-align: center; font-size: .85rem; color: var(--muted); }
   .ss-combobox input[aria-busy="true"] { background-image: linear-gradient(90deg, transparent, var(--accent-soft), transparent); background-size: 200% 100%;
                                          animation: ss-combo-busy 1s linear infinite; }
 
@@ -53,10 +53,10 @@
   .ss-money-view .ss-amount { font-size: 1.05rem; letter-spacing: -.01em; }
 
   /* ── Período ── */
-  .ss-date-range { display: grid; gap: calc(var(--ss-gap) * .8); border: 0; padding: 0; margin: 0; min-width: 0; }
-  .ss-date-range-fields { display: flex; align-items: end; gap: calc(var(--ss-gap) * .8); flex-wrap: wrap; }
+  .ss-date-range { display: grid; gap: var(--ss-pad-y); border: 0; padding: 0; margin: 0; min-width: 0; }
+  .ss-date-range-fields { display: flex; align-items: end; gap: var(--ss-pad-y); flex-wrap: wrap; }
   .ss-date-range-fields > .ss-field { flex: 1 1 10rem; }
-  .ss-date-range-sep { padding-bottom: .7rem; color: var(--muted); }
+  .ss-date-range-sep { padding-bottom: .75rem; color: var(--muted); }
   /* Atalho marcado: o anel (.ss-ind is-ring) desliza de um atalho ao outro e some encolhendo
      quando as datas não batem com nenhum. O botão marcado fica neutro por baixo dele. */
   .ss-date-chips[data-ss-ind] > [aria-pressed="true"] { background: var(--surface); border-color: transparent; }
@@ -65,12 +65,12 @@
   .ss-date-chips > button:active { transform: scale(.94); transition: background var(--ss-dur-short), border-color var(--ss-dur-short), transform 80ms ease-out; }
 
   /* ── Divisão (soma 100%) ── */
-  .ss-allot { display: grid; gap: .35rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .ss-allot { display: grid; gap: .25rem; border: 0; padding: 0; margin: 0; min-width: 0; }
   .ss-allot > *:not(legend) { --c: oklch(from var(--accent) l c calc(h + var(--i, 0) * 47)); }
-  .ss-allot-bar { display: flex; height: .75rem; margin-bottom: .5rem; border-radius: 999px; overflow: hidden; background: var(--field); gap: 2px; }
+  .ss-allot-bar { display: flex; height: .75rem; margin-bottom: .5rem; border-radius: 999px; overflow: hidden; background: var(--field); gap: 2px; } /* ss-space: ok divisória de 2 px entre os segmentos da barra */
   .ss-allot-bar i { --c: oklch(from var(--accent) l c calc(h + var(--i, 0) * 47)); display: block; height: 100%; background: var(--c);
                     transition: width var(--ss-dur-medium) cubic-bezier(.2, .8, .2, 1); }
-  .ss-allot-row { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr minmax(5.5rem, auto); align-items: center; gap: .85rem; }
+  .ss-allot-row { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr minmax(5.5rem, auto); align-items: center; gap: .75rem; }
   .ss-allot-row label { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: .88rem; }
   .ss-allot-row .ss-range { --range-c: var(--c); }
   .ss-allot-dot { width: .7rem; height: .7rem; border-radius: 50%; background: var(--c); flex: none; }
@@ -107,15 +107,15 @@
   .ss-range-head label { font-size: .78rem; font-weight: 700; color: var(--ink-2); }
   .ss-range-out { font-size: 1.05rem; font-weight: 500; color: var(--accent); }
   /* Marcas: a margem de 12px acompanha o centro do seletor nas pontas. */
-  .ss-range-ticks { position: relative; height: 1.4rem; margin: -.2rem .75rem 0; }
-  .ss-range-ticks span { position: absolute; top: 0; translate: -50% 0; padding-top: .4rem; font-size: .7rem; color: var(--muted); white-space: nowrap; }
+  .ss-range-ticks { position: relative; height: 1.4rem; margin: -.25rem .75rem 0; }
+  .ss-range-ticks span { position: absolute; top: 0; translate: -50% 0; padding-top: .5rem; font-size: .7rem; color: var(--muted); white-space: nowrap; }
   .ss-range-ticks span::before { content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: .3rem; background: var(--line); }
 
   /* ── Arquivos ── */
-  .ss-file-drop-zone { display: grid; justify-items: center; gap: .3rem; padding: calc(var(--ss-card-pad) * 1.2) var(--ss-pad-x); text-align: center; cursor: pointer;
+  .ss-file-drop-zone { display: grid; justify-items: center; gap: .25rem; padding: var(--ss-card-pad) var(--ss-pad-x); text-align: center; cursor: pointer;
                        border: 2px dashed color-mix(in srgb, var(--muted) 35%, var(--line)); border-radius: 18px; background: var(--surface);
                        transition: border-color var(--ss-dur-short), background-color var(--ss-dur-short), transform var(--ss-dur-short); }
-  .ss-file-drop-zone svg { box-sizing: content-box; width: 1.4rem; height: 1.4rem; padding: .7rem; border-radius: 14px; color: var(--accent); background: var(--accent-soft); margin-bottom: .25rem; }
+  .ss-file-drop-zone svg { box-sizing: content-box; width: 1.4rem; height: 1.4rem; padding: .75rem; border-radius: 14px; color: var(--accent); background: var(--accent-soft); margin-bottom: .25rem; }
   .ss-file-drop-zone strong { font-size: .92rem; color: var(--ink); }
   .ss-file-drop-zone small { font-size: .75rem; color: var(--muted); }
   .ss-file-drop-zone:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
@@ -129,26 +129,26 @@
   /* O ss-validate foca o input do 1º campo errado depois do clique em Enviar (sem :focus-visible): no erro, o contorno vale
      para qualquer foco. */
   .ss-field.is-invalid > .ss-file-drop-zone:has(:focus) { outline: 2px solid var(--danger); outline-offset: 2px; }
-  .ss-file-drop-warn { display: flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 600; color: var(--warn); }
+  .ss-file-drop-warn { display: flex; align-items: center; gap: .25rem; font-size: .78rem; font-weight: 600; color: var(--warn); }
   .ss-file-drop-warn::before { content: ""; width: .95rem; height: .95rem; flex: none; background: currentColor; mask: var(--ss-i-alert) center / contain no-repeat; }
   .ss-file-drop-warn[hidden] { display: none; }
-  .ss-file-drop-zone.is-compact { display: flex; align-items: center; justify-content: flex-start; gap: .55rem; min-height: var(--ss-field-h);
-                                  padding: var(--ss-pad-y) calc(var(--ss-pad-x) * .85); border-width: 1.5px; border-radius: var(--r-field); text-align: left; }
+  .ss-file-drop-zone.is-compact { display: flex; align-items: center; justify-content: flex-start; gap: .5rem; min-height: var(--ss-field-h);
+                                  padding: var(--ss-pad-y) var(--ss-pad-x); border-width: 1.5px; border-radius: var(--r-field); text-align: left; }
   .ss-file-drop-zone.is-compact svg { width: 1rem; height: 1rem; padding: 0; margin: 0; border-radius: 0; background: none; flex: none; }
   .ss-file-drop-zone.is-compact strong { min-width: 0; font-size: .86rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ss-file-drop-zone.is-compact small { flex: none; margin-left: auto; white-space: nowrap; }
   .ss-file-drop-zone.is-compact.is-over { transform: none; }
   @media (max-width: 40rem) { .ss-file-drop-zone.is-compact small { display: none; } }
-  .ss-file-list { display: grid; gap: calc(var(--ss-gap) * .67); margin: 0; padding: 0; list-style: none; }
+  .ss-file-list { display: grid; gap: var(--ss-pad-y); margin: 0; padding: 0; list-style: none; }
   .ss-file-list:empty { display: none; }
-  .ss-file { display: flex; align-items: center; gap: var(--ss-gap); padding: calc(var(--ss-row-py) * .73) calc(var(--ss-pad-x) * .65); border-radius: calc(var(--r-field) + 2px); background: var(--surface); border: 1px solid var(--line); animation: ss-rise .25s ease both; }
+  .ss-file { display: flex; align-items: center; gap: var(--ss-gap); padding: var(--ss-pad-y) var(--ss-gap); border-radius: calc(var(--r-field) + 2px); background: var(--surface); border: 1px solid var(--line); animation: ss-rise .25s ease both; }
   .ss-file-thumb { display: grid; place-items: center; width: calc(var(--ss-icon-tile) + .25rem); height: calc(var(--ss-icon-tile) + .25rem); flex: none; overflow: hidden; border-radius: calc(var(--r-field) - 2px);
                    background: var(--field); font: 500 .66rem var(--font-mono); color: var(--muted); }
   .ss-file-thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .ss-file-main { display: grid; gap: .15rem; flex: 1; min-width: 0; }
+  .ss-file-main { display: grid; gap: .25rem; flex: 1; min-width: 0; }
   .ss-file-main b { font-size: .86rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ss-file-main small { font-size: .72rem; color: var(--muted); }
-  .ss-file-progress { height: 4px; margin-top: .2rem; opacity: 0; transition: opacity var(--ss-dur-short); }
+  .ss-file-progress { height: 4px; margin-top: .25rem; opacity: 0; transition: opacity var(--ss-dur-short); }
   .ss-file.is-uploading .ss-file-progress, .ss-file.is-done .ss-file-progress { opacity: 1; }
   .ss-file.is-done .ss-progress-bar { background: var(--success); }
   .ss-file.is-error { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
@@ -160,22 +160,22 @@
   /* ── Edição no lugar ── */
   .ss-inline-edit { display: inline-block; max-width: 100%; }
   .ss-inline-edit [hidden] { display: none !important; }
-  .ss-inline-edit-view { display: inline-flex; align-items: center; gap: .4rem; margin: -.2rem -.45rem; padding: .2rem .45rem;
+  .ss-inline-edit-view { display: inline-flex; align-items: center; gap: .5rem; margin: -.25rem -.5rem; padding: .25rem .5rem;
                          border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: text;
                          text-decoration: underline dashed 1px color-mix(in srgb, var(--muted) 55%, transparent); text-underline-offset: 4px; }
   .ss-inline-edit-view svg { width: .95rem; height: .95rem; flex: none; color: var(--muted); opacity: 0; transition: opacity var(--ss-dur-short); }
   .ss-inline-edit-view:hover, .ss-inline-edit-view:focus-visible { background: var(--field); }
   .ss-inline-edit-view:hover svg, .ss-inline-edit-view:focus-visible svg { opacity: 1; }
-  .ss-inline-edit-form { display: grid; gap: .2rem; min-width: 12rem; }
+  .ss-inline-edit-form { display: grid; gap: .25rem; min-width: 12rem; }
   .ss-inline-edit-hint { font-size: .7rem; color: var(--muted); }
   .ss-inline-edit.is-invalid .ss-input { border-color: var(--danger); }
   .ss-inline-edit[aria-busy="true"] .ss-input { opacity: .6; }
 
   /* ── Passo a passo ── */
-  .ss-wizard { display: grid; gap: calc(var(--ss-gap) * 1.33); }
+  .ss-wizard { display: grid; gap: var(--ss-pad-x); }
   .ss-wizard [hidden] { display: none !important; }
   .ss-wizard-steps { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); margin: 0; padding: 0; list-style: none; counter-reset: s; }
-  .ss-wizard-steps li { position: relative; display: grid; justify-items: center; gap: .35rem; text-align: center; font-size: .78rem; color: var(--muted); }
+  .ss-wizard-steps li { position: relative; display: grid; justify-items: center; gap: .25rem; text-align: center; font-size: .78rem; color: var(--muted); }
   /* Ligação entre passos: a parte cheia cresce da esquerda com a mola quando o passo de trás conclui. */
   .ss-wizard-steps li + li::before { content: ""; position: absolute; top: 1rem; right: calc(50% + 1.35rem); width: calc(100% - 2.7rem); height: 2px;
                                      border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 0 / 0% 100% no-repeat, var(--line);
@@ -206,7 +206,7 @@
     background: linear-gradient(to right, var(--accent) calc(min(var(--wz-h), var(--wz-t)) * 1%),
                 color-mix(in oklab, var(--accent) 45%, transparent) 0 calc(max(var(--wz-h), var(--wz-t)) * 1%), var(--line) 0);
     background-size: auto; transition: none; }
-  .ss-wizard-steps li[data-wz]::after { content: ""; position: absolute; z-index: 2; top: calc(1rem + 1px); width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+  .ss-wizard-steps li[data-wz]::after { content: ""; position: absolute; z-index: 2; top: calc(1rem + 1px); width: 6px; height: 6px; translate: -50% -50%; border-radius: 50%;
                                         left: calc(-50% + 1.35rem + (100% - 2.7rem) * var(--wz-h) / 100); pointer-events: none; opacity: var(--wz-s);
                                         background: rgb(255 255 255 / .9); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--accent) 70%, transparent), 0 0 8px 2px var(--accent); }
   .ss-wizard-progress[data-wz] { overflow: visible; }
@@ -218,7 +218,7 @@
                                         opacity: var(--wz-s); background: rgb(255 255 255 / .9); pointer-events: none;
                                         box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--accent) 70%, transparent), 0 0 8px 2px var(--accent); }
   /* Painel entra do lado para onde se andou (data-dir do controller). */
-  .ss-wizard-panel { display: grid; gap: calc(var(--ss-gap) * 1.33); animation: ss-rise .3s cubic-bezier(.2, .8, .2, 1) both; }
+  .ss-wizard-panel { display: grid; gap: var(--ss-pad-x); animation: ss-rise .3s cubic-bezier(.2, .8, .2, 1) both; }
   .ss-wizard[data-dir="next"] .ss-wizard-panel { animation: ss-wiz-next var(--ss-dur-indicator) var(--ss-bounce) both; }
   .ss-wizard[data-dir="back"] .ss-wizard-panel { animation: ss-wiz-back var(--ss-dur-indicator) var(--ss-bounce) both; }
   .ss-wizard-nav { display: flex; justify-content: space-between; gap: .5rem; padding-top: .25rem; }
@@ -236,14 +236,14 @@
   .ss-otp-boxes input:not(:placeholder-shown) { background: var(--field); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
   .ss-otp.is-complete .ss-otp-boxes input { border-color: var(--success); background: var(--success-soft); }
   /* O estalo por dígito e a onda ao completar são WAAPI no `scale`/`translate` (ss-otp). */
-  @media (max-width: 420px) { .ss-otp-boxes { gap: .35rem; } .ss-otp-boxes input { width: 2.5rem; height: 3rem; font-size: 1.2rem; } }
+  @media (max-width: 420px) { .ss-otp-boxes { gap: .25rem; } .ss-otp-boxes input { width: 2.5rem; height: 3rem; font-size: 1.2rem; } }
 
   /* ── Cor (pílula de vidro com círculos sobrepostos; radio por baixo) ── */
   .ss-swatch-picker { border: 0; padding: 0; margin: 0; min-width: 0; }
-  .ss-swatch-picker-row { display: inline-flex; flex-wrap: wrap; align-items: center; padding: .4rem .55rem .4rem 1rem; border-radius: 999px;
+  .ss-swatch-picker-row { display: inline-flex; flex-wrap: wrap; align-items: center; padding: .5rem .5rem .5rem 1rem; border-radius: 999px;
                           background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--line);
                           box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), var(--shadow-card); }
-  .ss-swatch-picker-item { position: relative; margin-left: -.45rem; cursor: pointer; border-radius: 50%; }
+  .ss-swatch-picker-item { position: relative; margin-left: -.5rem; cursor: pointer; border-radius: 50%; }
   .ss-swatch-picker-dot { display: block; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--c);
                           box-shadow: 0 0 0 3px var(--surface), 0 4px 10px -4px color-mix(in srgb, var(--c) 70%, #000);
                           transition: transform var(--ss-dur-indicator) var(--ss-bounce), box-shadow var(--ss-dur-short); }
@@ -261,12 +261,12 @@
   .ss-swatch-picker-row[data-ss-ind] .ss-swatch-picker-item:has(:checked) .ss-swatch-picker-dot { box-shadow: 0 0 0 3px var(--surface), 0 6px 14px -4px color-mix(in srgb, var(--c) 70%, #000); }
 
   /* ── Etiquetas ── */
-  .ss-tags-box { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-height: var(--ss-field-h); padding: .3rem .45rem; cursor: text;
+  .ss-tags-box { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; min-height: var(--ss-field-h); padding: .25rem .5rem; cursor: text;
                  border-radius: var(--r-field); background: var(--surface); border: 1px solid var(--line); transition: border-color var(--ss-dur-short), box-shadow var(--ss-dur-short); }
   .ss-tags-box:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
   .ss-tags-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
   .ss-tags-list { display: contents; }
-  .ss-tag { display: inline-flex; align-items: center; gap: .2rem; height: calc(var(--ss-chip-h) - .15rem); padding: 0 .25rem 0 .7rem; border-radius: 999px;
+  .ss-tag { display: inline-flex; align-items: center; gap: .25rem; height: calc(var(--ss-chip-h) - .15rem); padding: 0 .25rem 0 .75rem; border-radius: 999px;
             background: var(--accent-soft); color: var(--accent); font-size: calc(.8rem * var(--ss-font-scale)); font-weight: 700; animation: ss-pop .18s cubic-bezier(.2, .8, .2, 1); }
   /* Nova (criada pelo ss-tags): entra crescendo com a mola. A que sai encolhe (WAAPI no controller). */
   .ss-tag.is-new { animation: ss-tag-in var(--ss-dur-indicator) var(--ss-bounce) both; }
@@ -276,12 +276,12 @@
   .ss-tag button:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
   .ss-tag button { transition: background-color var(--ss-dur-short), scale var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-tag button:active { scale: .8; transition: background-color var(--ss-dur-short), scale 80ms ease-out; }
-  .ss-tags-box input { flex: 1; min-width: 8rem; height: calc(var(--ss-chip-h) - .1rem); padding: 0 .35rem; border: 0; outline: 0; background: none; color: var(--ink); font-size: calc(.9rem * var(--ss-font-scale)); }
+  .ss-tags-box input { flex: 1; min-width: 8rem; height: calc(var(--ss-chip-h) - .1rem); padding: 0 .25rem; border: 0; outline: 0; background: none; color: var(--ink); font-size: calc(.9rem * var(--ss-font-scale)); }
   .ss-tags-box input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
 
   /* ── Card de opção (radio/checkbox) ── */
   .ss-option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--ss-gap); }
-  .ss-option-card { position: relative; display: flex; align-items: flex-start; gap: calc(var(--ss-gap) * 1.13); padding: calc(var(--ss-card-pad) * .8) 2.75rem calc(var(--ss-card-pad) * .8) calc(var(--ss-card-pad) * .8); cursor: pointer;
+  .ss-option-card { position: relative; display: flex; align-items: flex-start; gap: var(--ss-gap); padding: var(--ss-gap) 3rem var(--ss-gap) var(--ss-gap); cursor: pointer;
                     border-radius: calc(var(--r-field) + 4px); background: var(--surface); border: 1.5px solid var(--line);
                     transition: border-color var(--ss-dur-short), box-shadow var(--ss-dur-short), background-color var(--ss-dur-short), transform var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-option-card:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
@@ -290,11 +290,11 @@
   .ss-option-card::after { content: ""; position: absolute; inset: -1.5px; border-radius: inherit; pointer-events: none; border: 2px solid var(--accent);
                            opacity: 0; scale: 1.05; transition: opacity .12s, scale var(--ss-dur-short) ease-in; }
   .ss-option-card:has(:checked)::after { opacity: 1; scale: 1; transition: opacity var(--ss-dur-short), scale var(--ss-dur-indicator) var(--ss-bounce); }
-  .ss-option-card > input { position: absolute; top: calc(var(--ss-card-pad) * .8); right: 1rem; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
+  .ss-option-card > input { position: absolute; top: var(--ss-gap); right: 1rem; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
   .ss-option-card-icon { display: grid; place-items: center; width: var(--ss-icon-tile); height: var(--ss-icon-tile); flex: none; border-radius: var(--r-field); background: var(--field); color: var(--ink-2);
                          transition: background var(--ss-dur-short), color var(--ss-dur-short), scale var(--ss-dur-short) ease; }
   .ss-option-card-icon svg { width: calc(var(--ss-icon-tile) * .5); height: calc(var(--ss-icon-tile) * .5); }
-  .ss-option-card-body { display: grid; gap: .2rem; }
+  .ss-option-card-body { display: grid; gap: .25rem; }
   .ss-option-card-body strong { font-size: calc(.92rem * var(--ss-font-scale)); font-weight: 800; color: var(--ink); }
   .ss-option-card-body small { font-size: .8rem; color: var(--muted); line-height: 1.4; }
   .ss-option-card:has(:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--surface)); box-shadow: 0 0 0 3px var(--ring); }
