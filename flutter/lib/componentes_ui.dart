@@ -228,3 +228,5 @@ export 'src/v11160/focus_edge.dart' show SsFocusEdge;
 // pacote (SsFabScaffold/SsFabScope) e a linha que resume os avisos com a folha da lista.
 export 'src/v11230/hierarquia.dart'
     show SsHeroSlot, SsFabScope, SsFabScaffold, SsAttentionLine, SsAttentionItem, SsAttentionAction;
+// v1.125.0: a tela de ponta a ponta (ui-design 6b): o helper do main e as barras do sistema pelo tema.
+export 'src/v11250/system_bars.dart' show ssEdgeToEdge, SsSystemBars;
