@@ -8,7 +8,7 @@ class V11220WebTest < ComponentTest
                 minhas-compras minhas-viagens meu-tempo meu-contador].freeze
 
   test "versão 1.122.0; seção no README, linha em Versões, tabela de helpers e paridade" do
-    assert_equal "1.134.0", ComponentesUi::VERSION
+    assert_equal "1.134.1", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.122.0: a família de ícones da suíte (marca/icones) e os ícones do produto no head (ss_app_icons_tag)"
     assert_includes readme, "- `v1.122.0` ("

@@ -29,6 +29,8 @@ CSS para Tailwind 4). Uso no README. Proposta em `../docs/PROPOSTA.md`.
   nada no host). Sai `android/` (cheio, frente, fundo em degradê, monocromático, splash de 1152), `play/icon-512.png`, `web/`
   (favicon SVG/.ico, apple-touch, PWA normal e maskable), `cores.json` (cor sólida) e `previa.png` (máscaras e ícones
   temáticos).
+- **Ids dos SVGs:** únicos com o prefixo do produto (`minhasvendas-…`), nenhum repetido no arquivo nem entre os ícones,
+  referências só para o próprio arquivo; `scripts/conferir-ids-svg.py` trava na CI (v1.134.1).
 - **Regras:** uma cor por produto; traço 5,5 com pontas redondas, sem preenchimento (versão final de 30/12); glifo em
   branco e um elemento no tom claro; ponto da suíte no canto de cima; acabamento B (degradê vertical leve, sombra do glifo, fio
   de luz só no ícone cheio); no adaptativo, tudo no círculo seguro de 66/108 e o monocromático numa cor só.

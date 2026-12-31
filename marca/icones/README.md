@@ -33,6 +33,13 @@ Contador entrou por escolha do usuário em 31/12/2026 (minhasuite/issues#527): u
   uniforme em torno do centro, a mesma na frente e no monocromático); o fundo é o degradê, sem fio e sem canto.
   O **monocromático** é glifo e ponto numa cor só sobre transparente, sem sombra e sem tom claro (o corte
   por máscara do Personal continua vazado).
+- **Ids únicos com o prefixo do produto** (v1.134.1, minhasuite/issues#522): dois ícones inline na mesma página
+  dividem os ids do documento, e um id repetido faz um ícone pegar a cor ou a sombra do outro. Todo id começa com o
+  nome do produto sem hífen e um `-` (`minhasvendas-`, `meupersonal-`), nenhum se repete dentro do arquivo nem entre
+  os ícones, e toda referência (`url(#…)`, `href="#…"`, `xlink:href="#…"`) aponta para um id do próprio arquivo. Id
+  sem uso pode ficar (o degradê `-2` de 7 ícones, que o desenho aprovado não usa). A CI trava: o job `gerados` roda
+  `python3 scripts/conferir-ids-svg.py` (pasta por argumento, padrão `marca/icones`), que reprova id repetido, id
+  sem o prefixo e referência órfã dizendo arquivo e id, e o `scripts/test_conferir_ids_svg.py`.
 - Desenho novo ou ajuste de glifo é decisão do usuário: o gerador só exporta.
 
 ## Gerar

@@ -55,8 +55,8 @@ Future<void> _salva(WidgetTester t) async {
 
 void main() {
   test('versão 1.116.0; seção no README, linha em Versões e o paridade.yml', () {
-    expect(ssComponentesUiVersion, '1.134.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.134.0'));
+    expect(ssComponentesUiVersion, '1.134.1');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.134.1'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.48.0: peças de conta'));
     expect(readme, contains('- `v1.48.0` ('));
