@@ -251,9 +251,7 @@ class _NavDemoState extends State<_NavDemo> {
 }
 
 final catalogo = comV11320(
-  comV11310(
-    comV11250(comV11240(comV11230(comV11200(comV11180(comV11170(comV11160(comV11150(_ate11140)))))))),
-  ),
+  comV11310(comV11250(comV11240(comV11230(comV11200(comV11180(comV11170(comV11160(comV11150(_ate11140))))))))),
 );
 
 final _ate11140 = comV11140(
