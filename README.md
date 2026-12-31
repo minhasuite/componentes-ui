@@ -667,6 +667,82 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.131.0: a escala de fontes de 6 degraus no app e no web (AppType e --ss-text-*) e a trava na CI
+
+Parte 1 de minhasuite/issues#457. **Menor, nada sai** (os nomes antigos do `AppType` ficam como apelidos
+`@Deprecated` por esta versão), mas **o visual muda**: o texto de 13 sobe para 14 e o de 15 para 16, e nada fica abaixo
+de 12. São 6 degraus pelo uso, os mesmos no app e no web (regra da skill `ui-design` §4):
+
+| Degrau | Tamanho | Uso | App | Web (variável) | Web (utilitária) |
+|---|---|---|---|---|---|
+| caption | 12 | legenda, selo, rótulo em caixa alta | `AppType.caption` | `var(--ss-text-caption)` | `text-caption` |
+| detail | 14 | texto secundário e meta | `AppType.detail` | `var(--ss-text-detail)` | `text-detail` |
+| body | 16 | corpo, campo, botão, item de lista | `AppType.body` | `var(--ss-text-body)` | `text-body` |
+| title | 20 | título de seção e de card | `AppType.title` | `var(--ss-text-title)` | `text-title` |
+| screenTitle | 28 | título de tela | `AppType.screenTitle` | `var(--ss-text-screen-title)` | `text-screen-title` |
+| statNum | 34 | número de destaque | `AppType.statNum` | `var(--ss-text-stat-num)` | `text-stat-num` |
+
+**Migração no app (nome antigo → novo, com o valor):**
+
+| Antigo (v1.130) | Novo (v1.131) |
+|---|---|
+| `AppType.micro` (10), `AppType.label` (11), `AppType.meta` (12) | `AppType.caption` (12) |
+| `AppType.sub` (13), `AppType.set` (14) | `AppType.detail` (14) |
+| `AppType.body` (**15**) | `AppType.body` (**16**): o mesmo nome, o valor sobe |
+| `AppType.md` (16) | `AppType.body` (16) |
+| `AppType.lg` (18), `AppType.headerTitle` (20) | `AppType.title` (20) |
+| `AppType.screenTitle` (28), `AppType.statNum` (34) | os mesmos |
+
+- **Os apelidos saem na versão seguinte.** Nesta, `AppType.label` etc. valem o degrau novo (`AppType.label == 12`) e o
+  `flutter analyze` do produto acusa `deprecated_member_use` em cada um: o produto troca os nomes pela tabela acima no
+  mesmo PR em que sobe a tag (`sed -E 's/AppType\.(micro|label|meta)\b/AppType.caption/g; s/AppType\.(sub|set)\b/AppType.detail/g;
+  s/AppType\.md\b/AppType.body/g; s/AppType\.(lg|headerTitle)\b/AppType.title/g'`), e confere as telas com texto de
+  15 (agora 16) e de 13 (agora 14) a 1,0× e 1,6×.
+- **Sem `fontSize:` com número.** Nenhum widget do pacote escreve tamanho literal (nem `AppTheme.number(size: 22)`):
+  todos leem do `AppType`, e a densidade continua multiplicando (`d.font(AppType.x)`). Os literais que havia foram
+  para o degrau pelo papel: `SsPlansLayout` (12,5 → 12; 13,5 → 14; 15 → 16; 18 e 22 → 20), `SsMenuView` (11 → 12; 13
+  → 14), `SsOnboarding` (24 → 28), `SsHero` (40 → 34; 26 → 28), o login (`SsAuthLayout`: título 28/26/24/22 nos
+  degraus 28 e 20; subtítulo 15 → 16), `SsSocialPost`/agenda (22 → 20) e os números em DM Mono (22 e 24 → 20; 30 → 28;
+  40 → 34). O `SsBadge(micro: true)` agora tem o mesmo tamanho do normal (12) e só o espaço entre letras maior.
+- **Exceções do pacote** (`// ss-font: ok <motivo>`): `SsAppleButton` e o tema Cupertino (17 e 21, a HIG da Apple), as
+  aspas decorativas do card de depoimento (72) e o campo invisível do OTP (1). Monograma e número que derivam do tamanho
+  do componente (`side * .32`, `size * .56`) não são literal e passam.
+
+**Web (gem):**
+
+- `engine.css` declara `--ss-text-caption` … `--ss-text-stat-num` em `:root, [data-ss-density]`, em rem (0,75 · 0,875 ·
+  1 · 1,25 · 1,75 · 2,125) vezes `var(--ss-font-scale)`: seguem o zoom e a fonte do navegador e a densidade
+  (`v11_densidade.css`; compacta 0,9375, confortável 1,0625). O `@theme inline` liga `--text-caption` …
+  `--text-stat-num` a elas, e o Tailwind gera `text-caption`, `text-detail`, `text-body`, `text-title`,
+  `text-screen-title` e `text-stat-num`. `text-xs/sm/base/xl` seguem existindo (batem com 12/14/16/20).
+- **Todo `font-size` (e o tamanho do atalho `font:`) do CSS da gem usa `var(--ss-text-*)`**: cerca de 790 trocas pelo
+  degrau mais perto (abaixo de 13 → caption; 13–14,9 → detail; 15–17,9 → body; 18–23,9 → title; 24–30,9 →
+  screen-title; daí em diante → stat-num). O que era rem solto **passa a seguir a densidade** (antes só uma parte
+  seguia). `clamp()` fluido só com limites em degrau (o título do herói da vitrine vai de screen-title a stat-num).
+  Números grandes de destaque (`.ss-amount`, `.ss-level-points`, `.ss-wx-temp`, o título e o slogan do login em cartaz)
+  param em stat-num (34).
+- **Exceções do CSS** (`/* ss-font: ok <motivo> */`): em relativo ao pai (centavos do `.ss-amount small` e do
+  `.ss-odo`, código no meio do texto, o relógio da casa), número pelo tamanho do componente (monograma do avatar,
+  termostato, teclado, mostrador, anel), as aspas do `.ss-review`, e a tipografia de cartaz do login (`.ss-auth-word`,
+  `aria-hidden`, e o dia da folhinha `.ss-auth-day`, de 52 a 304 px).
+
+**A trava (`scripts/conferir-fontes.sh`, job `fontes` da CI):** reprova `fontSize: <número>` e
+`AppTheme.number(size: <número>)` em `flutter/lib`; `font-size`/`font:` com número em rem, px, em, pt ou %, mesmo
+dentro de `calc()`/`clamp()`, em `rails/app/assets`; e `text-[<número>…]`, `text-lg` e `text-2xl` em diante nas views
+da gem (`rails/app`). A vitrine (`rails/sample`) e os catálogos ficam de fora. `python3 scripts/test_conferir_fontes.py`
+planta literais numa árvore temporária e prova que ela falha.
+
+```sh
+scripts/conferir-fontes.sh
+# conferir-fontes: ok (flutter/lib, rails/app)
+```
+
+- **Confira ao subir:** tabela, chip, botão, menu e tela de planos (os que mais crescem com 13 → 14 e 15 → 16), com o
+  texto do sistema a 1,6× no app e a fonte do navegador a 160% no web. O `test/escala_fontes_test.dart` monta essas
+  peças a 1,0× e 1,6× nos dois temas e reprova estouro (`CAPTURAS=<pasta>` grava as capturas).
+- Nenhum produto sobe a tag neste card: Financeiro, Vendas (com o desktop), Gestor e os demais apps vêm nas partes 2 a
+  5 de minhasuite/issues#457, cada um com a trava na CI dele; depois os apelidos saem do pacote.
+
 ## v1.130.0: contraste do botão primário no escuro e do selo `ghost`
 
 Card minhasuite/issues#445 (a 4b nas telas iniciais do Meu Personal, Meu Tempo e Minha Automação). **Menor, a
@@ -7485,6 +7561,7 @@ podman run --rm --security-opt label=disable -v "$PWD":/r -w /r/flutter -v flutt
 podman run --rm -v "$PWD":/r -w /r/rails/sample -v cui_sample_gems:/usr/local/bundle localhost/ci-ruby:3.3-suite \
   bash -c 'bundle install --quiet; bin/rails test; bin/rails tailwindcss:build'
 # Gerados (no host): python3 paletas/gerar.py --check; python3 rails/icones/gerar.py --check
+# Trava de fontes (no host): python3 scripts/test_conferir_fontes.py; scripts/conferir-fontes.sh
 ```
 
 ## Catálogo e SVG
@@ -7498,6 +7575,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.131.0` (31/12/2026): seção "v1.131.0". Menor, nada sai, mas **o visual muda**: a escala de fontes tem 6 degraus (caption 12, detail 14, body 16, title 20, screenTitle 28, statNum 34) no `AppType` e em `--ss-text-*`/`text-caption` … `text-stat-num` na gem; `AppType.body` vai de 15 para 16, 13 vira 14 e nada fica abaixo de 12; `micro`/`label`/`meta`/`sub`/`set`/`md`/`lg`/`headerTitle` são apelidos `@Deprecated` que **saem na versão seguinte** (o `flutter analyze` do produto acusa: troque pela tabela da seção no PR que sobe a tag); todo `font-size` da gem usa `var(--ss-text-*)` e passa a seguir a densidade; a trava `scripts/conferir-fontes.sh` reprova tamanho literal na CI.
 - `v1.130.0` (30/12/2026): seção "v1.130.0". Menor, a assinatura não quebra, só a cor: o `SsButton` primário pinta com o `accentSolid` (no escuro o branco sobre o `accent` dava 3,2:1) e o texto do `SsBadge` `ghost` passa a `ink2` (minhasuite/issues#445).
 - `v1.129.0` (30/12/2026): seção "v1.129.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças de `flutter/lib/src/v14` em diante (`v1xxx`, `v19/*`, `v20`…`v28`) foram para a grade de 8 pelo `SsSpace` e pelos tokens da densidade; mais de 4 px em `SsAuthCartaz`, `SsSideMenu` (linhas 4 px mais altas), pílulas do `SsTreeView` e do `SsWhatsNew`, `SsJobProgress`, `SsNfeCard`, `SsCaptureHub`, `SsChatActionCard` e `SsNewsDialog`. Padrão que mudou: `SsDetentSheet`/`showSsDetentSheet` `padding` 20 → 24 dos lados. 5 exceções com motivo. O pacote inteiro está na escala e **a trava `conferir_espacamento` passa a reprovar na CI** (minhasuite/issues#450). Confira as telas ao subir.
 - `v1.128.0` (30/12/2026): seção "v1.128.0". Menor, nenhuma classe muda de nome, mas **o visual de respiro do web muda alguns px**: padding, margin e gap de `engine.css`, dos `v09_*.css` e do `safe_area_web.css` foram para a escala `SsSpace` (passo mais perto; as contas com multiplicador da densidade viraram o token mais perto). Mais de 4 px só em `.ss-empty`, `.ss-choice`, `.ss-dialog-body` e `.ss-file-drop-zone`. Acréscimo: a trava do CSS (`trava_espacamento_test.rb`, exceção `/* ss-space: ok <motivo> */`), que reprova esses arquivos e só relata os demais (minhasuite/issues#451). Confira as telas ao subir.

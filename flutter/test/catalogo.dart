@@ -148,6 +148,8 @@ import 'catalogo_v11230.dart';
 import 'catalogo_v11240.dart';
 // v1.125.0 a tela de ponta a ponta: o SsSystemBars com a faixa sob os 3 botões e o shell (comV11250).
 import 'catalogo_v11250.dart';
+// v1.130.0 a escala de fontes de 6 degraus (comV11300).
+import 'catalogo_v11300.dart';
 // v1.102.0 o botão de curtir com o coração de líquido (comV11020).
 import 'catalogo_v11020.dart';
 // v1.103.0 o título que se decifra na entrada e no onboarding (comV11030).
@@ -246,7 +248,9 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV11250(comV11240(comV11230(comV11200(comV11180(comV11170(comV11160(comV11150(_ate11140))))))));
+final catalogo = comV11300(
+  comV11250(comV11240(comV11230(comV11200(comV11180(comV11170(comV11160(comV11150(_ate11140)))))))),
+);
 
 final _ate11140 = comV11140(
   comV11100(
@@ -1122,7 +1126,7 @@ final _catalogo = comV08(<Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 276),
+        tamanho: const Size(360, 300),
       ),
     ],
   ),
@@ -1293,7 +1297,7 @@ class _AuroraDemo extends StatelessWidget {
           children: [
             const Text(
               'Vendido em outubro',
-              style: TextStyle(fontSize: AppType.sub, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w600),
             ),
             const Spacer(),
             SsDelta('18%', up: true, onDark: true),
@@ -1304,7 +1308,7 @@ class _AuroraDemo extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           'Meta de R\$ 120 mil · faltam 9 dias',
-          style: TextStyle(fontSize: AppType.meta, color: AppColors.onDark.withValues(alpha: .75)),
+          style: TextStyle(fontSize: AppType.caption, color: AppColors.onDark.withValues(alpha: .75)),
         ),
         const SizedBox(height: 14),
         ClipRRect(
@@ -1351,11 +1355,11 @@ class _VitrineState extends State<_Vitrine> {
                     children: [
                       Text(
                         'Sexta, 31 de outubro',
-                        style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                        style: TextStyle(color: c.muted, fontSize: AppType.caption),
                       ),
                       Text(
                         'Bom dia, Ana',
-                        style: TextStyle(color: c.ink, fontSize: AppType.headerTitle, fontWeight: FontWeight.w800),
+                        style: TextStyle(color: c.ink, fontSize: AppType.title, fontWeight: FontWeight.w800),
                       ),
                     ],
                   ),
