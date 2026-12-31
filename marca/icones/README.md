@@ -1,6 +1,6 @@
 # Família de ícones da suíte
 
-Fonte única dos ícones dos produtos, aprovada em 29/12/2026 (minhasuite/issues#431): um SVG de 100×100 por produto e
+Fonte única dos ícones dos produtos, aprovada em 29/12/2026, versão final de 30/12 (minhasuite/issues#431): um SVG de 100×100 por produto e
 a prévia `familia.png`. Os PNG **não** moram aqui: o gerador refaz tudo a qualquer momento e cada produto commita só o
 que usa.
 
@@ -21,16 +21,17 @@ que usa.
 
 - **Uma cor por produto**, nenhuma repete. A cor sólida (splash, `theme-color`, manifest) é o meio do degradê de base,
   e o gerador a escreve no `cores.json`.
-- **Traço 5,5 com pontas e junções redondas.** Forma principal em branco cheio; **um elemento no tom claro** do
-  produto; o que fica sobre o branco sai na cor do ícone, como recorte (fecho da carteira, sorriso da Eva, furo da
-  etiqueta, picote do bilhete). O Gestor continua em linhas.
+- **Traço 5,5 com pontas e junções redondas, sem preenchimento** (versão final de 30/12/2026; o teste com
+  preenchimento foi descartado). Glifo em branco e **um elemento no tom claro** do produto. No Meu Personal, os dois
+  halteres se cruzam: o do tom claro por baixo, cortado por máscara no cruzamento, e o branco por cima.
 - **Ponto da suíte** no canto de cima (círculo de raio 3,2 em 82,18), no tom claro.
 - **Acabamento B:** degradê vertical leve (base + escurecido de 60% para baixo), sombra do glifo (`feDropShadow`
   dy 3,5, desvio 2,6, 32%) e **fio de luz** na borda **só no ícone cheio** (fundo do adaptativo, loja, apple-touch e
   maskable saem sem ele).
 - **Adaptativo do Android:** a composição inteira, ponto incluído, cabe no círculo seguro de 66 de 108 (escala
   uniforme em torno do centro, a mesma na frente e no monocromático); o fundo é o degradê, sem fio e sem canto.
-  O **monocromático** é glifo e ponto numa cor só sobre transparente, sem sombra e sem tom claro: o recorte vira furo.
+  O **monocromático** é glifo e ponto numa cor só sobre transparente, sem sombra e sem tom claro (o corte
+  por máscara do Personal continua vazado).
 - Desenho novo ou ajuste de glifo é decisão do usuário: o gerador só exporta.
 
 ## Gerar

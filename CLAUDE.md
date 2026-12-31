@@ -23,14 +23,14 @@ CSS para Tailwind 4). Uso no README. Proposta em `../docs/PROPOSTA.md`.
 
 ## Ícones dos produtos (`marca/icones/`)
 
-- **Fonte única** dos ícones da suíte: `marca/icones/<produto>.svg` (família aprovada em 29/12/2026). Não mude o
+- **Fonte única** dos ícones da suíte: `marca/icones/<produto>.svg` (família aprovada em 29/12/2026, versão final de 30/12). Não mude o
   desenho sem o usuário; os PNG gerados **não** se commitam aqui (`marca/icones/saida/` é ignorada).
 - **Gerar:** `marca/icones/gerar <produto>|--todos [--saida <pasta>]` (podman + `mcr.microsoft.com/playwright:v1.56.1-noble`;
   nada no host). Sai `android/` (cheio, frente, fundo em degradê, monocromático, splash de 1152), `play/icon-512.png`, `web/`
   (favicon SVG/.ico, apple-touch, PWA normal e maskable), `cores.json` (cor sólida) e `previa.png` (máscaras e ícones
   temáticos).
-- **Regras:** uma cor por produto; traço 5,5 com pontas redondas; forma em branco cheio, um elemento no tom claro e o
-  recorte na cor do ícone; ponto da suíte no canto de cima; acabamento B (degradê vertical leve, sombra do glifo, fio
+- **Regras:** uma cor por produto; traço 5,5 com pontas redondas, sem preenchimento (versão final de 30/12); glifo em
+  branco e um elemento no tom claro; ponto da suíte no canto de cima; acabamento B (degradê vertical leve, sombra do glifo, fio
   de luz só no ícone cheio); no adaptativo, tudo no círculo seguro de 66/108 e o monocromático numa cor só.
 - **Aplicar num produto:** `android/*` → `assets/branding/` do app (pubspec: fundo em PNG, `adaptive_icon_monochrome`,
   `adaptive_icon_foreground_inset: 0`, splash com o `splash.png` (1152) e a `cor`; regerar por `minha-infra/bin/pesado`), `play/icon-512.png` →
