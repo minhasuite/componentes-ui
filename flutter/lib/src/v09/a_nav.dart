@@ -115,7 +115,7 @@ class _SsTabsUnderlineState extends State<SsTabsUnderline> {
   TextStyle _estilo(BuildContext context, {required bool selected, required Color cor}) => TextStyle(
     fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
     color: cor,
-    fontSize: SsDensity.of(context).font(widget.uppercase || widget.stacked ? AppType.meta : AppType.set),
+    fontSize: SsDensity.of(context).font(widget.uppercase || widget.stacked ? AppType.caption : AppType.detail),
     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
     letterSpacing: widget.uppercase ? 2.4 : 0,
   );
@@ -491,7 +491,7 @@ class SsCurvedHeader extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             textAlign: leading == null && actions.isEmpty ? TextAlign.start : TextAlign.center,
                             style: const TextStyle(
-                              fontSize: AppType.headerTitle,
+                              fontSize: AppType.title,
                               fontWeight: FontWeight.w800,
                               color: AppColors.onDark,
                             ),
@@ -508,7 +508,7 @@ class SsCurvedHeader extends StatelessWidget {
                       child: Text(
                         subtitle!,
                         textAlign: leading == null && actions.isEmpty ? TextAlign.start : TextAlign.center,
-                        style: const TextStyle(color: AppColors.onDarkMuted, fontSize: AppType.sub),
+                        style: const TextStyle(color: AppColors.onDarkMuted, fontSize: AppType.detail),
                       ),
                     ),
                   if (bottom != null)
@@ -911,7 +911,7 @@ class _SsBellDotState extends State<SsBellDot> with SingleTickerProviderStateMix
                                 textScaler: TextScaler.noScaling,
                                 style: AppTheme.number(
                                   context,
-                                  size: AppType.micro,
+                                  size: AppType.caption,
                                   weight: FontWeight.w700,
                                   color: c.isDark ? c.page : AppColors.onDark,
                                 ),
@@ -1060,7 +1060,7 @@ class _SsCountTabsState extends State<SsCountTabs> {
                                   duration: dur,
                                   style: AppTheme.number(
                                     context,
-                                    size: d.font(AppType.set),
+                                    size: d.font(AppType.detail),
                                     weight: FontWeight.w700,
                                     color: i == widget.index ? AppColors.onDark : c.ink2,
                                   ),
@@ -1073,7 +1073,7 @@ class _SsCountTabsState extends State<SsCountTabs> {
                               widget.tabs[i].$1,
                               style: TextStyle(
                                 color: i == widget.index ? c.ink : c.muted,
-                                fontSize: d.font(AppType.meta),
+                                fontSize: d.font(AppType.caption),
                                 fontWeight: i == widget.index ? FontWeight.w800 : FontWeight.w600,
                               ),
                             ),
@@ -1161,13 +1161,13 @@ class SsStepTopBar extends StatelessWidget {
                         child: Text(
                           '$step',
                           key: ValueKey(step),
-                          style: AppTheme.number(context, size: 22, weight: FontWeight.w500, color: c.ink),
+                          style: AppTheme.number(context, size: AppType.title, weight: FontWeight.w500, color: c.ink),
                         ),
                       ),
                     ),
                     Text(
                       ' / $total',
-                      style: AppTheme.number(context, size: AppType.sub, color: c.muted),
+                      style: AppTheme.number(context, size: AppType.detail, color: c.muted),
                     ),
                   ],
                 ),
@@ -1184,7 +1184,7 @@ class SsStepTopBar extends StatelessWidget {
                       (cancelLabel ?? s.cancel).toUpperCase(),
                       style: TextStyle(
                         color: c.muted,
-                        fontSize: AppType.meta,
+                        fontSize: AppType.caption,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
                       ),

@@ -186,7 +186,7 @@ void main() {
       expect(icone, lessThan(72));
       expect(icone, greaterThanOrEqualTo(40));
       final titulo = t.widget<Text>(find.text('Entrar').first).style!.fontSize!;
-      expect(titulo, inInclusiveRange(22, 28));
+      expect(titulo, inInclusiveRange(AppType.title, AppType.screenTitle));
       expect(find.ancestor(of: find.byType(TextField), matching: find.byType(FittedBox)), findsNothing);
     });
 

@@ -6,6 +6,7 @@ import 'density.dart';
 import 'ss_controls.dart' show SsSegmented;
 import 'ss_fields.dart' show SsSwitch;
 import 'ss_async.dart' show SsSelfScrolling;
+import 'app_theme.dart';
 import 'space.dart';
 import 'ss_strings.dart';
 import 'v130/appearance.dart' show SsAppearanceController, SsAppearancePanel;
@@ -222,7 +223,7 @@ class _SsMenuViewState extends State<SsMenuView> {
                       w.email,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: s.onSurfaceVariant, fontSize: 13),
+                      style: TextStyle(color: s.onSurfaceVariant, fontSize: AppType.detail),
                     ),
                   ],
                 ),
@@ -242,7 +243,11 @@ class _SsMenuViewState extends State<SsMenuView> {
                       w.badge!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: s.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        color: s.onSurfaceVariant,
+                        fontSize: AppType.caption,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -270,7 +275,10 @@ class _SsMenuViewState extends State<SsMenuView> {
                         style: TextStyle(fontWeight: FontWeight.w700, color: s.onSurface),
                       ),
                       if (w.planLabel != null)
-                        Text(w.planLabel!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 13)),
+                        Text(
+                          w.planLabel!,
+                          style: TextStyle(color: s.onSurfaceVariant, fontSize: AppType.detail),
+                        ),
                     ],
                   ),
                 ),
@@ -486,7 +494,12 @@ class SsMenuGroup extends StatelessWidget {
         childrenPadding: EdgeInsets.zero,
         title: Text(
           title.toUpperCase(),
-          style: TextStyle(color: s.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .6),
+          style: TextStyle(
+            color: s.onSurfaceVariant,
+            fontSize: AppType.caption,
+            fontWeight: FontWeight.w800,
+            letterSpacing: .6,
+          ),
         ),
         children: children,
       ),

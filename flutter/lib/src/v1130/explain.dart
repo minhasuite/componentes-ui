@@ -211,7 +211,7 @@ class _SsExplainPanelState extends State<SsExplainPanel> {
           SizedBox(height: d.space(4)),
           Text(
             widget.formula!,
-            style: TextStyle(fontSize: AppType.sub, color: c.muted, height: AppType.leading),
+            style: TextStyle(fontSize: AppType.detail, color: c.muted, height: AppType.leading),
           ),
         ],
         if (widget.items.isNotEmpty) ...[
@@ -219,7 +219,7 @@ class _SsExplainPanelState extends State<SsExplainPanel> {
           Text(
             t.explainComposition.toUpperCase(),
             style: TextStyle(
-              fontSize: AppType.label,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w800,
               letterSpacing: AppType.trackingCaps,
               color: c.muted,
@@ -236,7 +236,7 @@ class _SsExplainPanelState extends State<SsExplainPanel> {
                     Expanded(
                       child: Text(
                         SsTrustStrings.fill(t.explainMore, {'count': widget.more}),
-                        style: TextStyle(fontSize: AppType.sub, color: c.muted),
+                        style: TextStyle(fontSize: AppType.detail, color: c.muted),
                       ),
                     )
                   else
@@ -271,7 +271,7 @@ class _SsExplainPanelState extends State<SsExplainPanel> {
                     Expanded(
                       child: Text(
                         t.explainAiError,
-                        style: TextStyle(fontSize: AppType.sub, color: c.dangerText),
+                        style: TextStyle(fontSize: AppType.detail, color: c.dangerText),
                       ),
                     ),
                     SsButton.text(label: t.explainRetry, onPressed: _ask),
@@ -309,12 +309,12 @@ class _ItemRow extends StatelessWidget {
                     item.label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: AppType.set, fontWeight: FontWeight.w600, color: c.ink),
+                    style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w600, color: c.ink),
                   ),
                   if (item.subtitle != null)
                     Text(
                       item.subtitle!,
-                      style: TextStyle(fontSize: AppType.meta, color: c.muted),
+                      style: TextStyle(fontSize: AppType.caption, color: c.muted),
                     ),
                 ],
               ),
@@ -322,7 +322,7 @@ class _ItemRow extends StatelessWidget {
             SizedBox(width: d.space(12)),
             Text(
               item.value,
-              style: AppTheme.number(context, size: AppType.set, color: c.ink),
+              style: AppTheme.number(context, size: AppType.detail, color: c.ink),
             ),
             if (item.onTap != null) ...[
               SizedBox(width: d.space(4)),
@@ -365,12 +365,12 @@ class _AiAnswer extends StatelessWidget {
                 children: [
                   Text(
                     text,
-                    style: TextStyle(fontSize: AppType.set, color: c.ink, height: AppType.leading),
+                    style: TextStyle(fontSize: AppType.detail, color: c.ink, height: AppType.leading),
                   ),
                   SizedBox(height: d.space(6)),
                   Text(
                     note,
-                    style: TextStyle(fontSize: AppType.meta, color: c.muted),
+                    style: TextStyle(fontSize: AppType.caption, color: c.muted),
                   ),
                 ],
               ),

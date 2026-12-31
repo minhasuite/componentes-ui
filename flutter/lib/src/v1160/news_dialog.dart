@@ -104,12 +104,12 @@ class SsNewsDialog extends StatelessWidget {
                   children: [
                     Text(
                       title ?? s.helpNews,
-                      style: TextStyle(fontSize: d.font(AppType.lg), fontWeight: FontWeight.w800, color: c.ink),
+                      style: TextStyle(fontSize: d.font(AppType.title), fontWeight: FontWeight.w800, color: c.ink),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       subtitle ?? s.newsDialogSubtitle,
-                      style: TextStyle(fontSize: d.font(AppType.sub), color: c.muted),
+                      style: TextStyle(fontSize: d.font(AppType.detail), color: c.muted),
                     ),
                   ],
                 ),
@@ -129,7 +129,7 @@ class SsNewsDialog extends StatelessWidget {
                       SizedBox(height: d.gap),
                       Text(
                         s.newsMore(rest),
-                        style: TextStyle(fontSize: d.font(AppType.sub), color: c.muted),
+                        style: TextStyle(fontSize: d.font(AppType.detail), color: c.muted),
                       ),
                     ],
                   ],
@@ -173,11 +173,11 @@ class _Item extends StatelessWidget {
         if (item.date != null)
           Text(
             s.formatDate(item.date!),
-            style: AppTheme.number(context, size: d.font(AppType.meta), color: c.muted),
+            style: AppTheme.number(context, size: d.font(AppType.caption), color: c.muted),
           ),
         Text(
           item.title,
-          style: TextStyle(fontSize: d.font(AppType.md), fontWeight: FontWeight.w800, color: c.ink, height: 1.3),
+          style: TextStyle(fontSize: d.font(AppType.body), fontWeight: FontWeight.w800, color: c.ink, height: 1.3),
         ),
         if (item.text?.isNotEmpty ?? false) ...[
           const SizedBox(height: 4),
@@ -185,7 +185,7 @@ class _Item extends StatelessWidget {
             item.text!,
             maxLines: 4,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: d.font(AppType.sub), color: c.ink2, height: 1.4),
+            style: TextStyle(fontSize: d.font(AppType.detail), color: c.ink2, height: 1.4),
           ),
         ],
         if (item.onWatch != null)

@@ -311,10 +311,10 @@ class _SsBarChartState extends State<SsBarChart> with SingleTickerProviderStateM
                         zero: c.ink.withValues(alpha: .3),
                         surface: c.surface,
                         hover: c.accent.withValues(alpha: .08),
-                        axis: AppTheme.number(context, size: AppType.micro, color: c.muted),
+                        axis: AppTheme.number(context, size: AppType.caption, color: c.muted),
                         axisStrong: AppTheme.number(
                           context,
-                          size: AppType.micro,
+                          size: AppType.caption,
                           color: c.ink,
                           weight: FontWeight.w700,
                         ),
@@ -388,8 +388,8 @@ extension on _SsBarChartState {
       for (var i = 0; i < _n; i++)
         '${widget.labels[i]}: ${[for (final x in widget.series) _fmt(_v(x.values, i))].join(' / ')}',
     ].join('; ');
-    final rotulo = TextStyle(fontSize: AppType.meta, fontWeight: FontWeight.w600, color: c.ink2);
-    final valor = AppTheme.number(context, size: AppType.micro, color: c.muted);
+    final rotulo = TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: c.ink2);
+    final valor = AppTheme.number(context, size: AppType.caption, color: c.muted);
     final temLegenda = widget.legend && widget.series.length > 1;
     return Semantics(
       label: '${s.chartOf(nome.isEmpty ? null : nome)}: $resumo',
@@ -540,7 +540,7 @@ class _Legenda extends StatelessWidget {
         const SizedBox(width: SsSpace.inGroup),
         Text(
           text,
-          style: TextStyle(fontSize: AppType.meta, fontWeight: FontWeight.w600, color: c.muted),
+          style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: c.muted),
         ),
       ],
     );
@@ -570,7 +570,7 @@ class _Balao extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: AppType.micro, fontWeight: FontWeight.w700, color: c.muted),
+            style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: c.muted),
           ),
           for (final (nome, cor, valor) in rows)
             Padding(
@@ -589,13 +589,13 @@ class _Balao extends StatelessWidget {
                         nome,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: AppType.micro, color: c.muted),
+                        style: TextStyle(fontSize: AppType.caption, color: c.muted),
                       ),
                     ),
                   const Spacer(),
                   Text(
                     valor,
-                    style: AppTheme.number(context, size: AppType.meta, color: c.ink),
+                    style: AppTheme.number(context, size: AppType.caption, color: c.ink),
                   ),
                 ],
               ),

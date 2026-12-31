@@ -54,7 +54,7 @@ class SsInputChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               softWrap: false,
-              style: TextStyle(color: fg, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w700),
+              style: TextStyle(color: fg, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w700),
             ),
           ),
         ],

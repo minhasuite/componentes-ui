@@ -67,7 +67,11 @@ class SsValueTile extends StatelessWidget {
             Text(
               valueNote!,
               textAlign: below ? TextAlign.start : TextAlign.end,
-              style: TextStyle(color: valueNoteColor ?? c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                color: valueNoteColor ?? c.muted,
+                fontSize: AppType.caption,
+                fontWeight: FontWeight.w700,
+              ),
             ),
         ],
       );
@@ -86,7 +90,7 @@ class SsValueTile extends StatelessWidget {
             subtitle!,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: c.muted, fontSize: AppType.meta),
+            style: TextStyle(color: c.muted, fontSize: AppType.caption),
           ),
         if (details != null) ...[const SizedBox(height: SsSpace.fine), details!],
         if (below && valueBox != null) ...[const SizedBox(height: SsSpace.fine), valueBox],

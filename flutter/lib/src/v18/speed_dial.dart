@@ -359,7 +359,7 @@ class _AcaoLinha extends StatelessWidget {
               action.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: c.ink, fontSize: d.font(AppType.set), fontWeight: FontWeight.w700),
+              style: TextStyle(color: c.ink, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w700),
             ),
           ),
           SizedBox(width: d.gap),

@@ -200,7 +200,7 @@ class SsSheetHeader extends StatelessWidget {
                   title,
                   style: TextStyle(
                     color: c.ink,
-                    fontSize: d.font(AppType.lg),
+                    fontSize: d.font(AppType.title),
                     fontWeight: FontWeight.w800,
                     height: 1.2,
                   ),
@@ -209,7 +209,7 @@ class SsSheetHeader extends StatelessWidget {
                   const SizedBox(height: SsSpace.fine),
                   Text(
                     subtitle!,
-                    style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub), height: 1.35),
+                    style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail), height: 1.35),
                   ),
                 ],
               ],

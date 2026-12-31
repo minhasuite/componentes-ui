@@ -154,6 +154,6 @@ void main() {
     expect(tester.widget<Text>(find.text('Vaso da varanda')).style!.fontSize, 10);
     await tester.pumpWidget(_app(const SsSoilMoisture(value: .22, band: SsSoilBand.warn, label: 'Horta')));
     await tester.pumpAndSettle();
-    expect(tester.widget<Text>(find.text('Atenção')).style!.fontSize, AppType.sub);
+    expect(tester.widget<Text>(find.text('Atenção')).style!.fontSize, AppType.detail);
   });
 }

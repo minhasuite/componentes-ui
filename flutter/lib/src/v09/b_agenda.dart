@@ -129,7 +129,12 @@ class _SsDateStripState extends State<SsDateStrip> {
                     children: [
                       Text(
                         ssMonthName(sel, s),
-                        style: TextStyle(color: c.ink, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.3),
+                        style: TextStyle(
+                          color: c.ink,
+                          fontSize: AppType.title,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -.3,
+                        ),
                       ),
                       const SizedBox(width: SsSpace.inGroup),
                       Icon(Icons.keyboard_arrow_down_rounded, color: c.accentText, size: 26),
@@ -240,7 +245,7 @@ class _SsDateStripState extends State<SsDateStrip> {
                   textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
                   style: TextStyle(
                     color: eSel ? AppColors.onDark.withValues(alpha: .85) : c.muted,
-                    fontSize: AppType.meta,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -398,7 +403,7 @@ class SsDayAgenda extends StatelessWidget {
                       maxLines: 2,
                       style: TextStyle(
                         color: c.muted,
-                        fontSize: AppType.label,
+                        fontSize: AppType.caption,
                         fontWeight: FontWeight.w700,
                         height: 1.2,
                       ),
@@ -464,7 +469,7 @@ class SsDayAgenda extends StatelessWidget {
                     child: Text(
                       '${two(startHour + h)}:00',
                       textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
-                      style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                      style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                     ),
                   ),
                 ),
@@ -548,12 +553,12 @@ class _DiaTodo extends StatelessWidget {
             child: Text.rich(
               TextSpan(
                 text: e.title,
-                style: TextStyle(color: c.ink, fontSize: AppType.sub, fontWeight: FontWeight.w800),
+                style: TextStyle(color: c.ink, fontSize: AppType.detail, fontWeight: FontWeight.w800),
                 children: [
                   if (e.detail != null)
                     TextSpan(
                       text: '  ${e.detail}',
-                      style: TextStyle(color: c.ink2, fontSize: AppType.meta, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: c.ink2, fontSize: AppType.caption, fontWeight: FontWeight.w500),
                     ),
                 ],
               ),
@@ -618,7 +623,7 @@ class _Bloco extends StatelessWidget {
                                   e.title,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: c.ink, fontSize: AppType.set, fontWeight: FontWeight.w800),
+                                  style: TextStyle(color: c.ink, fontSize: AppType.detail, fontWeight: FontWeight.w800),
                                 ),
                               ),
                             ],
@@ -629,7 +634,7 @@ class _Bloco extends StatelessWidget {
                               e.subtitle == null ? faixa : '$faixa · ${e.subtitle}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTheme.number(context, size: AppType.meta, color: c.ink2),
+                              style: AppTheme.number(context, size: AppType.caption, color: c.ink2),
                             ),
                           ],
                         ],
@@ -792,9 +797,9 @@ class SsAgendaList extends StatelessWidget {
   double _largura(BuildContext context) {
     final s = SsStrings.of(context);
     final escala = MediaQuery.textScalerOf(context);
-    final mono = AppTheme.number(context, size: AppType.sub, weight: FontWeight.w600);
+    final mono = AppTheme.number(context, size: AppType.detail, weight: FontWeight.w600);
     final rotulo = DefaultTextStyle.of(context).style
-        .merge(const TextStyle(fontSize: AppType.meta, fontWeight: FontWeight.w700));
+        .merge(const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700));
     var maior = 0.0;
     for (final d in days) {
       for (final e in d.events) {
@@ -861,7 +866,7 @@ class SsAgendaList extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(SsSpace.fine, SsSpace.fine, SsSpace.fine, SsSpace.inGroup),
             child: Text(
               emptyLabel ?? s.agendaEmptyDay,
-              style: TextStyle(color: c.muted, fontSize: AppType.sub, fontStyle: FontStyle.italic),
+              style: TextStyle(color: c.muted, fontSize: AppType.detail, fontStyle: FontStyle.italic),
             ),
           ),
         );
@@ -926,7 +931,7 @@ class _CabecalhoDia extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: selecionado ? c.accentText : c.ink2,
-                fontSize: AppType.sub,
+                fontSize: AppType.detail,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -996,7 +1001,7 @@ class _LinhaAgenda extends StatelessWidget {
                               maxLines: 2,
                               style: TextStyle(
                                 color: c.ink2,
-                                fontSize: AppType.meta,
+                                fontSize: AppType.caption,
                                 fontWeight: FontWeight.w700,
                                 height: 1.2,
                               ),
@@ -1011,7 +1016,7 @@ class _LinhaAgenda extends StatelessWidget {
                                 maxLines: 1,
                                 style: AppTheme.number(
                                   context,
-                                  size: AppType.sub,
+                                  size: AppType.detail,
                                   weight: FontWeight.w600,
                                   color: c.ink2,
                                 ),
@@ -1021,7 +1026,7 @@ class _LinhaAgenda extends StatelessWidget {
                             Text(
                               e.end!,
                               maxLines: 1,
-                              style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                              style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                             ),
                         ],
                       ),
@@ -1038,7 +1043,11 @@ class _LinhaAgenda extends StatelessWidget {
                             e.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: c.ink, fontSize: d.font(AppType.set), fontWeight: FontWeight.w700),
+                            style: TextStyle(
+                              color: c.ink,
+                              fontSize: d.font(AppType.detail),
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           if (e.detail != null)
                             Padding(
@@ -1047,7 +1056,7 @@ class _LinhaAgenda extends StatelessWidget {
                                 e.detail!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                                style: TextStyle(color: c.muted, fontSize: AppType.caption),
                               ),
                             ),
                         ],

@@ -113,7 +113,7 @@ class SsSegmented<T> extends StatelessWidget {
                                     : (onDark ? AppColors.onDarkSoft : c.muted).withValues(
                                         alpha: disabled.contains(segments[k].$1) ? .45 : 1,
                                       ),
-                                fontSize: d.font(AppType.sub),
+                                fontSize: d.font(AppType.detail),
                                 fontWeight: k == i ? FontWeight.w800 : FontWeight.w600,
                               ),
                               child: Row(
@@ -321,7 +321,7 @@ class SsFilterChip extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         softWrap: false,
-                        style: TextStyle(color: fg, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w700),
+                        style: TextStyle(color: fg, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w700),
                       ),
                     ),
                     if (count != null) ...[
@@ -330,7 +330,7 @@ class SsFilterChip extends StatelessWidget {
                         '$count',
                         style: AppTheme.number(
                           context,
-                          size: d.font(AppType.meta),
+                          size: d.font(AppType.caption),
                           color: cheio || macico ? fg.withValues(alpha: .8) : (selected ? fg : c.muted),
                         ),
                       ),

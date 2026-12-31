@@ -53,7 +53,7 @@ class _Regua extends StatelessWidget {
                   child: Text(
                     v.toInt().toString(),
                     textAlign: TextAlign.right,
-                    style: AppTheme.number(context, size: AppType.set, color: c.ink),
+                    style: AppTheme.number(context, size: AppType.detail, color: c.ink),
                   ),
                 ),
                 Expanded(
@@ -62,11 +62,11 @@ class _Regua extends StatelessWidget {
                     children: [
                       Text(
                         'SsSpace.$nome',
-                        style: TextStyle(fontSize: AppType.set, fontWeight: FontWeight.w700, color: c.ink),
+                        style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w700, color: c.ink),
                       ),
                       Text(
                         uso,
-                        style: TextStyle(fontSize: AppType.meta, color: c.muted),
+                        style: TextStyle(fontSize: AppType.caption, color: c.muted),
                       ),
                     ],
                   ),
@@ -97,7 +97,7 @@ class _NaDensidade extends StatelessWidget {
           children: [
             Text(
               'gap ${d.gap.toInt()} · linha ${d.rowPadV.toInt()} · lateral ${d.padX.toInt()} · card ${d.cardPad.toInt()}',
-              style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+              style: AppTheme.number(context, size: AppType.caption, color: c.muted),
             ),
             const SsCard(
               child: SsListItem(
@@ -115,11 +115,11 @@ class _NaDensidade extends StatelessWidget {
                 children: [
                   Text(
                     'Saldo do mês',
-                    style: TextStyle(fontSize: AppType.sub, color: c.muted),
+                    style: TextStyle(fontSize: AppType.detail, color: c.muted),
                   ),
                   Text(
                     r'R$ 2.418,90',
-                    style: AppTheme.number(context, size: AppType.headerTitle, color: c.ink),
+                    style: AppTheme.number(context, size: AppType.title, color: c.ink),
                   ),
                 ],
               ),

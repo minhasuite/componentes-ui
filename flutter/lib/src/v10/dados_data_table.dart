@@ -219,10 +219,10 @@ class SsDataTable extends StatelessWidget {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
     var estilo = head
-        ? TextStyle(fontSize: d.font(AppType.label), fontWeight: FontWeight.w800, letterSpacing: .8, color: c.muted)
+        ? TextStyle(fontSize: d.font(AppType.caption), fontWeight: FontWeight.w800, letterSpacing: .8, color: c.muted)
         : col.numeric
-        ? AppTheme.number(context, size: d.font(AppType.set), color: c.ink)
-        : TextStyle(fontSize: d.font(AppType.set), color: c.ink);
+        ? AppTheme.number(context, size: d.font(AppType.detail), color: c.ink)
+        : TextStyle(fontSize: d.font(AppType.detail), color: c.ink);
     if (foot) estilo = estilo.copyWith(fontWeight: FontWeight.w800);
     // Célula: 8×8 / 12×12 / 16×16 (horizontal pelo vão da densidade, vertical pela linha).
     return Padding(
@@ -511,7 +511,7 @@ class SsDataTable extends StatelessWidget {
                                     Text(
                                       columns[i].label.toUpperCase(),
                                       style: TextStyle(
-                                        fontSize: d.font(AppType.label),
+                                        fontSize: d.font(AppType.caption),
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: .6,
                                         color: c.muted,
@@ -524,8 +524,8 @@ class SsDataTable extends StatelessWidget {
                                         child: DefaultTextStyle.merge(
                                           textAlign: TextAlign.right,
                                           style: columns[i].numeric
-                                              ? AppTheme.number(context, size: d.font(AppType.set), color: c.ink)
-                                              : TextStyle(fontSize: d.font(AppType.set), color: c.ink),
+                                              ? AppTheme.number(context, size: d.font(AppType.detail), color: c.ink)
+                                              : TextStyle(fontSize: d.font(AppType.detail), color: c.ink),
                                           child: rows[r].cells[i],
                                         ),
                                       ),
@@ -583,7 +583,7 @@ class SsDataTable extends StatelessWidget {
     final metas = idx.where((i) => slots[i] == SsDataSlot.meta).map(cel).nonNulls.toList();
     final selos = idx.where((i) => slots[i] == SsDataSlot.badge).map(cel).nonNulls.toList();
     final peso = foot ? FontWeight.w800 : FontWeight.w700;
-    final pequeno = TextStyle(fontSize: d.font(AppType.meta), color: c.muted);
+    final pequeno = TextStyle(fontSize: d.font(AppType.caption), color: c.muted);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: d.rowPadV),
       child: Column(
@@ -602,7 +602,11 @@ class SsDataTable extends StatelessWidget {
               if (valor.isNotEmpty) ...[
                 SizedBox(width: d.gap),
                 DefaultTextStyle.merge(
-                  style: AppTheme.number(context, size: d.font(AppType.set), color: c.ink).copyWith(fontWeight: peso),
+                  style: AppTheme.number(
+                    context,
+                    size: d.font(AppType.detail),
+                    color: c.ink,
+                  ).copyWith(fontWeight: peso),
                   child: Row(mainAxisSize: MainAxisSize.min, children: valor),
                 ),
               ],
@@ -713,7 +717,7 @@ class SsDataTable extends StatelessWidget {
                     Text(
                       columns[i].label.toUpperCase(),
                       style: TextStyle(
-                        fontSize: d.font(AppType.label),
+                        fontSize: d.font(AppType.caption),
                         fontWeight: FontWeight.w700,
                         letterSpacing: .6,
                         color: c.muted,
@@ -726,8 +730,8 @@ class SsDataTable extends StatelessWidget {
                       child: DefaultTextStyle.merge(
                         style:
                             (columns[i].numeric
-                                    ? AppTheme.number(context, size: d.font(AppType.set), color: c.ink)
-                                    : TextStyle(fontSize: d.font(AppType.set), color: c.ink))
+                                    ? AppTheme.number(context, size: d.font(AppType.detail), color: c.ink)
+                                    : TextStyle(fontSize: d.font(AppType.detail), color: c.ink))
                                 .copyWith(fontWeight: FontWeight.w800),
                         child: footer![i],
                       ),

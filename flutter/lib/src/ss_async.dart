@@ -160,7 +160,7 @@ class SsInlineAsync<T> extends StatelessWidget {
               Expanded(
                 child: Text(
                   _mensagem(context, value.error!, isOffline, errorMessage),
-                  style: TextStyle(color: c.ink2, fontSize: AppType.sub),
+                  style: TextStyle(color: c.ink2, fontSize: AppType.detail),
                 ),
               ),
               if (onRetry != null) TextButton(onPressed: onRetry, child: Text(SsStrings.of(context).retry)),
@@ -444,7 +444,7 @@ class SsLoadMore extends StatelessWidget {
               Text(
                 error!,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: c.ink2, fontSize: AppType.meta, fontWeight: FontWeight.w600),
+                style: TextStyle(color: c.ink2, fontSize: AppType.caption, fontWeight: FontWeight.w600),
               ),
               TextButton.icon(onPressed: onLoadMore, icon: const Icon(Icons.refresh), label: Text(s.retry)),
             ],
@@ -463,7 +463,7 @@ class SsLoadMore extends StatelessWidget {
     } else {
       w = Text(
         endLabel ?? s.endOfList,
-        style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w600),
+        style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w600),
       );
     }
     return SizedBox(height: 56, child: Center(child: w));

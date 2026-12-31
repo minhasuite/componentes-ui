@@ -204,7 +204,7 @@ class _CarteiraState extends State<_Carteira> {
           ),
           Text(
             valor,
-            style: AppTheme.number(context, size: AppType.md, color: c.ink),
+            style: AppTheme.number(context, size: AppType.body, color: c.ink),
           ),
         ],
       ),
@@ -223,7 +223,7 @@ class _CarteiraState extends State<_Carteira> {
                     children: [
                       Text(
                         'Olá, Ana',
-                        style: TextStyle(color: c.ink, fontSize: AppType.headerTitle, fontWeight: FontWeight.w800),
+                        style: TextStyle(color: c.ink, fontSize: AppType.title, fontWeight: FontWeight.w800),
                       ),
                       Text('Bom te ver de novo', style: TextStyle(color: c.muted)),
                     ],

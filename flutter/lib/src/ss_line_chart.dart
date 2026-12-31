@@ -220,7 +220,7 @@ class _SsLineChartState extends State<SsLineChart> with SingleTickerProviderStat
                           guide: c.line,
                           ink: c.ink,
                           surface: c.surface,
-                          axis: AppTheme.number(context, size: AppType.micro, color: c.muted),
+                          axis: AppTheme.number(context, size: AppType.caption, color: c.muted),
                         ),
                       ),
                     ),
@@ -268,7 +268,7 @@ class _Balao extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: AppType.micro, fontWeight: FontWeight.w700, color: c.muted),
+            style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: c.muted),
           ),
           for (var s = 0; s < series.length; s++)
             if (i < series[s].values.length)
@@ -288,7 +288,7 @@ class _Balao extends StatelessWidget {
                           series[s].name!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: AppType.micro, color: c.muted),
+                          style: TextStyle(fontSize: AppType.caption, color: c.muted),
                         ),
                       ),
                     const Spacer(),
@@ -300,7 +300,7 @@ class _Balao extends StatelessWidget {
                         alignment: Alignment.centerRight,
                         child: Text(
                           fmt(series[s].values[i]),
-                          style: AppTheme.number(context, size: AppType.meta, color: c.ink),
+                          style: AppTheme.number(context, size: AppType.caption, color: c.ink),
                         ),
                       ),
                     ),
@@ -343,7 +343,7 @@ class SsChartEmpty extends StatelessWidget {
             child: Text(
               text,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppType.meta, color: c.muted),
+              style: TextStyle(fontSize: AppType.caption, color: c.muted),
             ),
           ),
         ),

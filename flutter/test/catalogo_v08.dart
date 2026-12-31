@@ -53,7 +53,7 @@ final Map<String, (List<String>, List<Estado>)> _v08 = {
             ],
           ),
         ),
-        tamanho: const Size(360, 170),
+        tamanho: const Size(360, 194),
       ),
     ],
   ),
@@ -228,7 +228,7 @@ final Map<String, (List<String>, List<Estado>)> _v08 = {
           onSend: (_) {},
           maxLength: 48,
         ),
-        tamanho: const Size(360, 110),
+        tamanho: const Size(360, 120),
       ),
       Estado(
         'input-anexo-travado',

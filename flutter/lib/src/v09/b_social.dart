@@ -64,7 +64,11 @@ class SsPeoplePicker extends StatelessWidget {
                 nome,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: on ? c.accentText : c.ink, fontSize: AppType.meta, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  color: on ? c.accentText : c.ink,
+                  fontSize: AppType.caption,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: SsSpace.inGroup),
               badge,
@@ -416,7 +420,7 @@ class SsStoryRing extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: novos > 0 ? c.ink : c.muted,
-                      fontSize: AppType.meta,
+                      fontSize: AppType.caption,
                       fontWeight: novos > 0 ? FontWeight.w700 : FontWeight.w600,
                     ),
                   ),
@@ -547,7 +551,7 @@ class SsProfileHero extends StatelessWidget {
             Text(
               name,
               textAlign: TextAlign.center,
-              style: TextStyle(color: c.ink, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.3),
+              style: TextStyle(color: c.ink, fontSize: AppType.title, fontWeight: FontWeight.w800, letterSpacing: -.3),
             ),
             if (status != null) ...[
               const SizedBox(height: SsSpace.fine),
@@ -565,7 +569,7 @@ class SsProfileHero extends StatelessWidget {
                   Flexible(
                     child: Text(
                       status!,
-                      style: TextStyle(color: c.ink2, fontSize: AppType.sub, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: c.ink2, fontSize: AppType.detail, fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -584,11 +588,14 @@ class SsProfileHero extends StatelessWidget {
                         excludeSemantics: true,
                         child: Column(
                           children: [
-                            Text(metrics[i].$1, style: AppTheme.number(context, size: 24, color: c.ink)),
+                            Text(
+                              metrics[i].$1,
+                              style: AppTheme.number(context, size: AppType.title, color: c.ink),
+                            ),
                             const SizedBox(height: SsSpace.fine),
                             Text(
                               metrics[i].$2,
-                              style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w600),
                             ),
                           ],
                         ),
@@ -631,7 +638,12 @@ class _Iniciais extends StatelessWidget {
         child: ExcludeSemantics(
           child: Text(
             SsAvatar.initials(name),
-            style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, height: 1),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: AppType.statNum,
+              fontWeight: FontWeight.w800,
+              height: 1,
+            ),
           ),
         ),
       ),
@@ -880,7 +892,7 @@ class _CallButtonState extends State<_CallButton> {
             const SizedBox(height: SsSpace.inGroup),
             Text(
               a.label,
-              style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w600),
+              style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w600),
             ),
           ],
         ],

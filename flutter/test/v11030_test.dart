@@ -308,7 +308,7 @@ void main() {
       await t.pumpWidget(_app(SsOnboarding(pages: paginas, onDone: () {}, scrambleTitles: false)));
       expect(find.byType(SsScrambleText), findsNothing);
       final texto = t.widget<Text>(find.text('Venda na rua'));
-      expect(texto.style?.fontSize, 24);
+      expect(texto.style?.fontSize, AppType.screenTitle);
       expect(texto.style?.fontWeight, FontWeight.w800);
       _umCabecalho(t, 'Venda na rua', exato: false);
       await _desmonta(t);

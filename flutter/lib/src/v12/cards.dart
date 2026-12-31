@@ -49,7 +49,7 @@ class SsCardHeader extends StatelessWidget {
   /// Estilo do título de card (para quem monta um cabeçalho próprio).
   static TextStyle titleStyle(BuildContext context) => TextStyle(
     color: SsColors.of(context).ink,
-    fontSize: SsDensity.of(context).font(AppType.set),
+    fontSize: SsDensity.of(context).font(AppType.detail),
     fontWeight: FontWeight.w800,
     height: 1.3,
   );
@@ -57,7 +57,7 @@ class SsCardHeader extends StatelessWidget {
   /// Estilo da linha menor do cabeçalho.
   static TextStyle subtitleStyle(BuildContext context) => TextStyle(
     color: SsColors.of(context).muted,
-    fontSize: SsDensity.of(context).font(AppType.meta),
+    fontSize: SsDensity.of(context).font(AppType.caption),
     fontWeight: FontWeight.w500,
     height: 1.35,
   );
@@ -89,7 +89,7 @@ class SsCardHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: eyebrowTone?.colors(context).text ?? SsColors.of(context).muted,
-                      fontSize: d.font(AppType.label),
+                      fontSize: d.font(AppType.caption),
                       fontWeight: FontWeight.w800,
                       letterSpacing: AppType.trackingTight,
                     ),
@@ -211,7 +211,7 @@ class SsKpiCard extends StatelessWidget {
                           hint!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                          style: TextStyle(color: c.muted, fontSize: AppType.caption),
                         ),
                       ),
                   ],
@@ -329,7 +329,7 @@ class _LinhaRank extends StatelessWidget {
               '$posicao',
               style: AppTheme.number(
                 context,
-                size: AppType.label,
+                size: AppType.caption,
                 weight: primeiro ? FontWeight.w800 : FontWeight.w600,
                 color: primeiro ? Color.lerp(cor, c.ink, .2) : c.ink2,
               ),
@@ -352,19 +352,19 @@ class _LinhaRank extends StatelessWidget {
                       item.label,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: c.ink, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600),
+                      style: TextStyle(color: c.ink, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600),
                     ),
                   ),
                   const SizedBox(width: SsSpace.inGroup),
                   Text.rich(
                     TextSpan(
                       text: item.value,
-                      style: AppTheme.number(context, size: AppType.meta, weight: FontWeight.w500, color: c.ink),
+                      style: AppTheme.number(context, size: AppType.caption, weight: FontWeight.w500, color: c.ink),
                       children: [
                         if (item.share != null)
                           TextSpan(
                             text: ' · ${item.share}',
-                            style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                            style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                           ),
                       ],
                     ),
@@ -402,7 +402,7 @@ class _LinhaRank extends StatelessWidget {
                     item.caption!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTheme.number(context, size: AppType.label, color: c.muted),
+                    style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                   ),
                 ),
             ],

@@ -202,7 +202,7 @@ class _SsPixCardState extends State<SsPixCard> {
           Text(
             br.pixExpiredHint,
             textAlign: TextAlign.center,
-            style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
+            style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail)),
           ),
           if (widget.onRegenerate != null) ...[
             const SizedBox(height: 12),
@@ -233,7 +233,7 @@ class _SsPixCardState extends State<SsPixCard> {
               Expanded(
                 child: Text(
                   widget.title ?? br.pixTitle,
-                  style: TextStyle(color: c.ink, fontSize: d.font(AppType.set), fontWeight: FontWeight.w800),
+                  style: TextStyle(color: c.ink, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w800),
                 ),
               ),
               Semantics(liveRegion: true, child: SsBadge(badgeLabel, variant: badgeVariant, dot: true)),
@@ -254,7 +254,7 @@ class _SsPixCardState extends State<SsPixCard> {
               '${br.pixReceiver}: $receiver',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
+              style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail)),
             ),
           ],
           const SizedBox(height: 16),
@@ -266,7 +266,7 @@ class _SsPixCardState extends State<SsPixCard> {
             Center(
               child: Text(
                 SsBrStrings.fill(br.pixValidFor, {'time': clock(_left)}),
-                style: AppTheme.number(context, size: d.font(AppType.sub), color: c.muted),
+                style: AppTheme.number(context, size: d.font(AppType.detail), color: c.muted),
               ),
             ),
           ],
@@ -283,7 +283,7 @@ class _SsPixCardState extends State<SsPixCard> {
                   widget.code,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTheme.number(context, size: AppType.meta, color: c.ink2),
+                  style: AppTheme.number(context, size: AppType.caption, color: c.ink2),
                 ),
               ),
             ),
@@ -302,7 +302,7 @@ class _SsPixCardState extends State<SsPixCard> {
               Text(
                 hint,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+                style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
               ),
             ],
           ],

@@ -187,7 +187,7 @@ final catalogoV09A = <Componente>[
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: c.accentText,
-                                    fontSize: AppType.meta,
+                                    fontSize: AppType.caption,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -245,7 +245,7 @@ final catalogoV09A = <Componente>[
                     maxLines: 2,
                     style: const TextStyle(
                       color: AppColors.onDark,
-                      fontSize: AppType.label,
+                      fontSize: AppType.caption,
                       fontWeight: FontWeight.w800,
                       height: 1.1,
                       shadows: [Shadow(blurRadius: 6, color: AppColors.scrim)],
@@ -766,12 +766,12 @@ final catalogoV09A = <Componente>[
                   Expanded(
                     child: Text(
                       'Jantar da equipe',
-                      style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: AppType.md),
+                      style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: AppType.body),
                     ),
                   ),
                   Text(
                     r'R$ 750,86',
-                    style: AppTheme.number(context, size: AppType.md, color: c.ink),
+                    style: AppTheme.number(context, size: AppType.body, color: c.ink),
                   ),
                 ],
               ),

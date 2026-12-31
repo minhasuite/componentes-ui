@@ -190,7 +190,7 @@ class SsFieldLabel extends StatelessWidget {
     final d = SsDensity.of(context);
     final label = Text(
       text,
-      style: TextStyle(color: c.ink2, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w700),
+      style: TextStyle(color: c.ink2, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w700),
     );
     return Padding(
       // ss-space: ok deslocamento ótico de 2 px do rótulo sobre a borda arredondada do campo
@@ -222,7 +222,7 @@ class SsFieldHelper extends StatelessWidget {
       text,
       maxLines: 3,
       overflow: TextOverflow.ellipsis,
-      style: TextStyle(color: SsColors.of(context).muted, fontSize: AppType.meta),
+      style: TextStyle(color: SsColors.of(context).muted, fontSize: AppType.caption),
     ),
   );
 }
@@ -247,7 +247,7 @@ class _ErrorLine extends StatelessWidget {
             Expanded(
               child: Text(
                 text,
-                style: TextStyle(color: cor, fontSize: AppType.meta, fontWeight: FontWeight.w600),
+                style: TextStyle(color: cor, fontSize: AppType.caption, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -561,7 +561,7 @@ class _SsTextFieldState extends State<SsTextField> with SingleTickerProviderStat
         hintStyle: TextStyle(color: c.muted, fontSize: d.font(AppType.body), fontWeight: FontWeight.w500),
         helperText: widget.helperText,
         helperMaxLines: 3,
-        helperStyle: TextStyle(color: c.muted, fontSize: AppType.meta),
+        helperStyle: TextStyle(color: c.muted, fontSize: AppType.caption),
         prefixIcon: widget.icon == null
             ? null
             : Icon(widget.icon, size: d.iconSize + 1, color: on ? c.accent : c.muted),
@@ -571,7 +571,7 @@ class _SsTextFieldState extends State<SsTextField> with SingleTickerProviderStat
         ),
         suffixIcon: widget.suffix,
         suffixText: widget.suffixText,
-        suffixStyle: TextStyle(color: c.muted, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600),
+        suffixStyle: TextStyle(color: c.muted, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600),
         filled: true,
         fillColor: off || ro ? c.fieldOff : (on ? c.surface : c.field),
         // Padrão 14/14 (52 de altura); a densidade muda a altura pela folga vertical.
@@ -955,7 +955,7 @@ class _SsMoneyFieldState extends State<SsMoneyField> {
     final s = SsStrings.of(context);
     final prefixo = f.symbolAfter ? null : f.prefix;
     final sufixo = f.symbolAfter ? f.suffix : null;
-    final estilo = AppTheme.number(context, size: AppType.md, color: c.ink);
+    final estilo = AppTheme.number(context, size: AppType.body, color: c.ink);
     final dica = widget.hint ?? f.amount(0);
     if (widget.expression) {
       // O "= R$ 57,50" acompanha o texto, também quando ele vem de fora.
@@ -1130,7 +1130,11 @@ class _SsAmountKeypadState extends State<SsAmountKeypad> {
                     ? Icon(Icons.backspace_outlined, color: c.ink2)
                     : Text(
                         k,
-                        style: AppTheme.number(context, size: 22, color: operador.hasMatch(k) ? c.accentText : c.ink),
+                        style: AppTheme.number(
+                          context,
+                          size: AppType.title,
+                          color: operador.hasMatch(k) ? c.accentText : c.ink,
+                        ),
                       ),
               ),
             ),
@@ -1688,7 +1692,7 @@ class SsSwitchRow extends StatelessWidget {
                       const SizedBox(height: SsSpace.fine),
                       Text(
                         subtitle!,
-                        style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
+                        style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail)),
                       ),
                     ],
                   ],
@@ -2094,7 +2098,7 @@ class SsTimeField extends StatelessWidget {
                               texto,
                               style: AppTheme.number(
                                 context,
-                                size: d.font(AppType.md),
+                                size: d.font(AppType.body),
                                 color: enabled ? c.ink : c.muted,
                               ),
                             ),
@@ -2176,7 +2180,7 @@ class SsCheckRow extends StatelessWidget {
                       const SizedBox(height: SsSpace.fine),
                       Text(
                         subtitle!,
-                        style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
+                        style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail)),
                       ),
                     ],
                   ],

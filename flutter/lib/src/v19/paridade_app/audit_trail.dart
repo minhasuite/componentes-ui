@@ -112,7 +112,7 @@ class _Linha extends StatelessWidget {
 
     Widget mudanca(SsAuditChange m) {
       final ((fa0, fa1, fa2), (fb0, fb1, fb2)) = SsAuditTrail.diff(m.from, m.to);
-      final base = TextStyle(fontSize: AppType.sub, height: AppType.leading, color: c.ink2);
+      final base = TextStyle(fontSize: AppType.detail, height: AppType.leading, color: c.ink2);
       TextSpan vazio() => TextSpan(
         text: s.auditTrailEmpty,
         style: base.copyWith(fontStyle: FontStyle.italic, color: c.muted),
@@ -161,7 +161,7 @@ class _Linha extends StatelessWidget {
       );
       final campo = Text(
         m.field,
-        style: TextStyle(fontSize: AppType.sub, fontWeight: FontWeight.w600, color: c.muted),
+        style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w600, color: c.muted),
       );
       return Semantics(
         container: true,
@@ -209,7 +209,7 @@ class _Linha extends StatelessWidget {
                 children: [
                   Text.rich(
                     TextSpan(
-                      style: TextStyle(fontSize: AppType.set, height: AppType.leading, color: c.ink2),
+                      style: TextStyle(fontSize: AppType.detail, height: AppType.leading, color: c.ink2),
                       children: [
                         TextSpan(
                           text: e.who,
@@ -219,7 +219,7 @@ class _Linha extends StatelessWidget {
                         if (quando != null)
                           TextSpan(
                             text: '  $quando',
-                            style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                            style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                           ),
                       ],
                     ),
@@ -244,7 +244,7 @@ class _Linha extends StatelessWidget {
                     const SizedBox(height: SsSpace.inGroup),
                     Text(
                       e.note!,
-                      style: TextStyle(fontSize: AppType.sub, color: c.muted),
+                      style: TextStyle(fontSize: AppType.detail, color: c.muted),
                     ),
                   ],
                 ],

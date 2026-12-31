@@ -95,7 +95,7 @@ class SsCompareTable extends StatelessWidget {
           excludeSemantics: true,
           child: Text(
             '—',
-            style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
+            style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail)),
           ),
         );
       }
@@ -103,13 +103,13 @@ class SsCompareTable extends StatelessWidget {
       final estilo = f.mono
           ? AppTheme.number(
               context,
-              size: d.font(AppType.sub),
+              size: d.font(AppType.detail),
               weight: best ? FontWeight.w700 : FontWeight.w500,
               color: best ? c.successText : c.ink,
             )
           : TextStyle(
               color: best ? c.successText : c.ink2,
-              fontSize: d.font(AppType.sub),
+              fontSize: d.font(AppType.detail),
               fontWeight: best ? FontWeight.w800 : FontWeight.w500,
             );
       return Text('$v', maxLines: 3, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: estilo);
@@ -143,7 +143,7 @@ class SsCompareTable extends StatelessWidget {
                         s.recommended,
                         style: const TextStyle(
                           color: AppColors.onDark,
-                          fontSize: AppType.micro,
+                          fontSize: AppType.caption,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -155,7 +155,7 @@ class SsCompareTable extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: p.recommended ? c.accentText : c.ink,
-                      fontSize: d.font(AppType.set),
+                      fontSize: d.font(AppType.detail),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -165,7 +165,7 @@ class SsCompareTable extends StatelessWidget {
                       child: Text(
                         p.price!,
                         textAlign: TextAlign.center,
-                        style: AppTheme.number(context, size: d.font(AppType.meta), color: c.muted),
+                        style: AppTheme.number(context, size: d.font(AppType.caption), color: c.muted),
                       ),
                     ),
                 ],
@@ -192,7 +192,7 @@ class SsCompareTable extends StatelessWidget {
                     f.label,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: c.ink2, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600),
+                    style: TextStyle(color: c.ink2, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600),
                   ),
                 ),
                 for (var i = 0; i < plans.length; i++) celula(destaque: plans[i].recommended, child: valor(f, i)),

@@ -170,7 +170,7 @@ class _SsKanbanState<T extends Object> extends State<SsKanban<T>> {
                         col.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: c.ink, fontSize: d.font(AppType.set), fontWeight: FontWeight.w800),
+                        style: TextStyle(color: c.ink, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w800),
                       ),
                     ),
                     Container(
@@ -178,7 +178,7 @@ class _SsKanbanState<T extends Object> extends State<SsKanban<T>> {
                       decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(99)),
                       child: Text(
                         '$n',
-                        style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                        style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                       ),
                     ),
                   ],

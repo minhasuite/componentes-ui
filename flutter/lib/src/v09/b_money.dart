@@ -73,7 +73,7 @@ class SsLevelCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title ?? s.yourPoints,
-                  style: TextStyle(color: c.muted, fontSize: AppType.sub, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: c.muted, fontSize: AppType.detail, fontWeight: FontWeight.w700),
                 ),
               ),
               SsBadge(level, icon: Icons.workspace_premium_rounded),
@@ -92,11 +92,11 @@ class SsLevelCard extends StatelessWidget {
                   children: [
                     TextSpan(
                       text: s.pointsShort,
-                      style: AppTheme.number(context, size: AppType.md, color: c.muted),
+                      style: AppTheme.number(context, size: AppType.body, color: c.muted),
                     ),
                   ],
                 ),
-                style: AppTheme.number(context, size: 40, weight: FontWeight.w500, color: c.ink),
+                style: AppTheme.number(context, size: AppType.statNum, weight: FontWeight.w500, color: c.ink),
               ),
             ),
           ),
@@ -109,12 +109,12 @@ class SsLevelCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     pointsToNext == null ? s.towardsLevel(nextLevel!) : s.pointsToLevel(mil(pointsToNext!), nextLevel!),
-                    style: TextStyle(color: c.ink2, fontSize: AppType.meta, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: c.ink2, fontSize: AppType.caption, fontWeight: FontWeight.w600),
                   ),
                 ),
                 Text(
                   '${(progress.clamp(0.0, 1.0) * 100).round()}%',
-                  style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                  style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                 ),
               ],
             ),
@@ -143,12 +143,12 @@ class SsLevelCard extends StatelessWidget {
                                 entries[i].title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: c.ink, fontSize: AppType.set, fontWeight: FontWeight.w700),
+                                style: TextStyle(color: c.ink, fontSize: AppType.detail, fontWeight: FontWeight.w700),
                               ),
                               const SizedBox(height: SsSpace.fine),
                               Text(
                                 money(entries[i].cents, f),
-                                style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                                style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                               ),
                             ],
                           ),
@@ -223,7 +223,7 @@ class SsPriceBoard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
-    final cab = TextStyle(color: c.muted, fontSize: AppType.label, fontWeight: FontWeight.w800, letterSpacing: .8);
+    final cab = TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w800, letterSpacing: .8);
     final s = SsStrings.of(context);
     final d = SsDensity.of(context);
     return Column(
@@ -287,7 +287,7 @@ class SsPriceBoard extends StatelessWidget {
                       r.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: c.ink, fontSize: AppType.set, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: c.ink, fontSize: AppType.detail, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: SsSpace.fine),
                     Row(
@@ -298,7 +298,7 @@ class SsPriceBoard extends StatelessWidget {
                               r.code!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w600),
+                              style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w600),
                             ),
                           ),
                         if (r.code != null && ch != null) const SizedBox(width: SsSpace.fine),
@@ -316,7 +316,7 @@ class SsPriceBoard extends StatelessWidget {
                               child: Text(
                                 pct(ch, f),
                                 maxLines: 1,
-                                style: AppTheme.number(context, size: AppType.meta, color: corCh),
+                                style: AppTheme.number(context, size: AppType.caption, color: corCh),
                               ),
                             ),
                           ),
@@ -335,7 +335,7 @@ class SsPriceBoard extends StatelessWidget {
                     r.buy,
                     textAlign: TextAlign.right,
                     maxLines: 1,
-                    style: AppTheme.number(context, size: AppType.set, color: c.ink),
+                    style: AppTheme.number(context, size: AppType.detail, color: c.ink),
                   ),
                 ),
               ),
@@ -348,7 +348,7 @@ class SsPriceBoard extends StatelessWidget {
                     r.sell,
                     textAlign: TextAlign.right,
                     maxLines: 1,
-                    style: AppTheme.number(context, size: AppType.set, color: on ? c.accentText : c.ink),
+                    style: AppTheme.number(context, size: AppType.detail, color: on ? c.accentText : c.ink),
                   ),
                 ),
               ),

@@ -133,7 +133,7 @@ class SsAuthFolhinha extends StatelessWidget {
           ),
           Text(
             '${_dia.year}',
-            style: TextStyle(fontWeight: FontWeight.w700, color: c.muted, fontSize: AppType.md),
+            style: TextStyle(fontWeight: FontWeight.w700, color: c.muted, fontSize: AppType.body),
           ),
         ],
       ),
@@ -204,7 +204,7 @@ class SsAuthFolhinha extends StatelessWidget {
               child: Text(
                 tagline!,
                 textAlign: TextAlign.end,
-                style: TextStyle(color: AppColors.onDark.withValues(alpha: .85), fontSize: AppType.set),
+                style: TextStyle(color: AppColors.onDark.withValues(alpha: .85), fontSize: AppType.detail),
               ),
             ),
           ],
@@ -318,11 +318,7 @@ class SsAuthFolhinha extends StatelessWidget {
                           children: [
                             Text(
                               _semana(context, _dia),
-                              style: TextStyle(
-                                color: c.ink,
-                                fontWeight: FontWeight.w800,
-                                fontSize: AppType.headerTitle,
-                              ),
+                              style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: AppType.title),
                             ),
                             if (note != null)
                               Text(
@@ -410,7 +406,7 @@ class SsAuthFolhinha extends StatelessWidget {
                 const Spacer(),
                 Text(
                   _semana(context, amanha),
-                  style: TextStyle(color: c.muted, fontWeight: FontWeight.w700, fontSize: AppType.set),
+                  style: TextStyle(color: c.muted, fontWeight: FontWeight.w700, fontSize: AppType.detail),
                 ),
               ],
             ),
@@ -460,7 +456,7 @@ class SsAuthFolhinha extends StatelessWidget {
                     Text(
                       _semana(context, _dia),
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: AppType.headerTitle),
+                      style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: AppType.title),
                     ),
                     SizedBox(height: largo ? SsSpace.betweenSections : SsSpace.standard),
                     _faixa(

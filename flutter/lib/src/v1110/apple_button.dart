@@ -140,7 +140,7 @@ class SsAppleButton extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                     color: tinta,
-                    fontSize: 17,
+                    fontSize: 17, // ss-font: ok botão da Apple segue a HIG (17)
                     fontWeight: FontWeight.w600,
                     letterSpacing: -.2,
                     height: 1.15,

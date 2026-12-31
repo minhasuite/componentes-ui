@@ -178,7 +178,7 @@ class _Vazio extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Text(
         text,
-        style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
+        style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail)),
       ),
     );
   }
@@ -247,7 +247,7 @@ class _Cartao extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               detalhe,
-              style: AppTheme.number(context, size: d.font(AppType.meta), color: c.muted).copyWith(height: 1.5),
+              style: AppTheme.number(context, size: d.font(AppType.caption), color: c.muted).copyWith(height: 1.5),
             ),
           ],
           if (m.also.contains(SsPasteType.pixKey)) ...[

@@ -116,7 +116,7 @@ class SsSplitView extends StatelessWidget {
                   child: Text(
                     s.splitEmpty,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: AppType.set, color: c.muted),
+                    style: TextStyle(fontSize: AppType.detail, color: c.muted),
                   ),
                 ),
               );

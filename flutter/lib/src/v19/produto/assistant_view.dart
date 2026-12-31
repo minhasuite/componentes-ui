@@ -442,7 +442,7 @@ class _Vazio extends StatelessWidget {
           child: Text(
             title,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: AppType.lg, fontWeight: FontWeight.w800, color: c.ink),
+            style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800, color: c.ink),
           ),
         ),
         if (text != null) ...[
@@ -603,7 +603,7 @@ class SsAssistantConversations extends StatelessWidget {
                   header: true,
                   child: Text(
                     s.assistantConversations,
-                    style: TextStyle(color: c.ink, fontSize: AppType.md, fontWeight: FontWeight.w800),
+                    style: TextStyle(color: c.ink, fontSize: AppType.body, fontWeight: FontWeight.w800),
                   ),
                 ),
               ),

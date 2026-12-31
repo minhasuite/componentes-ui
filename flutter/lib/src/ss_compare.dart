@@ -138,7 +138,7 @@ class _Rotulo extends StatelessWidget {
       decoration: BoxDecoration(color: Colors.black.withValues(alpha: .5), borderRadius: BorderRadius.circular(99)),
       child: Text(
         text,
-        style: const TextStyle(color: Colors.white, fontSize: AppType.meta, fontWeight: FontWeight.w800),
+        style: const TextStyle(color: Colors.white, fontSize: AppType.caption, fontWeight: FontWeight.w800),
       ),
     ),
   );

@@ -190,14 +190,14 @@ class _SsAreaChartState extends State<SsAreaChart> with SingleTickerProviderStat
                         : '',
                     axis: TextStyle(
                       fontFamily: Theme.of(context).textTheme.bodySmall?.fontFamily,
-                      fontSize: AppType.label,
+                      fontSize: AppType.caption,
                       fontWeight: FontWeight.w700,
                       letterSpacing: .5,
                       color: c.muted,
                     ),
                     pill: AppTheme.number(
                       context,
-                      size: AppType.meta,
+                      size: AppType.caption,
                       weight: FontWeight.w500,
                       color: AppColors.onDark,
                     ),
@@ -485,7 +485,7 @@ class _SsExplodedDonutState extends State<SsExplodedDonut>
                           children: [
                             Text(
                               sel == null ? totalLabel : widget.slices[sel].label,
-                              style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w700),
+                              style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: SsSpace.fine),
                             ConstrainedBox(
@@ -501,7 +501,7 @@ class _SsExplodedDonutState extends State<SsExplodedDonut>
                               const SizedBox(height: SsSpace.fine),
                               Text(
                                 '${(widget.slices[sel].value / total * 100).round()}%',
-                                style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                                style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                               ),
                             ],
                           ],
@@ -552,7 +552,7 @@ class _SsExplodedDonutState extends State<SsExplodedDonut>
                             widget.slices[i].label,
                             style: TextStyle(
                               color: i == sel ? c.ink : c.ink2,
-                              fontSize: AppType.sub,
+                              fontSize: AppType.detail,
                               fontWeight: i == sel ? FontWeight.w800 : FontWeight.w600,
                             ),
                           ),
@@ -689,7 +689,7 @@ class SsBigRing extends StatelessWidget {
                         Text(
                           caption!,
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: c.muted, fontSize: AppType.sub, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: c.muted, fontSize: AppType.detail, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ],
@@ -833,7 +833,7 @@ class _SsFloatingBarsState extends State<SsFloatingBars> {
                       widget.title!,
                       style: TextStyle(
                         color: AppColors.onDark.withValues(alpha: .85),
-                        fontSize: AppType.set,
+                        fontSize: AppType.detail,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -841,7 +841,7 @@ class _SsFloatingBarsState extends State<SsFloatingBars> {
                 if (widget.value != null)
                   Text(
                     widget.value!,
-                    style: AppTheme.number(context, size: AppType.lg, color: AppColors.onDark),
+                    style: AppTheme.number(context, size: AppType.title, color: AppColors.onDark),
                   ),
               ],
             ),
@@ -852,7 +852,7 @@ class _SsFloatingBarsState extends State<SsFloatingBars> {
                 child: Text(
                   widget.empty ?? SsStrings.of(context).chartEmpty,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.onDark.withValues(alpha: .85), fontSize: AppType.meta),
+                  style: TextStyle(color: AppColors.onDark.withValues(alpha: .85), fontSize: AppType.caption),
                 ),
               ),
             )
@@ -908,7 +908,7 @@ class _SsFloatingBarsState extends State<SsFloatingBars> {
                                           textScaler: TextScaler.noScaling,
                                           style: AppTheme.number(
                                             context,
-                                            size: AppType.micro,
+                                            size: AppType.caption,
                                             color: AppColors.inkLight,
                                           ),
                                         ),
@@ -938,7 +938,7 @@ class _SsFloatingBarsState extends State<SsFloatingBars> {
                                   maxLines: 1,
                                   style: TextStyle(
                                     color: AppColors.onDark.withValues(alpha: i == _sel ? 1 : .8),
-                                    fontSize: AppType.label,
+                                    fontSize: AppType.caption,
                                     fontWeight: i == _sel ? FontWeight.w800 : FontWeight.w600,
                                   ),
                                 ),

@@ -39,7 +39,7 @@ class SsValueRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
-    final size = d.font(emphasis ? AppType.lg : AppType.body);
+    final size = d.font(emphasis ? AppType.title : AppType.body);
     final weight = emphasis ? FontWeight.w700 : FontWeight.w500;
     final valueText = mono
         ? FittedBox(
@@ -82,7 +82,7 @@ class SsValueRow extends StatelessWidget {
                             label,
                             style: TextStyle(
                               color: emphasis ? c.ink : c.ink2,
-                              fontSize: d.font(emphasis ? AppType.md : AppType.body),
+                              fontSize: d.font(emphasis ? AppType.body : AppType.body),
                               fontWeight: emphasis ? FontWeight.w800 : FontWeight.w600,
                             ),
                           ),
@@ -92,7 +92,7 @@ class SsValueRow extends StatelessWidget {
                     if ((caption ?? '').isNotEmpty)
                       Text(
                         caption!,
-                        style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+                        style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
                       ),
                   ],
                 ),

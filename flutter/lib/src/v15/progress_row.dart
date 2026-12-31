@@ -111,7 +111,7 @@ class SsProgressRow extends StatelessWidget {
               oculto ? '•••' : '$pct%',
               style: AppTheme.number(
                 context,
-                size: AppType.meta,
+                size: AppType.caption,
                 color: forte ? texto : c.ink2,
                 weight: forte ? FontWeight.w700 : FontWeight.w600,
               ),
@@ -152,12 +152,12 @@ class SsProgressRow extends StatelessWidget {
           children: [
             Text(
               oculto ? '•••' : gasto,
-              style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+              style: AppTheme.number(context, size: AppType.caption, color: c.muted),
             ),
             Text(
               oculto && caption == null && t != SsProgressTone.done ? '•••' : direita,
               style: TextStyle(
-                fontSize: AppType.meta,
+                fontSize: AppType.caption,
                 color: forte ? texto : c.muted,
                 fontWeight: forte ? FontWeight.w700 : FontWeight.w500,
               ),

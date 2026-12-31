@@ -96,12 +96,12 @@ class _SsTipState extends State<SsTip> with SingleTickerProviderStateMixin {
                           padding: const EdgeInsets.only(bottom: SsSpace.fine),
                           child: Text(
                             widget.title!,
-                            style: TextStyle(color: c.ink, fontSize: AppType.set, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: c.ink, fontSize: AppType.detail, fontWeight: FontWeight.w800),
                           ),
                         ),
                       Text(
                         widget.text,
-                        style: TextStyle(color: c.ink2, fontSize: AppType.sub, height: 1.4),
+                        style: TextStyle(color: c.ink2, fontSize: AppType.detail, height: 1.4),
                       ),
                       if (widget.actionLabel != null && widget.onAction != null)
                         TextButton(

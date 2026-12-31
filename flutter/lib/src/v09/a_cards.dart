@@ -135,7 +135,7 @@ class SsMosaicTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.onDark,
-                            fontSize: AppType.lg,
+                            fontSize: AppType.title,
                             fontWeight: FontWeight.w700,
                             height: 1.2,
                           ),
@@ -159,7 +159,7 @@ class SsMosaicTile extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: AppColors.onDark.withValues(alpha: .86),
-                            fontSize: AppType.label,
+                            fontSize: AppType.caption,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 2,
                           ),
@@ -221,7 +221,7 @@ class _FactPill extends StatelessWidget {
             if (fact.icon != null) ...[Icon(fact.icon, size: 14, color: cor), const SizedBox(width: SsSpace.fine)],
             Text(
               fact.label,
-              style: TextStyle(color: cor, fontSize: AppType.meta, fontWeight: FontWeight.w700),
+              style: TextStyle(color: cor, fontSize: AppType.caption, fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -548,27 +548,32 @@ class SsBoardingPass extends StatelessWidget {
       children: [
         Text(
           code,
-          style: AppTheme.number(context, size: 30, weight: FontWeight.w500, color: c.ink).copyWith(letterSpacing: 1),
+          style: AppTheme.number(
+            context,
+            size: AppType.screenTitle,
+            weight: FontWeight.w500,
+            color: c.ink,
+          ).copyWith(letterSpacing: 1),
         ),
         if (city != null) ...[
           const SizedBox(height: SsSpace.fine),
           Text(
             city,
-            style: TextStyle(color: c.muted, fontSize: AppType.sub, fontWeight: FontWeight.w600),
+            style: TextStyle(color: c.muted, fontSize: AppType.detail, fontWeight: FontWeight.w600),
           ),
         ],
         if (date != null) ...[
           const SizedBox(height: SsSpace.betweenItems),
           Text(
             date,
-            style: TextStyle(color: c.ink2, fontSize: AppType.sub, fontWeight: FontWeight.w700),
+            style: TextStyle(color: c.ink2, fontSize: AppType.detail, fontWeight: FontWeight.w700),
           ),
         ],
         if (time != null) ...[
           const SizedBox(height: SsSpace.fine),
           Text(
             time,
-            style: AppTheme.number(context, size: AppType.set, color: c.muted),
+            style: AppTheme.number(context, size: AppType.detail, color: c.muted),
           ),
         ],
       ],
@@ -637,7 +642,7 @@ class SsBoardingPass extends StatelessWidget {
                       children: [
                         Text(
                           k,
-                          style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w600),
                         ),
                         const SizedBox(height: SsSpace.fine),
                         Text(
@@ -885,7 +890,7 @@ class SsStatusTabCard extends StatelessWidget {
                             status,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: c.ink, fontSize: AppType.sub, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: c.ink, fontSize: AppType.detail, fontWeight: FontWeight.w800),
                           ),
                         ),
                       ),
@@ -910,7 +915,7 @@ class SsStatusTabCard extends StatelessWidget {
                         const SizedBox(width: SsSpace.inGroup),
                         Text(
                           '${(progress! * 100).round()}%',
-                          style: AppTheme.number(context, size: AppType.meta, color: c.ink2),
+                          style: AppTheme.number(context, size: AppType.caption, color: c.ink2),
                         ),
                         const SizedBox(width: SsSpace.fine),
                       ],
@@ -931,12 +936,12 @@ class SsStatusTabCard extends StatelessWidget {
                               title,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: c.ink, fontSize: AppType.lg, fontWeight: FontWeight.w800),
+                              style: TextStyle(color: c.ink, fontSize: AppType.title, fontWeight: FontWeight.w800),
                             ),
                             if (subtitle != null)
                               Text(
                                 subtitle!,
-                                style: TextStyle(color: c.ink2, fontSize: AppType.set, fontWeight: FontWeight.w500),
+                                style: TextStyle(color: c.ink2, fontSize: AppType.detail, fontWeight: FontWeight.w500),
                               ),
                           ],
                         ),

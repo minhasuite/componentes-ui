@@ -96,7 +96,7 @@ class _CartaoProfundidade extends StatelessWidget {
               const Spacer(),
               Text(
                 nome,
-                style: TextStyle(color: c.ink, fontSize: AppType.headerTitle, fontWeight: FontWeight.w800),
+                style: TextStyle(color: c.ink, fontSize: AppType.title, fontWeight: FontWeight.w800),
               ),
             ],
           ),
@@ -633,7 +633,7 @@ final catalogoV09B = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 570),
+        tamanho: const Size(360, 594),
       ),
       Estado(
         'vazio',
@@ -642,7 +642,7 @@ final catalogoV09B = <Componente>[
           padding: const EdgeInsets.all(16),
           child: SsAgendaList(days: [SsAgendaDay(DateTime(2026, 11, 7), label: 'Sábado')]),
         ),
-        tamanho: const Size(360, 110),
+        tamanho: const Size(360, 134),
       ),
       Estado(
         'faixa',
@@ -672,7 +672,7 @@ final catalogoV09B = <Componente>[
             ),
           ),
         ),
-        tamanho: const Size(360, 330),
+        tamanho: const Size(360, 354),
       ),
     ],
   ),

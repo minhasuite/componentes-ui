@@ -36,7 +36,7 @@ class SsFitTitle extends StatelessWidget {
             text,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: (style ?? DefaultTextStyle.of(context).style).copyWith(fontSize: AppType.lg, height: 1.15),
+            style: (style ?? DefaultTextStyle.of(context).style).copyWith(fontSize: AppType.title, height: 1.15),
           ),
   );
 }

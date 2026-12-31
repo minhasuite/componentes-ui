@@ -156,7 +156,7 @@ class _Linha extends StatelessWidget {
                                 item.time!,
                                 style: AppTheme.number(
                                   context,
-                                  size: AppType.label,
+                                  size: AppType.caption,
                                   weight: item.alert ? FontWeight.w700 : FontWeight.w500,
                                   color: item.alert ? c.dangerText : (item.current ? c.accentText : c.muted),
                                 ),
@@ -164,7 +164,7 @@ class _Linha extends StatelessWidget {
                             if (item.endTime != null)
                               Text(
                                 '– ${item.endTime}',
-                                style: AppTheme.number(context, size: AppType.label, color: c.muted),
+                                style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                               ),
                           ],
                         ),
@@ -182,7 +182,7 @@ class _Linha extends StatelessWidget {
                         padding: const EdgeInsets.only(top: SsSpace.fine),
                         child: Text(
                           item.subtitle!,
-                          style: TextStyle(fontSize: AppType.sub, color: c.muted),
+                          style: TextStyle(fontSize: AppType.detail, color: c.muted),
                         ),
                       ),
                     if (item.child != null)

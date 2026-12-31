@@ -84,7 +84,7 @@ class SsTooltip extends StatelessWidget {
       textStyle: TextStyle(
         fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
         color: c.isDark ? c.ink : c.surface,
-        fontSize: d.font(AppType.meta),
+        fontSize: d.font(AppType.caption),
         fontWeight: FontWeight.w600,
         height: AppType.snug,
       ),

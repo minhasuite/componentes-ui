@@ -356,7 +356,7 @@ class _BlocoView extends StatelessWidget {
                               style: TextStyle(
                                 color: c.ink,
                                 fontWeight: FontWeight.w800,
-                                fontSize: d.font(AppType.set),
+                                fontSize: d.font(AppType.detail),
                               ),
                             ),
                             if (b.summary != null)
@@ -364,7 +364,7 @@ class _BlocoView extends StatelessWidget {
                                 b.summary!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+                                style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
                               ),
                           ],
                         ),
@@ -407,7 +407,7 @@ class _BlocoView extends StatelessWidget {
                         b.error!,
                         style: TextStyle(
                           color: c.dangerText,
-                          fontSize: d.font(AppType.meta),
+                          fontSize: d.font(AppType.caption),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -525,7 +525,7 @@ class _SsCollapsibleState extends State<SsCollapsible> {
     widget.title,
     maxLines: 2,
     overflow: TextOverflow.ellipsis,
-    style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: d.font(AppType.md)),
+    style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: d.font(AppType.body)),
   );
 
   @override
@@ -574,7 +574,7 @@ class _SsCollapsibleState extends State<SsCollapsible> {
                             key: const ValueKey('ss-collapsible-subtitle'),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta), height: 1.3),
+                            style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption), height: 1.3),
                           ),
                         ],
                       ),
@@ -586,7 +586,7 @@ class _SsCollapsibleState extends State<SsCollapsible> {
                       decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(AppRadius.pill)),
                       child: Text(
                         '${widget.count}',
-                        style: AppTheme.number(context, size: AppType.label, color: c.muted, weight: FontWeight.w600),
+                        style: AppTheme.number(context, size: AppType.caption, color: c.muted, weight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -597,7 +597,7 @@ class _SsCollapsibleState extends State<SsCollapsible> {
                       decoration: BoxDecoration(color: t.soft, borderRadius: BorderRadius.circular(AppRadius.pill)),
                       child: Text(
                         widget.label!,
-                        style: TextStyle(color: t.text, fontSize: AppType.label, fontWeight: FontWeight.w800),
+                        style: TextStyle(color: t.text, fontSize: AppType.caption, fontWeight: FontWeight.w800),
                       ),
                     ),
                 ],

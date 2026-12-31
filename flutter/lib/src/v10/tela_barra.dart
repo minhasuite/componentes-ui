@@ -77,7 +77,8 @@ class SsIconButton extends StatelessWidget {
   /// de um dígito ([BadgeThemeData.largeSize], 16).
   static Offset _badgeOffset(BuildContext context, String text) {
     final theme = Theme.of(context);
-    final style = theme.badgeTheme.textStyle ?? theme.textTheme.labelSmall ?? const TextStyle(fontSize: 11);
+    final style =
+        theme.badgeTheme.textStyle ?? theme.textTheme.labelSmall ?? const TextStyle(fontSize: AppType.caption);
     final tp = TextPainter(
       text: TextSpan(text: text, style: style),
       textDirection: TextDirection.ltr,
@@ -261,7 +262,7 @@ class SsTopBar extends StatelessWidget implements PreferredSizeWidget {
     final tema = Theme.of(context).textTheme;
     final estiloTitulo = (tema.titleLarge ?? const TextStyle()).copyWith(
       color: fg,
-      fontSize: d.font(AppType.lg),
+      fontSize: d.font(AppType.title),
       fontWeight: FontWeight.w800,
       letterSpacing: -.2,
       shadows: style == SsTopBarStyle.overlay ? const [Shadow(color: Color(0x66000000), blurRadius: 8)] : null,
@@ -279,7 +280,7 @@ class SsTopBar extends StatelessWidget implements PreferredSizeWidget {
             overflow: TextOverflow.ellipsis,
             style: (tema.labelSmall ?? const TextStyle()).copyWith(
               color: claro ? AppColors.onDarkSoft : c.muted,
-              fontSize: d.font(AppType.micro),
+              fontSize: d.font(AppType.caption),
               fontWeight: FontWeight.w700,
               letterSpacing: 1.4,
               height: 1.2,
@@ -301,7 +302,7 @@ class SsTopBar extends StatelessWidget implements PreferredSizeWidget {
             overflow: TextOverflow.ellipsis,
             style: (tema.bodySmall ?? const TextStyle()).copyWith(
               color: claro ? AppColors.onDarkSoft : c.muted,
-              fontSize: d.font(AppType.meta),
+              fontSize: d.font(AppType.caption),
               fontWeight: FontWeight.w600,
               shadows: style == SsTopBarStyle.overlay ? const [Shadow(color: Color(0x66000000), blurRadius: 6)] : null,
             ),
@@ -436,7 +437,11 @@ class SsFab extends StatelessWidget {
               SizedBox(width: d.space(8)),
               Text(
                 shown,
-                style: TextStyle(color: AppColors.onDark, fontSize: d.font(AppType.set), fontWeight: FontWeight.w800),
+                style: TextStyle(
+                  color: AppColors.onDark,
+                  fontSize: d.font(AppType.detail),
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ],
           ],
@@ -591,7 +596,7 @@ class _SsSplashState extends State<SsSplash> {
                   Text(
                     widget.title!,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: c.ink, fontSize: AppType.headerTitle, fontWeight: FontWeight.w800),
+                    style: TextStyle(color: c.ink, fontSize: AppType.title, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: SsSpace.betweenGroups),
                 ],
@@ -607,7 +612,7 @@ class _SsSplashState extends State<SsSplash> {
                         Text(
                           widget.message!,
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: c.muted, fontSize: AppType.sub),
+                          style: TextStyle(color: c.muted, fontSize: AppType.detail),
                         ),
                       ],
                     ],

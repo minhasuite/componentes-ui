@@ -238,7 +238,7 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
             Expanded(
               child: Text(
                 error,
-                style: TextStyle(color: c.dangerText, fontSize: d.font(AppType.lg), fontWeight: FontWeight.w600),
+                style: TextStyle(color: c.dangerText, fontSize: d.font(AppType.title), fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -297,7 +297,7 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
                         padding: EdgeInsets.only(left: d.space(16), top: 4),
                         child: Text(
                           widget.time!,
-                          style: AppTheme.number(context, size: d.font(AppType.lg), color: c.muted),
+                          style: AppTheme.number(context, size: d.font(AppType.title), color: c.muted),
                         ),
                       ),
                   ],
@@ -309,7 +309,7 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
                       widget.body!,
                       maxLines: 4,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: c.ink2, fontSize: d.font(AppType.headerTitle), height: AppType.snug),
+                      style: TextStyle(color: c.ink2, fontSize: d.font(AppType.title), height: AppType.snug),
                     ),
                   ),
                 if (widget.image != null)
@@ -337,7 +337,11 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
                           Expanded(
                             child: Text(
                               widget.note!,
-                              style: TextStyle(color: c.ink, fontSize: d.font(AppType.lg), fontWeight: FontWeight.w600),
+                              style: TextStyle(
+                                color: c.ink,
+                                fontSize: d.font(AppType.title),
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ],
@@ -361,7 +365,7 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
                         SizedBox(height: d.space(8)),
                         Text(
                           s.tvActionsHint,
-                          style: TextStyle(color: c.muted, fontSize: d.font(AppType.md)),
+                          style: TextStyle(color: c.muted, fontSize: d.font(AppType.body)),
                         ),
                       ],
                     ),
@@ -381,7 +385,7 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
                                 error,
                                 style: TextStyle(
                                   color: c.dangerText,
-                                  fontSize: d.font(AppType.lg),
+                                  fontSize: d.font(AppType.title),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -407,7 +411,7 @@ class _SsTvNoticeState extends State<SsTvNotice> with SingleTickerProviderStateM
                         ),
                         Text(
                           s.tvBackHint,
-                          style: TextStyle(color: c.muted, fontSize: d.font(AppType.md)),
+                          style: TextStyle(color: c.muted, fontSize: d.font(AppType.body)),
                         ),
                       ],
                     ),

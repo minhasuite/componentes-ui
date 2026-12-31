@@ -88,7 +88,7 @@ class SsGantt extends StatelessWidget {
     final reduz = reduceMotion(context);
     final scaler = MediaQuery.textScalerOf(context);
     // Inicial do dia (texto micro, com a entrelinha da fonte) + o círculo de 24 + respiro.
-    final headH = scaler.scale(AppType.micro) * 1.7 + 26 + 14;
+    final headH = scaler.scale(AppType.caption) * 1.7 + 26 + 14;
 
     Widget cabecalho(int i) {
       final d = dias[i];
@@ -102,7 +102,7 @@ class SsGantt extends StatelessWidget {
           children: [
             Text(
               s.weekdayInitials[d.weekday % 7],
-              style: TextStyle(fontSize: AppType.micro, fontWeight: FontWeight.w700, color: c.muted),
+              style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: c.muted),
             ),
             const SizedBox(height: SsSpace.fine),
             Container(
@@ -114,7 +114,7 @@ class SsGantt extends StatelessWidget {
                 '${d.day}',
                 style: AppTheme.number(
                   context,
-                  size: AppType.sub,
+                  size: AppType.detail,
                   color: eHoje ? AppColors.onDark : (fds ? c.muted : c.ink2),
                 ),
               ),
@@ -147,7 +147,7 @@ class SsGantt extends StatelessWidget {
           '$p%',
           maxLines: 1,
           overflow: TextOverflow.clip,
-          style: AppTheme.number(context, size: AppType.label, color: c.ink),
+          style: AppTheme.number(context, size: AppType.caption, color: c.ink),
         ),
       );
       if (!reduz) {
@@ -242,7 +242,7 @@ class SsGantt extends StatelessWidget {
                             t.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: AppType.sub, fontWeight: FontWeight.w700, color: c.ink),
+                            style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w700, color: c.ink),
                           ),
                         ),
                       ),

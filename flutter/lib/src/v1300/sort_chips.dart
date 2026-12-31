@@ -81,7 +81,7 @@ class SsSortChips extends StatelessWidget {
         ExcludeSemantics(
           child: Text(
             rotulo,
-            style: TextStyle(fontSize: d.font(AppType.meta), color: c.muted, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: d.font(AppType.caption), color: c.muted, fontWeight: FontWeight.w600),
           ),
         ),
         // Ficha de 29 px no desenho, alvo de 48 no toque e no leitor de tela (SsTapTarget).
@@ -110,7 +110,7 @@ class SsSortChips extends StatelessWidget {
                       Text(
                         options[i].label,
                         style: TextStyle(
-                          fontSize: d.font(AppType.meta),
+                          fontSize: d.font(AppType.caption),
                           fontWeight: FontWeight.w700,
                           color: selected == i ? c.accentText : c.ink2,
                         ),

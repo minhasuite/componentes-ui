@@ -210,7 +210,7 @@ class SsSoilMoisture extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: compacto ? 11 : AppType.sub,
+                  fontSize: compacto ? 11 : AppType.detail,
                   fontWeight: unknown ? FontWeight.w600 : FontWeight.w800,
                   color: unknown ? c.muted : c.ink,
                 ),
@@ -224,7 +224,7 @@ class SsSoilMoisture extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: compacto ? 10 : AppType.meta, fontWeight: FontWeight.w600, color: c.muted),
+            style: TextStyle(fontSize: compacto ? 10 : AppType.caption, fontWeight: FontWeight.w600, color: c.muted),
           ),
       ],
     );

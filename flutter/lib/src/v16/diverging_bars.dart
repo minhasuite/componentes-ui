@@ -103,21 +103,21 @@ class SsDivergingBars extends StatelessWidget {
                               style: TextStyle(
                                 color: c.ink,
                                 fontWeight: FontWeight.w700,
-                                fontSize: d.font(AppType.set),
+                                fontSize: d.font(AppType.detail),
                               ),
                             ),
                           ),
                           SizedBox(width: d.space(8)),
                           Text(
                             texto(it.value),
-                            style: AppTheme.number(context, size: d.font(AppType.meta), color: tinta),
+                            style: AppTheme.number(context, size: d.font(AppType.caption), color: tinta),
                           ),
                         ],
                       ),
                       if (it.detail != null)
                         Text(
                           it.detail!,
-                          style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+                          style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
                         ),
                       SizedBox(height: d.space(4)),
                       SizedBox(

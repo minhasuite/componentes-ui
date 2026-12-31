@@ -371,7 +371,7 @@ final catalogoV10Casa = <Componente>[
                   : TextButton(onPressed: () => muda(true), child: const Text('Mostrar de novo')),
             ),
           ),
-          tamanho: const Size(360, 250),
+          tamanho: const Size(360, 274),
         ),
       Estado(
         'sem-acoes',
@@ -380,7 +380,7 @@ final catalogoV10Casa = <Componente>[
           padding: EdgeInsets.all(16),
           child: SsNoticeCard(title: 'Modo férias ligado', text: 'As luzes acendem sozinhas à noite.', time: 'há 2 h'),
         ),
-        tamanho: const Size(360, 110),
+        tamanho: const Size(360, 134),
       ),
       Estado(
         'nao-lido-com-foto',
@@ -398,7 +398,7 @@ final catalogoV10Casa = <Componente>[
             actions: const [SsNoticeAction('Ver ao vivo', _nada)],
           ),
         ),
-        tamanho: const Size(360, 330),
+        tamanho: const Size(360, 354),
       ),
       Estado(
         'respondido',
@@ -419,7 +419,7 @@ final catalogoV10Casa = <Componente>[
             ),
           ),
         ),
-        tamanho: const Size(360, 200),
+        tamanho: const Size(360, 224),
       ),
     ],
   ),

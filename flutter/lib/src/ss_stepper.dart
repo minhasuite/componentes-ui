@@ -183,7 +183,7 @@ class _SsStepperState extends State<SsStepper> {
     final on = _enabled;
     final text = SsStepper.format(value, widget.decimals, f);
     final dur = reduceMotion(context) ? Duration.zero : SsMotion.slow;
-    final numStyle = AppTheme.number(context, size: AppType.lg, color: on ? c.ink : c.ink2);
+    final numStyle = AppTheme.number(context, size: AppType.title, color: on ? c.ink : c.ink2);
 
     Widget valor;
     if (_editing) {
@@ -235,7 +235,7 @@ class _SsStepperState extends State<SsStepper> {
                   const SizedBox(width: SsSpace.fine),
                   Text(
                     widget.unit!,
-                    style: TextStyle(color: c.muted, fontSize: AppType.sub, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: c.muted, fontSize: AppType.detail, fontWeight: FontWeight.w600),
                   ),
                 ],
               ],
@@ -292,7 +292,12 @@ class _SsStepperState extends State<SsStepper> {
           child: ExcludeSemantics(
             child: Text(
               widget.label!.toUpperCase(),
-              style: TextStyle(color: c.muted, fontSize: AppType.label, fontWeight: FontWeight.w700, letterSpacing: .4),
+              style: TextStyle(
+                color: c.muted,
+                fontSize: AppType.caption,
+                fontWeight: FontWeight.w700,
+                letterSpacing: .4,
+              ),
             ),
           ),
         ),

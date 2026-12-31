@@ -45,7 +45,7 @@ class SsSectionHeader extends StatelessWidget {
                       maxLines: 2,
                       style: TextStyle(
                         color: c.ink,
-                        fontSize: d.font(AppType.md),
+                        fontSize: d.font(AppType.body),
                         fontWeight: FontWeight.w800,
                         height: 1.2,
                       ),
@@ -57,7 +57,7 @@ class SsSectionHeader extends StatelessWidget {
                       child: Text(
                         subtitle!,
                         maxLines: 2,
-                        style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600),
+                        style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600),
                       ),
                     ),
                 ],

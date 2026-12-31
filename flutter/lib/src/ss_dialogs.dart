@@ -303,7 +303,7 @@ class _SsPromptDialogState extends State<SsPromptDialog> {
           if (widget.message != null) ...[
             Text(
               widget.message!,
-              style: TextStyle(color: SsColors.of(context).ink2, fontSize: AppType.sub),
+              style: TextStyle(color: SsColors.of(context).ink2, fontSize: AppType.detail),
             ),
             const SizedBox(height: SsSpace.betweenItems),
           ],
@@ -514,7 +514,11 @@ class _SsBlockingIndicatorState extends State<SsBlockingIndicator> {
                               const SizedBox(height: SsSpace.fine),
                               Text(
                                 tempo,
-                                style: TextStyle(color: c.muted, fontSize: AppType.label, fontWeight: FontWeight.w600),
+                                style: TextStyle(
+                                  color: c.muted,
+                                  fontSize: AppType.caption,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ],
                           ],

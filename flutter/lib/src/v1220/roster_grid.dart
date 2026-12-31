@@ -157,7 +157,7 @@ class SsRosterCode extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
                       child: Text(
                         code,
-                        style: TextStyle(color: t.fg, fontSize: AppType.meta, fontWeight: FontWeight.w800),
+                        style: TextStyle(color: t.fg, fontSize: AppType.caption, fontWeight: FontWeight.w800),
                       ),
                     ),
                   ),
@@ -296,7 +296,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
                 const SizedBox(width: SsSpace.inGroup),
                 Text(
                   l.label,
-                  style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                  style: TextStyle(color: c.muted, fontSize: AppType.caption),
                 ),
               ],
             ),
@@ -327,20 +327,20 @@ class _SsRosterGridState extends State<SsRosterGrid> {
               s.weekdaysShort[day.date.weekday - 1].toLowerCase(),
               style: TextStyle(
                 color: today ? c.accentText : c.muted,
-                fontSize: AppType.meta,
+                fontSize: AppType.caption,
                 fontWeight: FontWeight.w700,
               ),
             ),
             Text(
               day.date.day.toString().padLeft(2, '0'),
-              style: AppTheme.number(context, size: AppType.set, color: ink, weight: FontWeight.w800),
+              style: AppTheme.number(context, size: AppType.detail, color: ink, weight: FontWeight.w800),
             ),
             if (day.note != null)
               Text(
                 day.note!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: c.aquecText, fontSize: AppType.meta, fontWeight: FontWeight.w700),
+                style: TextStyle(color: c.aquecText, fontSize: AppType.caption, fontWeight: FontWeight.w700),
               ),
             if (day.alert != null)
               Container(
@@ -407,7 +407,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
                 alignment: Alignment.bottomLeft,
                 child: Text(
                   SsRosterStrings.of(context).person,
-                  style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -483,7 +483,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
           style: TextStyle(
             color: widget.onPersonTap == null ? c.ink : c.accentText,
             fontWeight: FontWeight.w700,
-            fontSize: AppType.sub,
+            fontSize: AppType.detail,
           ),
         ),
         if (p.subtitle != null)
@@ -491,7 +491,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
             p.subtitle!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: c.muted, fontSize: AppType.meta),
+            style: TextStyle(color: c.muted, fontSize: AppType.caption),
           ),
       ],
     );
@@ -524,7 +524,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
           if (p.note?.isNotEmpty ?? false)
             Text(
               p.note!,
-              style: TextStyle(color: c.ink, fontSize: AppType.meta),
+              style: TextStyle(color: c.ink, fontSize: AppType.caption),
             ),
           if ((p.actionLabel?.isNotEmpty ?? false) && act != null)
             Semantics(
@@ -607,7 +607,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
             header: true,
             child: Text(
               title,
-              style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: AppType.set),
+              style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: AppType.detail),
             ),
           ),
         ),
@@ -645,13 +645,13 @@ class _SsRosterGridState extends State<SsRosterGrid> {
                       s.weekdaysShort[day.date.weekday - 1].toLowerCase(),
                       style: TextStyle(
                         color: on ? AppColors.onDark : c.muted,
-                        fontSize: AppType.meta,
+                        fontSize: AppType.caption,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
                       day.date.day.toString().padLeft(2, '0'),
-                      style: AppTheme.number(context, size: AppType.md, color: fg, weight: FontWeight.w800),
+                      style: AppTheme.number(context, size: AppType.body, color: fg, weight: FontWeight.w800),
                     ),
                   ],
                 ),
@@ -744,13 +744,13 @@ class _SsRosterGridState extends State<SsRosterGrid> {
                   person.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: AppType.set),
+                  style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: AppType.detail),
                 ),
               ),
               const SizedBox(width: 8),
               Text(
                 cell.detail ?? cell.label,
-                style: AppTheme.number(context, size: AppType.sub, color: c.muted),
+                style: AppTheme.number(context, size: AppType.detail, color: c.muted),
               ),
             ],
           ),

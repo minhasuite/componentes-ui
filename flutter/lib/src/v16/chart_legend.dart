@@ -72,7 +72,7 @@ class SsChartLegend extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     softWrap: false,
-                    style: TextStyle(color: c.ink2, fontSize: d.font(AppType.meta), fontWeight: FontWeight.w600),
+                    style: TextStyle(color: c.ink2, fontSize: d.font(AppType.caption), fontWeight: FontWeight.w600),
                   ),
                 ),
                 if (it.value != null) ...[
@@ -80,7 +80,7 @@ class SsChartLegend extends StatelessWidget {
                   Text(
                     it.value!,
                     maxLines: 1,
-                    style: AppTheme.number(context, size: d.font(AppType.meta), color: c.muted),
+                    style: AppTheme.number(context, size: d.font(AppType.caption), color: c.muted),
                   ),
                 ],
               ],

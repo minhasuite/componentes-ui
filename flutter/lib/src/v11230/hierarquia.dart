@@ -406,7 +406,7 @@ class _SsAttentionList extends StatelessWidget {
                     const SizedBox(height: SsSpace.fine),
                     Text(
                       i.subtitle!,
-                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
                     ),
                   ],
                 ],

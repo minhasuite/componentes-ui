@@ -105,7 +105,7 @@ class SsSyncStatus extends StatelessWidget {
                     const SizedBox(width: SsSpace.inGroup),
                     Text(
                       t,
-                      style: TextStyle(color: texto, fontSize: AppType.meta, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: texto, fontSize: AppType.caption, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),

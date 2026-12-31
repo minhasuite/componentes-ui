@@ -139,7 +139,7 @@ class SsHeroCard extends StatelessWidget {
     children: [
       Text(
         label,
-        style: const TextStyle(color: AppColors.onDark, fontSize: AppType.sub, fontWeight: FontWeight.w600),
+        style: const TextStyle(color: AppColors.onDark, fontSize: AppType.detail, fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: SsSpace.fine),
       Text(
@@ -149,7 +149,7 @@ class SsHeroCard extends StatelessWidget {
       if (caption != null)
         Text(
           caption!,
-          style: TextStyle(color: AppColors.onDark.withValues(alpha: 0.8), fontSize: AppType.sub),
+          style: TextStyle(color: AppColors.onDark.withValues(alpha: 0.8), fontSize: AppType.detail),
         ),
       if (chips.isNotEmpty) ...[
         const SizedBox(height: SsSpace.betweenItems),
@@ -181,7 +181,7 @@ class SsHeroChip extends StatelessWidget {
         Flexible(
           child: Text(
             text,
-            style: const TextStyle(color: AppColors.onDark, fontSize: AppType.meta, fontWeight: FontWeight.w700),
+            style: const TextStyle(color: AppColors.onDark, fontSize: AppType.caption, fontWeight: FontWeight.w700),
           ),
         ),
       ],

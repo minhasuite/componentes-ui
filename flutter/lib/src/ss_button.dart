@@ -222,7 +222,7 @@ class SsButton extends StatelessWidget {
         ? (small ? d.controlHeightSmall - 4 : d.controlHeightSmall + 4)
         : (small ? d.controlHeightSmall : d.controlHeight);
     final radius = BorderRadius.circular(small ? d.radiusField - 3 : d.radiusField);
-    final fontSize = d.font(small ? AppType.meta : AppType.body);
+    final fontSize = d.font(small ? AppType.caption : AppType.body);
 
     Widget content;
     if (loading) {

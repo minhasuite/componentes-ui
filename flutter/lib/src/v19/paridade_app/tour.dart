@@ -225,18 +225,18 @@ class _TourLayerState extends State<_TourLayer> {
               children: [
                 Text(
                   ssFill(s.tourCount, {'n': _i + 1, 'total': n}),
-                  style: AppTheme.number(context, size: AppType.meta, color: c.accentText),
+                  style: AppTheme.number(context, size: AppType.caption, color: c.accentText),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   step.title,
-                  style: TextStyle(fontSize: AppType.md, fontWeight: FontWeight.w800, color: c.ink),
+                  style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: c.ink),
                 ),
                 if (step.text != null) ...[
                   const SizedBox(height: 4),
                   Text(
                     step.text!,
-                    style: TextStyle(fontSize: AppType.set, height: AppType.leading, color: c.ink2),
+                    style: TextStyle(fontSize: AppType.detail, height: AppType.leading, color: c.ink2),
                   ),
                 ],
                 const SizedBox(height: 12),

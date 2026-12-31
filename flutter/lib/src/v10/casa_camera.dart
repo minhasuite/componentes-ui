@@ -189,7 +189,7 @@ class SsCameraTile extends StatelessWidget {
                           final msg = state == SsCameraState.offline ? offlineLabel : errorLabel;
                           const estiloMsg = TextStyle(
                             color: AppColors.onDark,
-                            fontSize: AppType.meta,
+                            fontSize: AppType.caption,
                             fontWeight: FontWeight.w700,
                           );
                           final retryStyle = TextButton.styleFrom(
@@ -272,7 +272,7 @@ class SsCameraTile extends StatelessWidget {
                             style: const TextStyle(
                               color: AppColors.onDark,
                               fontWeight: FontWeight.w800,
-                              fontSize: AppType.sub,
+                              fontSize: AppType.detail,
                               shadows: [Shadow(color: Color(0x66000000), blurRadius: 6)],
                             ),
                           ),
@@ -347,7 +347,7 @@ class _Selo extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: AppColors.onDark,
-              fontSize: AppType.micro,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w800,
               letterSpacing: live ? .6 : 0,
             ),
@@ -586,14 +586,14 @@ class SsMediaPlayer extends StatelessWidget {
                         titulo,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: dn.font(AppType.md)),
+                        style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: dn.font(AppType.body)),
                       ),
                       if (subtitle != null && ativo)
                         Text(
                           subtitle!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: c.muted, fontSize: dn.font(AppType.sub)),
+                          style: TextStyle(color: c.muted, fontSize: dn.font(AppType.detail)),
                         ),
                       if (source != null)
                         Padding(
@@ -609,7 +609,7 @@ class SsMediaPlayer extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     color: c.accentText,
-                                    fontSize: dn.font(AppType.label),
+                                    fontSize: dn.font(AppType.caption),
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -648,12 +648,12 @@ class SsMediaPlayer extends StatelessWidget {
                 children: [
                   Text(
                     formatTime(pos),
-                    style: AppTheme.number(context, size: AppType.label, color: c.muted),
+                    style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                   ),
                   const Spacer(),
                   Text(
                     formatTime(dur),
-                    style: AppTheme.number(context, size: AppType.label, color: c.muted),
+                    style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                   ),
                 ],
               ),

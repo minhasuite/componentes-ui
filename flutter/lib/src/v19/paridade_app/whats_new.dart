@@ -186,7 +186,7 @@ class SsWhatsNewList extends StatelessWidget {
                           if (it.date != null)
                             Text(
                               s.formatDayMonth(it.date!),
-                              style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                              style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                             ),
                           if (novo)
                             Container(
@@ -195,7 +195,7 @@ class SsWhatsNewList extends StatelessWidget {
                               child: Text(
                                 s.whatsNewNew.toUpperCase(),
                                 style: const TextStyle(
-                                  fontSize: AppType.micro,
+                                  fontSize: AppType.caption,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: AppType.trackingCaps,
                                   color: AppColors.onDark,
@@ -211,7 +211,7 @@ class SsWhatsNewList extends StatelessWidget {
                       if (it.text != null)
                         Text(
                           it.text!,
-                          style: TextStyle(fontSize: AppType.sub, height: AppType.leading, color: c.muted),
+                          style: TextStyle(fontSize: AppType.detail, height: AppType.leading, color: c.muted),
                         ),
                     ],
                   ),

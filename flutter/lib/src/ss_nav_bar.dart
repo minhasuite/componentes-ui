@@ -114,7 +114,7 @@ class SsNavBar extends StatefulWidget {
   static const barHeight = 64.0;
 
   /// v1.9.3: menor tamanho do rótulo da aba quando ele encolhe para caber (texto grande, rótulo longo,
-  /// 5 abas em 360): 10, um ponto abaixo do [AppType.label]. Abaixo disso termina em "…".
+  /// 5 abas em 360): 10, um ponto abaixo do [AppType.caption]. Abaixo disso termina em "…".
   static const minLabelSize = 10.0;
 
   /// Quanto o círculo passa da borda de cima da barra.
@@ -440,7 +440,7 @@ class _Tab extends StatelessWidget {
                 fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
                 fontFamilyFallback: Theme.of(context).textTheme.bodyMedium?.fontFamilyFallback,
                 color: selected ? c.accentText : c.muted,
-                fontSize: AppType.label,
+                fontSize: AppType.caption,
                 fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
               ),
               // v1.9.3: com texto grande o rótulo encolhe até caber (sem "Lançam…"), não abaixo de
@@ -468,7 +468,7 @@ class _TabLabel extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     return LayoutBuilder(
       builder: (context, box) {
-        final base = estilo.fontSize ?? AppType.label;
+        final base = estilo.fontSize ?? AppType.caption;
         final cheio = scaler.scale(base);
         var tamanho = cheio;
         // Respiro de 2 de cada lado: rótulos vizinhos não encostam ("LançamentosAssistente").

@@ -222,7 +222,7 @@ Widget _abreCard({bool tocar = false}) {
                 ],
               ),
             ),
-            const SsAmount(r'R$ 1.250,00', size: AppType.lg),
+            const SsAmount(r'R$ 1.250,00', size: AppType.title),
           ],
         ),
       ),
@@ -316,10 +316,10 @@ Widget _kanban() => Builder(
             const SizedBox(height: 2),
             Text(
               card.cliente,
-              style: TextStyle(color: c.muted, fontSize: AppType.sub),
+              style: TextStyle(color: c.muted, fontSize: AppType.detail),
             ),
             const SizedBox(height: 8),
-            SsAmount(card.valor, size: AppType.md),
+            SsAmount(card.valor, size: AppType.body),
           ],
         ),
       ),
@@ -367,7 +367,7 @@ class _VooState extends State<_Voo> {
       children: [
         Text(
           'TOTAL DO PEDIDO',
-          style: TextStyle(color: SsColors.of(context).muted, fontSize: AppType.label),
+          style: TextStyle(color: SsColors.of(context).muted, fontSize: AppType.caption),
         ),
         SsOdometer(_total, key: _para),
         const Spacer(),

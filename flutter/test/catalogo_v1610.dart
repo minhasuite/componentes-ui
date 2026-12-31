@@ -79,29 +79,29 @@ final _caixa = Componente(
     'Tocar no item chama onOpen; não rola sozinha (vai na lista da tela).',
   ],
   estados: [
-    Estado('com-itens', 'todos, com novos e lidos', (_) => _caixaCom(), tamanho: const Size(390, 470)),
-    Estado('acoes', 'filtro Ações', (_) => _caixaCom(filtro: SsAiInboxFilter.action), tamanho: const Size(390, 290)),
+    Estado('com-itens', 'todos, com novos e lidos', (_) => _caixaCom(), tamanho: const Size(390, 494)),
+    Estado('acoes', 'filtro Ações', (_) => _caixaCom(filtro: SsAiInboxFilter.action), tamanho: const Size(390, 314)),
     Estado(
       'sugestoes',
       'filtro Sugestões',
       (_) => _caixaCom(filtro: SsAiInboxFilter.suggestion),
-      tamanho: const Size(390, 200),
+      tamanho: const Size(390, 224),
     ),
     Estado(
       'relatorios',
       'filtro Relatórios',
       (_) => _caixaCom(filtro: SsAiInboxFilter.report),
-      tamanho: const Size(390, 200),
+      tamanho: const Size(390, 224),
     ),
     Estado(
       'vazio-filtro',
       'vazio do filtro',
       (_) => _caixaCom(filtro: SsAiInboxFilter.report, itens: itensCaixa.take(2).toList()),
-      tamanho: const Size(390, 420),
+      tamanho: const Size(390, 444),
     ),
-    Estado('vazio', 'vazio geral', (_) => _caixaCom(itens: const []), tamanho: const Size(390, 420)),
-    Estado('carregando', 'carregando', (_) => _caixaCom(loading: true), tamanho: const Size(390, 320), aguarde: 300),
-    Estado('erro', 'erro com Tentar de novo', (_) => _caixaCom(error: ''), tamanho: const Size(390, 260)),
+    Estado('vazio', 'vazio geral', (_) => _caixaCom(itens: const []), tamanho: const Size(390, 444)),
+    Estado('carregando', 'carregando', (_) => _caixaCom(loading: true), tamanho: const Size(390, 344), aguarde: 300),
+    Estado('erro', 'erro com Tentar de novo', (_) => _caixaCom(error: ''), tamanho: const Size(390, 284)),
   ],
 );
 
@@ -178,7 +178,7 @@ final _cartao = Componente(
           onReview: () {},
         ),
       ),
-      tamanho: const Size(390, 696),
+      tamanho: const Size(390, 720),
     ),
     Estado(
       'pendente-simples',
@@ -195,7 +195,7 @@ final _cartao = Componente(
           onReject: () {},
         ),
       ),
-      tamanho: const Size(390, 496),
+      tamanho: const Size(390, 520),
     ),
     Estado(
       'humano',
@@ -212,7 +212,7 @@ final _cartao = Componente(
           onReject: () {},
         ),
       ),
-      tamanho: const Size(390, 436),
+      tamanho: const Size(390, 460),
     ),
     Estado(
       'enviando',
@@ -231,7 +231,7 @@ final _cartao = Componente(
           onReview: () {},
         ),
       ),
-      tamanho: const Size(390, 536),
+      tamanho: const Size(390, 560),
       aguarde: 300,
     ),
     Estado(
@@ -249,7 +249,7 @@ final _cartao = Componente(
           onPrepareAgain: () {},
         ),
       ),
-      tamanho: const Size(390, 356),
+      tamanho: const Size(390, 380),
     ),
     Estado(
       'expirado-sem-acao',
@@ -263,7 +263,7 @@ final _cartao = Componente(
           state: SsApprovalState.expired,
         ),
       ),
-      tamanho: const Size(390, 216),
+      tamanho: const Size(390, 240),
     ),
     Estado(
       'aprovado',
@@ -279,7 +279,7 @@ final _cartao = Componente(
           now: agora,
         ),
       ),
-      tamanho: const Size(390, 316),
+      tamanho: const Size(390, 340),
     ),
     Estado(
       'recusado',
@@ -294,7 +294,7 @@ final _cartao = Componente(
           now: agora,
         ),
       ),
-      tamanho: const Size(390, 216),
+      tamanho: const Size(390, 240),
     ),
     // v1.62.0 (meu-gestor#198): falhou e aviso de mudança.
     Estado(
@@ -310,7 +310,7 @@ final _cartao = Componente(
           onEdit: () {},
         ),
       ),
-      tamanho: const Size(390, 336),
+      tamanho: const Size(390, 360),
     ),
     Estado(
       'aviso-mudanca',
@@ -329,7 +329,7 @@ final _cartao = Componente(
           onReject: () {},
         ),
       ),
-      tamanho: const Size(390, 576),
+      tamanho: const Size(390, 600),
     ),
   ],
 );

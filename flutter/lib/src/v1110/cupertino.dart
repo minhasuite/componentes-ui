@@ -36,7 +36,12 @@ String? ssThemeFont(BuildContext context) => Theme.of(context).textTheme.bodyMed
 Widget ssCupertinoTheme(BuildContext context, Widget child) {
   final c = SsColors.of(context);
   final font = ssThemeFont(context);
-  final texto = TextStyle(fontFamily: font, color: c.ink, fontSize: 17, letterSpacing: -.2);
+  final texto = TextStyle(
+    fontFamily: font,
+    color: c.ink,
+    fontSize: 17, // ss-font: ok tema Cupertino segue a HIG da Apple (17)
+    letterSpacing: -.2,
+  );
   return CupertinoTheme(
     data: CupertinoThemeData(
       brightness: c.isDark ? Brightness.dark : Brightness.light,
@@ -48,8 +53,8 @@ Widget ssCupertinoTheme(BuildContext context, Widget child) {
         primaryColor: c.accent,
         textStyle: texto,
         actionTextStyle: texto.copyWith(color: c.accent),
-        pickerTextStyle: texto.copyWith(fontSize: 21),
-        dateTimePickerTextStyle: texto.copyWith(fontSize: 21),
+        pickerTextStyle: texto.copyWith(fontSize: 21), // ss-font: ok roda do seletor Cupertino na HIG (21)
+        dateTimePickerTextStyle: texto.copyWith(fontSize: 21), // ss-font: ok roda do seletor Cupertino na HIG (21)
       ),
     ),
     child: child,

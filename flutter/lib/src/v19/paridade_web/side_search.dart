@@ -127,7 +127,7 @@ class SsSideSearchRow extends StatelessWidget {
                   ),
                   child: Text(
                     atalho,
-                    style: AppTheme.number(context, size: AppType.label, color: c.muted),
+                    style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                   ),
                 ),
             ],

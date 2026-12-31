@@ -219,7 +219,7 @@ final Map<String, (List<String>, List<Estado>)> _v192 = {
                 Expanded(
                   child: Text(
                     'Foto do cupom',
-                    style: TextStyle(fontSize: AppType.lg, fontWeight: FontWeight.w800),
+                    style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800),
                   ),
                 ),
                 Icon(Icons.arrow_forward_rounded),

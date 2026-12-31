@@ -165,12 +165,12 @@ class _SsAiInsightCardState extends State<SsAiInsightCard> {
                 ),
               ],
             ),
-            style: TextStyle(fontSize: d.font(AppType.meta), color: c.muted),
+            style: TextStyle(fontSize: d.font(AppType.caption), color: c.muted),
           ),
         if (w.whenText != null)
           Text(
             w.whenText!,
-            style: TextStyle(fontSize: d.font(AppType.meta), color: c.muted),
+            style: TextStyle(fontSize: d.font(AppType.caption), color: c.muted),
           ),
       ],
     );
@@ -208,7 +208,7 @@ class _SsAiInsightCardState extends State<SsAiInsightCard> {
                 liveRegion: true,
                 child: Text(
                   mostra ? '$texto ($seg s)' : texto,
-                  style: TextStyle(color: c.ink2, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600),
+                  style: TextStyle(color: c.ink2, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -219,7 +219,7 @@ class _SsAiInsightCardState extends State<SsAiInsightCard> {
           SizedBox(height: d.space(4)),
           Text(
             dica,
-            style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+            style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
           ),
         ],
         SizedBox(height: d.space(10)),
@@ -255,7 +255,7 @@ class _SsAiInsightCardState extends State<SsAiInsightCard> {
       if (corpo != null) ...[
         if (w.title != null) SizedBox(height: d.space(6)),
         DefaultTextStyle.merge(
-          style: TextStyle(fontSize: d.font(AppType.set), color: c.ink2, height: 1.45),
+          style: TextStyle(fontSize: d.font(AppType.detail), color: c.ink2, height: 1.45),
           child: corpo,
         ),
       ],
@@ -272,7 +272,7 @@ class _SsAiInsightCardState extends State<SsAiInsightCard> {
                   padding: EdgeInsets.symmetric(vertical: d.space(3)),
                   child: Text(
                     '· $f',
-                    style: TextStyle(fontSize: d.font(AppType.sub), color: c.ink2),
+                    style: TextStyle(fontSize: d.font(AppType.detail), color: c.ink2),
                   ),
                 ),
             ],

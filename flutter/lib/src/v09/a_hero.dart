@@ -46,7 +46,13 @@ class SsHeroSplash extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     final (a, h, b) = split(title, highlight);
-    final style = TextStyle(color: c.ink, fontSize: 40, fontWeight: FontWeight.w800, height: 1.18, letterSpacing: -.8);
+    final style = TextStyle(
+      color: c.ink,
+      fontSize: AppType.statNum,
+      fontWeight: FontWeight.w800,
+      height: 1.18,
+      letterSpacing: -.8,
+    );
     return Stack(
       children: [
         if (ornament)
@@ -257,7 +263,12 @@ class SsIllustratedSplit extends StatelessWidget {
                   Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: c.ink, fontSize: 26, fontWeight: FontWeight.w800, height: 1.2),
+                    style: TextStyle(
+                      color: c.ink,
+                      fontSize: AppType.screenTitle,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
                   ),
                   if (text != null) ...[
                     const SizedBox(height: SsSpace.betweenItems),

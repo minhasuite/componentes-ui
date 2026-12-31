@@ -206,7 +206,7 @@ class SsDeviceTile extends StatelessWidget {
       style: TextStyle(
         fontWeight: FontWeight.w700,
         color: _available ? c.ink : c.ink2,
-        fontSize: d.font(AppType.set),
+        fontSize: d.font(AppType.detail),
         height: 1.25,
       ),
     );
@@ -224,7 +224,7 @@ class SsDeviceTile extends StatelessWidget {
               key: ValueKey(texto),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: corEstado, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600),
+              style: TextStyle(color: corEstado, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600),
             ),
           ),
         ),

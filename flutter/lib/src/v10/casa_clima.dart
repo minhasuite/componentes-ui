@@ -162,7 +162,7 @@ class SsWeatherCard extends StatelessWidget {
                           location!,
                           style: TextStyle(
                             color: c.muted,
-                            fontSize: dn.font(AppType.meta),
+                            fontSize: dn.font(AppType.caption),
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -175,7 +175,7 @@ class SsWeatherCard extends StatelessWidget {
                           sensacao,
                           style: TextStyle(
                             color: c.muted,
-                            fontSize: dn.font(AppType.meta),
+                            fontSize: dn.font(AppType.caption),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -191,7 +191,7 @@ class SsWeatherCard extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          if (rainChance != null) _Chuva(rainChance!, size: AppType.sub),
+                          if (rainChance != null) _Chuva(rainChance!, size: AppType.detail),
                         ],
                       ),
                       if (min != null || max != null)
@@ -202,7 +202,7 @@ class SsWeatherCard extends StatelessWidget {
                               if (max != null) '$maxLabel ${_t(max!)}',
                               if (min != null) '$minLabel ${_t(min!)}',
                             ].join('  ·  '),
-                            style: AppTheme.number(context, size: dn.font(AppType.meta), color: c.muted),
+                            style: AppTheme.number(context, size: dn.font(AppType.caption), color: c.muted),
                           ),
                         ),
                     ],
@@ -232,12 +232,12 @@ class SsWeatherCard extends StatelessWidget {
                           const SizedBox(width: SsSpace.fine),
                           Text(
                             label,
-                            style: TextStyle(color: c.muted, fontSize: dn.font(AppType.label)),
+                            style: TextStyle(color: c.muted, fontSize: dn.font(AppType.caption)),
                           ),
                           const SizedBox(width: SsSpace.inGroup),
                           Text(
                             v,
-                            style: AppTheme.number(context, size: dn.font(AppType.meta), color: c.ink),
+                            style: AppTheme.number(context, size: dn.font(AppType.caption), color: c.ink),
                           ),
                         ],
                       ),
@@ -272,7 +272,7 @@ class SsWeatherCard extends StatelessWidget {
                             f.label,
                             style: TextStyle(
                               color: c.muted,
-                              fontSize: dn.font(AppType.label),
+                              fontSize: dn.font(AppType.caption),
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -281,23 +281,23 @@ class SsWeatherCard extends StatelessWidget {
                           const SizedBox(height: SsSpace.fine),
                           Text(
                             _t(f.temp),
-                            style: AppTheme.number(context, size: dn.font(AppType.sub), color: c.ink),
+                            style: AppTheme.number(context, size: dn.font(AppType.detail), color: c.ink),
                           ),
                           if (f.min != null)
                             Text(
                               _t(f.min!),
-                              style: AppTheme.number(context, size: dn.font(AppType.label), color: c.muted),
+                              style: AppTheme.number(context, size: dn.font(AppType.caption), color: c.muted),
                             ),
                           if (f.min == null && f.precip != null)
                             Text(
                               '${f.precip}%',
-                              style: AppTheme.number(context, size: dn.font(AppType.label), color: _corChuva),
+                              style: AppTheme.number(context, size: dn.font(AppType.caption), color: _corChuva),
                             ),
                           // Por dia: a chance de chuva vai embaixo da mínima, com a gota.
                           if (f.min != null && f.precip != null)
                             Padding(
                               padding: const EdgeInsets.only(top: SsSpace.fine),
-                              child: _Chuva(f.precip!, size: AppType.label),
+                              child: _Chuva(f.precip!, size: AppType.caption),
                             ),
                         ],
                       ),
@@ -605,7 +605,7 @@ class _SsClockState extends State<SsClock> {
                 },
                 style: TextStyle(
                   color: c.muted,
-                  fontSize: math.max(AppType.sub, widget.size * .22),
+                  fontSize: math.max(AppType.detail, widget.size * .22),
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -801,7 +801,7 @@ class _SsScanRadarState extends State<SsScanRadar> with SingleTickerProviderStat
                     style: TextStyle(
                       color: vazio ? c.muted : c.ink,
                       fontWeight: FontWeight.w800,
-                      fontSize: AppType.set,
+                      fontSize: AppType.detail,
                     ),
                   ),
                 ),
@@ -841,7 +841,7 @@ class _SsScanRadarState extends State<SsScanRadar> with SingleTickerProviderStat
           liveRegion: true,
           child: Text(
             texto,
-            style: TextStyle(color: vazio ? c.muted : c.ink, fontWeight: FontWeight.w800, fontSize: AppType.md),
+            style: TextStyle(color: vazio ? c.muted : c.ink, fontWeight: FontWeight.w800, fontSize: AppType.body),
           ),
         ),
         if (retry != null) ...[const SizedBox(height: SsSpace.inGroup), retry],
@@ -919,7 +919,7 @@ class _ChipItem extends StatelessWidget {
                     item.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: c.ink, fontSize: AppType.label, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: c.ink, fontSize: AppType.caption, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],

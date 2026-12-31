@@ -181,7 +181,7 @@ Widget _cartao(BuildContext context, String titulo, String sub) {
               ),
               Text(
                 sub,
-                style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                style: TextStyle(color: c.muted, fontSize: AppType.caption),
               ),
             ],
           ),

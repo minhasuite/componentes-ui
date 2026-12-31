@@ -156,7 +156,7 @@ class SsFeedbackVoteState extends State<SsFeedbackVote> {
                 ExcludeSemantics(
                   child: Text(
                     pergunta,
-                    style: TextStyle(fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600, color: c.ink2),
+                    style: TextStyle(fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600, color: c.ink2),
                   ),
                 ),
               botoes,
@@ -178,7 +178,7 @@ class SsFeedbackVoteState extends State<SsFeedbackVote> {
                       Flexible(
                         child: Text(
                           s.error,
-                          style: TextStyle(fontSize: d.font(AppType.sub), color: c.dangerText),
+                          style: TextStyle(fontSize: d.font(AppType.detail), color: c.dangerText),
                         ),
                       ),
                     ],
@@ -270,7 +270,7 @@ class _VoteButton extends StatelessWidget {
                           label,
                           maxLines: 1,
                           style: TextStyle(
-                            fontSize: d.font(AppType.sub),
+                            fontSize: d.font(AppType.detail),
                             fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
                             color: fg,
                           ),

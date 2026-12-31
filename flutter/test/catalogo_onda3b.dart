@@ -37,7 +37,7 @@ Widget _linha(BuildContext ctx, String titulo, String sub) {
               ),
               Text(
                 sub,
-                style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                style: TextStyle(color: c.muted, fontSize: AppType.caption),
               ),
             ],
           ),
@@ -260,7 +260,7 @@ final catalogoOnda3b = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 288),
+        tamanho: const Size(360, 312),
       ),
     ],
   ),

@@ -170,7 +170,7 @@ class _SsSinceLastVisitState extends State<SsSinceLastVisit> {
                 liveRegion: true,
                 child: Text(
                   title,
-                  style: TextStyle(fontSize: AppType.set, fontWeight: FontWeight.w800, color: c.ink),
+                  style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w800, color: c.ink),
                 ),
               ),
             ),
@@ -231,13 +231,13 @@ class _Line extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.end,
                 spacing: d.space(6),
                 children: [
-                  SsOdometer(it.value, size: AppType.lg, color: c.ink, rollIn: true),
+                  SsOdometer(it.value, size: AppType.title, color: c.ink, rollIn: true),
                   Padding(
                     // ss-space: ok assenta o rótulo na linha de base do número do contador (deslocamento ótico)
                     padding: const EdgeInsets.only(bottom: 2),
                     child: Text(
                       it.label,
-                      style: TextStyle(fontSize: AppType.sub, color: c.ink2),
+                      style: TextStyle(fontSize: AppType.detail, color: c.ink2),
                     ),
                   ),
                 ],

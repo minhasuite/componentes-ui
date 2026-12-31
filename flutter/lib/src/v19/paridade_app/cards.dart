@@ -58,7 +58,12 @@ class SsReviewCard extends StatelessWidget {
             child: ExcludeSemantics(
               child: Text(
                 '“',
-                style: TextStyle(fontSize: 72, height: 1, fontWeight: FontWeight.w800, color: c.accentSoft),
+                style: TextStyle(
+                  fontSize: 72, // ss-font: ok aspas decorativas, fora da semântica
+                  height: 1,
+                  fontWeight: FontWeight.w800,
+                  color: c.accentSoft,
+                ),
               ),
             ),
           ),
@@ -81,12 +86,12 @@ class SsReviewCard extends StatelessWidget {
                       children: [
                         Text(
                           name,
-                          style: TextStyle(fontSize: AppType.set, fontWeight: FontWeight.w700, color: c.ink),
+                          style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w700, color: c.ink),
                         ),
                         if (sub.isNotEmpty)
                           Text(
                             sub,
-                            style: TextStyle(fontSize: AppType.meta, color: c.muted),
+                            style: TextStyle(fontSize: AppType.caption, color: c.muted),
                           ),
                       ],
                     ),
@@ -164,13 +169,13 @@ class SsPersonCard extends StatelessWidget {
                       header: true,
                       child: Text(
                         name,
-                        style: TextStyle(fontSize: AppType.md, fontWeight: FontWeight.w800, color: c.ink),
+                        style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: c.ink),
                       ),
                     ),
                     if (role != null)
                       Text(
                         role!,
-                        style: TextStyle(fontSize: AppType.sub, color: c.muted),
+                        style: TextStyle(fontSize: AppType.detail, color: c.muted),
                       ),
                   ],
                 ),
@@ -201,13 +206,17 @@ class SsPersonCard extends StatelessWidget {
                             children: [
                               Text(
                                 l,
-                                style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: c.muted),
+                                style: TextStyle(
+                                  fontSize: AppType.caption,
+                                  fontWeight: FontWeight.w700,
+                                  color: c.muted,
+                                ),
                               ),
                               const SizedBox(height: SsSpace.fine),
                               SsPrivate(
                                 child: Text(
                                   v,
-                                  style: AppTheme.number(context, size: AppType.md, color: c.ink),
+                                  style: AppTheme.number(context, size: AppType.body, color: c.ink),
                                 ),
                               ),
                             ],
@@ -227,7 +236,7 @@ class SsPersonCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       rotuloEquipe,
-                      style: TextStyle(fontSize: AppType.meta, fontWeight: FontWeight.w600, color: c.muted),
+                      style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600, color: c.muted),
                     ),
                   ),
                   SsAvatarStack(team, max: 4, size: 28),

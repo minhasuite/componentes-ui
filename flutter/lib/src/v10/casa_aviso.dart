@@ -151,7 +151,7 @@ class SsNoticeCard extends StatelessWidget {
                         padding: const EdgeInsets.only(left: SsSpace.inGroup, top: 3),
                         child: Text(
                           time!,
-                          style: AppTheme.number(context, size: d.font(AppType.label), color: c.muted),
+                          style: AppTheme.number(context, size: d.font(AppType.caption), color: c.muted),
                         ),
                       ),
                   ],
@@ -161,7 +161,7 @@ class SsNoticeCard extends StatelessWidget {
                     padding: const EdgeInsets.only(top: SsSpace.fine),
                     child: Text(
                       text!,
-                      style: TextStyle(color: c.ink2, fontSize: d.font(AppType.sub), height: 1.35),
+                      style: TextStyle(color: c.ink2, fontSize: d.font(AppType.detail), height: 1.35),
                     ),
                   ),
                 if (image != null)
@@ -201,7 +201,7 @@ class SsNoticeCard extends StatelessWidget {
                       ),
                     ),
                     child: DefaultTextStyle.merge(
-                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta), fontWeight: FontWeight.w600),
+                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption), fontWeight: FontWeight.w600),
                       child: IconTheme.merge(
                         data: IconThemeData(color: c.muted, size: d.iconSize - 4),
                         child: footer!,
@@ -619,7 +619,7 @@ class _SsLockScreenState extends State<SsLockScreen> {
                       style: const TextStyle(
                         color: AppColors.onDark,
                         fontWeight: FontWeight.w800,
-                        fontSize: AppType.headerTitle,
+                        fontSize: AppType.title,
                       ),
                     ),
                   ],
@@ -648,7 +648,7 @@ class _SsLockScreenState extends State<SsLockScreen> {
                             style: const TextStyle(
                               color: AppColors.onDark,
                               fontWeight: FontWeight.w700,
-                              fontSize: AppType.meta,
+                              fontSize: AppType.caption,
                             ),
                           ),
                         ),

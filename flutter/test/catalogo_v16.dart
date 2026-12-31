@@ -25,11 +25,11 @@ Widget _amostra(BuildContext context) {
       children: [
         Text(
           'Lisboa em maio',
-          style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: AppType.md),
+          style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: AppType.body),
         ),
         Text(
           '12 dias · 2 pessoas',
-          style: TextStyle(color: c.muted, fontSize: AppType.sub),
+          style: TextStyle(color: c.muted, fontSize: AppType.detail),
         ),
         const SizedBox(height: 10),
         Row(
@@ -186,7 +186,7 @@ final catalogoV16 = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 280),
+        tamanho: const Size(360, 304),
       ),
     ],
   ),
@@ -623,7 +623,7 @@ final Map<String, (List<String>, List<Estado>)> _v16 = {
                   padding: const EdgeInsets.all(16),
                   child: const Text(
                     'faltam 12 dias',
-                    style: TextStyle(color: AppColors.onDark, fontWeight: FontWeight.w800, fontSize: AppType.lg),
+                    style: TextStyle(color: AppColors.onDark, fontWeight: FontWeight.w800, fontSize: AppType.title),
                   ),
                 ),
               ),

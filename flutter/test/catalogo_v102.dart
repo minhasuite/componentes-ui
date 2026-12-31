@@ -46,7 +46,7 @@ class _OrdemState extends State<_Ordem> {
                   Text(titulo, style: const TextStyle(fontWeight: FontWeight.w700)),
                   Text(
                     sub,
-                    style: TextStyle(color: SsColors.of(context).muted, fontSize: AppType.sub),
+                    style: TextStyle(color: SsColors.of(context).muted, fontSize: AppType.detail),
                   ),
                 ],
               ),

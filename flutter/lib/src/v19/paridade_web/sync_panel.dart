@@ -81,7 +81,7 @@ class SsSyncPanel extends StatelessWidget {
                   liveRegion: true,
                   child: Text(
                     titulo,
-                    style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: d.font(AppType.md)),
+                    style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: d.font(AppType.body)),
                   ),
                 ),
               ),
@@ -93,14 +93,14 @@ class SsSyncPanel extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               error!,
-              style: TextStyle(color: c.dangerText, fontSize: d.font(AppType.sub)),
+              style: TextStyle(color: c.dangerText, fontSize: d.font(AppType.detail)),
             ),
           ],
           if (details != null) ...[
             const SizedBox(height: 8),
             Text(
               details!,
-              style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+              style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
             ),
           ],
           if (conflictCount > 0) ...[
@@ -114,7 +114,7 @@ class SsSyncPanel extends StatelessWidget {
                     conflictCount == 1
                         ? SsTrustStrings.of(context).conflictCountOne
                         : SsTrustStrings.fill(SsTrustStrings.of(context).conflictCount, {'count': conflictCount}),
-                    style: TextStyle(color: c.aquecText, fontWeight: FontWeight.w700, fontSize: d.font(AppType.sub)),
+                    style: TextStyle(color: c.aquecText, fontWeight: FontWeight.w700, fontSize: d.font(AppType.detail)),
                   ),
                 ),
                 if (onResolveConflicts != null)

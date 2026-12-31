@@ -260,7 +260,7 @@ class _SsForgotPasswordScreenState extends State<SsForgotPasswordScreen> {
                   child: Text(
                     s.forgotSentTitle,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: c.ink, fontSize: AppType.lg, fontWeight: FontWeight.w800),
+                    style: TextStyle(color: c.ink, fontSize: AppType.title, fontWeight: FontWeight.w800),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -274,7 +274,7 @@ class _SsForgotPasswordScreenState extends State<SsForgotPasswordScreen> {
                   Text(
                     s.forgotLinkValidity(d),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: c.muted, fontSize: AppType.sub),
+                    style: TextStyle(color: c.muted, fontSize: AppType.detail),
                   ),
                 ],
                 const SizedBox(height: 24),

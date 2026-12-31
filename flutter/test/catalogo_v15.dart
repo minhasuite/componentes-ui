@@ -320,7 +320,7 @@ final catalogoV15 = <Componente>[
             ),
           ),
         ),
-        tamanho: const Size(390, 340),
+        tamanho: const Size(390, 364),
         aguarde: 700,
       ),
       Estado(
@@ -345,7 +345,7 @@ final catalogoV15 = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(390, 420),
+        tamanho: const Size(390, 444),
         aguarde: 700,
       ),
     ],

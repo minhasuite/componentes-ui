@@ -147,7 +147,7 @@ class SsStickyActionBar extends StatelessWidget {
                 message!,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: c.ink2, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w700),
+                style: TextStyle(color: c.ink2, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w700),
               ));
     Widget resumo(Widget w) => Semantics(
       liveRegion: true,
@@ -351,7 +351,7 @@ class SsRepeater extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: c.muted,
-                            fontSize: d.font(AppType.label),
+                            fontSize: d.font(AppType.caption),
                             fontWeight: FontWeight.w800,
                             letterSpacing: AppType.trackingTight,
                           ),
@@ -577,7 +577,8 @@ class _SsLinkTextState extends State<SsLinkText> {
     final d = SsDensity.of(context);
     final s = SsStrings.of(context);
     _limpa();
-    final base = widget.style ?? TextStyle(color: c.muted, fontSize: d.font(AppType.meta), fontWeight: FontWeight.w500);
+    final base =
+        widget.style ?? TextStyle(color: c.muted, fontSize: d.font(AppType.caption), fontWeight: FontWeight.w500);
     return Text.rich(
       TextSpan(
         style: base,
@@ -680,8 +681,8 @@ class SsEditableValue extends StatelessWidget {
     final d = SsDensity.of(context);
     final edit = editLabel ?? SsStrings.of(context).editValue;
     final valor = mono
-        ? AppTheme.number(context, size: d.font(AppType.md), color: c.ink)
-        : TextStyle(color: c.ink, fontSize: d.font(AppType.md), fontWeight: FontWeight.w800);
+        ? AppTheme.number(context, size: d.font(AppType.body), color: c.ink)
+        : TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w800);
     return Semantics(
       button: true,
       enabled: onEdit != null,
@@ -701,13 +702,17 @@ class SsEditableValue extends StatelessWidget {
                 if (label != null)
                   Text(
                     label!,
-                    style: TextStyle(color: c.muted, fontSize: d.font(AppType.micro)),
+                    style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
                   ),
                 Text(value, style: valor),
                 if (onEdit != null)
                   Text(
                     edit.toLowerCase(),
-                    style: TextStyle(color: c.accentText, fontSize: d.font(AppType.meta), fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      color: c.accentText,
+                      fontSize: d.font(AppType.caption),
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
               ],
             ),
