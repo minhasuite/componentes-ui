@@ -8,8 +8,8 @@ class V1143WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
   test "versão 1.116.0" do
-    assert_equal "1.132.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.132.0"
-    assert_includes REPO.join("README.md").read, "ref: v1.132.0"
+    assert_equal "1.133.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.133.0"
+    assert_includes REPO.join("README.md").read, "ref: v1.133.0"
   end
 end

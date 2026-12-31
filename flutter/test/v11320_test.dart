@@ -67,12 +67,12 @@ void main() {
   setUp(SsAmbientLight.clearCache);
 
   test('versão 1.132.0; seção no README, linha em Versões e exemplo', () {
-    expect(ssComponentesUiVersion, '1.132.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.132.0'));
+    expect(ssComponentesUiVersion, '1.133.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.133.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.132.0: a luz ambiente da foto de destaque'));
     expect(readme, contains('- `v1.132.0` ('));
-    expect(readme, contains('ref: v1.132.0'));
+    expect(readme, contains('ref: v1.133.0'));
     expect(readme, contains('ambient: planta.fotoUrl == null ? null : SsAmbientLight('));
     expect(readme.indexOf('## v1.132.0'), lessThan(readme.indexOf('## v1.131.0')));
   });

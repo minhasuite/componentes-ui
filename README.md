@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.132.0
+      ref: v1.133.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.132.0
+      ref: v1.133.0
 ```
 
 ## Acesso
@@ -667,6 +667,69 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.133.0: a trava de fontes em modo produto (`--produto`) para a CI dos apps, com os nomes antigos do AppType
+
+Parte 5 de minhasuite/issues#457 (card minhasuite/issues#461). **Menor, nada sai**: o pacote Flutter e a gem não
+mudam de comportamento; o que muda é o `scripts/conferir-fontes.sh`, que ganha o modo produto para a CI de um app.
+
+```sh
+scripts/conferir-fontes.sh --produto <raiz do app>
+# conferir-fontes: ok (produto: lib)
+```
+
+- **O que confere:** `<raiz>/lib/**/*.dart` com as mesmas regras de Dart da v1.131.0 (número solto em `fontSize:`,
+  `d.font(...)` e no `size:` de `AppTheme.number(...)`, com a exceção `// ss-font: ok <motivo>`), sem os gerados
+  (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`). `test/` e o resto do app ficam de fora.
+- **Nomes antigos do `AppType` reprovam:** `AppType.micro`, `label`, `meta`, `sub`, `set`, `md`, `lg` e `headerTitle`
+  (também com prefixo de import, `ui.AppType.label`), fora dos comentários, com o nome novo na mensagem pela tabela da
+  v1.131.0 (`micro`/`label`/`meta` → `AppType.caption`; `sub`/`set` → `AppType.detail`; `md` → `AppType.body`;
+  `lg`/`headerTitle` → `AppType.title`). `ss-font: ok` **não** libera nome antigo. Quem reprova é o script: o
+  `deprecated_member_use` do `flutter analyze` é só informação e não para a CI.
+
+  ```text
+  lib/telas/inicio.dart:42: AppType.label é nome antigo: use AppType.caption
+  ```
+
+- **Caminho errado não passa calado:** se `<raiz>/lib` não existe, sai com 2 e diz o caminho. Literal ou nome antigo
+  sai com 1. Sem `--produto` (a CI deste repo), a saída e o código de saída são os de antes, e o nome antigo não é
+  procurado (o `app_theme.dart` declara os apelidos).
+
+**O passo para a CI de um app** (cole depois do `flutter pub get`, que cria o `.dart_tool/package_config.json`). O
+script vem do checkout do `componentes_ui` que o pub baixou, então é sempre o da **mesma tag do pubspec**: o pub guarda
+o repo inteiro, com `scripts/` ao lado de `flutter/`. Dependência git dá `rootUri` em `file://` absoluto; dependência
+`path:` dá caminho relativo a `.dart_tool/`; o passo trata os dois.
+
+```yaml
+      # v1.133.0 do componentes-ui: a trava de fontes em modo produto (literal e nome antigo do AppType).
+      - name: Trava de fontes (componentes-ui)
+        run: |
+          raiz=$(python3 - <<'PY'
+          import json, os
+          from urllib.parse import unquote, urlparse
+          cfg = json.load(open(".dart_tool/package_config.json"))
+          uri = next(p["rootUri"] for p in cfg["packages"] if p["name"] == "componentes_ui")
+          if uri.startswith("file:"):
+              caminho = unquote(urlparse(uri).path)
+          else:
+              caminho = os.path.normpath(os.path.join(".dart_tool", unquote(uri)))
+          print(os.path.dirname(os.path.abspath(caminho)))
+          PY
+          )
+          "$raiz/scripts/conferir-fontes.sh" --produto .
+```
+
+(No app em subpasta, ponha o `working-directory:` do job no passo, o mesmo do `flutter pub get`.)
+
+- **Precisa de `python3` no runner** (o `ubuntu-latest` e os runners da suíte já têm). A trava segue em Python, uma
+  implementação só para o Flutter, o CSS e as views da gem.
+- **A gem não muda**, e o modo produto **só cobre o app Flutter**: o web dos produtos (views e CSS) fica com as partes
+  2 a 4 de minhasuite/issues#457.
+- Nenhum app tem a trava ainda: cada app troca os nomes antigos e liga o passo no seu card. Os apelidos saem do pacote
+  (v2.0.0) só depois que todos ligarem.
+
+Testes: `python3 scripts/test_conferir_fontes.py` (o modo produto numa árvore temporária, inclusive com o cwd fora
+deste repo, como na CI do app) e `flutter/test/v11330_test.dart`.
+
 ## v1.132.0: a luz ambiente da foto de destaque (SsAmbientLight) e o halo do número no escuro (SsHalo)
 
 Card minhasuite/issues#465 (ui-design 6b, parte 1: a peça e o Meu Cultivo). **Menor, acréscimo**: quem não usa as
@@ -784,7 +847,9 @@ scripts/conferir-fontes.sh
   texto do sistema a 1,6× no app e a fonte do navegador a 160% no web. O `test/escala_fontes_test.dart` monta essas
   peças a 1,0× e 1,6× nos dois temas e reprova estouro (`CAPTURAS=<pasta>` grava as capturas).
 - Nenhum produto sobe a tag neste card: Financeiro, Vendas (com o desktop), Gestor e os demais apps vêm nas partes 2 a
-  5 de minhasuite/issues#457, cada um com a trava na CI dele; depois os apelidos saem do pacote.
+  5 de minhasuite/issues#457. Cada app liga a trava na CI dele em **modo produto** (`scripts/conferir-fontes.sh
+  --produto .`, que também reprova os nomes antigos do `AppType`; passo pronto na seção v1.133.0), cada um no seu card.
+  Os apelidos só saem do pacote (v2.0.0) depois disso, e não mais na versão seguinte como dito acima.
 
 ## v1.130.0: contraste do botão primário no escuro e do selo `ghost`
 
@@ -7618,6 +7683,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.133.0` (31/12/2026): seção "v1.133.0". Menor, nada sai: `scripts/conferir-fontes.sh --produto <raiz>` confere o `lib/` de um app Flutter (tamanho de fonte literal e os nomes antigos `micro`/`label`/`meta`/`sub`/`set`/`md`/`lg`/`headerTitle` do `AppType`, com o nome novo na mensagem; sem `lib/` sai com 2) e o passo pronto para a CI do app, que acha o script da mesma tag pelo `.dart_tool/package_config.json`; o pacote e a gem não mudam (minhasuite/issues#461).
 - `v1.132.0` (31/12/2026): seção "v1.132.0". Menor, acréscimo, nada muda para quem não usa: `SsAmbientLight` (a cor dominante da foto, menos saturada e misturada ao fundo, num degradê parado no topo, com texto e ícones da barra de status a 4,5:1 ou mais com qualquer foto), a opção `ambient:` do `SsSliverHeader` (pinta a faixa da barra de status e da barra) e o `SsHalo`/`SsHeroCard(halo: true)` (brilho atrás do número de destaque só no escuro) (minhasuite/issues#465).
 - `v1.131.0` (31/12/2026): seção "v1.131.0". Menor, nada sai, mas **o visual muda**: a escala de fontes tem 6 degraus (caption 12, detail 14, body 16, title 20, screenTitle 28, statNum 34) no `AppType` e em `--ss-text-*`/`text-caption` … `text-stat-num` na gem; `AppType.body` vai de 15 para 16, 13 vira 14 e nada fica abaixo de 12; `micro`/`label`/`meta`/`sub`/`set`/`md`/`lg`/`headerTitle` são apelidos `@Deprecated` que **saem na versão seguinte** (o `flutter analyze` do produto acusa: troque pela tabela da seção no PR que sobe a tag); todo `font-size` da gem usa `var(--ss-text-*)` e passa a seguir a densidade; a trava `scripts/conferir-fontes.sh` reprova tamanho literal na CI.
 - `v1.130.0` (30/12/2026): seção "v1.130.0". Menor, a assinatura não quebra, só a cor: o `SsButton` primário pinta com o `accentSolid` (no escuro o branco sobre o `accent` dava 3,2:1) e o texto do `SsBadge` `ghost` passa a `ink2` (minhasuite/issues#445).

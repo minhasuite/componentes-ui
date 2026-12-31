@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """v1.131.0: a trava da escala de fontes (6 degraus: 12, 14, 16, 20, 28, 34; skill ui-design §4).
 
-    scripts/conferir-fontes.sh [raiz]     (raiz padrão: a do repo; sai com 1 se achar algo)
+    scripts/conferir-fontes.sh [raiz]              (modo pacote; raiz padrão: a do repo)
+    scripts/conferir-fontes.sh --produto <raiz>    (v1.133.0, modo produto: <raiz>/lib de um app Flutter)
 
-Confere o que os produtos herdam (a vitrine rails/sample e os catálogos ficam de fora):
+Sai com 1 se achar algo e com 2 se o uso estiver errado (no modo produto, <raiz>/lib que não existe).
+
+Modo pacote: confere o que os produtos herdam (a vitrine rails/sample e os catálogos ficam de fora):
 
 - flutter/lib/**/*.dart: número solto na expressão de `fontSize:`, de `d.font(...)` e do `size:` de
   `AppTheme.number(...)`, mesmo em várias linhas (multiplicar ou dividir outro tamanho passa). O tamanho vem do
@@ -19,6 +22,11 @@ Exceção por linha, sempre com motivo: `// ss-font: ok <motivo>` (Dart), `/* ss
 `<%# ss-font: ok <motivo> %>` (view), no fim da linha ou sozinha na linha de cima. Hoje: Apple/Cupertino (HIG),
 aspas decorativas, campo invisível do OTP, monograma/número pelo tamanho do componente, em relativo ao pai,
 cartaz decorativo do login. Seção v1.131.0 do README.
+
+Modo produto (v1.133.0, a CI de cada app; seção v1.133.0 do README): <raiz>/lib/**/*.dart com as mesmas regras
+de Dart (sem os gerados *.g.dart, *.freezed.dart e *.mocks.dart) e, além delas, os 8 nomes antigos do AppType
+(micro, label, meta, sub, set, md, lg, headerTitle) reprovam com o nome novo na mensagem, fora dos comentários;
+`ss-font: ok` não libera nome antigo. No modo pacote essa regra não roda (o app_theme.dart declara os apelidos).
 """
 import os
 import re
@@ -33,6 +41,17 @@ DART_FONTSIZE = re.compile(r"\bfontSize\s*:")
 DART_NUMBER = re.compile(r"\bnumber\(")
 DART_SIZE = re.compile(r"\bsize\s*:")
 DART_LITERAL = re.compile(r"(?<![\w$.])(?:\d+(?:\.\d+)?|\.\d+)(?![\w$.])")
+
+# v1.133.0, modo produto: os apelidos @Deprecated do AppType (v1.131.0) e o nome novo de cada um (tabela da
+# migração na seção v1.131.0 do README). Pega também com prefixo de import (`ui.AppType.label`).
+APELIDOS = {
+    "micro": "caption", "label": "caption", "meta": "caption",
+    "sub": "detail", "set": "detail",
+    "md": "body",
+    "lg": "title", "headerTitle": "title",
+}
+DART_APELIDO = re.compile(r"\bAppType\.(" + "|".join(APELIDOS) + r")\b")
+GERADOS = (".g.dart", ".freezed.dart", ".mocks.dart")
 
 # CSS
 CSS_DECL = re.compile(r"(?<![\w-])(font-size|font)\s*:\s*([^;{}]+)")
@@ -173,6 +192,17 @@ def conferir_dart(caminho, rel):
     return achados
 
 
+def conferir_apelidos(caminho, rel):
+    """Cada nome antigo do AppType fora dos comentários (a marca ss-font: ok não libera)."""
+    limpo = sem_comentarios_dart(open(caminho, encoding="utf-8").read())
+    achados = []
+    for m in DART_APELIDO.finditer(limpo):
+        linha = limpo.count("\n", 0, m.start()) + 1
+        antigo, novo = m.group(1), APELIDOS[m.group(1)]
+        achados.append(f"{rel}:{linha}: AppType.{antigo} é nome antigo: use AppType.{novo}")
+    return achados
+
+
 def conferir_linhas(caminho, rel, padroes, comentario):
     linhas = open(caminho, encoding="utf-8").read().split("\n")
     cobertas = marcadas(linhas)
@@ -210,8 +240,39 @@ def conferir(raiz):
     return achados
 
 
+def conferir_produto(raiz):
+    """v1.133.0: <raiz>/lib de um app Flutter (literal de fonte e nome antigo do AppType)."""
+    achados = []
+    for a in arquivos(os.path.join(raiz, "lib"), (".dart",)):
+        if a.endswith(GERADOS):
+            continue
+        rel = os.path.relpath(a, raiz)
+        achados += conferir_dart(a, rel) + conferir_apelidos(a, rel)
+    return achados
+
+
 def main(argv):
-    raiz = argv[1] if len(argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    args = argv[1:]
+    if args and args[0] == "--produto":
+        if len(args) != 2:
+            print("uso: conferir-fontes.sh --produto <raiz do app Flutter>", file=sys.stderr)
+            return 2
+        raiz = args[1]
+        lib = os.path.join(raiz, "lib")
+        if not os.path.isdir(lib):
+            print(f"conferir-fontes: {os.path.abspath(lib)} não existe; --produto recebe a raiz do app Flutter "
+                  "(a pasta do pubspec.yaml, com lib/ dentro)", file=sys.stderr)
+            return 2
+        achados = conferir_produto(raiz)
+        if achados:
+            print(f"Fonte fora da escala ou nome antigo do AppType ({len(achados)}). Use AppType.caption/detail/body/"
+                  "title/screenTitle/statNum (nome antigo → novo: seção v1.131.0 do README do componentes-ui), ou "
+                  "marque o literal com ss-font: ok <motivo>:")
+            print("\n".join(achados))
+            return 1
+        print("conferir-fontes: ok (produto: lib)")
+        return 0
+    raiz = args[0] if args else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     achados = conferir(raiz)
     if achados:
         print(f"Fonte fora da escala ({len(achados)}). Use AppType.caption/detail/body/title/screenTitle/statNum no "
