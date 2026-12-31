@@ -434,7 +434,8 @@ class AppShadows {
 /// `ui-design` §4: nada abaixo de 12, no máximo 6 tamanhos, e o valor no meio
 /// de dois degraus sobe pelo papel (13→14, 15→16, 18→20). A densidade
 /// multiplica todos igualmente (`d.font(AppType.x)`); não escreva `fontSize:`
-/// com número (a trava `scripts/conferir-fontes.sh` reprova na CI).
+/// com número (a trava `scripts/conferir-fontes.sh` reprova na CI; no app,
+/// `--produto` também reprova os apelidos antigos, v1.133.0).
 class AppType {
   const AppType._();
 
@@ -456,36 +457,44 @@ class AppType {
   /// 34: número de destaque (saldo, total, indicador).
   static const statNum = 34.0;
 
-  /// Apelido da v1.130 (10). Sai na versão seguinte.
-  @Deprecated('Use AppType.caption (12). O apelido sai na versão seguinte.')
+  /// Apelido da v1.130 (10). Sai na v2.0.0, depois que cada app
+  /// liga a trava `scripts/conferir-fontes.sh --produto` (v1.133.0) na CI.
+  @Deprecated('Use AppType.caption (12). O apelido sai na v2.0.0.')
   static const micro = caption;
 
-  /// Apelido da v1.130 (11). Sai na versão seguinte.
-  @Deprecated('Use AppType.caption (12). O apelido sai na versão seguinte.')
+  /// Apelido da v1.130 (11). Sai na v2.0.0, depois que cada app
+  /// liga a trava `scripts/conferir-fontes.sh --produto` (v1.133.0) na CI.
+  @Deprecated('Use AppType.caption (12). O apelido sai na v2.0.0.')
   static const label = caption;
 
-  /// Apelido da v1.130 (12). Sai na versão seguinte.
-  @Deprecated('Use AppType.caption (12). O apelido sai na versão seguinte.')
+  /// Apelido da v1.130 (12). Sai na v2.0.0, depois que cada app
+  /// liga a trava `scripts/conferir-fontes.sh --produto` (v1.133.0) na CI.
+  @Deprecated('Use AppType.caption (12). O apelido sai na v2.0.0.')
   static const meta = caption;
 
-  /// Apelido da v1.130 (13). Sai na versão seguinte.
-  @Deprecated('Use AppType.detail (14). O apelido sai na versão seguinte.')
+  /// Apelido da v1.130 (13). Sai na v2.0.0, depois que cada app
+  /// liga a trava `scripts/conferir-fontes.sh --produto` (v1.133.0) na CI.
+  @Deprecated('Use AppType.detail (14). O apelido sai na v2.0.0.')
   static const sub = detail;
 
-  /// Apelido da v1.130 (14). Sai na versão seguinte.
-  @Deprecated('Use AppType.detail (14). O apelido sai na versão seguinte.')
+  /// Apelido da v1.130 (14). Sai na v2.0.0, depois que cada app
+  /// liga a trava `scripts/conferir-fontes.sh --produto` (v1.133.0) na CI.
+  @Deprecated('Use AppType.detail (14). O apelido sai na v2.0.0.')
   static const set = detail;
 
-  /// Apelido da v1.130 (16). Sai na versão seguinte.
-  @Deprecated('Use AppType.body (16). O apelido sai na versão seguinte.')
+  /// Apelido da v1.130 (16). Sai na v2.0.0, depois que cada app
+  /// liga a trava `scripts/conferir-fontes.sh --produto` (v1.133.0) na CI.
+  @Deprecated('Use AppType.body (16). O apelido sai na v2.0.0.')
   static const md = body;
 
-  /// Apelido da v1.130 (18). Sai na versão seguinte.
-  @Deprecated('Use AppType.title (20). O apelido sai na versão seguinte.')
+  /// Apelido da v1.130 (18). Sai na v2.0.0, depois que cada app
+  /// liga a trava `scripts/conferir-fontes.sh --produto` (v1.133.0) na CI.
+  @Deprecated('Use AppType.title (20). O apelido sai na v2.0.0.')
   static const lg = title;
 
-  /// Apelido da v1.130 (20). Sai na versão seguinte.
-  @Deprecated('Use AppType.title (20). O apelido sai na versão seguinte.')
+  /// Apelido da v1.130 (20). Sai na v2.0.0, depois que cada app
+  /// liga a trava `scripts/conferir-fontes.sh --produto` (v1.133.0) na CI.
+  @Deprecated('Use AppType.title (20). O apelido sai na v2.0.0.')
   static const headerTitle = title;
 
   /// v0.19: entrelinha (`TextStyle.height`) de texto corrido: explicação,
