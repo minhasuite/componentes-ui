@@ -1,0 +1,39 @@
+/* v1.136.0 · a linha que resume os avisos (Ss::AttentionLineComponent, par do SsAttentionLine), ui-design 4b:
+   uma cor só, a do tom mais grave (data-tone), pelos tokens; texto em até 2 linhas com reticências; alvo de 44 px.
+   A lista abre num Ss::DialogComponent (.ss-attention-dialog): um item por linha, ícone no tom do item, título,
+   subtítulo apagado, link (›) e as ações embaixo. */
+@layer components {
+  .ss-attention { --c: var(--ss-info); --c-soft: color-mix(in srgb, var(--ss-info) 12%, var(--surface));
+                  display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 2.75rem; padding: .75rem 1rem;
+                  border-radius: var(--r-field); border: 1px solid color-mix(in srgb, var(--c) 25%, transparent);
+                  background: var(--c-soft); color: var(--c); font: inherit; font-size: var(--ss-text-body); font-weight: 700;
+                  line-height: 1.35; text-align: left; text-decoration: none; cursor: pointer; }
+  .ss-attention[data-tone="danger"], .ss-attention-tile[data-tone="danger"] { --c: var(--danger); --c-soft: var(--danger-soft); }
+  .ss-attention[data-tone="warn"], .ss-attention-tile[data-tone="warn"] { --c: var(--warn); --c-soft: var(--warn-soft); }
+  .ss-attention[data-tone="success"], .ss-attention-tile[data-tone="success"] { --c: var(--success); --c-soft: var(--success-soft); }
+  .ss-attention[data-tone="accent"], .ss-attention-tile[data-tone="accent"] { --c: var(--accent); --c-soft: var(--accent-soft); }
+  .ss-attention:hover { border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+  .ss-attention:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  .ss-attention > .ss-icon { flex: none; color: var(--c); }
+  .ss-attention-text { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+                       line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+
+  .ss-attention-list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .ss-attention-item { display: grid; gap: .5rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .ss-attention-item:last-child { border-bottom: 0; }
+  .ss-attention-item-link { display: flex; align-items: flex-start; gap: .75rem; min-height: 2.75rem; color: var(--ink); text-decoration: none; }
+  a.ss-attention-item-link:hover .ss-attention-title, a.ss-attention-item-link:focus-visible .ss-attention-title { text-decoration: underline; }
+  .ss-attention-tile { --c: var(--ss-info); --c-soft: color-mix(in srgb, var(--ss-info) 12%, var(--surface));
+                       flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--r-field);
+                       background: var(--c-soft); color: var(--c); }
+  .ss-attention-body { flex: 1; min-width: 0; display: grid; gap: .25rem; }
+  .ss-attention-title { font-size: var(--ss-text-body); font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+  .ss-attention-sub { font-size: var(--ss-text-detail); color: var(--muted); }
+  .ss-attention-item-link > .ss-attention-go { flex: none; align-self: center; color: var(--muted); }
+  .ss-attention-actions { display: flex; flex-wrap: wrap; gap: .5rem; padding-left: 3rem; }
+  .ss-attention-footer { margin: .75rem 0 0; font-size: var(--ss-text-detail); }
+
+  /* v1.136.0: a dica do Ss::KpiCardComponent vem num <small>, que o navegador encolhia de novo (smaller) sob o degrau
+     caption do rodapé: ~10 px, abaixo do mínimo de 12 da ui-design. Fica no degrau do rodapé. */
+  .ss-kpi-card-foot small { font-size: inherit; }
+}

@@ -63,6 +63,12 @@ pt-BR:
       quota_of: "%{used} de %{limit}"
       paid_only: "Só nos planos pagos"
       see_plans: "Ver planos"
+    attention_line:
+      count:
+        one: "1 coisa pede atenção"
+        other: "%{count} coisas pedem atenção"
+      open_hint: "Abre a lista de avisos"
+      title: "Pedem atenção"
     audit_trail:
       empty: vazio
       label: Histórico de alterações
