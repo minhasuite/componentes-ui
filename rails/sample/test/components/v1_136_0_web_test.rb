@@ -87,4 +87,12 @@ class V11360WebTest < ComponentTest
     assert_includes CSS, "font-size: var(--ss-text-body)"
     assert_includes CSS, ".ss-kpi-card-foot small { font-size: inherit; }" # a dica do KPI não cai abaixo de 12
   end
+
+  test "celular: valor do KPI no degrau de título e a primeira linha do cartão abre espaço para a seleção" do
+    dados = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui/v09_dados.css").read
+    celular = dados[/@media \(max-width: 639px\) \{\n    \.ss-kpis \{.*?\n  \}/m]
+    assert celular, "bloco de celular da faixa de KPIs"
+    assert_includes celular, ".ss-kpi-value, .ss-kpi-value .ss-amount { font-size: var(--ss-text-title); }"
+    assert_includes dados, ".ss-dt:where(:not(.is-scroll)) .ss-table td.ss-dt-check + td { padding-right: 3rem; }"
+  end
 end
