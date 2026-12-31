@@ -183,7 +183,9 @@ class SsButton extends StatelessWidget {
     List<BoxShadow>? shadow;
     switch (variant) {
       case SsButtonVariant.primary:
-        bg = c.accent;
+        // v1.130.0: o acento sólido (o do escuro é fechado o bastante para o texto branco ≥ 4,5:1; o `accent` do
+        // escuro é claro demais e dava 3,2:1). No claro é o mesmo `accent` das paletas prontas.
+        bg = c.accentSolid;
         fg = AppColors.onDark;
         shadow = enabled ? c.primaryShadow : null;
       case SsButtonVariant.ghost:

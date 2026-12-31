@@ -135,7 +135,8 @@ class SsBadge extends StatelessWidget {
         fg = c.dangerText;
         bg = AppColors.dangerSoft;
       case SsBadgeVariant.ghost:
-        fg = c.muted;
+        // v1.130.0: `ink2` (o `muted` sobre o `ghostSoft` dava 4,2:1, abaixo do 4,5:1).
+        fg = c.ink2;
         bg = AppColors.ghostSoft;
       case SsBadgeVariant.aquec:
         fg = c.aquecText;
