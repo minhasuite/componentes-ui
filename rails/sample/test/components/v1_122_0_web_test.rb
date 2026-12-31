@@ -5,10 +5,10 @@ require "test_helper"
 class V11220WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   PRODUTOS = %w[meu-financeiro minhas-vendas meu-gestor minha-eva meu-personal minha-automacao meu-cultivo
-                minhas-compras minhas-viagens meu-tempo].freeze
+                minhas-compras minhas-viagens meu-tempo meu-contador].freeze
 
   test "versão 1.122.0; seção no README, linha em Versões, tabela de helpers e paridade" do
-    assert_equal "1.133.0", ComponentesUi::VERSION
+    assert_equal "1.134.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.122.0: a família de ícones da suíte (marca/icones) e os ícones do produto no head (ss_app_icons_tag)"
     assert_includes readme, "- `v1.122.0` ("
@@ -17,7 +17,7 @@ class V11220WebTest < ComponentTest
     assert_includes REPO.join("paridade.yml").read, "v1.122.0: sem par novo, só o helper ss_app_icons_tag"
   end
 
-  test "a família mora em marca/icones com os 10 SVGs, a prévia, o gerador e o README; os PNG gerados ficam fora do git" do
+  test "a família mora em marca/icones com os 11 SVGs, a prévia, o gerador e o README; os PNG gerados ficam fora do git" do
     pasta = REPO.join("marca/icones")
     PRODUTOS.each do |p|
       svg = pasta.join("#{p}.svg").read
