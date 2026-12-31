@@ -230,3 +230,6 @@ export 'src/v11230/hierarquia.dart'
     show SsHeroSlot, SsFabScope, SsFabScaffold, SsAttentionLine, SsAttentionItem, SsAttentionAction;
 // v1.125.0: a tela de ponta a ponta (ui-design 6b): o helper do main e as barras do sistema pelo tema.
 export 'src/v11250/system_bars.dart' show ssEdgeToEdge, SsSystemBars;
+// v1.132.0: a luz ambiente da foto de destaque (SsAmbientLight, também pela opção ambient: do SsSliverHeader) e o
+// halo atrás do número de destaque só no escuro (SsHalo, também pela opção halo: do SsHeroCard), ui-design 6b.
+export 'src/v11320/ambient_light.dart' show SsAmbientLight, SsHalo;

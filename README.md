@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.131.0
+      ref: v1.132.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.131.0
+      ref: v1.132.0
 ```
 
 ## Acesso
@@ -666,6 +666,48 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.132.0: a luz ambiente da foto de destaque (SsAmbientLight) e o halo do número no escuro (SsHalo)
+
+Card minhasuite/issues#465 (ui-design 6b, parte 1: a peça e o Meu Cultivo). **Menor, acréscimo**: quem não usa as
+peças novas não vê mudança.
+
+- **`SsAmbientLight`**: a cor dominante da foto real, com a saturação até 35% e a luminosidade (HSL) entre 30% e
+  70%, misturada ao fundo do tema (`scaffoldBackgroundColor`), num degradê **parado** do alto (a cor) até o fundo.
+  Recebe o mesmo `ImageProvider` da capa (no app, o `CachedNetworkImageProvider` dela, para usar o mesmo cache) ou a
+  cor já conhecida em `color:` (aí não calcula nada). A cor sai uma vez por imagem, fora do build: a imagem reduzida a
+  32 px (`ResizeImage`), quantizada em 4 bits por canal (pixel com cor pesa mais que cinza) e guardada num cache de
+  memória de 64 cores pela chave da imagem; sem dependência nova. Enquanto carrega ou se a foto falhar, usa a cor da
+  marca (`SsColors.accent`) pela mesma conta. Ao chegar a cor, um fade de `SsMotion.short`, sem fade com "reduzir
+  movimento". Sem animação contínua, sem `BackdropFilter`, sem desfoque.
+- **Contraste com qualquer foto**: `SsAmbientLight.tone(cor, background:, ink:)` baixa a mistura até o texto da barra
+  (`SsColors.ink`) e os ícones da barra de status passarem 4,6:1 em toda a faixa do degradê. Os ícones (claros ou
+  escuros) saem da luminância da cor final (`iconBrightnessFor`, `overlayStyleFor`), por um
+  `AnnotatedRegion<SystemUiOverlayStyle>` dentro da peça: o produto não monta `SystemUiOverlayStyle`.
+- **`SsSliverHeader(ambient:)`**: a peça pinta a faixa da barra de status e da barra (os 56 px acima da capa), aberta e
+  recolhida; título, voltar e ações por cima. Sem `ambient:`, o desenho e o comportamento são os de antes (inclusive o
+  `collapseTint`).
+- **`SsHalo`** e **`SsHeroCard(halo: true)`**: brilho radial parado na cor primária do produto (alfa .30) atrás do
+  número de destaque, pintado por trás sem mudar o tamanho nem o layout do filho, **só no tema escuro** (no claro
+  devolve o filho). Não vai atrás de texto longo nem em item de lista.
+
+Quando usar: só com foto real do conteúdo (planta, destino, progresso), no topo da tela de detalhe; o halo só no
+número de destaque. Nunca em lista, atrás de texto ou na tela inteira, e nunca em tela de número ou lista sem foto.
+
+```dart
+SsSliverHeader(
+  title: planta.apelido,
+  background: capa, // a foto de sempre
+  // Só com foto; sem foto, não passe nada e o topo fica como antes.
+  ambient: planta.fotoUrl == null ? null : SsAmbientLight(image: CachedNetworkImageProvider(planta.fotoUrl!)),
+)
+
+SsHeroCard(label: 'Treinos no mês', value: '18', halo: true)
+```
+
+Catálogo: `ss-ambient-light` (carregando, foto clara, foto escura, foto muito saturada, falha da foto e o
+`SsSliverHeader` com a luz) e `ss-halo` (o halo solto e no `SsHeroCard`), no claro e no escuro. Testes:
+`flutter/test/v11320_test.dart`.
 
 ## v1.131.0: a escala de fontes de 6 degraus no app e no web (AppType e --ss-text-*) e a trava na CI
 
@@ -7576,6 +7618,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.132.0` (31/12/2026): seção "v1.132.0". Menor, acréscimo, nada muda para quem não usa: `SsAmbientLight` (a cor dominante da foto, menos saturada e misturada ao fundo, num degradê parado no topo, com texto e ícones da barra de status a 4,5:1 ou mais com qualquer foto), a opção `ambient:` do `SsSliverHeader` (pinta a faixa da barra de status e da barra) e o `SsHalo`/`SsHeroCard(halo: true)` (brilho atrás do número de destaque só no escuro) (minhasuite/issues#465).
 - `v1.131.0` (31/12/2026): seção "v1.131.0". Menor, nada sai, mas **o visual muda**: a escala de fontes tem 6 degraus (caption 12, detail 14, body 16, title 20, screenTitle 28, statNum 34) no `AppType` e em `--ss-text-*`/`text-caption` … `text-stat-num` na gem; `AppType.body` vai de 15 para 16, 13 vira 14 e nada fica abaixo de 12; `micro`/`label`/`meta`/`sub`/`set`/`md`/`lg`/`headerTitle` são apelidos `@Deprecated` que **saem na versão seguinte** (o `flutter analyze` do produto acusa: troque pela tabela da seção no PR que sobe a tag); todo `font-size` da gem usa `var(--ss-text-*)` e passa a seguir a densidade; a trava `scripts/conferir-fontes.sh` reprova tamanho literal na CI.
 - `v1.130.0` (30/12/2026): seção "v1.130.0". Menor, a assinatura não quebra, só a cor: o `SsButton` primário pinta com o `accentSolid` (no escuro o branco sobre o `accent` dava 3,2:1) e o texto do `SsBadge` `ghost` passa a `ink2` (minhasuite/issues#445).
 - `v1.129.0` (30/12/2026): seção "v1.129.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças de `flutter/lib/src/v14` em diante (`v1xxx`, `v19/*`, `v20`…`v28`) foram para a grade de 8 pelo `SsSpace` e pelos tokens da densidade; mais de 4 px em `SsAuthCartaz`, `SsSideMenu` (linhas 4 px mais altas), pílulas do `SsTreeView` e do `SsWhatsNew`, `SsJobProgress`, `SsNfeCard`, `SsCaptureHub`, `SsChatActionCard` e `SsNewsDialog`. Padrão que mudou: `SsDetentSheet`/`showSsDetentSheet` `padding` 20 → 24 dos lados. 5 exceções com motivo. O pacote inteiro está na escala e **a trava `conferir_espacamento` passa a reprovar na CI** (minhasuite/issues#450). Confira as telas ao subir.

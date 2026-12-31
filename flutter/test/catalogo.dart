@@ -150,6 +150,8 @@ import 'catalogo_v11240.dart';
 import 'catalogo_v11250.dart';
 // v1.131.0 a escala de fontes de 6 degraus (comV11310).
 import 'catalogo_v11310.dart';
+// v1.132.0 a luz ambiente da foto de destaque e o halo do número no escuro (comV11320).
+import 'catalogo_v11320.dart';
 // v1.102.0 o botão de curtir com o coração de líquido (comV11020).
 import 'catalogo_v11020.dart';
 // v1.103.0 o título que se decifra na entrada e no onboarding (comV11030).
@@ -248,8 +250,8 @@ class _NavDemoState extends State<_NavDemo> {
   }
 }
 
-final catalogo = comV11310(
-  comV11250(comV11240(comV11230(comV11200(comV11180(comV11170(comV11160(comV11150(_ate11140)))))))),
+final catalogo = comV11320(
+  comV11310(comV11250(comV11240(comV11230(comV11200(comV11180(comV11170(comV11160(comV11150(_ate11140))))))))),
 );
 
 final _ate11140 = comV11140(
