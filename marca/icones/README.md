@@ -7,10 +7,10 @@ que usa.
 | Arquivo | Glifo |
 |---|---|
 | `meu-financeiro.svg` | carteira com moeda no fecho |
-| `minhas-vendas.svg` | linha subindo, com a área embaixo no tom claro |
+| `minhas-vendas.svg` | linha subindo, com o ponto da ponta no tom claro |
 | `meu-gestor.svg` | raias com cartão (em linhas) |
 | `minha-eva.svg` | balão com sorriso |
-| `meu-personal.svg` | barra inclinada, a anilha pequena por fora da grande nas duas pontas |
+| `meu-personal.svg` | dois halteres cruzados (o do tom claro por baixo, o branco por cima) |
 | `minha-automacao.svg` | telhado com interruptor |
 | `meu-cultivo.svg` | broto |
 | `minhas-compras.svg` | etiqueta |
