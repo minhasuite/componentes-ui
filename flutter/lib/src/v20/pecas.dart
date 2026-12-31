@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../app_theme.dart';
 import '../density.dart';
 import '../motion.dart';
+import '../space.dart';
 import '../ss_button.dart';
 import '../ss_strings.dart';
 import '../v10/tela_barra.dart' show SsIconButton;
@@ -174,15 +175,20 @@ class SsStickyActionBar extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     resumo(esquerda),
-                    SizedBox(height: d.gap - 4),
-                    Wrap(alignment: WrapAlignment.end, spacing: d.gap - 4, runSpacing: d.gap - 4, children: actions),
+                    SizedBox(height: d.gap - SsSpace.fine),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: d.gap - SsSpace.fine,
+                      runSpacing: d.gap - SsSpace.fine,
+                      children: actions,
+                    ),
                   ],
                 )
               : Row(
                   children: [
                     if (esquerda != null) Expanded(child: resumo(esquerda)) else const Spacer(),
                     for (var i = 0; i < actions.length; i++) ...[
-                      if (i > 0 || esquerda != null) SizedBox(width: d.gap - 4),
+                      if (i > 0 || esquerda != null) SizedBox(width: d.gap - SsSpace.fine),
                       actions[i],
                     ],
                   ],
@@ -274,7 +280,7 @@ class SsRepeater extends StatelessWidget {
   static Widget cells(List<Widget> children, {List<int>? flex, double? spacing, bool detailsOpen = false}) => Builder(
     builder: (context) {
       if (compactOf(context)) return _SsRepeaterCompactRow(cells: children, spacing: spacing, detailsOpen: detailsOpen);
-      final gap = spacing ?? SsDensity.of(context).gap - 4;
+      final gap = spacing ?? SsDensity.of(context).gap - SsSpace.fine;
       return Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         spacing: gap,
@@ -461,7 +467,7 @@ class _SsRepeaterCompactRowState extends State<_SsRepeaterCompactRow> {
   @override
   Widget build(BuildContext context) {
     final s = SsStrings.of(context);
-    final gap = widget.spacing ?? SsDensity.of(context).gap - 4;
+    final gap = widget.spacing ?? SsDensity.of(context).gap - SsSpace.fine;
     final primary = [
       for (final w in widget.cells)
         if (_role(w) == SsRepeaterRole.primary) w,
@@ -687,7 +693,7 @@ class SsEditableValue extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: d.minTarget),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: alignment,

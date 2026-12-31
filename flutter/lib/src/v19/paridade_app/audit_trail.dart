@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_theme.dart';
 import '../../density.dart';
 import '../../motion.dart';
+import '../../space.dart';
 import '../../ss_badge.dart' show SsTone;
 import '../../ss_list.dart' show SsAvatar;
 import '../../ss_strings.dart';
@@ -176,7 +177,7 @@ class _Linha extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(width: 96, child: campo),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: SsSpace.betweenItems),
                   Expanded(child: valor),
                 ],
               ),
@@ -202,7 +203,7 @@ class _Linha extends StatelessWidget {
           SizedBox(width: d.gap),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(top: 5, bottom: last ? 0 : d.gap * 1.4),
+              padding: EdgeInsets.only(top: SsSpace.fine, bottom: last ? 0 : d.cardPad),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -227,17 +228,20 @@ class _Linha extends StatelessWidget {
                     const SizedBox(height: 8),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: SsSpace.betweenItems,
+                        vertical: SsSpace.betweenItems,
+                      ),
                       decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(12)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 6,
+                        spacing: SsSpace.inGroup,
                         children: [for (final m in e.changes) mudanca(m)],
                       ),
                     ),
                   ],
                   if (e.note != null) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: SsSpace.inGroup),
                     Text(
                       e.note!,
                       style: TextStyle(fontSize: AppType.sub, color: c.muted),

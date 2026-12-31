@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_theme.dart';
 import '../../density.dart';
 import '../../motion.dart';
+import '../../space.dart';
 import '../../ss_command.dart';
 import '../../ss_strings.dart';
 
@@ -107,7 +108,7 @@ class SsSideSearchRow extends StatelessWidget {
           child: Row(
             children: [
               Icon(Icons.search_rounded, size: 20, color: c.accentText),
-              const SizedBox(width: 10),
+              const SizedBox(width: SsSpace.betweenItems),
               Expanded(
                 child: Text(
                   label,
@@ -118,7 +119,7 @@ class SsSideSearchRow extends StatelessWidget {
               ),
               if (atalho != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
                   decoration: BoxDecoration(
                     color: c.surface,
                     borderRadius: BorderRadius.circular(6),

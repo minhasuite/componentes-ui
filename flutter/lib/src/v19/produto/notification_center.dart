@@ -1,6 +1,8 @@
 // v1.9 · produto: central de notificações (par do Ss::NotificationCenterComponent do web). Generaliza o que
 // minhas-vendas-app, meu-cultivo-app e meu-personal-app montaram à mão: lista paginada por dia, lida/não lida,
 // tocar marca lida e abre, "marcar todas", deslizar para ler/arquivar, puxar para atualizar, vazio e erro.
+import '../../space.dart';
+
 import 'dart:async';
 import 'dart:ui' show lerpDouble;
 
@@ -1088,7 +1090,7 @@ class _SsNotificationTileState extends State<SsNotificationTile> {
                   if (n.unread) ...[
                     const SizedBox(width: 8),
                     Padding(
-                      padding: const EdgeInsets.only(top: 5),
+                      padding: const EdgeInsets.only(top: SsSpace.fine),
                       child: Container(
                         width: 8,
                         height: 8,
@@ -1109,7 +1111,7 @@ class _SsNotificationTileState extends State<SsNotificationTile> {
                   ),
                 ),
               if (n.body != null && n.body!.isNotEmpty) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: SsSpace.fine),
                 Text(
                   n.body!,
                   maxLines: 3,

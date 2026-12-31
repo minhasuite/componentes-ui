@@ -1,4 +1,6 @@
 // v1.9 · paridade_app: passeio guiado (par do Ss::TourComponent).
+import '../../space.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -211,7 +213,12 @@ class _TourLayerState extends State<_TourLayer> {
           color: c.surface,
           borderRadius: BorderRadius.circular(18),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            padding: const EdgeInsets.fromLTRB(
+              SsSpace.standard,
+              SsSpace.standard,
+              SsSpace.standard,
+              SsSpace.betweenItems,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

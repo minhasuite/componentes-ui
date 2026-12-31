@@ -1,5 +1,7 @@
 // v1.9 · paridade_app: lista + detalhe (par do Ss::SplitViewComponent) e a casca
 // que troca a barra de baixo pelo trilho lateral em tela larga.
+import '../../space.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
@@ -127,7 +129,7 @@ class SsSplitView extends StatelessWidget {
                   width: math.min(listWidth, k.maxWidth * .4),
                   child: _LembraFoco(memo: _memos[context] ??= _Memo(), child: cartao(lista)),
                 ),
-                SizedBox(width: d.gap * 1.33),
+                SizedBox(width: d.cardPad),
                 Expanded(
                   child: _VoltaFoco(
                     memo: _memos[context] ??= _Memo(),
@@ -165,7 +167,7 @@ class SsSplitView extends StatelessWidget {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Padding(
-                          padding: EdgeInsets.fromLTRB(d.padX - 12, 4, 0, 0),
+                          padding: EdgeInsets.fromLTRB(d.padX - SsSpace.betweenItems, SsSpace.fine, 0, 0),
                           child: TextButton.icon(
                             onPressed: onBack,
                             style: TextButton.styleFrom(minimumSize: const Size(48, 48)),

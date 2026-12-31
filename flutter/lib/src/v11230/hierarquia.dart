@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_theme.dart';
 import '../density.dart';
 import '../motion.dart';
+import '../space.dart';
 import '../ss_badge.dart' show SsTone;
 import '../ss_button.dart';
 import '../ss_sheet.dart';
@@ -338,12 +339,12 @@ class SsAttentionLine extends StatelessWidget {
         excludeFromSemantics: true,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
-          padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: 10),
+          padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: SsSpace.betweenItems),
           decoration: BoxDecoration(color: cor.soft, borderRadius: BorderRadius.circular(AppRadius.field)),
           child: Row(
             children: [
               Icon(_iconeDo(tone), color: cor.solid, size: d.iconSize),
-              const SizedBox(width: 10),
+              const SizedBox(width: SsSpace.betweenItems),
               Expanded(
                 child: Text(
                   texto,
@@ -352,7 +353,7 @@ class SsAttentionLine extends StatelessWidget {
                   style: TextStyle(color: cor.text, fontWeight: FontWeight.w700, fontSize: d.font(AppType.body)),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: SsSpace.inGroup),
               Icon(Icons.chevron_right_rounded, color: cor.text, size: d.iconSize),
             ],
           ),
@@ -382,7 +383,7 @@ class _SsAttentionList extends StatelessWidget {
     Widget item(SsAttentionItem i) {
       final cor = i.tone.colors(context);
       final corpo = Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: SsSpace.betweenItems),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -402,7 +403,7 @@ class _SsAttentionList extends StatelessWidget {
                     style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: d.font(AppType.body)),
                   ),
                   if (i.subtitle != null && i.subtitle!.isNotEmpty) ...[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: SsSpace.fine),
                     Text(
                       i.subtitle!,
                       style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),

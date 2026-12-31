@@ -233,6 +233,7 @@ class _Line extends StatelessWidget {
                 children: [
                   SsOdometer(it.value, size: AppType.lg, color: c.ink, rollIn: true),
                   Padding(
+                    // ss-space: ok assenta o rótulo na linha de base do número do contador (deslocamento ótico)
                     padding: const EdgeInsets.only(bottom: 2),
                     child: Text(
                       it.label,

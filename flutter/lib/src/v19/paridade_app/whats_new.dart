@@ -1,4 +1,6 @@
 // v1.9 · paridade_app: novidades (par do Ss::WhatsNewComponent).
+import '../../space.dart';
+
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -176,7 +178,7 @@ class SsWhatsNewList extends StatelessWidget {
                   padding: EdgeInsets.symmetric(vertical: d.rowPadV, horizontal: 4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 3,
+                    spacing: SsSpace.fine,
                     children: [
                       Row(
                         spacing: 8,
@@ -188,7 +190,7 @@ class SsWhatsNewList extends StatelessWidget {
                             ),
                           if (novo)
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                              padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
                               decoration: BoxDecoration(color: c.accentSolid, borderRadius: BorderRadius.circular(99)),
                               child: Text(
                                 s.whatsNewNew.toUpperCase(),

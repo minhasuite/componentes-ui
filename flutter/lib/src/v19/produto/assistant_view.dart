@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_theme.dart';
 import '../../density.dart';
 import '../../format.dart';
+import '../../space.dart';
 import '../../ss_badge.dart';
 import '../../ss_chat.dart';
 import '../../ss_controls.dart' show SsFilterChip;
@@ -294,7 +295,7 @@ class _SsAssistantViewState extends State<SsAssistantView> {
           _FaixaAtalhos(shortcuts: widget.shortcuts, onTap: _waiting ? null : widget.onShortcut),
         if (cota)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+            padding: const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.inGroup, SsSpace.standard, 0),
             child: Align(
               alignment: Alignment.centerLeft,
               child: SsQuota(used: widget.quotaUsed!, limit: widget.quotaLimit!, label: widget.quotaLabel),
@@ -349,7 +350,10 @@ class _SsAssistantViewState extends State<SsAssistantView> {
       reverse: true,
       padding: EdgeInsets.fromLTRB(16, d.space(12), 16, d.space(12)),
       itemCount: linhas.length,
-      itemBuilder: (_, i) => Padding(padding: const EdgeInsets.only(top: 6), child: linhas[i]),
+      itemBuilder: (_, i) => Padding(
+        padding: const EdgeInsets.only(top: SsSpace.inGroup),
+        child: linhas[i],
+      ),
     );
   }
 
@@ -392,7 +396,8 @@ class _SsAssistantViewState extends State<SsAssistantView> {
         if (a != null)
           Padding(
             // Alinha com a bolha (o ✦ tem 28 + 8).
-            padding: const EdgeInsets.only(left: 36, top: 6),
+            // ss-space: ok alinha com a bolha: o ✦ tem 28 px (medida de desenho) + o vão de 8
+            padding: const EdgeInsets.only(left: 36, top: SsSpace.inGroup),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: SsChatActionCard(
@@ -449,7 +454,7 @@ class _Vazio extends StatelessWidget {
           ),
         ],
         if (shortcuts.isNotEmpty) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: SsSpace.betweenGroups),
           Semantics(
             label: s.assistantShortcuts,
             container: true,

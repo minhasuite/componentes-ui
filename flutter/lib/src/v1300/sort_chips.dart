@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_theme.dart';
 import '../density.dart';
 import '../motion.dart';
+import '../space.dart';
 import '../ss_strings.dart';
 
 /// Uma opção do [SsSortChips]. [descendingFirst]: o 1º toque já ordena do maior para o menor (valor, saldo,
@@ -114,7 +115,7 @@ class SsSortChips extends StatelessWidget {
                           color: selected == i ? c.accentText : c.ink2,
                         ),
                       ),
-                      const SizedBox(width: 2),
+                      const SizedBox(width: SsSpace.fine),
                       SsSortArrow(active: selected == i, ascending: ascending),
                     ],
                   ),

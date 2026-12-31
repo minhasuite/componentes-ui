@@ -7,6 +7,7 @@ import '../../app_theme.dart';
 import '../../density.dart';
 import '../../motion.dart';
 import '../../section.dart';
+import '../../space.dart';
 import '../../ss_hero.dart';
 import '../../ss_list.dart';
 import '../../ss_sheet.dart';
@@ -100,7 +101,12 @@ class SsCaptureHub extends StatelessWidget {
     final resto = options.where((o) => !(o.highlighted && !o.disabled)).toList();
     final blocos = <Widget>[];
     for (final o in destaques) {
-      blocos.add(Padding(padding: const EdgeInsets.only(bottom: 10), child: _Destaque(o)));
+      blocos.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: SsSpace.betweenItems),
+          child: _Destaque(o),
+        ),
+      );
     }
     // Grupos seguidos: cabeçalho + grade.
     var i = 0;
@@ -128,10 +134,10 @@ class _Grade extends StatelessWidget {
     return LayoutBuilder(
       builder: (_, box) {
         final cols = columns ?? (grande || box.maxWidth < 300 ? 1 : 2);
-        final w = (box.maxWidth - 10 * (cols - 1)) / cols;
+        final w = (box.maxWidth - SsSpace.betweenItems * (cols - 1)) / cols;
         return Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: SsSpace.betweenItems,
+          runSpacing: SsSpace.betweenItems,
           children: [for (final o in options) SizedBox(width: w, child: _Bloco(o))],
         );
       },
@@ -190,7 +196,7 @@ class _Bloco extends StatelessWidget {
                   style: TextStyle(color: c.ink, fontWeight: FontWeight.w800, fontSize: d.font(AppType.body)),
                 ),
                 if (desc != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: SsSpace.fine),
                   Text(
                     desc,
                     style: TextStyle(
@@ -222,12 +228,12 @@ class _Destaque extends StatelessWidget {
     return SsHeroCard.custom(
       onTap: o.onTap,
       radius: AppRadius.cardActive,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(SsSpace.standard),
       semanticLabel: [titulo, ?desc, s.captureRecommended].join('. '),
       child: Row(
         children: [
           SsIconTile(o.icon ?? SsCaptureOption.defaultIcon(o.kind), size: 56, onGradient: true),
-          const SizedBox(width: 14),
+          const SizedBox(width: SsSpace.standard),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,7 +247,7 @@ class _Destaque extends StatelessWidget {
                   style: const TextStyle(fontSize: AppType.lg, fontWeight: FontWeight.w800),
                 ),
                 if (desc != null) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: SsSpace.fine),
                   Text(
                     desc,
                     style: const TextStyle(fontSize: AppType.meta, fontWeight: FontWeight.w600),

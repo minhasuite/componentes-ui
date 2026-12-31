@@ -1,5 +1,7 @@
 // v0.27: menu lateral que abre arrastando da borda esquerda, com a dica que
 // "espia" ao abrir o app, e a casca única das abas ([SsNavScaffold]).
+import '../space.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -139,7 +141,7 @@ class SsSideMenu extends StatelessWidget {
           progress: progress,
           index: row++,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
+            padding: const EdgeInsets.fromLTRB(SsSpace.inGroup, SsSpace.inGroup, SsSpace.inGroup, SsSpace.fine),
             child: Builder(
               builder: (context) => SsSideSearchRow(
                 search: busca,
@@ -160,7 +162,7 @@ class SsSideMenu extends StatelessWidget {
             progress: progress,
             index: row++,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
+              padding: const EdgeInsets.fromLTRB(SsSpace.standard, SsSpace.standard, SsSpace.standard, SsSpace.inGroup),
               child: Text(
                 s.title!.toUpperCase(),
                 style: TextStyle(
@@ -174,7 +176,7 @@ class SsSideMenu extends StatelessWidget {
           ),
         );
       } else if (children.isNotEmpty) {
-        children.add(const SizedBox(height: 12));
+        children.add(const SizedBox(height: SsSpace.betweenItems));
       }
       for (final item in s.items) {
         children.add(
@@ -198,18 +200,40 @@ class SsSideMenu extends StatelessWidget {
             progress: progress,
             index: 0,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(12, pad.top + 12, 12, 6),
+              padding: EdgeInsets.fromLTRB(
+                SsSpace.betweenItems,
+                pad.top + SsSpace.betweenItems,
+                SsSpace.betweenItems,
+                SsSpace.inGroup,
+              ),
               child: _Cabecalho(title: title, subtitle: subtitle, icon: icon, leading: leading),
             ),
           )
         else
-          SizedBox(height: pad.top + 12),
+          SizedBox(height: pad.top + SsSpace.betweenItems),
         Expanded(
-          child: ListView(padding: const EdgeInsets.fromLTRB(10, 4, 10, 8), children: children),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              SsSpace.betweenItems,
+              SsSpace.fine,
+              SsSpace.betweenItems,
+              SsSpace.inGroup,
+            ),
+            children: children,
+          ),
         ),
-        if (footer != null) Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 0), child: footer),
+        if (footer != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(SsSpace.betweenGroups, SsSpace.fine, SsSpace.betweenGroups, 0),
+            child: footer,
+          ),
         Padding(
-          padding: EdgeInsets.fromLTRB(20, 10, 20, pad.bottom + 14),
+          padding: EdgeInsets.fromLTRB(
+            SsSpace.betweenGroups,
+            SsSpace.betweenItems,
+            SsSpace.betweenGroups,
+            pad.bottom + SsSpace.standard,
+          ),
           child: Text(
             versoes,
             maxLines: 2,
@@ -281,12 +305,12 @@ class _Cabecalho extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+            padding: const EdgeInsets.all(SsSpace.standard),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (marca != null) ...[marca, const SizedBox(height: 14)],
+                if (marca != null) ...[marca, const SizedBox(height: SsSpace.standard)],
                 if (title != null)
                   Text(
                     title!,
@@ -295,7 +319,7 @@ class _Cabecalho extends StatelessWidget {
                     style: AppTheme.display(context, size: 30, color: AppColors.onDark),
                   ),
                 if (subtitle != null && subtitle!.isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: SsSpace.inGroup),
                   Text(
                     subtitle!,
                     maxLines: 1,
@@ -358,7 +382,7 @@ class _SideRow extends StatelessWidget {
     final n = item.badge ?? 0;
     final tag = item.badgeLabel;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: SsSpace.fine),
       child: Semantics(
         button: true,
         selected: sel,
@@ -386,7 +410,7 @@ class _SideRow extends StatelessWidget {
                         size: 22,
                         color: item.danger ? c.dangerText : (sel ? c.accentText : c.ink2),
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: SsSpace.standard),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -417,7 +441,7 @@ class _SideRow extends StatelessWidget {
                         SsBadge(tag),
                       ] else if (n > 0)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
                           decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(99)),
                           child: Text(
                             n > 99 ? '99+' : '$n',
@@ -972,7 +996,7 @@ class _EdgeGlow extends StatelessWidget {
             onHorizontalDragEnd: onDragEnd,
             child: Padding(
               key: targetKey,
-              padding: const EdgeInsets.fromLTRB(0, 18, 16, 18),
+              padding: const EdgeInsets.fromLTRB(0, SsSpace.standard, SsSpace.standard, SsSpace.standard),
               child: Container(
                 width: 5,
                 height: 56,

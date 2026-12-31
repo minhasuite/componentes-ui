@@ -1,3 +1,5 @@
+import '../space.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -204,7 +206,7 @@ class _SsAuthCartazState extends State<SsAuthCartaz> with SingleTickerProviderSt
       mainAxisSize: largo ? MainAxisSize.max : MainAxisSize.min,
       children: [
         _marca(context, k, largo: largo),
-        SizedBox(height: largo ? 40 : 20),
+        SizedBox(height: largo ? SsSpace.block : SsSpace.betweenGroups),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -212,7 +214,10 @@ class _SsAuthCartazState extends State<SsAuthCartaz> with SingleTickerProviderSt
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (widget.icon != null) ...[Icon(widget.icon, size: 24, color: k.ink), const SizedBox(width: 10)],
+                if (widget.icon != null) ...[
+                  Icon(widget.icon, size: 24, color: k.ink),
+                  const SizedBox(width: SsSpace.betweenItems),
+                ],
                 Flexible(
                   child: Text(
                     widget.product,
@@ -236,10 +241,10 @@ class _SsAuthCartazState extends State<SsAuthCartaz> with SingleTickerProviderSt
           ],
         ),
         if (largo && widget.facts.isNotEmpty) ...[
-          const SizedBox(height: 40),
+          const SizedBox(height: SsSpace.block),
           Wrap(
-            spacing: 18,
-            runSpacing: 6,
+            spacing: SsSpace.standard,
+            runSpacing: SsSpace.inGroup,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (var i = 0; i < widget.facts.length; i++) ...[
@@ -370,7 +375,12 @@ class _SsAuthCartazState extends State<SsAuthCartaz> with SingleTickerProviderSt
     );
     final rodape = widget.footer.isEmpty
         ? null
-        : Wrap(alignment: WrapAlignment.center, spacing: 20, runSpacing: 8, children: widget.footer);
+        : Wrap(
+            alignment: WrapAlignment.center,
+            spacing: SsSpace.betweenGroups,
+            runSpacing: SsSpace.inGroup,
+            children: widget.footer,
+          );
     if (largo) {
       return ColoredBox(
         color: c.page,
@@ -401,7 +411,12 @@ class _SsAuthCartazState extends State<SsAuthCartaz> with SingleTickerProviderSt
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+            SsSpace.standard,
+            SsSpace.betweenSections,
+            SsSpace.standard,
+            SsSpace.betweenGroups,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

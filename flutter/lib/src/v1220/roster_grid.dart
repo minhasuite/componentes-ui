@@ -5,6 +5,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
+import '../space.dart';
 import '../ss_button.dart';
 import '../ss_empty_state.dart';
 import '../ss_strings.dart';
@@ -153,7 +154,7 @@ class SsRosterCode extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: SsSpace.fine),
                       child: Text(
                         code,
                         style: TextStyle(color: t.fg, fontSize: AppType.meta, fontWeight: FontWeight.w800),
@@ -292,7 +293,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SsRosterCode(l.code, tone: l.tone, size: 24),
-                const SizedBox(width: 6),
+                const SizedBox(width: SsSpace.inGroup),
                 Text(
                   l.label,
                   style: TextStyle(color: c.muted, fontSize: AppType.meta),
@@ -343,7 +344,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
               ),
             if (day.alert != null)
               Container(
-                margin: const EdgeInsets.only(top: 2),
+                margin: const EdgeInsets.only(top: SsSpace.fine),
                 width: 8,
                 height: 8,
                 decoration: BoxDecoration(color: c.dangerText, shape: BoxShape.circle),
@@ -592,7 +593,7 @@ class _SsRosterGridState extends State<SsRosterGrid> {
               children: [
                 for (var i = 0; i < widget.days.length; i++)
                   Padding(
-                    padding: EdgeInsets.only(right: i == widget.days.length - 1 ? 0 : 6),
+                    padding: EdgeInsets.only(right: i == widget.days.length - 1 ? 0 : SsSpace.inGroup),
                     child: _pill(context, i, i == sel),
                   ),
               ],

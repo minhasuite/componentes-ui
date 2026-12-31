@@ -1,5 +1,7 @@
 // v1.14.0 "interface e animação": a folha de baixo com alturas fixas (detentes) e a mola entre elas. É o que o
 // `showSsSheet(detents: [.33, .5, 1])` monta; par do Ss::DrawerComponent(detents:) do web no celular.
+import '../space.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
@@ -32,7 +34,7 @@ class SsDetentSheet extends StatefulWidget {
     this.subtitle,
     this.icon,
     this.dismissible = true,
-    this.padding = const EdgeInsets.fromLTRB(20, 0, 20, 16),
+    this.padding = const EdgeInsets.fromLTRB(SsSpace.betweenGroups, 0, SsSpace.betweenGroups, SsSpace.standard),
     this.onDetentChanged,
   }) : assert(detents.length > 0);
 
@@ -223,7 +225,12 @@ class _SsDetentSheetState extends State<SsDetentSheet> with SingleTickerProvider
                       alca,
                       if (widget.title != null)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                          padding: const EdgeInsets.fromLTRB(
+                            SsSpace.betweenGroups,
+                            0,
+                            SsSpace.betweenGroups,
+                            SsSpace.fine,
+                          ),
                           child: SsSheetHeader(widget.title!, subtitle: widget.subtitle, icon: widget.icon),
                         ),
                       Expanded(
@@ -258,7 +265,12 @@ Future<T?> showSsDetentSheet<T>(
   String? subtitle,
   IconData? icon,
   bool dismissible = true,
-  EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(20, 0, 20, 16),
+  EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(
+    SsSpace.betweenGroups,
+    0,
+    SsSpace.betweenGroups,
+    SsSpace.standard,
+  ),
   bool useRootNavigator = true,
 }) => showModalBottomSheet<T>(
   context: context,

@@ -1,4 +1,5 @@
 // v1.10.0: o par Flutter do Ss::PopoverComponent (balão ancorado com seta).
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -207,7 +208,7 @@ class _Balao extends StatelessWidget {
         shadow: c.isDark ? Colors.black.withValues(alpha: .5) : c.ink.withValues(alpha: .16),
       ),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(d.cardPad * .8, d.cardPad * .72, d.cardPad * .8, d.cardPad * .72),
+        padding: EdgeInsets.all(d.gap),
         child: Material(
           type: MaterialType.transparency,
           child: DefaultTextStyle.merge(

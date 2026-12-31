@@ -1,5 +1,7 @@
 // v1.10.0: o par Flutter do Ss::FilterBarComponent: a barra (botão Filtros com o número de ativos, visões
 // salvas, chips do que está ativo e limpar) e a folha de filtros com "Mostrar N resultados" ao vivo.
+import '../space.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -224,14 +226,19 @@ class _SsFilterSheetState extends State<SsFilterSheet> {
             children: [
               Center(
                 child: Container(
-                  margin: const EdgeInsets.only(top: 10, bottom: 6),
+                  margin: const EdgeInsets.only(top: SsSpace.betweenItems, bottom: SsSpace.inGroup),
                   width: 38,
                   height: 5,
                   decoration: BoxDecoration(color: c.muted2, borderRadius: BorderRadius.circular(AppRadius.pill)),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+                padding: const EdgeInsets.fromLTRB(
+                  SsSpace.betweenGroups,
+                  SsSpace.inGroup,
+                  SsSpace.betweenGroups,
+                  SsSpace.fine,
+                ),
                 child: Row(
                   children: [
                     Expanded(child: SsSheetHeader(widget.title ?? s.filters, icon: Icons.tune_rounded)),
@@ -245,7 +252,12 @@ class _SsFilterSheetState extends State<SsFilterSheet> {
               ),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                  padding: const EdgeInsets.fromLTRB(
+                    SsSpace.betweenGroups,
+                    SsSpace.inGroup,
+                    SsSpace.betweenGroups,
+                    SsSpace.inGroup,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
@@ -275,7 +287,12 @@ class _SsFilterSheetState extends State<SsFilterSheet> {
                   border: Border(top: BorderSide(color: c.line)),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                  padding: const EdgeInsets.fromLTRB(
+                    SsSpace.betweenGroups,
+                    SsSpace.betweenItems,
+                    SsSpace.betweenGroups,
+                    SsSpace.standard,
+                  ),
                   child: Semantics(
                     liveRegion: true,
                     child: SsButton(
@@ -453,7 +470,7 @@ class _BotaoFiltros extends StatelessWidget {
           child: AnimatedContainer(
             duration: reduceMotion(context) ? Duration.zero : SsMotion.short,
             height: d.chipHeight,
-            padding: EdgeInsets.symmetric(horizontal: d.padX - 4),
+            padding: EdgeInsets.symmetric(horizontal: d.gap),
             decoration: BoxDecoration(
               color: on ? c.accentSoft : c.surface,
               borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -473,7 +490,7 @@ class _BotaoFiltros extends StatelessWidget {
                   Container(
                     constraints: const BoxConstraints(minWidth: 20),
                     height: 20,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: c.accentSolid,

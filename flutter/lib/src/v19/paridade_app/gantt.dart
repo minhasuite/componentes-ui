@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app_theme.dart';
 import '../../motion.dart';
+import '../../space.dart';
 import '../../ss_badge.dart' show SsTone;
 import '../../ss_strings.dart';
 import 'comum.dart';
@@ -103,7 +104,7 @@ class SsGantt extends StatelessWidget {
               s.weekdayInitials[d.weekday % 7],
               style: TextStyle(fontSize: AppType.micro, fontWeight: FontWeight.w700, color: c.muted),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: SsSpace.fine),
             Container(
               width: 24,
               height: 24,

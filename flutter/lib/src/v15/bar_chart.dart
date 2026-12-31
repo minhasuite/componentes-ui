@@ -1,5 +1,7 @@
 // v0.15: gráfico de barras agrupadas ou empilhadas, com negativos e linha
 // combinada (par do Ss::BarChartComponent da gem).
+import '../space.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -358,7 +360,7 @@ class _SsBarChartState extends State<SsBarChart> with SingleTickerProviderStateM
           if (temLegenda) ...[
             const SizedBox(height: 8),
             Wrap(
-              spacing: 14,
+              spacing: SsSpace.standard,
               runSpacing: 4,
               children: [
                 for (var i = 0; i < widget.series.length; i++)
@@ -484,7 +486,7 @@ extension on _SsBarChartState {
             if (temLegenda) ...[
               const SizedBox(height: 8),
               Wrap(
-                spacing: 14,
+                spacing: SsSpace.standard,
                 runSpacing: 4,
                 children: [
                   for (var j = 0; j < widget.series.length; j++)
@@ -535,7 +537,7 @@ class _Legenda extends StatelessWidget {
             height: line ? 3 : 10,
             decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
           ),
-        const SizedBox(width: 6),
+        const SizedBox(width: SsSpace.inGroup),
         Text(
           text,
           style: TextStyle(fontSize: AppType.meta, fontWeight: FontWeight.w600, color: c.muted),
@@ -555,7 +557,7 @@ class _Balao extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenItems, vertical: SsSpace.inGroup),
       decoration: BoxDecoration(
         color: c.surface,
         borderRadius: BorderRadius.circular(AppRadius.thumb),
@@ -572,7 +574,7 @@ class _Balao extends StatelessWidget {
           ),
           for (final (nome, cor, valor) in rows)
             Padding(
-              padding: const EdgeInsets.only(top: 3),
+              padding: const EdgeInsets.only(top: SsSpace.fine),
               child: Row(
                 children: [
                   Container(
@@ -580,7 +582,7 @@ class _Balao extends StatelessWidget {
                     height: 7,
                     decoration: BoxDecoration(color: cor, shape: BoxShape.circle),
                   ),
-                  const SizedBox(width: 5),
+                  const SizedBox(width: SsSpace.fine),
                   if (nome != null)
                     Flexible(
                       child: Text(

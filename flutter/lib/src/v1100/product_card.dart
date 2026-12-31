@@ -1,4 +1,6 @@
 // v1.10.0: o par Flutter do Ss::ProductCardComponent (cartão de produto com a imagem vazando).
+import '../space.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -76,7 +78,7 @@ class SsProductCard extends StatelessWidget {
             (imageUrl != null
                 ? SsNetImage(imageUrl!, fit: BoxFit.contain, radius: 0, fallbackIcon: Icons.inventory_2_outlined)
                 : Icon(Icons.inventory_2_outlined, size: img * .5, color: c.muted));
-        final pad = d.cardPad - 2;
+        final pad = d.cardPad;
         final card = SsCard(
           onTap: onTap,
           padding: EdgeInsets.fromLTRB(pad, img - sobe + d.space(8), pad, pad),
@@ -170,7 +172,7 @@ class _Selo extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
       decoration: BoxDecoration(color: c.accentSoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
       child: Text(
         text,

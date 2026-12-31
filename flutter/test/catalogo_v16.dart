@@ -186,7 +186,7 @@ final catalogoV16 = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(360, 276),
+        tamanho: const Size(360, 280),
       ),
     ],
   ),
