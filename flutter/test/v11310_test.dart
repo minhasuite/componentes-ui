@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('versão atual; seção da v1.131.0 no README acima da anterior e linha em Versões', () {
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.134.1'));
-    expect(ssComponentesUiVersion, '1.134.1');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.135.0'));
+    expect(ssComponentesUiVersion, '1.135.0');
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.131.0: a escala de fontes de 6 degraus'));
     expect(readme, contains('- `v1.131.0` ('));

@@ -8,7 +8,7 @@ CSS para Tailwind 4). Uso no README. Proposta em `../docs/PROPOSTA.md`.
 | `flutter/` | pacote `componentes_ui` (tema e `Ss*`), sem rede |
 | `rails/` | gem `componentes_ui` (CSS para Tailwind 4 e `Ss::*Component`) |
 | `meulog/` | pacote `meulog`: cliente do meulog para os apps, sem tela; separado do `componentes_ui` (nenhum depende do outro). No app: `git: { url: …/componentes-ui.git, path: meulog, ref: vX.Y.Z }`. Um arquivo só (`lib/meulog.dart`), que o `sdk_flutter_test.rb` do meu-log lê: não renomeie os `static` (`track`, `corpoDoEvento`, `frames`, `heartbeat`, `janelaDe`, `install`, `postarPorHttp`) |
-| `marca/icones/` | família de ícones dos produtos: fonte única (um SVG 100×100 por produto + `familia.png`) e o gerador `marca/icones/gerar`. Detalhe em `marca/icones/README.md` |
+| `marca/icones/` | família de ícones dos produtos: fonte única (um SVG 100×100 por produto + `familia.png`; a marca-mãe tem `minhasuite.svg` e `minhasuite-favicon.svg`) e o gerador `marca/icones/gerar`. Detalhe em `marca/icones/README.md` |
 
 - **Só o que é comum.** Componente de um produto só fica no produto.
 - **Nada de cor fixa da marca nos componentes.** No Flutter a marca vem de
@@ -34,6 +34,9 @@ CSS para Tailwind 4). Uso no README. Proposta em `../docs/PROPOSTA.md`.
 - **Regras:** uma cor por produto; traço 5,5 com pontas redondas, sem preenchimento (versão final de 30/12); glifo em
   branco e um elemento no tom claro; ponto da suíte no canto de cima; acabamento B (degradê vertical leve, sombra do glifo, fio
   de luz só no ícone cheio); no adaptativo, tudo no círculo seguro de 66/108 e o monocromático numa cor só.
+- **Marca-mãe** (`minhasuite.svg` + `minhasuite-favicon.svg`, issues#528): grade nas cores dos produtos, fora da regra de dois
+  tons. O favicon em blocos cheios vira o `web/favicon.svg`/`.ico`; a cor fixa é `#1E1A38`; sai também
+  `perfil/avatar-512.png` e `avatar-800.png` (GitHub, YouTube, Play). Usa no `minhasuite-site`.
 - **Aplicar num produto:** `android/*` → `assets/branding/` do app (pubspec: fundo em PNG, `adaptive_icon_monochrome`,
   `adaptive_icon_foreground_inset: 0`, splash com o `splash.png` (1152) e a `cor`; regerar por `minha-infra/bin/pesado`), `play/icon-512.png` →
   `play/`, `web/*` → `public/` (`favicon.svg` vira `icon.svg`) com um `manifest.webmanifest` estático, e

@@ -7,7 +7,7 @@ Design system **Lista Clara** da MinhaSuite, num lugar só, para os dois runtime
 | `flutter/` | pacote `componentes_ui`: tema (`AppTheme`, `SsColors`, `AppType`, `AppRadius`), `SsBrand` (cor do produto) e os `Ss*` | apps Flutter |
 | `rails/` | gem `componentes_ui`: tokens CSS + classes `.ss-*` para Tailwind 4 | webs Rails |
 | `meulog/` | pacote `meulog`: cliente do meulog (uso, crash, batida, tempo), sem tela e sem depender do `componentes_ui` ([README](meulog/README.md)) | apps Flutter |
-| `marca/icones/` | família de ícones dos produtos (um SVG por produto) e o gerador em container dos PNG do app, da Play e do web ([README](marca/icones/README.md)) | apps, fichas da Play e webs |
+| `marca/icones/` | família de ícones dos produtos (um SVG por produto, mais o ícone e o favicon da marca-mãe MinhaSuite) e o gerador em container dos PNG do app, da Play e do web ([README](marca/icones/README.md)) | apps, fichas da Play e webs |
 
 Fica **aqui** só o que é igual em todos os produtos. Componente de um produto só
 (`mc_*`, `mv_*`, cartão de crédito, kanban) continua no repo dele.
@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.134.1
+      ref: v1.135.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.134.1
+      ref: v1.135.0
 ```
 
 ## Acesso
@@ -666,6 +666,21 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.135.0: o ícone da MinhaSuite na família (marca/icones)
+
+Pedido de minhasuite/issues#528. **Menor, acréscimo; o pacote e a gem não mudam.** A marca-mãe entra na família com
+dois desenhos escolhidos pelo usuário em 31/12/2026, cópias fiéis: `marca/icones/minhasuite.svg` (grade 2×2 de
+contornos nas cores dos produtos, violeta `#8F80FF`, laranja `#FF8A5C`, verde `#4FD08A` e azul `#4FC8E0`, sobre a tinta
+da marca, com sombra e ponto da suíte; ids `minhasuite-*`) e `marca/icones/minhasuite-favicon.svg` (os blocos cheios
+sobre `#1E1A38`, para 16 a 48 px, onde o contorno embola). Ela foge da regra de dois tons de propósito.
+O gerador passa a tratar a marca-mãe: o `<produto>-favicon.svg` ao lado vira o `web/favicon.svg` e o `web/favicon.ico`
+(e fica fora do `--todos`), a cor sólida do `cores.json` é a fixa `#1E1A38` e saem os avatares de perfil
+`perfil/avatar-512.png` e `perfil/avatar-800.png` (quadrado cheio, composição no círculo inscrito). Duas correções que
+valem para todos: o `.ico` saía com os 16 e 32 px recortados do 48 (as três capturas corriam ao mesmo tempo na mesma
+página; agora vão uma por vez) e o monocromático passa a tratar como forma toda cor do glifo menos o preto (nos 11
+produtos a saída é a mesma, byte a byte; só o `.ico` muda). Quem já aplicou o `.ico` (o Meu Financeiro) ganha o certo
+ao regerar.
 
 ## v1.134.1: ids únicos nos SVGs da família de ícones (marca/icones) e a trava na CI
 
@@ -7717,6 +7732,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.135.0` (31/12/2026): seção "v1.135.0". Menor, acréscimo: minhasuite.svg e minhasuite-favicon.svg (a marca-mãe) na família; o gerador usa o favicon próprio, a cor fixa `#1E1A38` e sai com os avatares de perfil; o `.ico` deixa de sair recortado; pacote e gem não mudam (minhasuite/issues#528).
 - `v1.134.1` (31/12/2026): seção "v1.134.1". Correção, nada muda no pacote, na gem nem no desenho: os 10 SVGs de `marca/icones/` com ids únicos prefixados pelo produto (antes repetidos entre os ícones e, em 7, no próprio arquivo, e um ícone inline pegava a cor ou a sombra do outro), com as saídas do gerador iguais, e a trava `scripts/conferir-ids-svg.py` no job `gerados` da CI (minhasuite/issues#431, minhasuite/issues#522).
 - `v1.134.0` (31/12/2026): seção "v1.134.0". Menor, acréscimo: meu-contador.svg na família (11 ícones); pacote e gem não mudam (minhasuite/issues#527).
 - `v1.133.0` (31/12/2026): seção "v1.133.0". Menor, nada sai: `scripts/conferir-fontes.sh --produto <raiz>` confere o `lib/` de um app Flutter (tamanho de fonte literal e os nomes antigos `micro`/`label`/`meta`/`sub`/`set`/`md`/`lg`/`headerTitle` do `AppType`, com o nome novo na mensagem; sem `lib/` sai com 2) e o passo pronto para a CI do app, que acha o script da mesma tag pelo `.dart_tool/package_config.json`; o pacote e a gem não mudam (minhasuite/issues#461).

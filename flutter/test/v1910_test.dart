@@ -233,12 +233,12 @@ void main() {
   });
 
   test('versão 1.116.0; seção no README, linha em Versões e catálogo', () {
-    expect(ssComponentesUiVersion, '1.134.1');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.134.1'));
+    expect(ssComponentesUiVersion, '1.135.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.135.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.91.0: carrossel com profundidade'));
     expect(readme, contains('- `v1.91.0` ('));
-    expect(readme, contains('ref: v1.134.1'));
+    expect(readme, contains('ref: v1.135.0'));
     expect(readme.indexOf('## v1.91.0'), lessThan(readme.indexOf('## v1.90.0')));
     final cat = File('test/catalogo_v09_b.dart').readAsStringSync();
     expect(cat, contains("'profundidade'"));

@@ -2,7 +2,8 @@
 
 Fonte única dos ícones dos produtos, aprovada em 29/12/2026, versão final de 30/12 (minhasuite/issues#431); o Meu
 Contador entrou por escolha do usuário em 31/12/2026 (minhasuite/issues#527): um SVG de 100×100 por produto e a prévia
-`familia.png`. Os PNG **não** moram aqui: o gerador refaz tudo a qualquer momento e cada produto commita só o que usa.
+`familia.png`. A marca-mãe (MinhaSuite) entrou no mesmo dia (minhasuite/issues#528), com dois SVGs: veja
+"Marca-mãe" abaixo. Os PNG **não** moram aqui: o gerador refaz tudo a qualquer momento e cada produto commita só o que usa.
 
 | Arquivo | Glifo |
 |---|---|
@@ -17,6 +18,8 @@ Contador entrou por escolha do usuário em 31/12/2026 (minhasuite/issues#527): u
 | `minhas-viagens.svg` | bilhete |
 | `meu-tempo.svg` | adulto e criança |
 | `meu-contador.svg` | guia com selo (documento com a dobra no canto e o visto no tom claro) |
+| `minhasuite.svg` | marca-mãe: grade 2×2 de contornos nas cores dos produtos (violeta, laranja, verde, azul) |
+| `minhasuite-favicon.svg` | marca-mãe em 16 a 48 px: os quatro blocos cheios sobre `#1E1A38`, sem sombra e sem ponto |
 
 ## Regras da família
 
@@ -42,6 +45,44 @@ Contador entrou por escolha do usuário em 31/12/2026 (minhasuite/issues#527): u
   sem o prefixo e referência órfã dizendo arquivo e id, e o `scripts/test_conferir_ids_svg.py`.
 - Desenho novo ou ajuste de glifo é decisão do usuário: o gerador só exporta.
 
+## Marca-mãe (MinhaSuite)
+
+Escolhida pelo usuário em 31/12/2026 (minhasuite/issues#528). É a única que **foge da regra de dois tons**: a grade
+2×2 de contornos leva as cores dos produtos (violeta `#8F80FF`, laranja `#FF8A5C`, verde `#4FD08A`, azul `#4FC8E0`) sobre
+a tinta da marca (degradê `#2B2550` → `#16132A`), com o acabamento da família (sombra, fio de luz no cheio, ponto da suíte
+em `#B9ACFF`). O que muda no gerador (`MARCA_MAE` no `gerar.mjs`):
+
+- **Favicon próprio:** a até 48 px o contorno embola, então `minhasuite-favicon.svg` (blocos cheios) vira o
+  `web/favicon.svg` e o `web/favicon.ico`. Qualquer `<produto>-favicon.svg` ao lado faz o mesmo e não conta como
+  produto no `--todos`. O resto (apple-touch, PWA, Play, Android) sai do ícone em contorno.
+- **Cor fixa `#1E1A38`** no `cores.json` (o fundo do favicon), no lugar do meio do degradê (`#211C3D`).
+- **Avatares de perfil:** `perfil/avatar-512.png` e `perfil/avatar-800.png`, quadrado cheio e opaco (sem canto e sem
+  fio, como o da loja) com a composição no círculo inscrito, para quem corta redondo. Não se commitam: saem do
+  gerador.
+- **Cabeçalho da Play:** `perfil/play-cabecalho-4096x2048.jpg`, para a página de desenvolvedor.
+- No monocromático, toda cor do glifo vira forma (só o preto vira furo), o que dá a grade inteira.
+
+Onde a marca-mãe está aplicada: o `minhasuite-site` (favicon, `.ico`, apple-touch, manifest, `img/logo.png` e o
+ícone ao lado de "MinhaSuite" no cabeçalho). Na tela de entrada dos produtos, cada um usa o próprio ícone.
+
+**Checklist dos perfis** (precisa de navegador logado, fica com a sessão de operação):
+
+```bash
+marca/icones/gerar minhasuite --saida /tmp/minhasuite   # perfil/avatar-512.png e perfil/avatar-800.png
+```
+
+- [x] Organização `minhasuite` no GitHub (Settings → Profile picture): `avatar-800.png` (trocado em 31/12/2026).
+- [ ] Canal do YouTube (conta contato@minhasuite.com, YouTube Studio → Personalização → Branding → Foto): `avatar-800.png`.
+- [ ] Página de desenvolvedor da Play (Play Console → Configuração → Página do desenvolvedor; ainda não criada): ícone
+  `perfil/avatar-512.png`, imagem de cabeçalho `perfil/play-cabecalho-4096x2048.jpg` (sem texto, o ícone no centro e a
+  grade apagada em volta, porque a Play corta as bordas conforme a tela) e o texto abaixo.
+
+Texto de apresentação da página de desenvolvedor (passou pelo `humanizer`; 120 caracteres, a Play aceita até 140):
+
+> Apps para o dia a dia da casa e da empresa: dinheiro, vendas, treino, compras e viagens. Feitos no Brasil, em português.
+
+Site do desenvolvedor: `https://www.minhasuite.com`.
+
 ## Gerar
 
 ```bash
@@ -64,12 +105,14 @@ renderiza o SVG (respeita o `feDropShadow`) e o `gerar.mjs` monta as variantes. 
 | `android/icon_bg.png` | 432, opaco | fundo do adaptativo (os dois degradês, sem fio, sem canto): `adaptive_icon_background` |
 | `android/icon_mono.png` | 432, transparente | monocromático (Android 13, ícones temáticos): `adaptive_icon_monochrome` |
 | `play/icon-512.png` | 512, PNG 32 bits opaco | ícone da ficha da Play: quadrado cheio, sem canto e sem fio (a Play põe a máscara) |
-| `web/favicon.svg` | vetor | aba do navegador (`public/icon.svg`) |
-| `web/favicon.ico` | 16, 32 e 48 | aba dos navegadores sem SVG (`public/favicon.ico`) |
+| `web/favicon.svg` | vetor | aba do navegador (`public/icon.svg`); na marca-mãe, o `minhasuite-favicon.svg` |
+| `web/favicon.ico` | 16, 32 e 48 | aba dos navegadores sem SVG (`public/favicon.ico`); na marca-mãe, dos blocos cheios |
 | `web/apple-touch-icon.png` | 180, opaco | atalho do iPhone (`public/apple-touch-icon.png`) |
 | `web/icon-192.png`, `web/icon-512.png` | 192 e 512, cantos transparentes | manifest do PWA, `purpose: any` |
 | `web/icon-maskable-192.png`, `web/icon-maskable-512.png` | 192 e 512, opacos | manifest, `purpose: maskable` (composição na zona segura de 80%) |
 | `cores.json` | — | `cor` (sólida), `degrade` (as duas paradas), `tom_claro` e as escalas usadas |
+| `perfil/avatar-512.png`, `perfil/avatar-800.png` | 512 e 800, opacos | **só a marca-mãe:** avatar da organização no GitHub, do canal do YouTube e da página de desenvolvedor da Play (composição no círculo inscrito) |
+| `perfil/play-cabecalho-4096x2048.jpg` | 4096×2048, JPEG | **só a marca-mãe:** cabeçalho da página de desenvolvedor da Play |
 | `previa.png` | — | conferência: cheio, loja, camadas com o círculo seguro, máscaras redonda/quadrada/gota e ícones temáticos |
 
 ## Aplicar num produto

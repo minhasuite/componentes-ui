@@ -58,7 +58,7 @@ class TravaIds(unittest.TestCase):
     def test_marca_icones_de_verdade_passa(self):
         r = rodar()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("conferir-ids-svg: ok (11 SVGs)", r.stdout)
+        self.assertIn("conferir-ids-svg: ok (13 SVGs)", r.stdout)
 
     def test_caso_limpo_passa(self):
         with Pasta({"minhas-vendas.svg": LIMPO_VENDAS, "meu-personal.svg": LIMPO_PERSONAL}) as p:
