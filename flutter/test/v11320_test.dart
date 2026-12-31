@@ -152,6 +152,22 @@ void main() {
     expect(_topoDoDegrade(t), SsAmbientLight.tone(c.accent, background: AppColors.pageLight, ink: c.ink));
   });
 
+  testWidgets('a foto sai (image vira nula): a peça volta à cor da marca, sem a cor da foto anterior', (t) async {
+    final bytes = (await t.runAsync(() => _png(const Color(0xFFB03A2E), const Color(0xFFB03A2E))))!;
+    final foto = MemoryImage(bytes);
+    await t.runAsync(() => SsAmbientLight.dominantColor(foto));
+    Widget luz(ImageProvider? image) =>
+        _app(AppTheme.light, SizedBox(height: 80, child: SsAmbientLight(image: image)), reduzir: true);
+    await t.pumpWidget(luz(foto));
+    await t.pump();
+    final c = SsColors.of(t.element(find.byType(SsAmbientLight)));
+    final marca = SsAmbientLight.tone(c.accent, background: AppColors.pageLight, ink: c.ink);
+    expect(_topoDoDegrade(t), isNot(marca));
+    await t.pumpWidget(luz(null));
+    await t.pump();
+    expect(_topoDoDegrade(t), marca);
+  });
+
   testWidgets('com a cor da foto chega um fade curto; com "reduzir movimento", na hora', (t) async {
     Widget luz(Color cor, {bool reduzir = false}) => _app(
       AppTheme.light,

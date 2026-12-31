@@ -207,6 +207,7 @@ class _SsAmbientLightState extends State<SsAmbientLight> {
     final image = widget.image;
     if (widget.color != null || image == null) {
       _pedida = null;
+      _foto = null;
       return;
     }
     if (image == _pedida) return;
