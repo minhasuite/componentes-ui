@@ -32,6 +32,24 @@ class V11380WebTest < ComponentTest
     assert_includes page.native.to_html, "Dispensar o alerta?"
   end
 
+  test "drawer: true abre a lista num Ss::DrawerComponent com alturas no celular" do
+    items = [{ title: "a", href: "/a" }, { title: "b", tone: :warn, actions: [{ label: "Dispensar", href: "/b", method: :patch }] }]
+    render_inline(Ss::AttentionLineComponent.new(id: "avisos", items:, footer: [{ label: "Ver todas", href: "/t" }], drawer: true))
+    assert_selector 'button.ss-attention[data-ss-drawer-open="avisos"][aria-controls="avisos"]'
+    assert_no_selector "button.ss-attention[data-ss-dialog-open]"
+    assert_selector "dialog#avisos.ss-drawer.has-detents.ss-attention-dialog[data-ss-drawer-detents-value]", visible: :all
+    assert_selector "dialog#avisos .ss-drawer-handle", visible: :all
+    assert_selector "dialog#avisos ul.ss-attention-list li.ss-attention-item", count: 2, visible: :all
+    assert_selector "dialog#avisos .ss-attention-footer a[href='/t']", visible: :all
+    assert_no_selector "dialog.ss-dialog", visible: :all
+  end
+
+  test "sem drawer: continua o diálogo da v1.136.0" do
+    render_inline(Ss::AttentionLineComponent.new(id: "avisos", items: [{ title: "a", href: "/a" }, { title: "b", href: "/b" }]))
+    assert_selector 'button.ss-attention[data-ss-dialog-open="avisos"]'
+    assert_no_selector "dialog.ss-drawer", visible: :all
+  end
+
   test "item sem id:/data: continua como antes" do
     render_inline(Ss::AttentionLineComponent.new(items: [{ title: "a", href: "/a" }, { title: "b", href: "/b" }]))
     assert_selector "li.ss-attention-item:not([id])", count: 2, visible: :all
