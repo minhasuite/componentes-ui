@@ -61,6 +61,12 @@ es:
       quota_of: "%{used} de %{limit}"
       paid_only: "Solo en planes de pago"
       see_plans: "Ver planes"
+    attention_line:
+      count:
+        one: "1 cosa requiere atención"
+        other: "%{count} cosas requieren atención"
+      open_hint: "Abre la lista de avisos"
+      title: "Requieren atención"
     audit_trail:
       empty: vacío
       label: Historial de cambios

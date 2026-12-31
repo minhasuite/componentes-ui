@@ -195,6 +195,7 @@
 /* v1.110.0: o arrastar com ações na central de notificações (Ss::NotificationCenterComponent(swipe: true)), par do SsNotificationCenter(swipeActions: true). */
 @import "./v11100_ncenter_swipe_web.css";
 @import "./v11170_swap_web.css";
+@import "./v11360_attention_line_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
