@@ -1326,7 +1326,7 @@ linha de lista e card nas três densidades). Testes: `flutter/test/v11240_test.d
 
 Pedido de minhasuite/issues#438 (ui-design 4b: herói primeiro, avisos depois numa linha, uma cor de alerta, botão
 flutuante sem cobrir). **Acréscimo; nada muda para quem não usa as peças novas** (o `SsScreenHeader` e o
-`safeListPadding` só mudam dentro do `SsFabScope`). Só Flutter; o par web do `SsAttentionLine` saiu na v1.135.0 (`Ss::AttentionLineComponent`).
+`safeListPadding` só mudam dentro do `SsFabScope`). Só Flutter; o par web do `SsAttentionLine` saiu na v1.136.0 (`Ss::AttentionLineComponent`).
 
 - **`SsAttentionLine(items:, footer:, sheetTitle:, padding:)`**: a linha que resume os avisos, logo abaixo do herói.
   Sem aviso, `SizedBox.shrink()` (o `padding:` some junto); com um, o título dele; com dois ou mais,
