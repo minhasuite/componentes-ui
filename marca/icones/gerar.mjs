@@ -51,8 +51,8 @@ function montar([src, tipo, s]) {
   }
   if (tipo === 'frente' || tipo === 'maskable') out.appendChild(escalar([glifo.cloneNode(true), ponto.cloneNode(true)]));
   if (tipo === 'mono') {
-    // Uma cor só: o branco e o tom claro viram a forma; o que fica sobre o branco na cor do ícone (o recorte) vira
-    // furo. Sem a sombra. Sai por máscara para o furo ser transparente de verdade.
+    // Uma cor só: o branco e o tom claro viram a forma; qualquer outra cor do glifo vira furo. Sem a sombra. Sai por
+    // máscara para o furo ser transparente de verdade; a <mask> do próprio SVG (o cruzamento do Personal) segue nos defs.
     const g = glifo.cloneNode(true);
     g.removeAttribute('filter');
     const forma = (v) => ['#fff', '#ffffff', 'white', claro].includes(v.toLowerCase());
