@@ -63,6 +63,16 @@ jobs:
       - run: bin/rails tailwindcss:build
       - run: bin/rails test
 
+  # v1.130.0: a trava da escala de fontes (6 degraus: caption 12 … stat-num 34) reprova tamanho literal em
+  # flutter/lib, no CSS da gem e nas views da gem (rails/app). Exceção só com ss-font: ok <motivo> (seção v1.130.0
+  # do README; minhasuite/issues#457). O teste planta literais numa árvore temporária e prova que a trava falha.
+  fontes:
+    runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/test_conferir_fontes.py
+      - run: scripts/conferir-fontes.sh
+
   gerados:
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
     steps:
