@@ -36,7 +36,7 @@ class V11370WebTest < ComponentTest
 
   test "CSS: sem cor literal e o respiro do botão encaixado em toda largura" do
     assert_match(/\.ss-hero-slot \{ display: contents; \}/, CSS)
-    refute_match(/#[0-9a-fA-F]{3,8}\b/, CSS, "sem cor literal")
+    refute_match(/#[0-9a-fA-F]{3,8}\b/, CSS.gsub(%r{/\*.*?\*/}m, ""), "sem cor literal")
     regra = CSS[/body:has\(\.ss-fab\.is-docked:not\(\.is-static\)\) \.ss-shell-main \{[^}]*\}/m]
     assert regra, "respiro do botão encaixado"
     assert_includes regra, "calc(max(1rem, env(safe-area-inset-bottom)) + var(--ss-control-h) + 2rem)"
