@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.134.0
+      ref: v1.134.1
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.134.0
+      ref: v1.134.1
 ```
 
 ## Acesso
@@ -666,6 +666,31 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.134.1: ids únicos nos SVGs da família de ícones (marca/icones) e a trava na CI
+
+Correção de minhasuite/issues#431 (card minhasuite/issues#522). **Nada muda no pacote, na gem nem no desenho**: só os
+ids internos dos 10 SVGs de `marca/icones/` anteriores ao Meu Contador (o `meu-contador.svg`, da v1.134.0, já veio
+com ids `meucontador-*` e passa na trava).
+
+- **O problema:** os SVGs repetiam os ids internos (sombra, degradês, máscara) entre os ícones e, em 7 deles, dentro do
+  próprio arquivo. Com dois ícones inline na mesma página (site, painel web), um pegava a cor ou a sombra do outro.
+- **A troca:** cada id ganhou o prefixo do produto (o nome do arquivo sem hífen e um `-`: `smeucultivo` →
+  `meucultivo-smeucultivo`); onde o id aparecia duas vezes no arquivo, a 2ª definição virou `-2` e as referências
+  seguem na 1ª, como o navegador já resolvia; no Meu Personal, `s204`/`b204`/`d204`/`m204` viraram
+  `meupersonal-s`/`-b`/`-d`/`-m`. O diff de cada SVG só muda ids e `url(#…)`; a `familia.png` não muda.
+- **Saídas iguais:** `marca/icones/gerar --todos` com os SVGs antigos e com os novos dá `cores.json`, todos os PNG e o
+  `favicon.ico` iguais byte a byte; só o `web/favicon.svg` muda (é a cópia do SVG novo). Quem já aplicou a família num
+  produto só precisa trocar o `public/icon.svg` pelo novo.
+- **A trava:** `python3 scripts/conferir-ids-svg.py [pasta]` (padrão `marca/icones`, só biblioteca padrão) reprova id
+  repetido no arquivo, o mesmo id em dois arquivos, referência (`url(#x)`, `href="#x"`, `xlink:href="#x"`) sem o id
+  no arquivo e id sem o prefixo do produto, com arquivo e id na mensagem; id sem uso passa. Roda no job `gerados` da
+  CI com o `scripts/test_conferir_ids_svg.py`, que planta SVGs e prova cada caso. Regra em `marca/icones/README.md`.
+
+  ```text
+  minhas-vendas.svg: id repetido no arquivo: minhasvendas-b
+  conferir-ids-svg: 1 problema(s) nos ids (seção v1.134.1 do README)
+  ```
 
 ## v1.134.0: o ícone do Meu Contador na família (marca/icones)
 
@@ -7692,6 +7717,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.134.1` (31/12/2026): seção "v1.134.1". Correção, nada muda no pacote, na gem nem no desenho: os 10 SVGs de `marca/icones/` com ids únicos prefixados pelo produto (antes repetidos entre os ícones e, em 7, no próprio arquivo, e um ícone inline pegava a cor ou a sombra do outro), com as saídas do gerador iguais, e a trava `scripts/conferir-ids-svg.py` no job `gerados` da CI (minhasuite/issues#431, minhasuite/issues#522).
 - `v1.134.0` (31/12/2026): seção "v1.134.0". Menor, acréscimo: meu-contador.svg na família (11 ícones); pacote e gem não mudam (minhasuite/issues#527).
 - `v1.133.0` (31/12/2026): seção "v1.133.0". Menor, nada sai: `scripts/conferir-fontes.sh --produto <raiz>` confere o `lib/` de um app Flutter (tamanho de fonte literal e os nomes antigos `micro`/`label`/`meta`/`sub`/`set`/`md`/`lg`/`headerTitle` do `AppType`, com o nome novo na mensagem; sem `lib/` sai com 2) e o passo pronto para a CI do app, que acha o script da mesma tag pelo `.dart_tool/package_config.json`; o pacote e a gem não mudam (minhasuite/issues#461).
 - `v1.132.0` (31/12/2026): seção "v1.132.0". Menor, acréscimo, nada muda para quem não usa: `SsAmbientLight` (a cor dominante da foto, menos saturada e misturada ao fundo, num degradê parado no topo, com texto e ícones da barra de status a 4,5:1 ou mais com qualquer foto), a opção `ambient:` do `SsSliverHeader` (pinta a faixa da barra de status e da barra) e o `SsHalo`/`SsHeroCard(halo: true)` (brilho atrás do número de destaque só no escuro) (minhasuite/issues#465).

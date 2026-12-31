@@ -91,8 +91,8 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   test('versão 1.116.0', () {
-    expect(ssComponentesUiVersion, '1.134.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.134.0'));
+    expect(ssComponentesUiVersion, '1.134.1');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.134.1'));
   });
 
   for (final largura in [150.0, 328.0]) {
