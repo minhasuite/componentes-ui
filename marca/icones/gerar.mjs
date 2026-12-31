@@ -2,6 +2,8 @@
 //   node gerar.mjs <produto>|--todos <pasta-de-saída>
 // Lê /icones/<produto>.svg e escreve a lista do README em <saída> (um produto) ou <saída>/<produto> (--todos).
 // O desenho não muda: cada variante só recombina as peças do SVG (fundo, escurecido, fio de luz, glifo, ponto).
+// <produto>-favicon.svg ao lado (só a marca-mãe) é o desenho para 16 a 48 px: vira o favicon (SVG e .ico) e não conta
+// como produto no --todos.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,9 +14,42 @@ const [alvo, saida] = process.argv.slice(2);
 const SEGURO_ADAPTATIVO = (50 * 66) / 108; // raio do círculo seguro do adaptativo (66 de 108), em unidades do SVG
 const SEGURO_MASKABLE = 40; // zona segura do maskable do PWA: círculo de 80% do lado
 const FOLGA = 0.98; // um respiro para a borda antisserrilhada não encostar no limite
+const SEGURO_PERFIL = 50; // avatar de perfil: o site corta redondo, a composição cabe no círculo inscrito
+// A marca-mãe (minhasuite/issues#528) foge da regra de dois tons: a cor sólida é a tinta da marca (o fundo do
+// favicon), não o meio do degradê, e só ela tem os avatares de perfil (organização no GitHub, YouTube, Play) e o
+// cabeçalho da página de desenvolvedor da Play (4096×2048).
+const MARCA_MAE = { minhasuite: { cor: '#1E1A38', perfil: [512, 800], cabecalho: [4096, 2048] } };
+
+// Cabeçalho da página de desenvolvedor da Play: sem texto (a Play corta as bordas conforme a tela), o ícone no centro e
+// a grade dele repetida em contorno, bem apagada, sobre a tinta da marca. Opaco.
+async function cabecalho(src, [w, h]) {
+  const cores = [...src.matchAll(/<rect x="\d+" y="\d+" width="20" height="20" rx="6" stroke="(#[0-9A-Fa-f]{6})"/g)].map((m) => m[1]);
+  const [de, ate] = cores.length ? src.match(/stop-color="(#[0-9A-Fa-f]{6})"/g).map((m) => m.slice(12, 19)) : [];
+  const passo = 256; const lado = 92; const fio = 22;
+  let grade = '';
+  for (let y = -passo / 2, l = 0; y < h; y += passo, l++) {
+    for (let x = -passo / 2, c = 0; x < w; x += passo, c++) {
+      const d = Math.hypot(x + passo / 2 - w / 2, y + passo / 2 - h / 2) / (w / 2);
+      const op = Math.max(0, 0.12 - 0.08 * d).toFixed(3);
+      grade += `<rect x="${x + (passo - lado) / 2}" y="${y + (passo - lado) / 2}" width="${lado}" height="${lado}" rx="28" fill="none" stroke="${cores[(l * 2 + c) % cores.length]}" stroke-width="${fio}" opacity="${op}"/>`;
+    }
+  }
+  const tam = 880;
+  const html = '<!doctype html><html><head><style>html,body{margin:0}svg{display:block}</style></head><body>'
+    + `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`
+    + `<defs><linearGradient id="cab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${de}"/><stop offset="1" stop-color="${ate}"/></linearGradient>`
+    + `<radialGradient id="luz" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8F80FF" stop-opacity=".22"/><stop offset="1" stop-color="#8F80FF" stop-opacity="0"/></radialGradient></defs>`
+    + `<rect width="${w}" height="${h}" fill="url(#cab)"/>${grade}`
+    + `<circle cx="${w / 2}" cy="${h / 2}" r="${tam}" fill="url(#luz)"/>`
+    + `${src.replace('<svg ', `<svg x="${(w - tam) / 2}" y="${(h - tam) / 2}" width="${tam}" height="${tam}" `)}</svg></body></html>`;
+  await page.setViewportSize({ width: w, height: h });
+  await page.setContent(html);
+  const buf = await page.screenshot({ type: 'jpeg', quality: 92, clip: { x: 0, y: 0, width: w, height: h } });
+  return buf;
+}
 
 const produtos = alvo === '--todos'
-  ? fs.readdirSync(FONTE).filter((f) => f.endsWith('.svg')).map((f) => f.replace(/\.svg$/, '')).sort()
+  ? fs.readdirSync(FONTE).filter((f) => f.endsWith('.svg') && !f.endsWith('-favicon.svg')).map((f) => f.replace(/\.svg$/, '')).sort()
   : [alvo];
 
 // Monta a variante a partir do SVG da família. Roda no navegador (DOMParser); precisa ser autocontida.
@@ -24,10 +59,10 @@ function montar([src, tipo, s]) {
   const doc = new DOMParser().parseFromString(src, 'image/svg+xml');
   const kids = [...doc.documentElement.children];
   const defs = kids.find((e) => e.tagName === 'defs');
-  const [base, escurecido] = kids.filter((e) => e.tagName === 'rect'); // o 3º rect é o fio de luz: só no cheio
+  // Os rects sem contorno são o fundo (base e, se houver, o escurecido); o de contorno é o fio de luz: só no cheio.
+  const fundos = kids.filter((e) => e.tagName === 'rect' && !e.hasAttribute('stroke'));
   const glifo = kids.find((e) => e.tagName === 'g');
   const ponto = kids.find((e) => e.tagName === 'circle');
-  const claro = (ponto.getAttribute('fill') || '').toLowerCase();
   const el = (nome, attrs = {}) => {
     const e = doc.createElementNS(ns, nome);
     for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
@@ -42,8 +77,7 @@ function montar([src, tipo, s]) {
   };
   out.appendChild(defs.cloneNode(true));
   if (['loja', 'fundo', 'maskable'].includes(tipo)) {
-    out.appendChild(quadrado(base));
-    out.appendChild(quadrado(escurecido));
+    fundos.forEach((r) => out.appendChild(quadrado(r)));
   }
   if (tipo === 'loja') {
     out.appendChild(glifo.cloneNode(true));
@@ -51,11 +85,12 @@ function montar([src, tipo, s]) {
   }
   if (tipo === 'frente' || tipo === 'maskable') out.appendChild(escalar([glifo.cloneNode(true), ponto.cloneNode(true)]));
   if (tipo === 'mono') {
-    // Uma cor só: o branco e o tom claro viram a forma; qualquer outra cor do glifo vira furo. Sem a sombra. Sai por
-    // máscara para o furo ser transparente de verdade; a <mask> do próprio SVG (o cruzamento do Personal) segue nos defs.
+    // Uma cor só: todo traço e preenchimento do glifo vira a forma (o branco e o tom claro nos produtos, as quatro
+    // cores na marca-mãe); só o preto vira furo. Sem a sombra. Sai por máscara para o furo ser transparente de verdade;
+    // a <mask> do próprio SVG (o cruzamento do Personal) segue nos defs.
     const g = glifo.cloneNode(true);
     g.removeAttribute('filter');
-    const forma = (v) => ['#fff', '#ffffff', 'white', claro].includes(v.toLowerCase());
+    const forma = (v) => !['#000', '#000000', 'black'].includes(v.toLowerCase());
     for (const n of [g, ...g.querySelectorAll('*')]) {
       for (const a of ['fill', 'stroke']) {
         const v = n.getAttribute(a);
@@ -98,7 +133,7 @@ async function medir(svg) {
 }
 
 // Cores do degradê de base (o gradiente do 1º rect) e a cor sólida (o meio dele, em sRGB).
-function cores(src) {
+function cores(src, produto) {
   const id = src.match(/<rect width="100" height="100" rx="23" fill="url\(#([^)]+)\)"/)[1];
   const grad = src.match(new RegExp(`<linearGradient id="${id}"[^>]*>(.*?)</linearGradient>`))[1];
   const stops = [...grad.matchAll(/stop-color="(#[0-9A-Fa-f]{6})"/g)].map((m) => m[1].toUpperCase());
@@ -106,7 +141,7 @@ function cores(src) {
   const [a, b] = stops.map(rgb);
   const meio = `#${a.map((v, i) => Math.round((v + b[i]) / 2).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
   const claro = src.match(/<circle cx="82" cy="18" r="3\.2" fill="(#[0-9A-Fa-f]{6})"/)[1].toUpperCase();
-  return { cor: meio, degrade: stops, tom_claro: claro };
+  return { cor: MARCA_MAE[produto]?.cor || meio, degrade: stops, tom_claro: claro };
 }
 
 const CRC = Array.from({ length: 256 }, (_, n) => {
@@ -207,7 +242,14 @@ async function previa(produto, arq, c) {
     <figure><div class="seg claro" style="padding:0"><img src="${dataUrl(arq.mono)}" style="filter:invert(1)"><div class="q" style="border-color:rgba(0,0,0,.4)"></div><div class="c" style="border-color:#000"></div></div><figcaption>monocromático (em preto aqui)</figcaption></figure>
   </div>
   <h2>Colorido nas máscaras do lançador</h2><div class="l">${colorido}</div>
-  <h2>Ícones temáticos (camada monocromática tingida pelo sistema)</h2><div class="l">${tema}</div>
+  <h2>Ícones temáticos (camada monocromática tingida pelo sistema)</h2><div class="l">${tema}</div>${arq.favicon ? `
+  <h2>Favicon (blocos cheios, para 16 a 48 px) e avatar de perfil (o site corta redondo)</h2><div class="l">
+    ${[16, 32, 48].map((t) => `<figure><img src="${dataUrl(arq.favicon[t])}" width="${t}" height="${t}"><figcaption>${t}</figcaption></figure>`).join('')}
+    <figure><div class="claro" style="display:flex;gap:8px;align-items:center">${[16, 32].map((t) => `<img src="${dataUrl(arq.favicon[t])}" width="${t}" height="${t}">`).join('')}</div><figcaption>sobre claro</figcaption></figure>
+  </div>` : ''}${arq.perfil ? `<div class="l" style="margin-top:18px">
+    <figure><img src="${dataUrl(arq.perfil)}" width="150" style="border-radius:50%"><figcaption>avatar redondo (perfil/avatar-800.png, composição a ${arq.escalaPerfil.toFixed(3)})</figcaption></figure>
+    <figure><img src="${dataUrl(arq.perfil)}" width="150" style="border-radius:18%"><figcaption>avatar quadrado</figcaption></figure>
+  </div>` : ''}
   </body></html>`;
   await page.setViewportSize({ width: 1144, height: 400 });
   await page.setContent(html);
@@ -226,7 +268,10 @@ for (const produto of produtos) {
   const escala = Math.min(1, (SEGURO_ADAPTATIVO * FOLGA) / raio);
   const escalaMask = Math.min(1, (SEGURO_MASKABLE * FOLGA) / raio);
 
-  const arq = { escala, escalaMask };
+  const escalaPerfil = Math.min(1, (SEGURO_PERFIL * FOLGA) / raio);
+  const arq = { escala, escalaMask, escalaPerfil };
+  const arquivoFavicon = path.join(FONTE, `${produto}-favicon.svg`);
+  const favicon = fs.existsSync(arquivoFavicon) ? fs.readFileSync(arquivoFavicon, 'utf8') : src;
   arq.cheio = await png(src, 1024);
   arq.fg = await png(await v('frente', escala), 432);
   arq.bg = await png(await v('fundo'), 432, true);
@@ -241,14 +286,29 @@ for (const produto of produtos) {
   escreve('android/icon_mono.png', arq.mono);
   escreve('android/splash.png', arq.splash);
   escreve('play/icon-512.png', arq.loja);
-  escreve('web/favicon.svg', src);
-  escreve('web/favicon.ico', ico(await Promise.all([16, 32, 48].map(async (size) => ({ size, buf: await png(src, size) })))));
+  escreve('web/favicon.svg', favicon);
+  const icoPngs = [];
+  for (const size of [16, 32, 48]) icoPngs.push({ size, buf: await png(favicon, size) }); // uma página: um de cada vez
+  escreve('web/favicon.ico', ico(icoPngs));
+  if (favicon !== src) arq.favicon = Object.fromEntries(icoPngs.map(({ size, buf }) => [size, buf]));
+  const perfil = MARCA_MAE[produto]?.perfil || [];
+  if (perfil.length) fs.mkdirSync(path.join(dir, 'perfil'), { recursive: true });
+  for (const size of perfil) {
+    // Quadrado cheio (sem canto e sem fio, como o da loja), opaco, com a composição no círculo inscrito.
+    const buf = await png(await v('maskable', escalaPerfil), size, true);
+    escreve(`perfil/avatar-${size}.png`, buf);
+    arq.perfil = buf;
+  }
+  if (MARCA_MAE[produto]?.cabecalho) {
+    const [w, h] = MARCA_MAE[produto].cabecalho;
+    escreve(`perfil/play-cabecalho-${w}x${h}.jpg`, await cabecalho(src, [w, h]));
+  }
   escreve('web/apple-touch-icon.png', await png(await v('loja'), 180, true));
   for (const size of [192, 512]) {
     escreve(`web/icon-${size}.png`, await png(src, size));
     escreve(`web/icon-maskable-${size}.png`, await png(await v('maskable', escalaMask), size, true));
   }
-  const c = cores(src);
+  const c = cores(src, produto);
   escreve('cores.json', `${JSON.stringify({ produto, ...c, escala_adaptativo: +escala.toFixed(4), escala_maskable: +escalaMask.toFixed(4) }, null, 2)}\n`);
   escreve('previa.png', await previa(produto, arq, c));
   console.log(`${produto}: cor ${c.cor} (degradê ${c.degrade.join(' → ')}, tom claro ${c.tom_claro}) · ${dir}`);

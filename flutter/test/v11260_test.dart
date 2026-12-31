@@ -46,12 +46,12 @@ void main() {
   });
 
   test('versão atual; seção da v1.126.0 no README e linha em Versões', () {
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.134.1'));
-    expect(ssComponentesUiVersion, '1.134.1');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.135.0'));
+    expect(ssComponentesUiVersion, '1.135.0');
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.126.0: as peças da raiz do pacote Flutter na grade de 8'));
     expect(readme, contains('- `v1.126.0` ('));
-    expect(readme, contains('ref: v1.134.1'));
+    expect(readme, contains('ref: v1.135.0'));
     expect(readme.indexOf('## v1.126.0'), lessThan(readme.indexOf('## v1.125.0')));
   });
 }
