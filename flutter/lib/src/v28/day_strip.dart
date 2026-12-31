@@ -116,11 +116,11 @@ class SsDayStrip extends StatelessWidget {
               children: [
                 Text(
                   startLabel ?? days.first.label,
-                  style: AppTheme.number(context, size: AppType.detail - 1, color: c.muted),
+                  style: AppTheme.number(context, size: AppType.detail, color: c.muted),
                 ),
                 Text(
                   endLabel ?? days.last.label,
-                  style: AppTheme.number(context, size: AppType.detail - 1, color: c.muted),
+                  style: AppTheme.number(context, size: AppType.detail, color: c.muted),
                 ),
               ],
             ),

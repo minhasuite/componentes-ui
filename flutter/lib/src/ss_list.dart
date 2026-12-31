@@ -353,7 +353,7 @@ class SsAvatar extends StatelessWidget {
                       textScaler: TextScaler.noScaling,
                       style: AppTheme.number(
                         context,
-                        size: math.max(10, size * .22),
+                        size: math.max(AppType.caption, size * .22),
                         weight: FontWeight.w600,
                         color: AppColors.onDark,
                       ),

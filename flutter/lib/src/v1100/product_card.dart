@@ -119,7 +119,7 @@ class SsProductCard extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: SsAmount(price!, size: d.font(20), weight: FontWeight.w600),
+                            child: SsAmount(price!, size: d.font(AppType.title), weight: FontWeight.w600),
                           ),
                         ),
                       )

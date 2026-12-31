@@ -305,7 +305,7 @@ class SsLocalePicker extends StatelessWidget {
                           borderRadius: BorderRadius.circular(d.radiusField - 4),
                         ),
                         child: showFlag && l.flag != null
-                            ? Text(l.flag!, style: TextStyle(fontSize: d.font(18)))
+                            ? Text(l.flag!, style: TextStyle(fontSize: d.font(AppType.title)))
                             : Text(
                                 shortCode(l.code),
                                 style: TextStyle(

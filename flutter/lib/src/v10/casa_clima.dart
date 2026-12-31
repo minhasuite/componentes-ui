@@ -168,7 +168,12 @@ class SsWeatherCard extends StatelessWidget {
                         ),
                       Text(
                         _t(temperature),
-                        style: AppTheme.number(context, size: dn.font(52), weight: FontWeight.w500, color: c.ink),
+                        style: AppTheme.number(
+                          context,
+                          size: dn.font(AppType.statNum),
+                          weight: FontWeight.w500,
+                          color: c.ink,
+                        ),
                       ),
                       if (sensacao != null)
                         Text(

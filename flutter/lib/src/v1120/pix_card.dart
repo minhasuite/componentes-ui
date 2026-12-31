@@ -245,7 +245,7 @@ class _SsPixCardState extends State<SsPixCard> {
             excludeSemantics: true,
             child: Text(
               amount == null ? br.pixAnyAmount : f.money(amount),
-              style: AppTheme.number(context, size: d.font(28), weight: FontWeight.w700, color: c.ink),
+              style: AppTheme.number(context, size: d.font(AppType.screenTitle), weight: FontWeight.w700, color: c.ink),
             ),
           ),
           if (receiver != null && receiver.isNotEmpty) ...[

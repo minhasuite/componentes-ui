@@ -237,7 +237,7 @@ class _SsDateStripState extends State<SsDateStrip> {
                 Text(
                   '${d.day}',
                   textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
-                  style: AppTheme.number(context, size: eSel ? 22 : 18, color: fg),
+                  style: AppTheme.number(context, size: AppType.title, color: fg),
                 ),
                 const SizedBox(height: SsSpace.inGroup),
                 Text(

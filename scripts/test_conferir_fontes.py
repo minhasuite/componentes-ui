@@ -74,13 +74,41 @@ class TravaFontes(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout)
 
     def test_dart(self):
-        ruins = ["TextStyle(fontSize: 13)", "copyWith(fontSize: 21.5)", "AppTheme.number(context, size: 22)"]
-        bons = ["TextStyle(fontSize: AppType.detail)", "TextStyle(fontSize: size * .4)",
-                "AppTheme.number(context, size: AppType.title)", "Icon(Icons.add, size: 18)"]
+        ruins = [
+            "TextStyle(fontSize: 13)", "copyWith(fontSize: 21.5)", "AppTheme.number(context, size: 22)",
+            "TextStyle(fontSize: head ? 13 : 13.5)", "TextStyle(fontSize: d.font(15))",
+            "TextStyle(fontSize: AppType.caption - 1)", "TextStyle(\n  color: c,\n  fontSize:\n    on ? 11 : AppType.body,\n)",
+            "AppTheme.number(\n  context,\n  size: math.max(10, size * .22),\n  weight: w,\n)",
+            "AppTheme.number(context, size: eSel ? 22 : 18, color: fg)",
+        ]
+        bons = [
+            "TextStyle(fontSize: AppType.detail)", "TextStyle(fontSize: size * .4)",
+            "AppTheme.number(context, size: AppType.title)", "Icon(Icons.add, size: 18)",
+            "TextStyle(fontSize: d.font(AppType.body))", "TextStyle(fontSize: r > 40 ? AppType.detail : AppType.caption)",
+            "AppTheme.number(\n  context,\n  size: math.max(AppType.caption, size * .22),\n)",
+            "TextStyle(fontSize: AppType.body, height: 1.3, letterSpacing: -0.2)",
+            "TextStyle(fontSize: AppType.body) // fontSize: 13 no comentário",
+        ]
         for l in ruins:
-            self.assertTrue(any(p.search(l) for p in (cf.DART_FONTSIZE, cf.DART_NUMBER)), l)
+            self.assertTrue(cf.problemas_dart(l), l)
         for l in bons:
-            self.assertFalse(any(p.search(l) for p in (cf.DART_FONTSIZE, cf.DART_NUMBER)), l)
+            self.assertFalse(cf.problemas_dart(l), l)
+
+    def test_dart_multilinha_plantado_reprova_e_marca_libera(self):
+        ruim = "final s = TextStyle(\n  color: c,\n  fontSize: head ? 13 : 13.5,\n);\n"
+        with ArvoreTemporaria({DART: ruim}) as raiz:
+            r = rodar(raiz)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn(":3:", r.stdout)
+        ok = "final s = TextStyle(\n  color: c,\n  fontSize: 17, // ss-font: ok botão da Apple (HIG)\n);\n"
+        with ArvoreTemporaria({DART: ok}) as raiz:
+            self.assertEqual(rodar(raiz).returncode, 0)
+
+    def test_view_classe_com_ponto(self):
+        for l in ('<p class="text-[.75rem]">', '<p class="text-[13px]">', '<p class="text-lg">'):
+            self.assertTrue(cf.VIEW_CLASSE.search(l), l)
+        for l in ('<p class="text-[var(--ss-text-body)]">', '<p class="text-caption text-sm">'):
+            self.assertFalse(cf.VIEW_CLASSE.search(l), l)
 
     def test_css_valores(self):
         bons = [

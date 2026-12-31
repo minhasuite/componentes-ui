@@ -726,8 +726,9 @@ de 12. São 6 degraus pelo uso, os mesmos no app e no web (regra da skill `ui-de
   termostato, teclado, mostrador, anel), as aspas do `.ss-review`, e a tipografia de cartaz do login (`.ss-auth-word`,
   `aria-hidden`, e o dia da folhinha `.ss-auth-day`, de 52 a 304 px).
 
-**A trava (`scripts/conferir-fontes.sh`, job `fontes` da CI):** reprova `fontSize: <número>` e
-`AppTheme.number(size: <número>)` em `flutter/lib`; `font-size`/`font:` com número em rem, px, em, pt ou %, mesmo
+**A trava (`scripts/conferir-fontes.sh`, job `fontes` da CI):** reprova número solto na expressão de
+`fontSize:` e do `size:` de `AppTheme.number(...)` em `flutter/lib`, mesmo em várias linhas (`13`,
+`head ? 13 : 13.5`, `d.font(15)`, `AppType.caption - 1`; `size * .4` e `r > 40 ? …` passam); `font-size`/`font:` com número em rem, px, em, pt ou %, mesmo
 dentro de `calc()`/`clamp()`, em `rails/app/assets`; e `text-[<número>…]`, `text-lg` e `text-2xl` em diante nas views
 da gem (`rails/app`). A vitrine (`rails/sample`) e os catálogos ficam de fora. `python3 scripts/test_conferir_fontes.py`
 planta literais numa árvore temporária e prova que ela falha.

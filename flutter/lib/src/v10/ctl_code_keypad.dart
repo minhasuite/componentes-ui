@@ -333,7 +333,11 @@ class _SsCodeKeypadState extends State<SsCodeKeypad> with SingleTickerProviderSt
                     ? Icon(Icons.backspace_outlined, size: d.iconSize + 4, color: ativo ? c.ink2 : c.muted2)
                     : Text(
                         k,
-                        style: AppTheme.number(context, size: d.font(24), color: _travado ? c.muted : c.ink),
+                        style: AppTheme.number(
+                          context,
+                          size: d.font(AppType.screenTitle),
+                          color: _travado ? c.muted : c.ink,
+                        ),
                       ),
               ),
             ),

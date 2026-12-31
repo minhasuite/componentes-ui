@@ -444,7 +444,7 @@ class AppType {
   /// 14: texto secundário e meta (sob o título, na linha da lista, ajuda).
   static const detail = 14.0;
 
-  /// 16: corpo (texto corrido, campo, botão, item de lista). Era 15 até a v1.129.
+  /// 16: corpo (texto corrido, campo, botão, item de lista). Era 15 até a v1.130.
   static const body = 16.0;
 
   /// 20: título de seção e de card.
@@ -456,35 +456,35 @@ class AppType {
   /// 34: número de destaque (saldo, total, indicador).
   static const statNum = 34.0;
 
-  /// Apelido da v1.129 (10). Sai na versão seguinte.
+  /// Apelido da v1.130 (10). Sai na versão seguinte.
   @Deprecated('Use AppType.caption (12). O apelido sai na versão seguinte.')
   static const micro = caption;
 
-  /// Apelido da v1.129 (11). Sai na versão seguinte.
+  /// Apelido da v1.130 (11). Sai na versão seguinte.
   @Deprecated('Use AppType.caption (12). O apelido sai na versão seguinte.')
   static const label = caption;
 
-  /// Apelido da v1.129 (12). Sai na versão seguinte.
+  /// Apelido da v1.130 (12). Sai na versão seguinte.
   @Deprecated('Use AppType.caption (12). O apelido sai na versão seguinte.')
   static const meta = caption;
 
-  /// Apelido da v1.129 (13). Sai na versão seguinte.
+  /// Apelido da v1.130 (13). Sai na versão seguinte.
   @Deprecated('Use AppType.detail (14). O apelido sai na versão seguinte.')
   static const sub = detail;
 
-  /// Apelido da v1.129 (14). Sai na versão seguinte.
+  /// Apelido da v1.130 (14). Sai na versão seguinte.
   @Deprecated('Use AppType.detail (14). O apelido sai na versão seguinte.')
   static const set = detail;
 
-  /// Apelido da v1.129 (16). Sai na versão seguinte.
+  /// Apelido da v1.130 (16). Sai na versão seguinte.
   @Deprecated('Use AppType.body (16). O apelido sai na versão seguinte.')
   static const md = body;
 
-  /// Apelido da v1.129 (18). Sai na versão seguinte.
+  /// Apelido da v1.130 (18). Sai na versão seguinte.
   @Deprecated('Use AppType.title (20). O apelido sai na versão seguinte.')
   static const lg = title;
 
-  /// Apelido da v1.129 (20). Sai na versão seguinte.
+  /// Apelido da v1.130 (20). Sai na versão seguinte.
   @Deprecated('Use AppType.title (20). O apelido sai na versão seguinte.')
   static const headerTitle = title;
 

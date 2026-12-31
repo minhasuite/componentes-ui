@@ -268,11 +268,7 @@ class _SsFlowDiagramState extends State<SsFlowDiagram> with SingleTickerProvider
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: c.muted,
-                        fontSize: k < 1 ? AppType.caption - 1 : AppType.caption,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),

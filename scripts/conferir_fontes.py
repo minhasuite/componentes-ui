@@ -5,7 +5,8 @@
 
 Confere o que os produtos herdam (a vitrine rails/sample e os catálogos ficam de fora):
 
-- flutter/lib/**/*.dart: `fontSize: <número>` e `AppTheme.number(..., size: <número>)`. O tamanho vem do
+- flutter/lib/**/*.dart: número solto na expressão de `fontSize:`, de `d.font(...)` e do `size:` de
+  `AppTheme.number(...)`, mesmo em várias linhas (multiplicar ou dividir outro tamanho passa). O tamanho vem do
   AppType (caption, detail, body, title, screenTitle, statNum), multiplicado pela densidade se for o caso.
 - rails/app/assets/**/*.css: `font-size:` e o atalho `font:`. Só var(--ss-text-*) (também como limite de
   clamp/min/max), inherit/initial/unset/revert e 0. Número com unidade fixa (rem, px, em, pt, %, ex, ch), mesmo
@@ -25,9 +26,13 @@ import sys
 
 MARCA = re.compile(r"ss-font:\s*ok\s+[^\s*%/][^*%]*")
 
-# Dart
-DART_FONTSIZE = re.compile(r"\bfontSize\s*:\s*-?\d*\.?\d")
-DART_NUMBER = re.compile(r"\bnumber\([^)]*\bsize\s*:\s*-?\d*\.?\d")
+# Dart: a expressão de `fontSize:` e do `size:` de `AppTheme.number(...)`, mesmo em várias linhas. Número solto
+# na expressão (`13`, `head ? 13 : 13.5`, `d.font(15)`, `AppType.caption - 1`) reprova; número que só multiplica
+# ou divide outro tamanho (`size * .4`, pelo tamanho do componente) ou que entra numa comparação (`r > 40`) passa.
+DART_FONTSIZE = re.compile(r"\bfontSize\s*:")
+DART_NUMBER = re.compile(r"\bnumber\(")
+DART_SIZE = re.compile(r"\bsize\s*:")
+DART_LITERAL = re.compile(r"(?<![\w$.])(?:\d+(?:\.\d+)?|\.\d+)(?![\w$.])")
 
 # CSS
 CSS_DECL = re.compile(r"(?<![\w-])(font-size|font)\s*:\s*([^;{}]+)")
@@ -38,7 +43,7 @@ PALAVRAS = re.compile(r"\b(xx-small|x-small|small|medium|large|x-large|xx-large|
 OK_SOZINHO = re.compile(r"^\s*(inherit|initial|unset|revert|revert-layer|0)\s*(!important)?\s*$")
 
 # Views
-VIEW_CLASSE = re.compile(r"\btext-(\[\s*\d[^\]]*\]|lg|[2-9]xl)(?![\w-])")
+VIEW_CLASSE = re.compile(r"\btext-(\[\s*\.?\d[^\]]*\]|lg|[2-9]xl)(?![\w-])")
 
 
 def marcadas(linhas):
@@ -99,6 +104,75 @@ def conferir_css(caminho, rel):
     return achados
 
 
+def sem_comentarios_dart(texto):
+    """Troca comentários // e /* */ por espaço, mantendo as posições (as aspas ficam como estão)."""
+    def tira(m):
+        return re.sub(r"[^\n]", " ", m.group(0))
+    texto = re.sub(r"/\*.*?\*/", tira, texto, flags=re.S)
+    return re.sub(r"(?<![:'\"])//[^\n]*", tira, texto)
+
+
+def _expressao(texto, i):
+    """A expressão que começa em i e vai até a vírgula, ')' ou ';' do mesmo nível."""
+    nivel = 0
+    for j in range(i, len(texto)):
+        c = texto[j]
+        if c in "([{":
+            nivel += 1
+        elif c in ")]}":
+            if nivel == 0:
+                return j
+            nivel -= 1
+        elif c in ",;" and nivel == 0:
+            return j
+    return len(texto)
+
+
+def _numero_solto(expr):
+    """O primeiro número da expressão que não está só multiplicando ou dividindo, ou None."""
+    for m in DART_LITERAL.finditer(expr):
+        antes = expr[: m.start()].rstrip()
+        depois = expr[m.end():].lstrip()
+        if antes.endswith(("*", "/")) or depois.startswith(("*", "/")):
+            continue
+        if antes.endswith(("<", ">", "=")) or depois.startswith(("<", ">", "=", "!")):
+            continue
+        return m.group(0)
+    return None
+
+
+def problemas_dart(texto):
+    """[(posição, trecho)] de cada tamanho de fonte literal do código Dart (sem os comentários)."""
+    limpo = sem_comentarios_dart(texto)
+    achados = []
+    for m in DART_FONTSIZE.finditer(limpo):
+        fim = _expressao(limpo, m.end())
+        if _numero_solto(limpo[m.end():fim]):
+            achados.append((m.start(), limpo[m.start():fim]))
+    for m in DART_NUMBER.finditer(limpo):
+        fim = _expressao(limpo, m.end())
+        while fim < len(limpo) and limpo[fim] == ",":
+            fim = _expressao(limpo, fim + 1)
+        for s in DART_SIZE.finditer(limpo, m.end(), fim):
+            if _numero_solto(limpo[s.end():_expressao(limpo, s.end())]):
+                achados.append((m.start(), limpo[m.start():fim + 1]))
+                break
+    return sorted(achados)
+
+
+def conferir_dart(caminho, rel):
+    texto = open(caminho, encoding="utf-8").read()
+    cobertas = marcadas(texto.split("\n"))
+    achados = []
+    for pos, trecho in problemas_dart(texto):
+        inicio = texto.count("\n", 0, pos) + 1
+        fim = inicio + trecho.count("\n")
+        if any(l in cobertas for l in range(inicio, fim + 1)):
+            continue
+        achados.append(f"{rel}:{inicio}: {' '.join(trecho.split())}")
+    return achados
+
+
 def conferir_linhas(caminho, rel, padroes, comentario):
     linhas = open(caminho, encoding="utf-8").read().split("\n")
     cobertas = marcadas(linhas)
@@ -126,7 +200,7 @@ def conferir(raiz):
     achados = []
     lib = os.path.join(raiz, "flutter", "lib")
     for a in arquivos(lib, (".dart",)):
-        achados += conferir_linhas(a, os.path.relpath(a, raiz), [DART_FONTSIZE, DART_NUMBER], "//")
+        achados += conferir_dart(a, os.path.relpath(a, raiz))
     assets = os.path.join(raiz, "rails", "app", "assets")
     for a in arquivos(assets, (".css",)):
         achados += conferir_css(a, os.path.relpath(a, raiz))

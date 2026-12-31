@@ -614,7 +614,7 @@ class SsPlanCompareTable extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: color,
-            fontSize: head ? 13 : 13.5,
+            fontSize: AppType.detail,
             fontWeight: head || on ? FontWeight.w800 : FontWeight.w600,
           ),
         ),
