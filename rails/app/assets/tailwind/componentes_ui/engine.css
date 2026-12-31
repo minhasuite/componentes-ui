@@ -220,7 +220,7 @@
   --color-warn-soft: var(--warn-soft);
 }
 
-/* v1.130.0: as utilitárias da escala de 6 degraus (text-caption … text-stat-num), ligadas às --ss-text-* abaixo.
+/* v1.131.0: as utilitárias da escala de 6 degraus (text-caption … text-stat-num), ligadas às --ss-text-* abaixo.
    `inline` para a utilitária ler a --ss-text-* do próprio elemento (a densidade pode estar num pedaço da página). */
 @theme inline {
   --text-caption: var(--ss-text-caption);
@@ -237,7 +237,7 @@
   --text-stat-num--line-height: 1.1;
 }
 
-/* v1.130.0: a escala de fontes da suíte, 6 degraus pelo uso, os mesmos do AppType do app (skill ui-design §4):
+/* v1.131.0: a escala de fontes da suíte, 6 degraus pelo uso, os mesmos do AppType do app (skill ui-design §4):
    caption 12 (legenda, selo), detail 14 (secundário, meta), body 16 (corpo), title 20 (título de seção e card),
    screen-title 28 (título de tela), stat-num 34 (número de destaque). Em rem (segue o zoom e a fonte do navegador)
    vezes a densidade (--ss-font-scale, v11_densidade.css). Declaradas também em [data-ss-density] para a conta

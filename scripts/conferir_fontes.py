@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v1.130.0: a trava da escala de fontes (6 degraus: 12, 14, 16, 20, 28, 34; skill ui-design §4).
+"""v1.131.0: a trava da escala de fontes (6 degraus: 12, 14, 16, 20, 28, 34; skill ui-design §4).
 
     scripts/conferir-fontes.sh [raiz]     (raiz padrão: a do repo; sai com 1 se achar algo)
 
@@ -17,7 +17,7 @@ Confere o que os produtos herdam (a vitrine rails/sample e os catálogos ficam d
 Exceção por linha, sempre com motivo: `// ss-font: ok <motivo>` (Dart), `/* ss-font: ok <motivo> */` (CSS) ou
 `<%# ss-font: ok <motivo> %>` (view), no fim da linha ou sozinha na linha de cima. Hoje: Apple/Cupertino (HIG),
 aspas decorativas, campo invisível do OTP, monograma/número pelo tamanho do componente, em relativo ao pai,
-cartaz decorativo do login. Seção v1.130.0 do README.
+cartaz decorativo do login. Seção v1.131.0 do README.
 """
 import os
 import re

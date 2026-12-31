@@ -429,7 +429,7 @@ class AppShadows {
 
 /// Escala tipográfica (px lógicos). Manrope para UI, DM Mono tabular p/ números.
 ///
-/// v1.130.0: 6 degraus pelo uso, os mesmos do web (`--ss-text-*` e as
+/// v1.131.0: 6 degraus pelo uso, os mesmos do web (`--ss-text-*` e as
 /// utilitárias `text-caption` … `text-stat-num` da gem). É a regra da skill
 /// `ui-design` §4: nada abaixo de 12, no máximo 6 tamanhos, e o valor no meio
 /// de dois degraus sobe pelo papel (13→14, 15→16, 18→20). A densidade

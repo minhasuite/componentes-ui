@@ -322,7 +322,7 @@ class _SsAuthLayoutState extends State<SsAuthLayout> {
 
   TextStyle _subtitleStyle(ColorScheme s, SsAuthHeaderStep st) => TextStyle(
     color: s.onSurfaceVariant,
-    fontSize: AppType.detail, // v1.130.0: a frase sob o título é texto secundário (era 15)
+    fontSize: AppType.detail, // v1.131.0: a frase sob o título é texto secundário (era 15)
     height: st.lineHeight == null ? null : st.lineHeight! + .1,
   );
 

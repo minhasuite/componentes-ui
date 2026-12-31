@@ -56,7 +56,7 @@ class SsBadge extends StatelessWidget {
     final c = SsColors.of(context);
     var (fg, bg) = _cores(c);
     if (solid) (fg, bg) = _solidas(c);
-    // v1.130.0: o micro (10) e o normal (11) caem no mesmo degrau (caption 12); o micro segue mais espaçado.
+    // v1.131.0: o micro (10) e o normal (11) caem no mesmo degrau (caption 12); o micro segue mais espaçado.
     const fontSize = AppType.caption;
     final base = TextStyle(
       color: fg,

@@ -9,7 +9,7 @@ import '../app_theme.dart';
 
 /// Um degrau do cabeçalho do login (ícone, espaço até o título, tamanho do título e espaço até o formulário).
 /// O 0 é o de sempre (72/20/28/32); o último é o menor que o login aceita (40/4/20/4), na grade de 8 (4 só no último); o título só usa
-/// os degraus AppType.screenTitle e AppType.title (v1.130.0). Nos dois
+/// os degraus AppType.screenTitle e AppType.title (v1.131.0). Nos dois
 /// últimos, as linhas do título e da frase ficam mais justas ([lineHeight]); nos outros, a altura herdada de antes.
 class SsAuthHeaderStep {
   const SsAuthHeaderStep(this.icon, this.gapTitle, this.titleSize, this.gapForm, {this.lineHeight});
@@ -25,7 +25,7 @@ class SsAuthHeaderStep {
     SsAuthHeaderStep(56, 16, AppType.title, 16),
     SsAuthHeaderStep(48, 8, AppType.title, 16, lineHeight: 1.2),
     SsAuthHeaderStep(40, 8, AppType.title, 8, lineHeight: 1.2),
-    // v1.130.0: com o corpo em 16 (era 15), a 1,6× em 360×640 o login rolava 1 px; este degrau aperta os respiros.
+    // v1.131.0: com o corpo em 16 (era 15), a 1,6× em 360×640 o login rolava 1 px; este degrau aperta os respiros.
     SsAuthHeaderStep(40, 4, AppType.title, 4, lineHeight: 1.2),
   ];
 }

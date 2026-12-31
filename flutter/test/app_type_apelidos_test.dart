@@ -1,4 +1,4 @@
-// v1.130.0 (minhasuite/issues#457): os nomes antigos do AppType são apelidos @Deprecated do degrau novo, por uma
+// v1.131.0 (minhasuite/issues#457): os nomes antigos do AppType são apelidos @Deprecated do degrau novo, por uma
 // versão. Único arquivo do pacote que usa os apelidos, e só para conferir o valor deles; sai junto com eles.
 // ignore_for_file: deprecated_member_use_from_same_package
 import 'package:componentes_ui/componentes_ui.dart';

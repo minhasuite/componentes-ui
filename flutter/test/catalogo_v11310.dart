@@ -1,11 +1,11 @@
-// v1.130.0 a escala de fontes de 6 degraus ([comV11300], minhasuite/issues#457, ui-design §4): o nome, o tamanho e
+// v1.131.0 a escala de fontes de 6 degraus ([comV11310], minhasuite/issues#457, ui-design §4): o nome, o tamanho e
 // o uso de cada degrau do AppType, os mesmos do web (--ss-text-* e text-caption … text-stat-num).
 import 'package:componentes_ui/componentes_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'catalogo.dart';
 
-List<Componente> comV11300(List<Componente> base) => [...base, _escala];
+List<Componente> comV11310(List<Componente> base) => [...base, _escala];
 
 const degrausDaEscala = <(String, String, double, String)>[
   ('AppType.caption', 'text-caption', AppType.caption, 'legenda e selo'),

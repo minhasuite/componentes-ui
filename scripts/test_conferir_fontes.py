@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v1.130.0: o teste da trava de fontes (scripts/conferir-fontes.sh). Planta literais numa árvore temporária e
+"""v1.131.0: o teste da trava de fontes (scripts/conferir-fontes.sh). Planta literais numa árvore temporária e
 prova que o script falha; e confere que o repo de verdade passa. Uso: python3 scripts/test_conferir_fontes.py"""
 import os
 import subprocess

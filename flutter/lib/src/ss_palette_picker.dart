@@ -100,7 +100,7 @@ class _SsPalettePickerState extends State<SsPalettePicker> {
     final c = SsColors.of(context);
     final s = widget.chipSize;
     final i = _index;
-    // v1.130.0: a faixa dos nomes cresce com a fonte do sistema (a 1,6× o nome de 12 não cabia nos 20 fixos).
+    // v1.131.0: a faixa dos nomes cresce com a fonte do sistema (a 1,6× o nome de 12 não cabia nos 20 fixos).
     final nome = MediaQuery.textScalerOf(context).scale(AppType.caption) * 1.2 + 2;
     final altura = _chipTop + s + _ringGap + 2 + (widget.showNames ? math.max(20.0, nome) : 0);
     return SizedBox(
