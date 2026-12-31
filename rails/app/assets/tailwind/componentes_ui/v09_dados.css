@@ -72,7 +72,7 @@
     .ss-dt:where(:not(.is-scroll)) .ss-table td { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 0; padding: .5rem .75rem; text-align: right; }
     .ss-dt:where(:not(.is-scroll)) .ss-table td[data-label]::before { content: attr(data-label); font-size: var(--ss-text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: left; }
     .ss-dt:where(:not(.is-scroll)) .ss-table td.ss-dt-check { position: absolute; top: .5rem; right: .35rem; width: auto; z-index: 1; }
-    /* v1.134.0: a caixa de seleção fica no canto da primeira linha do cartão; o valor dessa linha abre espaço para ela. */
+    /* v1.136.0: a caixa de seleção fica no canto da primeira linha do cartão; o valor dessa linha abre espaço para ela. */
     .ss-dt:where(:not(.is-scroll)) .ss-table td.ss-dt-check + td { padding-right: 3rem; }
     .ss-dt:where(:not(.is-scroll)) .ss-table td.ss-dt-x { width: auto; justify-content: flex-start; }
     .ss-dt:where(:not(.is-scroll)) .ss-table [data-col].is-hidden { display: none; }
@@ -130,7 +130,7 @@
     .ss-kpis { grid-template-columns: 1fr 1fr; }
     .ss-kpi:nth-child(odd) { border-left: 0; }
     .ss-kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
-    /* v1.134.0: em duas colunas de 390 px o "-R$ 10.812,90" no degrau de título de tela passava da borda; aqui vai no de título. */
+    /* v1.136.0: em duas colunas de 390 px o "-R$ 10.812,90" no degrau de título de tela passava da borda; aqui vai no de título. */
     .ss-kpi-value, .ss-kpi-value .ss-amount { font-size: var(--ss-text-title); }
   }
 
