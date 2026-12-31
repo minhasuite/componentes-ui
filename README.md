@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.137.0
+      ref: v1.138.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.137.0
+      ref: v1.138.0
 ```
 
 ## Acesso
@@ -666,6 +666,31 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.138.0: a linha de avisos com id e data no item, o contraste do herói e dois ajustes de celular
+
+Card minhasuite/meu-financeiro#219 (a seção 4b da `ui-design` no web do Meu Financeiro). **Menor, acréscimo**; só o
+herói muda de visual em todo produto. A linha de avisos é a da v1.136.0 (meu-gestor#257); aqui ela ganha o que o painel
+do Meu Financeiro precisa.
+
+- **`Ss::AttentionLineComponent`, item:** `id:` e `data:` vão no `<li>` da lista (`id: dom_id(alerta)`,
+  `data: { testid: "spending-alert" }`). **Ações:** além de `label:`, `href:`, `method:`, `primary:` e `data:`, passam
+  ao `Ss::ButtonComponent` o `aria:` (`aria: { label: "Lançar Padaria" }`), o `submitting:` ("Lançando…") e o
+  `confirm:`/`confirm_title:`/`confirm_tone:`/`confirm_button:`. Sem eles, nada muda. **Gaveta:** `drawer: true`
+  abre a lista num `Ss::DrawerComponent` (folha de baixo com alturas no celular, `detents:` padrão `[0.5, 1]`; painel
+  lateral no computador) no lugar do `Ss::DialogComponent`. Sem `drawer:`, continua o diálogo.
+- **Contraste do herói (muda o visual do `.ss-hero` em todo produto):** o texto secundário dentro do herói não passava
+  4,5:1 sobre o `--grad` (o `.ss-kicker` a 80% ficava em ~4,4:1, e o vidro claro `.ss-glass` dentro do herói derrubava
+  até o branco puro para ~3,6:1 no meio do degradê). O `.ss-hero .ss-kicker` sobe para 92% de branco e o `.ss-hero
+  .ss-glass` vira um véu escuro (`rgba(15, 10, 40, .22)`, borda clara), com o branco acima de 5:1 em toda a faixa.
+  **No produto:** texto secundário dentro do vidro do herói em branco puro (`text-on-accent`), sem `/80`; a
+  hierarquia fica no tamanho e no peso. O `.ss-glass` fora do herói não muda.
+- **Celular (até 639 px)**, visto nos Lançamentos do Meu Financeiro: o valor do `Ss::KpiStripComponent` desce para o
+  degrau de título (`--ss-text-title`), porque em duas colunas de 390 px "-R$ 10.812,90" passava da borda; e, no
+  `Ss::DataTableComponent(selectable: true)` em cartão, a primeira linha do cartão abre espaço à direita para a caixa
+  de seleção, que cobria o fim da data.
+
+Testes: `rails/sample/test/components/v1_138_0_web_test.rb`.
 
 ## v1.137.0: a marca do herói no web (Ss::HeroSlotComponent) e o respiro do botão encaixado
 
@@ -7793,6 +7818,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.138.0` (31/12/2026): seção "v1.138.0". Menor, acréscimo: `id:`/`data:` no item, `aria:`/`submitting:`/`confirm:` nas ações e `drawer: true` (a lista numa gaveta) no `Ss::AttentionLineComponent`; contraste do herói (`.ss-hero .ss-kicker` a 92% e o `.ss-glass` do herói como véu escuro, muda o visual em todo produto); no celular, o valor do KPI no degrau de título e a seleção do cartão sem cobrir a data (minhasuite/meu-financeiro#219).
 - `v1.137.0` (31/12/2026): seção "v1.137.0". Menor, acréscimo: `Ss::HeroSlotComponent`/`ss_hero_attrs` (a marca do herói), par web do `SsHeroSlot` que sai do `so_app`, e o respiro do fim do conteúdo com o botão encaixado também de 1280 px em diante (minhasuite/minhas-vendas#199).
 - `v1.136.0` (31/12/2026): seção "v1.136.0". Menor, acréscimo, nada muda para quem não usa: `Ss::AttentionLineComponent(items:, footer:, id:, title:)`, o par web do `SsAttentionLine` (a linha que resume os avisos no tom mais grave e abre a lista num `Ss::DialogComponent`), que sai do `so_app` do `paridade.yml` (minhasuite/meu-gestor#257).
 - `v1.135.0` (31/12/2026): seção "v1.135.0". Menor, acréscimo: minhasuite.svg e minhasuite-favicon.svg (a marca-mãe) na família; o gerador usa o favicon próprio, a cor fixa `#1E1A38` e sai com os avatares de perfil; o `.ico` deixa de sair recortado; pacote e gem não mudam (minhasuite/issues#528).
