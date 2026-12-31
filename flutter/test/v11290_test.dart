@@ -8,12 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('versão atual; seção da v1.129.0 no README acima da anterior e linha em Versões', () {
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.131.0'));
-    expect(ssComponentesUiVersion, '1.131.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.132.0'));
+    expect(ssComponentesUiVersion, '1.132.0');
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.129.0: as peças das pastas v14 em diante na grade de 8'));
     expect(readme, contains('- `v1.129.0` ('));
-    expect(readme, contains('ref: v1.131.0'));
+    expect(readme, contains('ref: v1.132.0'));
     expect(readme.indexOf('## v1.129.0'), lessThan(readme.indexOf('## v1.128.0')));
     final secao = RegExp(r'## v1\.129\.0.*?(?=\n## v1\.128\.0)', dotAll: true).firstMatch(readme)!.group(0)!;
     for (final t in ['ss-space: ok', 'Confira ao subir', 'minhasuite/issues#447', 'job_progress.dart']) {

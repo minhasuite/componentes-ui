@@ -7,12 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('versão 1.124.0; seção no README, linha em Versões e catálogo', () {
-    expect(ssComponentesUiVersion, '1.131.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.131.0'));
+    expect(ssComponentesUiVersion, '1.132.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.132.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.124.0: escala de espaçamento (SsSpace)'));
     expect(readme, contains('- `v1.124.0` ('));
-    expect(readme, contains('ref: v1.131.0'));
+    expect(readme, contains('ref: v1.132.0'));
     expect(readme.indexOf('## v1.124.0'), lessThan(readme.indexOf('## v1.123.0')));
     expect(File('test/catalogo_v11240.dart').readAsStringSync(), contains("'ss-space'"));
     expect(File('../rails/catalogo/index.html').readAsStringSync(), contains('data-comp="ss-space"'));

@@ -21,12 +21,12 @@ class V1960WebTest < ComponentTest
   def botoes = [{ label: "Lista", pressed: true }, { label: "Quadro" }]
 
   test "versão 1.116.0; seção no README, linha em Versões, catálogo e paridade" do
-    assert_equal "1.131.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.131.0"
+    assert_equal "1.132.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.132.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.96.0: o destaque do seletor de abas desliza em todos os casos"
     assert_includes readme, "- `v1.96.0` ("
-    assert_includes readme, "ref: v1.131.0"
+    assert_includes readme, "ref: v1.132.0"
     assert_includes readme, "minhasuite/issues#347"
     assert_includes readme, "sem mudar a tela"
     assert_includes readme, "`.ss-seg.is-scroll` mudou de pintura"

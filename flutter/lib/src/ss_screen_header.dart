@@ -120,7 +120,14 @@ class SsSliverHeader extends StatelessWidget {
     this.background,
     this.backgroundHeight = 180,
     this.collapseTint = false,
+    this.ambient,
   });
+
+  /// v1.132.0 (ui-design 6b): a luz ambiente da foto de destaque, normalmente um [SsAmbientLight] com o mesmo
+  /// `ImageProvider` da capa. Pinta a faixa da barra de status e da barra (os 56 px acima da capa), aberta e
+  /// recolhida, e acerta o estilo dos ícones da barra de status pela cor dela. Título, voltar e ações ficam por cima.
+  /// Só em tela de detalhe com foto real; sem foto, não passe (o topo fica como sempre). Nulo: nada muda.
+  final Widget? ambient;
 
   /// v1.14.0: aberto, o cabeçalho é transparente (o fundo da tela passa por trás); ao rolar, o título grande vira
   /// o pequeno e o fundo passa à superfície ([SsColors.surface]) com a sombra da barra, junto do dedo. Sem ele, o
@@ -227,6 +234,8 @@ class _Delegate extends SliverPersistentHeaderDelegate {
       shadowColor: c.ink.withValues(alpha: .18),
       child: Stack(
         children: [
+          // v1.132.0: a luz ambiente na faixa da barra de status e da barra, por baixo do título e das ações.
+          if (h.ambient != null) Positioned(left: 0, right: 0, top: 0, height: top + _bar, child: h.ambient!),
           if (capa)
             // A capa sobe por baixo da barra (recortada embaixo dela) e apaga no fim.
             Positioned(

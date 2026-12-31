@@ -138,6 +138,7 @@ final _porSlug = <String, Categoria>{
   // Fundação
   for (final s in [
     'ss-paletas', 'ss-gradient4', 'ss-oled', 'ss-tinted-shadow', 'ss-glass', 'ss-glow', 'ss-texture', //
+    'ss-ambient-light', 'ss-halo', // v1.132 (luz ambiente da foto e halo do número)
     'ss-squircle',
     'ss-palette-picker',
     'ss-density',

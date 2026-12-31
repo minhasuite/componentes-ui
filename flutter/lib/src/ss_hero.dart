@@ -5,6 +5,7 @@ import 'density.dart';
 import 'motion.dart';
 import 'space.dart';
 import 'v1140/mesh_background.dart';
+import 'v11320/ambient_light.dart' show SsHalo;
 
 /// Herói com o gradiente da marca: rótulo, o número grande (DM Mono), uma
 /// legenda e selos. Texto sempre `onDark` (o gradiente é escuro nos dois temas).
@@ -25,6 +26,7 @@ class SsHeroCard extends StatelessWidget {
     this.caption,
     this.chips = const [],
     this.mesh = false,
+    this.halo = false,
   }) : child = null,
        background = null,
        padding = null,
@@ -48,7 +50,8 @@ class SsHeroCard extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.mesh = false,
-  }) : label = '',
+  }) : halo = false,
+       label = '',
        value = '',
        caption = null,
        chips = const [];
@@ -72,6 +75,10 @@ class SsHeroCard extends StatelessWidget {
 
   /// v1.14.0: fundo de manchas da marca em movimento ([SsMeshBackground]).
   final bool mesh;
+
+  /// v1.132.0 (ui-design 6b): o halo discreto na cor do produto atrás do número grande ([SsHalo]), só no tema
+  /// escuro; no claro nada muda. Use no número de destaque da tela, não em card de lista.
+  final bool halo;
 
   @override
   Widget build(BuildContext context) => child == null ? _numero(context) : _custom(context);
@@ -142,10 +149,18 @@ class SsHeroCard extends StatelessWidget {
         style: const TextStyle(color: AppColors.onDark, fontSize: AppType.detail, fontWeight: FontWeight.w600),
       ),
       const SizedBox(height: SsSpace.fine),
-      Text(
-        value,
-        style: AppTheme.number(context, size: AppType.statNum, color: AppColors.onDark),
-      ),
+      if (halo)
+        SsHalo(
+          child: Text(
+            value,
+            style: AppTheme.number(context, size: AppType.statNum, color: AppColors.onDark),
+          ),
+        )
+      else
+        Text(
+          value,
+          style: AppTheme.number(context, size: AppType.statNum, color: AppColors.onDark),
+        ),
       if (caption != null)
         Text(
           caption!,
