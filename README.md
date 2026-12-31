@@ -777,6 +777,11 @@ entra na família (agora com 11 ícones), cópia fiel do desenho escolhido pelo 
 gerador (`marca/icones/gerar meu-contador`) e é aplicado no esqueleto do meu-contador e do meu-contador-app pelo passo
 "Aplicar num produto" do [`marca/icones/README.md`](marca/icones/README.md).
 
+Junto, dois ajustes de celular (até 639 px) vistos nos Lançamentos do Meu Financeiro: o valor do
+`Ss::KpiStripComponent` desce para o degrau de título (`--ss-text-title`), porque em duas colunas de 390 px
+"-R$ 10.812,90" passava da borda; e, no `Ss::DataTableComponent(selectable: true)` em cartão, a primeira linha
+do cartão abre espaço à direita para a caixa de seleção, que cobria o fim da data.
+
 ## v1.133.0: a trava de fontes em modo produto (`--produto`) para a CI dos apps, com os nomes antigos do AppType
 
 Parte 5 de minhasuite/issues#457 (card minhasuite/issues#461). **Menor, nada sai**: o pacote Flutter e a gem não
