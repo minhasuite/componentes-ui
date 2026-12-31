@@ -1,8 +1,8 @@
 # Família de ícones da suíte
 
-Fonte única dos ícones dos produtos, aprovada em 29/12/2026, versão final de 30/12 (minhasuite/issues#431): um SVG de 100×100 por produto e
-a prévia `familia.png`. Os PNG **não** moram aqui: o gerador refaz tudo a qualquer momento e cada produto commita só o
-que usa.
+Fonte única dos ícones dos produtos, aprovada em 29/12/2026, versão final de 30/12 (minhasuite/issues#431); o Meu
+Contador entrou por escolha do usuário em 31/12/2026 (minhasuite/issues#527): um SVG de 100×100 por produto e a prévia
+`familia.png`. Os PNG **não** moram aqui: o gerador refaz tudo a qualquer momento e cada produto commita só o que usa.
 
 | Arquivo | Glifo |
 |---|---|
@@ -16,6 +16,7 @@ que usa.
 | `minhas-compras.svg` | etiqueta |
 | `minhas-viagens.svg` | bilhete |
 | `meu-tempo.svg` | adulto e criança |
+| `meu-contador.svg` | guia com selo (documento com a dobra no canto e o visto no tom claro) |
 
 ## Regras da família
 

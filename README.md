@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.133.0
+      ref: v1.134.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.133.0
+      ref: v1.134.0
 ```
 
 ## Acesso
@@ -666,6 +666,15 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.134.0: o ícone do Meu Contador na família (marca/icones)
+
+Pedido de minhasuite/issues#527. **Menor, acréscimo; o pacote e a gem não mudam.** `marca/icones/meu-contador.svg`
+entra na família (agora com 11 ícones), cópia fiel do desenho escolhido pelo usuário em 31/12/2026: guia com selo
+(documento com a dobra no canto e o visto no tom claro), bronze no degradê `#9E6723` → `#6C4618` (cor sólida
+`#85571E`) com o tom claro `#F3D3A3`, ids próprios (`meucontador-*`). A `familia.png` mostra os 11. O ícone sai pelo
+gerador (`marca/icones/gerar meu-contador`) e é aplicado no esqueleto do meu-contador e do meu-contador-app pelo passo
+"Aplicar num produto" do [`marca/icones/README.md`](marca/icones/README.md).
 
 ## v1.133.0: a trava de fontes em modo produto (`--produto`) para a CI dos apps, com os nomes antigos do AppType
 
@@ -7683,6 +7692,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.134.0` (31/12/2026): seção "v1.134.0". Menor, acréscimo: meu-contador.svg na família (11 ícones); pacote e gem não mudam (minhasuite/issues#527).
 - `v1.133.0` (31/12/2026): seção "v1.133.0". Menor, nada sai: `scripts/conferir-fontes.sh --produto <raiz>` confere o `lib/` de um app Flutter (tamanho de fonte literal e os nomes antigos `micro`/`label`/`meta`/`sub`/`set`/`md`/`lg`/`headerTitle` do `AppType`, com o nome novo na mensagem; sem `lib/` sai com 2) e o passo pronto para a CI do app, que acha o script da mesma tag pelo `.dart_tool/package_config.json`; o pacote e a gem não mudam (minhasuite/issues#461).
 - `v1.132.0` (31/12/2026): seção "v1.132.0". Menor, acréscimo, nada muda para quem não usa: `SsAmbientLight` (a cor dominante da foto, menos saturada e misturada ao fundo, num degradê parado no topo, com texto e ícones da barra de status a 4,5:1 ou mais com qualquer foto), a opção `ambient:` do `SsSliverHeader` (pinta a faixa da barra de status e da barra) e o `SsHalo`/`SsHeroCard(halo: true)` (brilho atrás do número de destaque só no escuro) (minhasuite/issues#465).
 - `v1.131.0` (31/12/2026): seção "v1.131.0". Menor, nada sai, mas **o visual muda**: a escala de fontes tem 6 degraus (caption 12, detail 14, body 16, title 20, screenTitle 28, statNum 34) no `AppType` e em `--ss-text-*`/`text-caption` … `text-stat-num` na gem; `AppType.body` vai de 15 para 16, 13 vira 14 e nada fica abaixo de 12; `micro`/`label`/`meta`/`sub`/`set`/`md`/`lg`/`headerTitle` são apelidos `@Deprecated` que **saem na versão seguinte** (o `flutter analyze` do produto acusa: troque pela tabela da seção no PR que sobe a tag); todo `font-size` da gem usa `var(--ss-text-*)` e passa a seguir a densidade; a trava `scripts/conferir-fontes.sh` reprova tamanho literal na CI.
