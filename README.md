@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.136.0
+      ref: v1.137.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.136.0
+      ref: v1.137.0
 ```
 
 ## Acesso
@@ -666,6 +666,36 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.137.0: a marca do herói no web (Ss::HeroSlotComponent) e o respiro do botão encaixado
+
+Pedido de minhasuite/minhas-vendas#199 (ui-design 4b no painel do web: herói primeiro, avisos depois numa linha, uma cor
+de alerta, botão flutuante sem cobrir). A linha de avisos é o `Ss::AttentionLineComponent` da v1.136.0; esta versão traz
+o que faltava da 4b no web. **Menor, acréscimo**: nada muda para quem não usa a peça nova, fora o respiro do fim do
+conteúdo com o botão encaixado de 1280 px em diante (abaixo).
+
+- **`Ss::HeroSlotComponent(tag: :div)`** ↔ `SsHeroSlot`: a marca do herói, sem efeito visual (`display: contents`), com
+  `data-ss-hero`. Para marcar um elemento que já existe sem embrulhar: `**ss_hero_attrs` (helper que mescla
+  `data: { ss_hero: "" }`). O teste da tela acha o herói por `[data-ss-hero]` e confere que ele é o primeiro bloco depois
+  do cabeçalho do `Ss::PageComponent`.
+- **Respiro do botão encaixado** (`Ss::FabComponent(dock: true)`, a Eva): o fim do `.ss-shell-main` ganha a altura do
+  botão + 16 (`max(1rem, área segura) + --ss-control-h + 2rem`) também de 1280 px em diante. A folga da v0.17
+  (`--ss-control-h + 2rem`) terminava rente ao topo do botão estendido; abaixo de 1280 px a conta já era essa (v1.53.0).
+  O produto não põe padding à mão para o botão.
+
+```erb
+<%= render Ss::PageComponent.new(title: "Painel") %>
+<%= render(Ss::HeroSlotComponent.new) do %>
+  <%= render Ss::KpiCardComponent.new(label: "Vendido no mês", value: total, money: true) %>
+<% end %>
+<%= render Ss::AttentionLineComponent.new(items: [
+  { title: "3 pedidos para separar", tone: :warn, icon: "truck", href: pedidos_path(status: "aprovado") },
+  { title: "O teste acaba em 2 dias", tone: :danger, actions: [{ label: "Assinar", href: assinar_path, primary: true }] }
+], footer: [{ label: "Ver todos os alertas", href: alertas_path }]) %>
+```
+
+Teste em `rails/sample/test/components/v1_137_0_web_test.rb` (a marca do herói, o helper e o respiro no CSS); catálogo
+`ss-hero-slot`; `paridade.yml` com o par (sai do `so_app`).
 
 ## v1.136.0: a linha de avisos no web (Ss::AttentionLineComponent, par do SsAttentionLine)
 
@@ -1326,7 +1356,7 @@ linha de lista e card nas três densidades). Testes: `flutter/test/v11240_test.d
 
 Pedido de minhasuite/issues#438 (ui-design 4b: herói primeiro, avisos depois numa linha, uma cor de alerta, botão
 flutuante sem cobrir). **Acréscimo; nada muda para quem não usa as peças novas** (o `SsScreenHeader` e o
-`safeListPadding` só mudam dentro do `SsFabScope`). Só Flutter; o par web do `SsAttentionLine` saiu na v1.136.0 (`Ss::AttentionLineComponent`).
+`safeListPadding` só mudam dentro do `SsFabScope`). Só Flutter; o par web do `SsAttentionLine` saiu na v1.136.0 (`Ss::AttentionLineComponent`) e o do `SsHeroSlot` na v1.137.0 (`Ss::HeroSlotComponent`).
 
 - **`SsAttentionLine(items:, footer:, sheetTitle:, padding:)`**: a linha que resume os avisos, logo abaixo do herói.
   Sem aviso, `SizedBox.shrink()` (o `padding:` some junto); com um, o título dele; com dois ou mais,
@@ -7763,6 +7793,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.137.0` (31/12/2026): seção "v1.137.0". Menor, acréscimo: `Ss::HeroSlotComponent`/`ss_hero_attrs` (a marca do herói), par web do `SsHeroSlot` que sai do `so_app`, e o respiro do fim do conteúdo com o botão encaixado também de 1280 px em diante (minhasuite/minhas-vendas#199).
 - `v1.136.0` (31/12/2026): seção "v1.136.0". Menor, acréscimo, nada muda para quem não usa: `Ss::AttentionLineComponent(items:, footer:, id:, title:)`, o par web do `SsAttentionLine` (a linha que resume os avisos no tom mais grave e abre a lista num `Ss::DialogComponent`), que sai do `so_app` do `paridade.yml` (minhasuite/meu-gestor#257).
 - `v1.135.0` (31/12/2026): seção "v1.135.0". Menor, acréscimo: minhasuite.svg e minhasuite-favicon.svg (a marca-mãe) na família; o gerador usa o favicon próprio, a cor fixa `#1E1A38` e sai com os avatares de perfil; o `.ico` deixa de sair recortado; pacote e gem não mudam (minhasuite/issues#528).
 - `v1.134.1` (31/12/2026): seção "v1.134.1". Correção, nada muda no pacote, na gem nem no desenho: os 10 SVGs de `marca/icones/` com ids únicos prefixados pelo produto (antes repetidos entre os ícones e, em 7, no próprio arquivo, e um ícone inline pegava a cor ou a sombra do outro), com as saídas do gerador iguais, e a trava `scripts/conferir-ids-svg.py` no job `gerados` da CI (minhasuite/issues#431, minhasuite/issues#522).

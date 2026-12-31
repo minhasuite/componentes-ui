@@ -8,12 +8,12 @@ class V11350WebTest < ComponentTest
   CORES = %w[#8F80FF #FF8A5C #4FD08A #4FC8E0].freeze
 
   test "versão 1.135.0; seção no README acima da v1.134.0 e linha em Versões" do
-    assert_equal "1.136.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.136.0"
+    assert_equal "1.137.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.137.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.135.0: o ícone da MinhaSuite na família (marca/icones)"
     assert_includes readme, "- `v1.135.0` (31/12/2026): "
-    assert_includes readme, "ref: v1.136.0"
+    assert_includes readme, "ref: v1.137.0"
     refute_includes readme, "ref: v1.134.0"
     assert_operator readme.index("## v1.135.0"), :<, readme.index("## v1.134.0")
   end

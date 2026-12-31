@@ -8,12 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('versão 1.133.0; seção no README acima da v1.132.0, com o passo da CI do app, e linha em Versões', () {
-    expect(ssComponentesUiVersion, '1.136.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.136.0'));
+    expect(ssComponentesUiVersion, '1.137.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.137.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.133.0: a trava de fontes em modo produto'));
     expect(readme, contains('- `v1.133.0` ('));
-    expect(readme, contains('ref: v1.136.0'));
+    expect(readme, contains('ref: v1.137.0'));
     expect(readme.indexOf('## v1.133.0'), lessThan(readme.indexOf('## v1.132.0')));
     expect(readme.indexOf('## v1.133.0'), lessThan(readme.indexOf('## v1.131.0')));
     final secao = RegExp(r'## v1\.133\.0.*?(?=\n## v1\.132\.0)', dotAll: true).firstMatch(readme)!.group(0)!;
