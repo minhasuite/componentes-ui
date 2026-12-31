@@ -707,7 +707,7 @@ SsHeroCard(label: 'Treinos no mês', value: '18', halo: true)
 
 Catálogo: `ss-ambient-light` (carregando, foto clara, foto escura, foto muito saturada, falha da foto e o
 `SsSliverHeader` com a luz) e `ss-halo` (o halo solto e no `SsHeroCard`), no claro e no escuro. Testes:
-`flutter/test/v11310_test.dart`.
+`flutter/test/v11320_test.dart`.
 
 ## v1.131.0: a escala de fontes de 6 degraus no app e no web (AppType e --ss-text-*) e a trava na CI
 
