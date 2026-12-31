@@ -904,7 +904,7 @@ class AppTheme {
         s?.copyWith(color: muted, fontWeight: w, fontSize: size);
     return m.copyWith(
       headlineLarge: ink800(m.headlineLarge, AppType.screenTitle),
-      headlineMedium: ink800(m.headlineMedium, 24),
+      headlineMedium: ink800(m.headlineMedium, AppType.screenTitle),
       titleLarge: ink800(m.titleLarge, AppType.title),
       titleMedium: inkW(m.titleMedium, AppType.body, FontWeight.w700),
       titleSmall: inkW(m.titleSmall, AppType.detail, FontWeight.w700),
@@ -922,7 +922,7 @@ class AppTheme {
   /// curtos e números grandes; texto corrido continua na Manrope.
   static TextStyle display(
     BuildContext context, {
-    double size = 40,
+    double size = AppType.statNum,
     FontWeight weight = FontWeight.w900,
     Color? color,
   }) {
@@ -936,7 +936,12 @@ class AppTheme {
   }
 
   /// Estilo para NÚMEROS (DM Mono + tabular) — o `.num` do design system.
-  static TextStyle number(BuildContext context, {double size = 16, FontWeight weight = FontWeight.w500, Color? color}) {
+  static TextStyle number(
+    BuildContext context, {
+    double size = AppType.body,
+    FontWeight weight = FontWeight.w500,
+    Color? color,
+  }) {
     return GoogleFonts.dmMono(
       fontSize: size,
       fontWeight: weight,

@@ -1,7 +1,8 @@
-// v1.130.0 (minhasuite/issues#457): a escala de fontes de 6 degraus. Confere os valores do AppType e dos apelidos
-// deprecados, e monta as peças que mais crescem com 13→14 e 15→16 (tabela, chip, botão, menu, planos, lista e selo)
-// e a própria escala, com o texto do sistema a 1,0× e a 1,6×, nos dois temas, sem estouro (overflow vira erro e
-// reprova). A 1,6× a caixa do catálogo ganha 60% de altura: o que conta é a peça estourar por dentro ou na largura.
+// v1.130.0 (minhasuite/issues#457): a escala de fontes de 6 degraus. Confere os valores do AppType (os apelidos
+// deprecados ficam em app_type_apelidos_test.dart) e monta as peças que mais crescem com 13→14 e 15→16 (tabela, chip,
+// botão, menu, planos, lista e selo) e a própria escala, com o texto do sistema a 1,0× e a 1,6×, nos dois temas, sem
+// estouro (overflow vira erro e reprova). A 1,6× a caixa do catálogo ganha 60% de altura: o que conta é a peça estourar
+// por dentro ou na largura.
 // Com CAPTURAS=<pasta> grava <pasta>/<escala>/<componente>/<estado>-<tema>.png para a conferência visual.
 import 'dart:io';
 import 'dart:ui' as ui;
