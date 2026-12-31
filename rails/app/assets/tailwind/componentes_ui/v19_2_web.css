@@ -32,7 +32,7 @@
   :is(.ss-steps, .ss-prose ol.is-steps) > li { position: relative; counter-increment: ss-step; padding-left: 2.1rem; min-height: 1.5rem; }
   :is(.ss-steps, .ss-prose ol.is-steps) > li::before { content: counter(ss-step); position: absolute; left: 0; top: .1em; display: grid; place-items: center;
     width: 1.5rem; height: 1.5rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
-    font: 700 .75rem/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+    font: 700 var(--ss-text-caption)/1 var(--font-mono); font-variant-numeric: tabular-nums; }
 
   /* ── Ponto de estado / não lida (par do SsDot): <span class="ss-dot" style="--ss-dot: var(--success)" role="img" aria-label="Ligado"></span> ── */
   .ss-dot { display: inline-block; flex: none; width: var(--ss-dot-size, .5rem); height: var(--ss-dot-size, .5rem); border-radius: 999px; background: var(--ss-dot, var(--accent)); vertical-align: middle; }
@@ -41,14 +41,14 @@
   /* ── Monograma de loja/site (par do SsMonogram; ss_monogram): a cor é dado, inline em --ss-mono ── */
   .ss-monogram { display: inline-grid; place-items: center; flex: none; width: var(--s, 1.25rem); height: var(--s, 1.25rem); border-radius: calc(var(--s, 1.25rem) / 4);
                  background: var(--ss-mono, var(--accent-solid)); color: #fff; font-weight: 800; line-height: 1; overflow: hidden;
-                 font-size: calc(var(--s, 1.25rem) * var(--ss-mono-scale, .56)); letter-spacing: -.02em; }
+                 font-size: calc(var(--s, 1.25rem) * var(--ss-mono-scale, .56)); letter-spacing: -.02em; } /* ss-font: ok monograma pelo tamanho do avatar */
   .ss-monogram.is-circle { border-radius: 999px; }
 
   /* ── Recado de outra pessoa (par do SsQuote): <blockquote class="ss-quote"><p>…</p><cite>Ana</cite></blockquote> ── */
-  .ss-quote { margin: 0; padding: .5rem .75rem; border-radius: 4px 14px 14px 14px; background: var(--field); color: var(--ink-2); font-size: calc(.82rem * var(--ss-font-scale)); line-height: 1.4; }
+  .ss-quote { margin: 0; padding: .5rem .75rem; border-radius: 4px 14px 14px 14px; background: var(--field); color: var(--ink-2); font-size: var(--ss-text-detail); line-height: 1.4; }
   .ss-quote p { margin: 0; font-style: italic; }
   .ss-quote p::before { content: "“"; } .ss-quote p::after { content: "”"; }
-  .ss-quote cite { display: block; margin-top: .25rem; font-style: normal; font-weight: 700; font-size: .75rem; color: var(--muted); }
+  .ss-quote cite { display: block; margin-top: .25rem; font-style: normal; font-weight: 700; font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-quote cite::before { content: "— "; }
 
   /* ── Vidro escuro (par do SsGlass(tone: dark)): dica sobre a câmera ou a foto ── */
@@ -56,10 +56,10 @@
 
   /* ── Card de foto: subtítulo, crédito no canto e escolhido (par do SsPhotoCard(subtitle:, credit:, selected:)) ── */
   .ss-photo-text { display: grid; min-width: 0; }
-  .ss-photo.has-subtitle .ss-photo-title { font-size: calc(1.25rem * var(--ss-font-scale)); font-weight: 800; line-height: 1.2; text-shadow: 0 1px 6px rgb(0 0 0 / .5); }
-  .ss-photo-subtitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; color: rgb(255 255 255 / .82); }
+  .ss-photo.has-subtitle .ss-photo-title { font-size: var(--ss-text-title); font-weight: 800; line-height: 1.2; text-shadow: 0 1px 6px rgb(0 0 0 / .5); }
+  .ss-photo-subtitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ss-text-detail); color: rgb(255 255 255 / .82); }
   .ss-photo-credit { position: absolute; top: 0; right: 0; max-width: calc(100% - 2.5rem); padding: .35rem .5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-                     font-size: .65rem; color: rgb(255 255 255 / .82); text-shadow: 0 1px 4px rgb(0 0 0 / .6); text-decoration: none; }
+                     font-size: var(--ss-text-caption); color: rgb(255 255 255 / .82); text-shadow: 0 1px 4px rgb(0 0 0 / .6); text-decoration: none; }
   a.ss-photo-credit:hover { color: #fff; text-decoration: underline; }
   .ss-photo.is-selected { box-shadow: inset 0 0 0 3px var(--accent), var(--shadow-card); }
   .ss-photo.is-selected::after { content: ""; position: absolute; top: .6rem; left: .6rem; width: 1.75rem; height: 1.75rem; border-radius: 999px;

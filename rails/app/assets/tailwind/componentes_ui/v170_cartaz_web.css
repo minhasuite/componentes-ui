@@ -44,26 +44,26 @@
   .ss-auth-poster > * { position: relative; z-index: 1; }
   .ss-auth-poster > .ss-auth-word { position: absolute; z-index: 0; right: -4vw; bottom: -.18em; margin: 0; pointer-events: none;
                                     user-select: none; font-family: var(--ss-font-display); font-weight: 900; line-height: .8;
-                                    letter-spacing: -.02em; white-space: nowrap; font-size: clamp(12rem, 30vw, 34rem);
+                                    letter-spacing: -.02em; white-space: nowrap; font-size: clamp(12rem, 30vw, 34rem); /* ss-font: ok palavra de cartaz decorativa ao fundo (aria-hidden, sem seleção) */
                                     color: var(--ss-poster-word); }
   .ss-auth-poster .ss-auth-brand { align-self: flex-start; text-align: left; color: var(--ss-poster-ink); }
   .ss-auth-poster .ss-auth-brand b { color: color-mix(in srgb, var(--brand-from) 40%, var(--on-accent)); }
   .ss-auth-poster :focus-visible { outline: 3px solid var(--on-accent); outline-offset: 3px; border-radius: 4px; }
-  .ss-auth-product { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 16px; font-weight: 800; font-size: 1.25rem; line-height: 1.2; }
+  .ss-auth-product { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 16px; font-weight: 800; font-size: var(--ss-text-title); line-height: 1.2; }
   .ss-auth-product .ss-icon { width: 1.5rem; height: 1.5rem; }
   .ss-auth-slogan { margin: 0; max-width: 11ch; font-family: var(--ss-font-display); font-weight: 900; line-height: .9;
-                    letter-spacing: -.01em; font-size: clamp(3.5rem, 7vw, 7.5rem); text-wrap: balance; overflow-wrap: break-word; }
+                    letter-spacing: -.01em; font-size: var(--ss-text-stat-num); text-wrap: balance; overflow-wrap: break-word; }
   .ss-auth-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0; color: var(--ss-poster-ink);
-                   font-family: var(--font-mono); font-weight: 500; font-size: 1rem; letter-spacing: .01em; }
+                   font-family: var(--font-mono); font-weight: 500; font-size: var(--ss-text-body); letter-spacing: .01em; }
   .ss-auth-facts i { width: 2px; height: 1.2em; background: var(--ss-poster-line); }
 
   /* O papel: o formulário solto, sem caixa em volta. Campo e botão do Google em --surface sobre a página. */
   .ss-auth-paper { --field: var(--surface); display: flex; flex-direction: column; justify-content: center; gap: 32px;
                    padding: clamp(24px, 5vw, 80px); background: var(--page); }
   .ss-auth-paper-in { width: min(400px, 100%); margin-inline: auto; }
-  .ss-auth-paper .ss-auth-part { margin: 0 0 12px; font-family: var(--font-mono); font-weight: 500; font-size: .875rem; color: var(--muted); }
+  .ss-auth-paper .ss-auth-part { margin: 0 0 12px; font-family: var(--font-mono); font-weight: 500; font-size: var(--ss-text-detail); color: var(--muted); }
   .ss-auth-paper .ss-auth-body { padding: 0; }
-  .ss-auth-paper .ss-auth-title { font-size: 3.5rem; line-height: .9; margin: 0 0 4px; }
+  .ss-auth-paper .ss-auth-title { font-size: var(--ss-text-stat-num); line-height: .9; margin: 0 0 4px; }
   .ss-auth-paper .ss-auth-sub { margin: 0 0 24px; }
   .ss-auth-paper .ss-auth-links { justify-content: center; }
   .ss-auth-paper .ss-auth-links a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
@@ -86,11 +86,11 @@
   @media (max-width: 860px) {
     .ss-auth.is-cartaz { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
     .ss-auth-poster { min-height: 240px; gap: 20px; padding: max(16px, env(safe-area-inset-top)) 16px 24px; }
-    .ss-auth-poster > .ss-auth-word { font-size: 12rem; right: -6vw; }
-    .ss-auth-poster .ss-auth-brand { font-size: 1.5rem; }
+    .ss-auth-poster > .ss-auth-word { font-size: 12rem; right: -6vw; } /* ss-font: ok palavra de cartaz decorativa ao fundo (aria-hidden, sem seleção) */
+    .ss-auth-poster .ss-auth-brand { font-size: var(--ss-text-screen-title); }
     .ss-auth-facts { display: none; }
-    .ss-auth-slogan { font-size: clamp(2.75rem, 13vw, 3.25rem); max-width: 11ch; }
+    .ss-auth-slogan { font-size: var(--ss-text-stat-num); max-width: 11ch; }
     .ss-auth-paper { justify-content: flex-start; gap: 24px; padding: 28px 16px max(24px, env(safe-area-inset-bottom)); }
-    .ss-auth-paper .ss-auth-title { font-size: 3rem; }
+    .ss-auth-paper .ss-auth-title { font-size: var(--ss-text-stat-num); }
   }
 }

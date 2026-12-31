@@ -7,20 +7,20 @@
 @layer components {
   /* Faixa de status por dia */
   .ss-day-strip { margin: 0; display: grid; gap: .4rem; min-width: 0; }
-  .ss-day-strip-title { font-size: calc(.82rem * var(--ss-font-scale)); font-weight: 700; color: var(--ink); }
+  .ss-day-strip-title { font-size: var(--ss-text-detail); font-weight: 700; color: var(--ink); }
   .ss-day-strip-days { display: flex; gap: 3px; align-items: stretch; height: var(--ss-day-h, 32px); min-width: 0; }
   .ss-day { flex: 1 1 0; min-width: 2px; border-radius: 3px; background: var(--success); }
   .ss-day[data-tone="warn"] { background: var(--warn); }
   .ss-day[data-tone="bad"] { background: var(--danger); }
   .ss-day[data-tone="none"] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
   .ss-day:hover { opacity: .8; }
-  .ss-day-strip-ends { display: flex; justify-content: space-between; gap: 1rem; font: 500 calc(.72rem * var(--ss-font-scale)) var(--font-mono); color: var(--muted); }
+  .ss-day-strip-ends { display: flex; justify-content: space-between; gap: 1rem; font: 500 var(--ss-text-caption) var(--font-mono); color: var(--muted); }
 
   /* Busca solta do ss-filter */
   .ss-search.ss-filter-input { max-width: 28rem; height: var(--ss-control-h); border-radius: var(--r-field); background: var(--surface); border: 1px solid var(--line); }
   .ss-search.ss-filter-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
   .ss-search.ss-filter-input svg { width: var(--ss-icon); height: var(--ss-icon); color: var(--muted); }
-  .ss-search.ss-filter-input input { font-size: calc(.88rem * var(--ss-font-scale)); font-weight: 500; }
+  .ss-search.ss-filter-input input { font-size: var(--ss-text-detail); font-weight: 500; }
 
   /* Título do card em até 2 linhas; subtítulo de linha inteiro */
   .ss-card-head.is-wrap .ss-card-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow-wrap: anywhere; }

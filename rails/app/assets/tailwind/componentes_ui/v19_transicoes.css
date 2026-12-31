@@ -83,7 +83,7 @@
 @keyframes ss-ill-shadow { 0%, 100% { scale: 1; } 50% { scale: .9; } }
 @keyframes ss-ill-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 @keyframes ss-page-shrink { to { padding-block: .25rem; box-shadow: 0 1px 0 var(--line); } }
-@keyframes ss-page-shrink-title { to { font-size: 1.15rem; } }
+@keyframes ss-page-shrink-title { to { font-size: var(--ss-text-title); } }
 @keyframes ss-scroll-in { from { opacity: 0; translate: 0 18px; scale: .98; } }
 @keyframes ss-celebrate-pop { 40% { scale: 1.08; } }
 @keyframes ss-celebrate-burst { from { opacity: 1; scale: .7; } to { opacity: 0; scale: 1.25; } }

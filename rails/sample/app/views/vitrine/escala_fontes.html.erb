@@ -1,0 +1,43 @@
+<%# titulo: Escala de fontes: 6 degraus | grupo: Fundação | ordem: 25 %>
+<%# v1.130.0: os 6 degraus de fonte (--ss-text-* e text-caption … text-stat-num), os mesmos do AppType do app, e as peças que mais crescem com 13→14 e 15→16. %>
+<% degraus = [
+  ["text-caption", 12, "legenda e selo", "AppType.caption"],
+  ["text-detail", 14, "texto secundário e meta", "AppType.detail"],
+  ["text-body", 16, "corpo, campo e botão", "AppType.body"],
+  ["text-title", 20, "título de seção e de card", "AppType.title"],
+  ["text-screen-title", 28, "título de tela", "AppType.screenTitle"],
+  ["text-stat-num", 34, "número de destaque", "AppType.statNum"],
+] %>
+<div class="flex flex-col gap-6 min-w-0">
+  <section class="ss-card ss-card-pad">
+    <h2 class="ss-section">Os 6 degraus</h2>
+    <div class="flex flex-col gap-4 mt-4 min-w-0">
+      <% degraus.each do |nome, px, uso, app| %>
+        <div>
+          <p class="<%= nome %> font-extrabold text-ink m-0">Aa <%= px %></p>
+          <p class="text-caption text-muted m-0 [overflow-wrap:anywhere]"><code>--ss-<%= nome %></code> · <code><%= nome %></code> · <%= app %> · <%= uso %></p>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <section class="ss-card ss-card-pad">
+    <h2 class="ss-section">As peças que mais crescem</h2>
+    <div class="flex flex-col gap-4 mt-4 min-w-0">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="ss-btn ss-btn-primary">Salvar alterações</button>
+        <button type="button" class="ss-btn ss-btn-outline">Cancelar</button>
+        <button type="button" class="ss-btn ss-btn-ghost ss-btn-sm">Pequeno</button>
+      </div>
+      <div class="ss-chips"><a class="ss-chip" aria-current="true" href="#">Todos</a><a class="ss-chip" href="#">Em aberto</a><a class="ss-chip" href="#">Vencidos</a><a class="ss-chip" href="#">Pagos este mês</a></div>
+      <div class="overflow-x-auto"><table class="ss-table">
+        <thead><tr><th>Cliente</th><th>Cidade</th><th class="r">Total</th></tr></thead>
+        <tbody>
+          <tr><td>Mercado do Bairro</td><td>Fortaleza</td><td class="r num">R$ 1.250,00</td></tr>
+          <tr><td>Padaria Pão Quente</td><td>Caucaia</td><td class="r num">R$ 384,90</td></tr>
+        </tbody>
+      </table></div>
+      <p class="m-0"><span class="ss-badge">Novo</span> <span class="ss-badge">Vence hoje</span></p>
+    </div>
+  </section>
+</div>

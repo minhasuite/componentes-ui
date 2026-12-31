@@ -29,7 +29,7 @@
       flex: 1 1 auto; min-width: 0; width: 100%; height: auto; min-height: 100%; margin: 0; padding: .25rem;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem;
       border: 0; border-radius: 0; box-shadow: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-      font-size: .75rem; font-weight: 800; line-height: 1.2; background: var(--accent-solid); color: #fff; box-sizing: border-box;
+      font-size: var(--ss-text-caption); font-weight: 800; line-height: 1.2; background: var(--accent-solid); color: #fff; box-sizing: border-box;
     }
     [data-ss-swipe-row] .ss-row-actions.is-swipe .ss-popover-host > button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
     [data-ss-swipe-row].is-narrow:not(:has(.ss-row-actions.is-swipe :focus-visible)) .ss-row-actions.is-swipe .ss-popover-host > button { font-size: 0; }

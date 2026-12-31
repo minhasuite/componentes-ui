@@ -7,7 +7,7 @@
   .ss-roster.is-compact { --ss-roster-cell: 2rem; --ss-roster-col: 2.6rem; }
 
   /* Sigla com cor por tom (célula, legenda e lista): nunca só a cor. */
-  .ss-roster-code, .ss-roster-cell { display: inline-grid; place-items: center; border-radius: .5rem; font: 800 calc(.72rem * var(--ss-font-scale)) var(--font-sans);
+  .ss-roster-code, .ss-roster-cell { display: inline-grid; place-items: center; border-radius: .5rem; font: 800 var(--ss-text-caption) var(--font-sans);
                                      background: var(--field); color: var(--ink-2); }
   .ss-roster-code { min-width: 1.75rem; height: 1.5rem; padding-inline: .25rem; }
   :is(.ss-roster-code, .ss-roster-cell)[data-tone="accent"] { background: var(--accent-soft); color: var(--accent); }
@@ -19,7 +19,7 @@
   :is(.ss-roster-code, .ss-roster-cell)[data-tone="neutral"] { background: var(--field); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
 
   .ss-roster-legend { display: flex; flex-wrap: wrap; gap: .375rem 1rem; margin: 0; padding: 0; list-style: none;
-                      font-size: calc(.75rem * var(--ss-font-scale)); color: var(--muted); }
+                      font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-roster-legend li { display: inline-flex; align-items: center; gap: .375rem; }
 
   /* Grade */
@@ -32,17 +32,17 @@
   .ss-roster-who { position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left !important; min-width: 9rem; max-width: 14rem;
                    padding-inline: 0 .75rem !important; }
   .ss-roster-name { display: block; font-weight: 700; color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-                    font-size: calc(.875rem * var(--ss-font-scale)); }
+                    font-size: var(--ss-text-detail); }
   a.ss-roster-name:hover { color: var(--accent); }
-  .ss-roster-sub { display: block; font-size: calc(.75rem * var(--ss-font-scale)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ss-roster-sub { display: block; font-size: var(--ss-text-caption); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ss-roster-day { position: relative; min-width: var(--ss-roster-col); color: var(--ink-2); }
   /* A marca de aviso fica no canto, fora do fluxo: dia com e sem aviso com o número na mesma altura. */
   .ss-roster-day > .ss-roster-mark { position: absolute; top: .3rem; right: calc(50% - 1.35rem); }
-  .ss-roster-day small { display: block; font-size: calc(.72rem * var(--ss-font-scale)); color: var(--muted); text-transform: lowercase; }
-  .ss-roster-day b { display: block; font-size: calc(.95rem * var(--ss-font-scale)); color: var(--ink); }
+  .ss-roster-day small { display: block; font-size: var(--ss-text-caption); color: var(--muted); text-transform: lowercase; }
+  .ss-roster-day b { display: block; font-size: var(--ss-text-body); color: var(--ink); }
   .ss-roster-day[aria-current="date"] b, .ss-roster-day[aria-current="date"] small { color: var(--accent); }
   .ss-roster-note { display: block; max-width: calc(var(--ss-roster-col) + .5rem); margin-inline: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-                    font-size: calc(.72rem * var(--ss-font-scale)); font-weight: 700; color: var(--warn); }
+                    font-size: var(--ss-text-caption); font-weight: 700; color: var(--warn); }
   .ss-roster-mark { display: inline-block; width: .5rem; height: .5rem; border-radius: 999px; background: var(--danger); vertical-align: middle; }
   .ss-roster-mark[data-tone="warn"] { background: var(--warn); }
   .ss-roster-grid td.is-today { background: color-mix(in srgb, var(--accent) 6%, transparent); }
@@ -58,21 +58,21 @@
   .ss-roster-strip { display: flex; gap: .375rem; overflow-x: auto; padding-block: .125rem; scrollbar-width: none; }
   .ss-roster-pill { flex: 1 0 2.9rem; min-height: 3.5rem; display: grid; justify-items: center; align-content: center; gap: 2px; border-radius: 999px;
                     border: 0; background: var(--field); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); cursor: pointer; position: relative; }
-  .ss-roster-pill small { font-size: calc(.72rem * var(--ss-font-scale)); font-weight: 700; color: var(--muted); text-transform: lowercase; }
-  .ss-roster-pill b { font-size: calc(1rem * var(--ss-font-scale)); color: var(--ink); }
+  .ss-roster-pill small { font-size: var(--ss-text-caption); font-weight: 700; color: var(--muted); text-transform: lowercase; }
+  .ss-roster-pill b { font-size: var(--ss-text-body); color: var(--ink); }
   .ss-roster-pill[data-today] b { color: var(--accent); }
   .ss-roster-pill[aria-pressed="true"] { background: var(--accent-solid); box-shadow: none; }
   .ss-roster-pill[aria-pressed="true"] :is(small, b) { color: #fff; }
   .ss-roster-pill .ss-roster-mark { position: absolute; top: .3rem; right: .45rem; width: .4rem; height: .4rem; }
   .ss-roster-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .ss-roster-panel-title { margin: .75rem 0 .25rem; font-size: calc(.875rem * var(--ss-font-scale)); font-weight: 800; color: var(--ink); }
+  .ss-roster-panel-title { margin: .75rem 0 .25rem; font-size: var(--ss-text-detail); font-weight: 800; color: var(--ink); }
   .ss-roster-items { margin: 0; padding: 0; list-style: none; }
   .ss-roster-item { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; min-height: 3rem;
                     padding: .375rem .25rem; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
   .ss-roster-items li:last-child .ss-roster-item { border-bottom: 0; }
   a.ss-roster-item:hover { background: var(--field); }
   .ss-roster-item-name { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ss-roster-item-detail { font: 500 calc(.8rem * var(--ss-font-scale)) var(--font-mono); color: var(--muted); text-align: right; }
+  .ss-roster-item-detail { font: 500 var(--ss-text-caption) var(--font-mono); color: var(--muted); text-align: right; }
   .ss-roster-item .ss-roster-dot { top: .5rem; right: auto; left: 1.75rem; }
 
   @media (max-width: 599.98px) {

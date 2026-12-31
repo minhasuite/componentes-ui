@@ -45,15 +45,15 @@
      da água. */
   .ss-soil-art > b { position: absolute; left: 50%; top: 77%; transform: translate(-50%, -50%); max-width: 90%;
                      padding: .1em .55em; border-radius: 999px; background: var(--surface); color: var(--ink);
-                     box-shadow: 0 0 0 1px var(--line); font: 500 max(.625rem, 13cqi)/1.15 var(--font-mono);
+                     box-shadow: 0 0 0 1px var(--line); font: 500 max(var(--ss-text-caption), 13cqi)/1.15 var(--font-mono);
                      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ss-soil-band { display: flex; align-items: center; justify-content: center; gap: .35rem; max-width: 100%;
-                  font-size: .8rem; font-weight: 800; color: var(--ink); }
+                  font-size: var(--ss-text-caption); font-weight: 800; color: var(--ink); }
   .ss-soil-band > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ss-soil-band::before { content: ""; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--leaf); }
   .ss-soil[data-band="unknown"] .ss-soil-band { font-weight: 600; color: var(--muted); }
   .ss-soil[data-band="unknown"] .ss-soil-band::before { display: none; }
-  .ss-soil small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem;
+  .ss-soil small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ss-text-caption);
                    font-weight: 600; color: var(--muted); }
   .ss-soil small:empty { display: none; }
   /* Card no menor tamanho da grade (o 1/12 do desktop, ~72 px): a peça usa também ¾ do respiro do card, para o vaso
@@ -63,9 +63,9 @@
     .ss-card > .ss-soil { width: calc(100% + 1.5 * var(--ss-card-pad)); justify-self: center; }
   }
   @container (max-width: 5.5rem) {
-    .ss-soil-band { gap: .2rem; font-size: .68rem; }
+    .ss-soil-band { gap: .2rem; font-size: var(--ss-text-caption); }
     .ss-soil-band::before { width: .4rem; height: .4rem; }
-    .ss-soil small { font-size: .64rem; }
+    .ss-soil small { font-size: var(--ss-text-caption); }
   }
 }
 

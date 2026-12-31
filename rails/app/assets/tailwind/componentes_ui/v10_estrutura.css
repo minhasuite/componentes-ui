@@ -27,7 +27,7 @@
   .ss-iconpick-cell[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent);
                                            animation: ss-est-pop .42s var(--ss-bounce); }
   .ss-iconpick-cell.is-none { color: var(--muted); }
-  .ss-iconpick-empty { margin: 0; padding: 1.25rem .5rem; text-align: center; color: var(--muted); font-size: .85rem; font-weight: 600; }
+  .ss-iconpick-empty { margin: 0; padding: 1.25rem .5rem; text-align: center; color: var(--muted); font-size: var(--ss-text-detail); font-weight: 600; }
 
   /* ── Seletor de idioma (Ss::LocalePickerComponent) ── */
   .ss-loc { display: grid; }
@@ -38,8 +38,8 @@
   .ss-loc.ss-card .ss-loc-opt + .ss-loc-opt, .ss-loc.ss-card .ss-loc-form + .ss-loc-form .ss-loc-opt { border-top: 1px solid var(--line); }
   .ss-loc-opt:hover { background: var(--field); }
   .ss-loc-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .ss-loc-badge { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 10px; background: var(--field); font-size: 1.1rem; }
-  .ss-loc-badge.is-code { color: var(--ink-2); font-size: .7rem; font-weight: 800; }
+  .ss-loc-badge { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 10px; background: var(--field); font-size: var(--ss-text-body); }
+  .ss-loc-badge.is-code { color: var(--ink-2); font-size: var(--ss-text-caption); font-weight: 800; }
   .ss-loc-name { flex: 1; font-weight: 600; }
   /* system_option: a opção "Seguir o sistema" (ícone de tela no lugar da bandeira). */
   .ss-loc-badge.is-system { color: var(--ink-2); }
@@ -51,9 +51,9 @@
   /* Segmented: pílula com o atual preenchido. */
   .ss-loc.is-segmented { display: inline-flex; gap: 2px; padding: 4px; border-radius: calc(var(--r-field) + 2px); background: var(--field); }
   .ss-loc.is-segmented .ss-loc-opt { justify-content: center; gap: .4rem; width: auto; min-width: 4.5rem; min-height: calc(var(--ss-control-h) - .5rem); padding: 0 calc(var(--ss-pad-x) * .8); border-radius: calc(var(--r-field) - 2px);
-                                      color: var(--muted); font-size: calc(.85rem * var(--ss-font-scale)); transition: background var(--ss-dur-medium), color var(--ss-dur-short), box-shadow var(--ss-dur-medium), scale .42s var(--ss-bounce); }
-  .ss-loc.is-segmented .ss-loc-badge { width: auto; height: auto; background: none; font-size: 1rem; }
-  .ss-loc.is-segmented .ss-loc-badge.is-code { font-size: .78rem; color: inherit; }
+                                      color: var(--muted); font-size: var(--ss-text-detail); transition: background var(--ss-dur-medium), color var(--ss-dur-short), box-shadow var(--ss-dur-medium), scale .42s var(--ss-bounce); }
+  .ss-loc.is-segmented .ss-loc-badge { width: auto; height: auto; background: none; font-size: var(--ss-text-body); }
+  .ss-loc.is-segmented .ss-loc-badge.is-code { font-size: var(--ss-text-caption); color: inherit; }
   .ss-loc.is-segmented .ss-loc-name { flex: none; font-weight: 700; }
   .ss-loc.is-segmented .ss-loc-badge.is-code + .ss-loc-name { display: none; }
   .ss-loc.is-segmented .ss-loc-opt:has(:checked), .ss-loc.is-segmented .ss-loc-opt[aria-current="true"] {
@@ -79,14 +79,14 @@
   .ss-blk-ico svg { width: 19px; height: 19px; }
   .ss-blk-text { display: grid; min-width: 0; flex: 1; }
   .ss-blk-text b, .ss-blk-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ss-blk-text b { font-size: calc(.9rem * var(--ss-font-scale)); font-weight: 800; }
-  .ss-blk-text small { color: var(--muted); font-size: .76rem; }
+  .ss-blk-text b { font-size: var(--ss-text-detail); font-weight: 800; }
+  .ss-blk-text small { color: var(--muted); font-size: var(--ss-text-caption); }
   .ss-blk-chev { position: absolute; right: .55rem; top: .9rem; display: grid; width: 22px; height: 22px; color: var(--muted); transition: rotate .46s var(--ss-bounce); }
   .ss-blk-chev svg { width: 100%; height: 100%; }
   .ss-blk-d[open] > .ss-blk-head .ss-blk-chev { rotate: 180deg; }
   .ss-blk-body { padding: var(--ss-row-py) calc(var(--ss-pad-x) * .75) calc(var(--ss-row-py) * .8) calc(var(--ss-pad-x) * .9); border-top: 1px solid var(--line); }
   .ss-blk-body > .ss-blocks { margin-top: .5rem; padding-left: .7rem; border-left: 2px solid color-mix(in srgb, var(--c) 40%, transparent); }
-  .ss-blk-error { display: flex; align-items: center; gap: .4rem; margin: 0; padding: 0 .9rem .65rem; color: var(--danger); font-size: .78rem; font-weight: 600; }
+  .ss-blk-error { display: flex; align-items: center; gap: .4rem; margin: 0; padding: 0 .9rem .65rem; color: var(--danger); font-size: var(--ss-text-caption); font-weight: 600; }
   .ss-blk-error svg { flex: none; width: 15px; height: 15px; }
   .ss-blk-tools { position: absolute; top: .4rem; right: 2.2rem; display: flex; align-items: center; gap: .15rem; }
   .ss-blk-tools .ss-switch-row { min-height: 0; padding: 0 .25rem; }
@@ -101,7 +101,7 @@
                  background: var(--surface); border: 1px solid var(--line); box-shadow: 0 18px 40px -14px rgba(20, 22, 40, .45);
                  transform-origin: top right; animation: ss-est-menu .32s var(--ss-bounce); }
   .ss-blk-mi { display: flex; align-items: center; gap: .6rem; padding: calc(var(--ss-row-py) * .73) calc(var(--ss-pad-x) * .7); border: 0; border-radius: calc(var(--r-field) - 3px); background: transparent; color: var(--ink);
-               font: inherit; font-size: calc(.88rem * var(--ss-font-scale)); font-weight: 600; text-align: start; text-decoration: none; cursor: pointer; }
+               font: inherit; font-size: var(--ss-text-detail); font-weight: 600; text-align: start; text-decoration: none; cursor: pointer; }
   .ss-blk-mi:hover:not(:disabled), .ss-blk-mi:focus-visible { background: var(--field); outline: none; }
   .ss-blk-mi:disabled { display: none; }
   .ss-blk-mi svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
@@ -125,8 +125,8 @@
   .ss-collapse-ico { display: grid; width: 18px; height: 18px; color: var(--ink-2); }
   .ss-collapse-ico svg { width: 100%; height: 100%; }
   .ss-collapse-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
-  .ss-collapse-count { padding: .05rem .45rem; border-radius: 999px; background: var(--field); color: var(--muted); font-size: .7rem; font-weight: 600; }
-  .ss-collapse-label { --c: var(--accent); margin-left: auto; padding: .15rem .6rem; border-radius: 999px; font-size: .7rem; font-weight: 800;
+  .ss-collapse-count { padding: .05rem .45rem; border-radius: 999px; background: var(--field); color: var(--muted); font-size: var(--ss-text-caption); font-weight: 600; }
+  .ss-collapse-label { --c: var(--accent); margin-left: auto; padding: .15rem .6rem; border-radius: 999px; font-size: var(--ss-text-caption); font-weight: 800;
                        color: var(--c); background: var(--c-soft, color-mix(in srgb, var(--c) 14%, transparent)); --c-soft: var(--accent-soft); }
   .ss-collapse-label[data-tone="info"] { --c: var(--ss-info); --c-soft: color-mix(in srgb, var(--ss-info) 10%, var(--surface)); }
   .ss-collapse-label[data-tone="warn"] { --c: var(--warn); --c-soft: var(--warn-soft); }

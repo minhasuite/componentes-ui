@@ -22,19 +22,19 @@
   .ss-linec-g.is-active .ss-barc-xtext { fill: var(--ink); font-weight: 800; }
 
   /* Barras deitadas */
-  .ss-barc-ltext { font: 600 12px var(--font-sans); fill: var(--ink-2); }
-  .ss-barc-vtext { font: 500 12px var(--font-mono); fill: var(--muted); }
+  .ss-barc-ltext { font: 600 var(--ss-text-caption) var(--font-sans); fill: var(--ink-2); }
+  .ss-barc-vtext { font: 500 var(--ss-text-caption) var(--font-mono); fill: var(--muted); }
   .ss-barc-bar.is-h { transform-origin: left; animation-name: ss-barc-grow-h; }
   .ss-barc-bar.is-h.is-neg { transform-origin: right; }
   .ss-barc.is-horizontal .ss-barc-g:hover .ss-barc-ltext { fill: var(--ink); }
 
   /* Marcas verticais (deploy, incidente, nota) */
   .ss-chart-mark-line { stroke-width: 1.25; stroke-dasharray: 4 3; }
-  .ss-chart-mark-text { font: 500 11px var(--font-mono); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+  .ss-chart-mark-text { font: 500 var(--ss-text-caption) var(--font-mono); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 
   /* Vazio */
   .ss-chart-empty { display: grid; place-items: center; min-height: 8rem; margin: 0; padding: 1rem; border: 1px dashed var(--line);
-                    border-radius: var(--r-field); color: var(--muted); font-size: calc(.875rem * var(--ss-font-scale)); text-align: center; }
+                    border-radius: var(--r-field); color: var(--muted); font-size: var(--ss-text-detail); text-align: center; }
 }
 
 @keyframes ss-barc-grow-h { from { scale: 0 1; } }

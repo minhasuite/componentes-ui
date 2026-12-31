@@ -52,7 +52,7 @@ turbo-frame.ss-live:is(.contents, .is-contents, [style*="contents"])[busy] > * {
 
 @layer components {
   /* ── Etiqueta: o × também como link (remover por GET/Turbo). ── */
-  .ss-tag > a { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; color: inherit; font-size: 1rem; line-height: 1;
+  .ss-tag > a { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; color: inherit; font-size: var(--ss-text-body); line-height: 1;
                 text-decoration: none; transition: background-color var(--ss-dur-short), scale var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-tag > a:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
   .ss-tag > a:active { scale: .8; transition: background-color var(--ss-dur-short), scale 80ms ease-out; }
@@ -64,7 +64,7 @@ turbo-frame.ss-live:is(.contents, .is-contents, [style*="contents"])[busy] > * {
   .ss-option-card.is-dense .ss-option-card-icon { width: calc(var(--ss-icon-tile) - .5rem); height: calc(var(--ss-icon-tile) - .5rem); border-radius: calc(var(--r-field) - 2px); }
   .ss-option-card.is-dense .ss-option-card-icon svg { width: calc(var(--ss-icon) * .95); height: calc(var(--ss-icon) * .95); }
   .ss-option-card.is-dense .ss-option-card-body { gap: 0; min-width: 0; }
-  .ss-option-card.is-dense .ss-option-card-body strong { font-size: calc(.88rem * var(--ss-font-scale)); }
+  .ss-option-card.is-dense .ss-option-card-body strong { font-size: var(--ss-text-detail); }
   .ss-option-card.is-dense .ss-option-card-body small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ss-option-card.is-vertical { flex-direction: column; align-items: center; text-align: center; gap: .55rem; padding: 1.1rem .75rem .9rem; }
   .ss-option-card.is-vertical > input { top: .6rem; right: .6rem; }

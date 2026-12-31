@@ -220,6 +220,38 @@
   --color-warn-soft: var(--warn-soft);
 }
 
+/* v1.130.0: as utilitárias da escala de 6 degraus (text-caption … text-stat-num), ligadas às --ss-text-* abaixo.
+   `inline` para a utilitária ler a --ss-text-* do próprio elemento (a densidade pode estar num pedaço da página). */
+@theme inline {
+  --text-caption: var(--ss-text-caption);
+  --text-caption--line-height: 1.35;
+  --text-detail: var(--ss-text-detail);
+  --text-detail--line-height: 1.45;
+  --text-body: var(--ss-text-body);
+  --text-body--line-height: 1.5;
+  --text-title: var(--ss-text-title);
+  --text-title--line-height: 1.3;
+  --text-screen-title: var(--ss-text-screen-title);
+  --text-screen-title--line-height: 1.2;
+  --text-stat-num: var(--ss-text-stat-num);
+  --text-stat-num--line-height: 1.1;
+}
+
+/* v1.130.0: a escala de fontes da suíte, 6 degraus pelo uso, os mesmos do AppType do app (skill ui-design §4):
+   caption 12 (legenda, selo), detail 14 (secundário, meta), body 16 (corpo), title 20 (título de seção e card),
+   screen-title 28 (título de tela), stat-num 34 (número de destaque). Em rem (segue o zoom e a fonte do navegador)
+   vezes a densidade (--ss-font-scale, v11_densidade.css). Declaradas também em [data-ss-density] para a conta
+   refazer onde a densidade muda. Todo font-size da gem usa uma delas (a trava scripts/conferir-fontes.sh reprova
+   número solto); text-xs/sm/base/xl do Tailwind seguem existindo e batem com 12/14/16/20. */
+:root, [data-ss-density] {
+  --ss-text-caption: calc(.75rem * var(--ss-font-scale, 1));
+  --ss-text-detail: calc(.875rem * var(--ss-font-scale, 1));
+  --ss-text-body: calc(1rem * var(--ss-font-scale, 1));
+  --ss-text-title: calc(1.25rem * var(--ss-font-scale, 1));
+  --ss-text-screen-title: calc(1.75rem * var(--ss-font-scale, 1));
+  --ss-text-stat-num: calc(2.125rem * var(--ss-font-scale, 1));
+}
+
 :root {
   --accent: #5a45e8; --accent-hover: #4a37d1; --accent-soft: #eeebff;
   /* Accent sólido: fundo com texto/ícone branco ≥ 4,5:1 (checkbox, switch, botão sólido).
@@ -281,8 +313,8 @@
          background: radial-gradient(1200px 520px at 85% -10%, var(--glow), transparent 60%),
                      radial-gradient(900px 480px at -10% 10%, rgba(59, 130, 246, .07), transparent 60%), var(--page);
          background-attachment: fixed; }
-  h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -.02em; }
-  h2 { font-size: 1.05rem; font-weight: 800; }
+  h1 { font-size: var(--ss-text-screen-title); font-weight: 700; letter-spacing: -.02em; }
+  h2 { font-size: var(--ss-text-body); font-weight: 800; }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
@@ -298,7 +330,7 @@
   .ss-card-pad { padding: var(--ss-card-pad); }
 
   .ss-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: var(--ss-control-h);
-            padding: 0 var(--ss-pad-x); border-radius: var(--r-field); font-weight: 600; font-size: calc(.875rem * var(--ss-font-scale)); border: 0;
+            padding: 0 var(--ss-pad-x); border-radius: var(--r-field); font-weight: 600; font-size: var(--ss-text-detail); border: 0;
             cursor: pointer; text-decoration: none; white-space: nowrap; position: relative; overflow: hidden;
             transition: transform var(--ss-dur-indicator) var(--ss-bounce), box-shadow var(--ss-dur-short) ease, background-color var(--ss-dur-short) ease, color var(--ss-dur-short) ease; }
   /* Toque: aperta em 80 ms e, ao soltar, volta com a mola (a transição da regra base). */
@@ -319,22 +351,22 @@
   .ss-btn-outline:hover { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .ss-btn-danger { background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 45%, transparent); }
   .ss-btn-danger:hover { background: var(--danger-soft); }
-  .ss-btn-sm { min-height: var(--ss-control-h-sm); padding: 0 var(--ss-gap); font-size: calc(.8rem * var(--ss-font-scale)); border-radius: calc(var(--r-field) - 2px); }
+  .ss-btn-sm { min-height: var(--ss-control-h-sm); padding: 0 var(--ss-gap); font-size: var(--ss-text-caption); border-radius: calc(var(--r-field) - 2px); }
 
-  .ss-label { display: block; font-size: calc(.75rem * var(--ss-font-scale)); font-weight: 600; color: var(--muted); margin-bottom: .25rem; }
+  .ss-label { display: block; font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); margin-bottom: .25rem; }
   .ss-input { width: 100%; min-height: var(--ss-field-h); padding: var(--ss-pad-y) var(--ss-pad-x); border-radius: var(--r-field);
-              background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: calc(.9rem * var(--ss-font-scale));
+              background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: var(--ss-text-detail);
               transition: border-color var(--ss-dur-short) ease, box-shadow var(--ss-dur-short) ease; }
   .ss-input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
   .ss-input:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
   .ss-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
   select.ss-input { appearance: none; padding-right: 2rem; background-repeat: no-repeat; background-position: right .5rem center; background-size: 1rem;
                     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23615e78'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); }
-  input[type=file].ss-input, input[type=file] { font-size: .85rem; color: var(--muted); }
+  input[type=file].ss-input, input[type=file] { font-size: var(--ss-text-detail); color: var(--muted); }
   input[type=file]::file-selector-button { margin-right: .75rem; padding: .5rem 1rem; border: 0; border-radius: 10px; cursor: pointer;
                                            font: inherit; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
   input[type=file]::file-selector-button:hover { background: var(--accent); color: #fff; }
-  .ss-check { display: inline-flex; align-items: center; gap: .5rem; font-size: calc(.875rem * var(--ss-font-scale)); font-weight: 600; }
+  .ss-check { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--ss-text-detail); font-weight: 600; }
   .ss-check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
   /* Caixinha e rádio desenhados (também o input do .ss-option-card).
      Estado (parado no carregamento e sem JS): borda e fundo da marca, ✓ branco, ponto do rádio.
@@ -386,10 +418,10 @@
   /* Seção de formulário: título em caixa alta e espaçado. */
   .ss-filters { background: var(--surface); border-radius: calc(var(--r-card) - 4px); box-shadow: var(--shadow-card); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); padding: var(--ss-gap) var(--ss-gap); }
   .ss-filters .ss-label { margin-bottom: .25rem; }
-  .ss-section { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  .ss-section { font-size: var(--ss-text-caption); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
 
-  .ss-table { width: 100%; border-collapse: collapse; font-size: calc(.875rem * var(--ss-font-scale)); }
-  .ss-table th { text-align: left; font-size: .7rem; font-weight: 700; color: var(--muted); text-transform: uppercase;
+  .ss-table { width: 100%; border-collapse: collapse; font-size: var(--ss-text-detail); }
+  .ss-table th { text-align: left; font-size: var(--ss-text-caption); font-weight: 700; color: var(--muted); text-transform: uppercase;
                  letter-spacing: .06em; padding: var(--ss-row-py) var(--ss-pad-x); border-bottom: 1px solid var(--line); background: var(--head); white-space: nowrap; }
   .ss-table td { padding: var(--ss-row-py) var(--ss-pad-x); border-bottom: 1px solid var(--line); vertical-align: middle; }
   .ss-table tr:last-child td { border-bottom: 0; }
@@ -400,7 +432,7 @@
   .ss-card > .ss-table:first-child thead th:last-child { border-top-right-radius: var(--r-card); }
   td.r, .ss-stat, .ss-figure { font-variant-numeric: tabular-nums; }
 
-  .ss-badge { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .5rem; border-radius: 999px; font-size: .72rem;
+  .ss-badge { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .5rem; border-radius: 999px; font-size: var(--ss-text-caption);
               font-weight: 700; background: var(--field); color: var(--ink-2); white-space: nowrap; box-shadow: inset 0 0 0 1px var(--line); }
   .ss-badge-accent { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
   .ss-badge-success { background: var(--success-soft); color: var(--success); box-shadow: none; }
@@ -416,7 +448,7 @@
   /* Sidebar escura do meu-financeiro: pílula ativa com gradiente e barra à esquerda. */
   .ss-side { background: var(--side); color: var(--side-ink); }
   .ss-nav a { position: relative; display: flex; align-items: center; gap: var(--ss-gap); padding: calc(var(--ss-pad-y) * 1) .75rem; border-radius: .75rem;
-              font-weight: 500; font-size: calc(.875rem * var(--ss-font-scale)); color: color-mix(in srgb, var(--side-ink) 72%, transparent); text-decoration: none;
+              font-weight: 500; font-size: var(--ss-text-detail); color: color-mix(in srgb, var(--side-ink) 72%, transparent); text-decoration: none;
               transition: background-color var(--ss-dur-short) ease, color var(--ss-dur-short) ease; }
   .ss-nav a svg { width: 1.15rem; height: 1.15rem; flex-shrink: 0; color: color-mix(in srgb, var(--side-ink) 50%, transparent); }
   .ss-nav a:hover { background: rgba(255, 255, 255, .08); color: var(--side-ink); }
@@ -427,7 +459,7 @@
   .ss-nav a[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
             width: 4px; height: 1.25rem; border-radius: 0 999px 999px 0; background: #8f80ff; }
   .ss-nav summary { display: flex; align-items: center; gap: .5rem; padding: .5rem .75rem; margin-top: .5rem; cursor: pointer;
-                    font-size: .6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: .12em;
+                    font-size: var(--ss-text-caption); font-weight: 600; text-transform: uppercase; letter-spacing: .12em;
                     color: color-mix(in srgb, var(--side-ink) 62%, transparent); border-radius: .5rem; }
   .ss-nav summary::-webkit-details-marker { display: none; }
   .ss-nav summary { list-style: none; }
@@ -439,8 +471,8 @@
   .ss-side-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .15); border-radius: 2px; }
 
   /* Número grande (par do AppType.statNum): .ss-figure (v0.20.4) ou .ss-stat sem o markup do card. */
-  :is(.ss-stat, .ss-figure) { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
-  .ss-kicker { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
+  :is(.ss-stat, .ss-figure) { font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-size: var(--ss-text-screen-title); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .ss-kicker { font-size: var(--ss-text-caption); font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); }
   /* Herói: gradiente da marca com brilhos difusos que flutuam devagar. */
   .ss-hero { position: relative; overflow: hidden; isolation: isolate; background-image: var(--grad); color: #fff;
              border-radius: var(--r-card); box-shadow: 0 24px 48px -24px rgba(90, 69, 232, .75); }
@@ -456,14 +488,14 @@
 
   /* Aviso (flash) como toast: ícone, fechar e barra de tempo. */
   .ss-flash { position: relative; overflow: hidden; display: flex; align-items: center; gap: var(--ss-gap); border-radius: calc(var(--r-field) + 2px);
-              padding: var(--ss-row-py) var(--ss-pad-x); font-weight: 600; font-size: .9rem; border: 1px solid currentColor;
+              padding: var(--ss-row-py) var(--ss-pad-x); font-weight: 600; font-size: var(--ss-text-detail); border: 1px solid currentColor;
               box-shadow: var(--shadow-card); animation: ss-rise .35s ease both; }
   .ss-flash { border-color: color-mix(in srgb, currentColor 25%, transparent); }
   .ss-flash svg { width: 1.2rem; height: 1.2rem; flex-shrink: 0; }
   .ss-flash-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: currentColor; opacity: .35; animation: ss-shrink 5s linear forwards; }
 
   /* Vazio ilustrado: o "planeta" com órbitas do meu-financeiro, em CSS puro. */
-  .ss-empty { text-align: center; padding: 3rem 1rem 3rem; color: var(--muted); font-size: .9rem; }
+  .ss-empty { text-align: center; padding: 3rem 1rem 3rem; color: var(--muted); font-size: var(--ss-text-detail); }
   .ss-empty::before { content: ""; display: block; width: 6.5rem; height: 6.5rem; margin: 0 auto 1rem;
                       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 112'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235A45E8' stop-opacity='.18'/%3E%3Cstop offset='1' stop-color='%233B82F6' stop-opacity='.10'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='56' cy='56' r='40' fill='url(%23g)'/%3E%3Ccircle cx='56' cy='56' r='52' fill='none' stroke='%237B5CFF' stroke-opacity='.25' stroke-dasharray='3 7'/%3E%3Ccircle cx='14' cy='40' r='4' fill='%237B5CFF' fill-opacity='.55'/%3E%3Ccircle cx='100' cy='74' r='3' fill='%233B82F6' fill-opacity='.55'/%3E%3Ccircle cx='86' cy='16' r='2.5' fill='%2334D399' fill-opacity='.7'/%3E%3Crect x='36' y='36' width='40' height='40' rx='12' fill='white'/%3E%3Cpath d='M47 57h18M47 51h18M47 63h10' stroke='%235A45E8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 12px 24px rgba(90, 69, 232, .18)); }
   .ss-empty.ss-empty-plain::before { display: none; }
@@ -471,7 +503,7 @@
   .ss-kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 1rem; overflow-x: auto; }
   .ss-grad { background: var(--grad); color: #fff; }
   .ss-grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .ss-chip { display: inline-flex; align-items: center; gap: .5rem; min-height: var(--ss-chip-h); padding: 0 var(--ss-gap); border-radius: 999px; font-size: calc(.82rem * var(--ss-font-scale));
+  .ss-chip { display: inline-flex; align-items: center; gap: .5rem; min-height: var(--ss-chip-h); padding: 0 var(--ss-gap); border-radius: 999px; font-size: var(--ss-text-detail);
              font-weight: 700; background: var(--surface); color: var(--ink-2); box-shadow: var(--shadow-card); text-decoration: none;
              white-space: nowrap; border: 1px solid transparent; transition: transform var(--ss-dur-indicator) var(--ss-bounce), border-color var(--ss-dur-short), background-color var(--ss-dur-short), color var(--ss-dur-short); }
   .ss-chip:hover { border-color: var(--accent); color: var(--accent); }
@@ -554,13 +586,13 @@ dialog.ss-dialog[open] .ss-dialog-icon { animation: ss-pop-in .5s var(--ss-bounc
 .ss-pal { width: min(36rem, calc(100vw - 2rem)); margin-top: 12vh; }
 .ss-pal-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: var(--ss-row-py) var(--ss-pad-x); border-radius: var(--r-field); color: var(--ink); text-decoration: none; font-weight: 600; }
 .ss-pal-item[aria-selected] { background: var(--accent-soft); color: var(--accent); }
-.ss-kbd { font: 600 .68rem/1 "DM Mono", monospace; padding: .25rem .5rem; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--muted); }
+.ss-kbd { font: 600 var(--ss-text-caption)/1 "DM Mono", monospace; padding: .25rem .5rem; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--muted); }
 .ss-kbd-dark { border-color: rgba(255, 255, 255, .15); background: rgba(255, 255, 255, .06); color: rgba(255, 255, 255, .5); }
 .ss-side-search { display: flex; align-items: center; gap: .5rem; margin: .75rem .5rem 0; padding: .5rem .75rem; border-radius: .75rem; cursor: pointer;
-                  border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .05); color: rgba(255, 255, 255, .6); font-size: .875rem; }
+                  border: 1px solid rgba(255, 255, 255, .1); background: rgba(255, 255, 255, .05); color: rgba(255, 255, 255, .6); font-size: var(--ss-text-detail); }
 .ss-side-search:hover { background: rgba(255, 255, 255, .1); color: #fff; }
 .ss-collapsed #side .ss-side-search { justify-content: center; width: 2.75rem; margin-inline: auto; padding-inline: 0; }
-.ss-nav-badge { min-width: 1.25rem; padding: 0 .25rem; border-radius: 999px; background: var(--danger); color: #fff; font: 700 .68rem/1.25rem "DM Mono", monospace; text-align: center; }
+.ss-nav-badge { min-width: 1.25rem; padding: 0 .25rem; border-radius: 999px; background: var(--danger); color: #fff; font: 700 var(--ss-text-caption)/1.25rem "DM Mono", monospace; text-align: center; }
 .ss-collapsed #side .ss-nav-badge { position: absolute; top: .15rem; right: .15rem; min-width: .55rem; height: .55rem; padding: 0; font-size: 0; }
 .turbo-progress-bar { height: 3px; background: linear-gradient(90deg, #5A45E8, #7B5CFF, #3B82F6); }
 form[aria-busy="true"] [type="submit"] { opacity: .65; cursor: progress; pointer-events: none; }
@@ -580,7 +612,7 @@ th.r .ss-sort { flex-direction: row-reverse; }
 /* Atalhos de seção (Configurações): chips no celular, coluna fixa no desktop. */
 .ss-subnav { display: flex; gap: .5rem; overflow-x: auto; margin-bottom: 1rem; padding-bottom: .25rem; }
 .ss-subnav a { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; min-height: var(--ss-chip-h); padding: 0 var(--ss-gap); border-radius: 999px;
-               font-size: calc(.85rem * var(--ss-font-scale)); font-weight: 600; color: var(--ink-2); text-decoration: none; background: var(--surface); border: 1px solid var(--line); }
+               font-size: var(--ss-text-detail); font-weight: 600; color: var(--ink-2); text-decoration: none; background: var(--surface); border: 1px solid var(--line); }
 .ss-subnav a:hover { color: var(--accent); border-color: var(--accent); }
 @media (min-width: 1024px) {
   .ss-subnav { position: sticky; top: 1.5rem; flex-direction: column; margin: 0; overflow: visible; }
@@ -648,11 +680,11 @@ th.r .ss-sort { flex-direction: row-reverse; }
   [data-theme="dark"] .ss-aurora-bg { opacity: 1.6; }
 
   /* Valor com centavos menores: <span class="ss-amount">R$ 1.234<small>,56</small></span>. */
-  .ss-amount { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; font-size: 2.1rem; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
-  .ss-amount small { font-size: .58em; opacity: .55; letter-spacing: 0; }
+  .ss-amount { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; font-size: var(--ss-text-stat-num); line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+  .ss-amount small { font-size: .58em; opacity: .55; letter-spacing: 0; } /* ss-font: ok centavos relativos ao valor (em) */
   /* Variação colorida pelo sentido: .is-good / .is-bad (sem = neutra). */
   .ss-delta { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .5rem .25rem .25rem; border-radius: 999px;
-              font-family: var(--font-mono); font-size: .75rem; background: var(--field); color: var(--muted); }
+              font-family: var(--font-mono); font-size: var(--ss-text-caption); background: var(--field); color: var(--muted); }
   .ss-delta svg { width: .85rem; height: .85rem; }
   .ss-delta.is-good { background: var(--success-soft); color: var(--success); }
   .ss-delta.is-bad { background: var(--danger-soft); color: var(--danger); }
@@ -663,10 +695,10 @@ th.r .ss-sort { flex-direction: row-reverse; }
   :is(.ss-stat.is-card, .ss-stat:has(> .ss-stat-body)) { display: flex; flex-direction: column; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-card); overflow: hidden; }
   .ss-stat-body { padding: var(--ss-gap) var(--ss-gap) .25rem; }
   .ss-stat-body:last-child { padding-bottom: var(--ss-gap); }
-  .ss-stat-label { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .82rem; font-weight: 600; margin-bottom: .5rem; }
+  .ss-stat-label { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: var(--ss-text-detail); font-weight: 600; margin-bottom: .5rem; }
   .ss-stat-label svg { width: 1.6rem; height: 1.6rem; padding: .25rem; border-radius: 8px; background: var(--accent-soft); color: var(--accent); }
-  .ss-stat .ss-amount { font-size: 1.75rem; }
-  .ss-stat-foot { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; color: var(--muted); font-size: .75rem; }
+  .ss-stat .ss-amount { font-size: var(--ss-text-screen-title); }
+  .ss-stat-foot { display: flex; align-items: center; gap: .5rem; margin-top: .5rem; color: var(--muted); font-size: var(--ss-text-caption); }
 
   /* Minigráfico (helper ss_sparkline): linha que se desenha e área que some. */
   .ss-spark { display: block; width: 100%; height: 44px; color: var(--accent); overflow: visible;
@@ -680,15 +712,15 @@ th.r .ss-sort { flex-direction: row-reverse; }
   .ss-rings circle { fill: none; stroke-width: 11; stroke-linecap: round; }
   .ss-rings .track { opacity: .14; }
   .ss-rings .fill { stroke-dasharray: calc(var(--v) * 1px) 100px; animation: ss-ring .9s var(--ss-bounce) backwards; animation-delay: calc(var(--i, 0) * 110ms); }
-  .ss-rings > :not(svg) { position: absolute; font-family: var(--font-mono); font-size: 1.35rem; }
+  .ss-rings > :not(svg) { position: absolute; font-family: var(--font-mono); font-size: var(--ss-text-title); }
 
   /* Barras em pílula: <div class="ss-bars"><div class="ss-bar is-today" style="--v:.8"><b>13,9 mil</b><i></i><span>dom</span></div>… */
   .ss-bars { display: flex; align-items: flex-end; gap: .25rem; height: 132px; }
   .ss-bar { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .25rem; cursor: default; }
   .ss-bar i { width: 14px; min-height: 6px; height: calc(var(--v) * (100% - 2.6rem)); border-radius: 999px; background: color-mix(in oklab, var(--accent) 22%, transparent);
               transform-origin: bottom; animation: ss-grow .7s var(--ss-bounce) backwards; animation-delay: calc(var(--i, 0) * 45ms); transition: background var(--ss-dur-short); }
-  .ss-bar b { font: 500 .62rem var(--font-mono); color: var(--ink); opacity: 0; transition: opacity var(--ss-dur-short); white-space: nowrap; }
-  .ss-bar span { font-size: .62rem; font-weight: 600; color: var(--muted); }
+  .ss-bar b { font: 500 var(--ss-text-caption) var(--font-mono); color: var(--ink); opacity: 0; transition: opacity var(--ss-dur-short); white-space: nowrap; }
+  .ss-bar span { font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); }
   .ss-bar.is-today i, .ss-bar:hover i { background: var(--accent); }
   .ss-bar.is-today span { color: var(--ink); font-weight: 800; }
   .ss-bars:not(:hover) .ss-bar.is-today b, .ss-bar:hover b { opacity: 1; }
@@ -712,12 +744,12 @@ th.r .ss-sort { flex-direction: row-reverse; }
   .ss-seg > :not(.ss-ind) { z-index: 1; transition: color var(--ss-dur-short), scale var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-seg > :active:not(.ss-ind) { scale: .94; transition: scale 80ms ease-out, color var(--ss-dur-short); }
   .ss-seg > * { position: relative; display: grid; place-items: center; border: 0; background: none; cursor: pointer; text-decoration: none;
-                font-size: .82rem; font-weight: 600; color: var(--muted); }
+                font-size: var(--ss-text-detail); font-weight: 600; color: var(--muted); }
   .ss-seg > [aria-pressed="true"], .ss-seg > [aria-current="true"] { color: var(--accent); font-weight: 800; }
 
   /* Filtro em pílula: aria-pressed="true" marca (✓ entra crescendo); <small> = contador. */
   .ss-fchip { display: inline-flex; align-items: center; height: var(--ss-chip-h); padding: 0 var(--ss-gap); border-radius: 999px; border: 1px solid var(--line);
-              background: var(--surface); color: var(--ink-2); font-size: calc(.82rem * var(--ss-font-scale)); font-weight: 700; white-space: nowrap; cursor: pointer;
+              background: var(--surface); color: var(--ink-2); font-size: var(--ss-text-detail); font-weight: 700; white-space: nowrap; cursor: pointer;
               text-decoration: none; transition: background var(--ss-dur-short), border-color var(--ss-dur-short), transform var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-fchip:active { transform: scale(.94); transition: background var(--ss-dur-short), border-color var(--ss-dur-short), transform 80ms ease-out; }
   /* Acabou de marcar (com foco, ao soltar): estala uma vez; no load não toca. */
@@ -726,7 +758,7 @@ th.r .ss-sort { flex-direction: row-reverse; }
                       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
   .ss-fchip[aria-pressed="true"] { background: color-mix(in oklab, var(--accent) 12%, var(--surface)); border-color: color-mix(in oklab, var(--accent) 35%, transparent); color: var(--accent); }
   .ss-fchip[aria-pressed="true"]::before { width: 1rem; margin-right: .25rem; }
-  .ss-fchip small { margin-left: .5rem; font: 500 .75rem var(--font-mono); color: var(--muted); }
+  .ss-fchip small { margin-left: .5rem; font: 500 var(--ss-text-caption) var(--font-mono); color: var(--muted); }
   .ss-fchip[aria-pressed="true"] small { color: inherit; }
   .ss-chipbar { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; padding-block: .25rem; }
 
@@ -734,7 +766,7 @@ th.r .ss-sort { flex-direction: row-reverse; }
   .ss-search { display: flex; align-items: center; gap: .5rem; height: calc(var(--ss-control-h) + .25rem); padding: 0 var(--ss-pad-x); border-radius: calc(var(--r-field) + 2px); background: var(--field);
                border: 2px solid transparent; color: var(--muted); transition: background var(--ss-dur-short), border-color var(--ss-dur-short), box-shadow var(--ss-dur-short); }
   .ss-search svg { width: calc(var(--ss-icon) * 1.15); height: calc(var(--ss-icon) * 1.15); flex: none; }
-  .ss-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font-weight: 600; font-size: calc(.95rem * var(--ss-font-scale)); }
+  .ss-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font-weight: 600; font-size: var(--ss-text-body); }
   .ss-search:focus-within { background: var(--surface); border-color: color-mix(in oklab, var(--accent) 45%, transparent);
                             box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 12%, transparent); color: var(--accent); }
 
@@ -746,16 +778,16 @@ th.r .ss-sort { flex-direction: row-reverse; }
   .ss-item-icon svg { width: calc(var(--ss-icon-tile) * .5); height: calc(var(--ss-icon-tile) * .5); }
   .ss-item-main { flex: 1; min-width: 0; }
   .ss-item-main > :first-child { display: block; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ss-item-main > :nth-child(2) { display: block; font-size: .82rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ss-item-value { text-align: right; font: 500 calc(.95rem * var(--ss-font-scale)) var(--font-mono); color: var(--ink); white-space: nowrap; }
-  .ss-item-value small { display: block; margin-top: .25rem; font: .75rem var(--font-sans); color: var(--muted); }
-  .ss-group { display: flex; justify-content: space-between; padding: 1rem .25rem .25rem; font-size: .7rem; font-weight: 800; letter-spacing: .08em;
+  .ss-item-main > :nth-child(2) { display: block; font-size: var(--ss-text-detail); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ss-item-value { text-align: right; font: 500 var(--ss-text-body) var(--font-mono); color: var(--ink); white-space: nowrap; }
+  .ss-item-value small { display: block; margin-top: .25rem; font: var(--ss-text-caption) var(--font-sans); color: var(--muted); }
+  .ss-group { display: flex; justify-content: space-between; padding: 1rem .25rem .25rem; font-size: var(--ss-text-caption); font-weight: 800; letter-spacing: .08em;
               text-transform: uppercase; color: var(--muted); }
-  .ss-group > :last-child { font: 500 .75rem var(--font-mono); letter-spacing: 0; text-transform: none; }
+  .ss-group > :last-child { font: 500 var(--ss-text-caption) var(--font-mono); letter-spacing: 0; text-transform: none; }
 
   /* Avatar (helper ss_avatar): iniciais sobre gradiente com matiz --h; data-status = ponto. */
   .ss-avatar { --h: 250; --s: 42px; position: relative; flex: none; display: inline-grid; place-items: center; width: var(--s); height: var(--s);
-               border-radius: 50%; border: 2px solid var(--page); color: #fff; font-weight: 800; font-size: calc(var(--s) * .36); line-height: 1;
+               border-radius: 50%; border: 2px solid var(--page); color: #fff; font-weight: 800; font-size: calc(var(--s) * .36); line-height: 1; /* ss-font: ok monograma pelo tamanho do avatar */
                background: linear-gradient(135deg, hsl(var(--h) 62% 56%), hsl(calc(var(--h) + 20) 58% 40%)); }
   .ss-avatar[data-status]::after { content: ""; position: absolute; right: -3px; bottom: -3px; width: 30%; height: 30%; border-radius: 50%;
                                    border: 2px solid var(--page); background: var(--success); }
@@ -763,11 +795,11 @@ th.r .ss-sort { flex-direction: row-reverse; }
   .ss-avatar[data-status="warn"]::after { background: var(--warn); }
   .ss-avatars { display: inline-flex; }
   .ss-avatars > * + * { margin-left: -8px; }
-  .ss-avatars > .more { background: var(--field); color: var(--ink-2); font: 500 calc(var(--s) * .32) var(--font-mono); }
+  .ss-avatars > .more { background: var(--field); color: var(--ink-2); font: 500 calc(var(--s) * .32) var(--font-mono); } /* ss-font: ok monograma pelo tamanho do avatar */
 
   /* Aviso em pílula escura (igual nos dois temas), sobe com mola. */
   .ss-toast { display: inline-flex; align-items: center; gap: .75rem; min-height: calc(var(--ss-control-h) + .75rem); padding: .25rem .5rem .25rem var(--ss-pad-x); border-radius: 999px;
-              background: #1a1826; color: #fff; border: 1px solid rgba(255, 255, 255, .08); font-size: .9rem; font-weight: 600;
+              background: #1a1826; color: #fff; border: 1px solid rgba(255, 255, 255, .08); font-size: var(--ss-text-detail); font-weight: 600;
               box-shadow: 0 10px 30px -8px rgba(0, 0, 0, .25); animation: ss-toast .42s cubic-bezier(.34, 1.56, .64, 1); }
   .ss-toast svg { width: 1.25rem; height: 1.25rem; color: oklch(from var(--accent) .75 c h); }
   .ss-toast.is-good svg { color: #22c483; } .ss-toast.is-bad svg { color: #f2899a; }
@@ -778,7 +810,7 @@ th.r .ss-sort { flex-direction: row-reverse; }
   /* Selo de destaque: contorno firme e sombra deslocada. Um por tela. */
   .ss-seal { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .5rem; border-radius: 8px; border: 1.5px solid var(--accent);
              background: var(--surface); color: var(--accent); box-shadow: 3px 3px 0 color-mix(in oklab, var(--accent) 35%, transparent);
-             font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+             font-size: var(--ss-text-caption); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
   .ss-seal svg { width: .9rem; height: .9rem; }
 }
 @keyframes ss-aurora { from { transform: translate(0, 0); } to { transform: translate(-4%, 6%); } }
@@ -814,8 +846,8 @@ th.r .ss-sort { flex-direction: row-reverse; }
 /* Diálogo, folha e paleta estendem o .ss-dialog (fora das camadas, como ele). */
 .ss-dialog:has(> .ss-dialog-body) { width: min(25rem, calc(100vw - 2rem)); }
 .ss-dialog-body { padding: var(--ss-card-pad) var(--ss-card-pad) var(--ss-gap); text-align: center; }
-.ss-dialog-body h2 { font-size: 1.15rem; margin-bottom: .25rem; }
-.ss-dialog-body p { color: var(--muted); font-size: .9rem; }
+.ss-dialog-body h2 { font-size: var(--ss-text-title); margin-bottom: .25rem; }
+.ss-dialog-body p { color: var(--muted); font-size: var(--ss-text-detail); }
 .ss-dialog-icon { display: grid; place-items: center; width: 3rem; height: 3rem; margin: 0 auto 1rem; border-radius: 16px;
                   background: var(--accent-soft); color: var(--accent); }
 .ss-dialog-icon svg { width: 1.5rem; height: 1.5rem; }
@@ -837,8 +869,8 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
 .ss-sheet-header { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--ss-gap); padding: var(--ss-card-pad) var(--ss-card-pad) var(--ss-gap); }
 .ss-sheet-header > :is(svg, span):first-child { grid-row: span 2; box-sizing: border-box; display: grid; place-items: center; width: calc(var(--ss-icon-tile) + .25rem); height: calc(var(--ss-icon-tile) + .25rem);
                                                  padding: .75rem; border-radius: 14px; background: var(--accent-soft); color: var(--accent); }
-.ss-sheet-header h2 { font-size: 1.05rem; font-weight: 800; }
-.ss-sheet-header p { grid-column: 2; font-size: .82rem; color: var(--muted); }
+.ss-sheet-header h2 { font-size: var(--ss-text-body); font-weight: 800; }
+.ss-sheet-header p { grid-column: 2; font-size: var(--ss-text-detail); color: var(--muted); }
 @media (max-width: 639px) {
   .ss-sheet { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 24px 24px 0 0; border-bottom: 0; padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
   /* No celular sobe da borda; a sombra cheia embaixo tapa a fresta quando a mola passa do ponto. */
@@ -852,14 +884,14 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
 /* Paleta de comandos: <dialog class="ss-dialog ss-command">; item = <a class="ss-command-item"><svg/><span>Novo <mark>ped</mark>ido</span><small>Ação</small></a>. */
 .ss-command { width: min(36rem, calc(100vw - 2rem)); margin-top: 12vh; }
 .ss-command input { width: 100%; height: calc(var(--ss-control-h) + .75rem); padding: 0 var(--ss-pad-x); border: 0; border-bottom: 1px solid var(--line); outline: 0;
-                    background: none; color: var(--ink); font: 600 1rem var(--font-sans); }
+                    background: none; color: var(--ink); font: 600 var(--ss-text-body) var(--font-sans); }
 .ss-command-list { max-height: 60vh; overflow: auto; padding: .5rem; }
 .ss-command-item { display: flex; align-items: center; gap: var(--ss-gap); padding: var(--ss-row-py) var(--ss-pad-x); border-radius: var(--r-field); color: var(--ink); text-decoration: none; font-weight: 600; }
 .ss-command-item svg { width: 1.1rem; height: 1.1rem; color: var(--muted); flex: none; }
-.ss-command-item small { margin-left: auto; font-size: .75rem; color: var(--muted); font-weight: 500; }
+.ss-command-item small { margin-left: auto; font-size: var(--ss-text-caption); color: var(--muted); font-weight: 500; }
 .ss-command-item:hover, .ss-command-item[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
 .ss-command-item mark { background: none; color: var(--accent); font-weight: 800; text-decoration: underline 2px color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 3px; }
-.ss-command-empty { padding: 1.5rem; text-align: center; color: var(--muted); font-size: .9rem; }
+.ss-command-empty { padding: 1.5rem; text-align: center; color: var(--muted); font-size: var(--ss-text-detail); }
 
 @layer components {
   /* ── Estados ── */
@@ -868,7 +900,7 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   .ss-loading-bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: 999px; background: var(--grad);
                             animation: ss-indet 1.1s cubic-bezier(.4, 0, .2, 1) infinite; }
   .ss-load-more { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: max(var(--ss-control-h), 2.5rem); border: 0; border-radius: var(--r-field);
-                  background: none; color: var(--accent); font: 700 .88rem var(--font-sans); cursor: pointer; text-decoration: none; }
+                  background: none; color: var(--accent); font: 700 var(--ss-text-detail) var(--font-sans); cursor: pointer; text-decoration: none; }
   .ss-load-more:hover { background: var(--accent-soft); }
   .ss-load-more[aria-busy="true"] { color: var(--muted); pointer-events: none; }
   /* Girando: o indicador de carregamento (pode ser contínuo). */
@@ -877,7 +909,7 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
     border-top-color: currentColor; animation: ss-spin .7s linear infinite; }
   /* Faixa offline que desce: some com [hidden]. */
   .ss-offline { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .5rem 1rem; background: var(--warn-soft); color: var(--warn);
-                font-size: .82rem; font-weight: 700; animation: ss-drop .3s cubic-bezier(.2, .8, .2, 1); }
+                font-size: var(--ss-text-detail); font-weight: 700; animation: ss-drop .3s cubic-bezier(.2, .8, .2, 1); }
   .ss-offline svg { width: 1rem; height: 1rem; }
   .ss-offline[hidden] { display: none; }
   /* v0.10.1: ação na faixa (Tentar de novo): <a|button class="ss-offline-action">. A mensagem é o texto do app. */
@@ -888,7 +920,7 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
 
   /* Toast com contagem: <span class="ss-toast-timer">5</span> + <button>Desfazer</button>; o anel se esvazia em 5 s. */
   .ss-toast-timer { position: relative; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; flex: none;
-                    font: 500 .75rem var(--font-mono); color: oklch(from var(--accent) .75 c h); }
+                    font: 500 var(--ss-text-caption) var(--font-mono); color: oklch(from var(--accent) .75 c h); }
   .ss-toast-timer::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
                             background: conic-gradient(currentColor var(--ss-t), rgba(255, 255, 255, .14) 0);
                             mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); animation: ss-timer 5s linear forwards; }
@@ -896,9 +928,9 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   /* ── Formulários ── */
   /* <div class="ss-field"><label>…</label><input class="ss-input"><small class="ss-field-help">…</small><small class="ss-field-error">…</small></div> */
   .ss-field { display: grid; gap: .25rem; }
-  .ss-field > label { font-size: .78rem; font-weight: 700; color: var(--ink-2); }
-  .ss-field-help { font-size: .75rem; color: var(--muted); }
-  .ss-field-error { display: none; align-items: center; gap: .25rem; font-size: .78rem; font-weight: 600; color: var(--danger); }
+  .ss-field > label { font-size: var(--ss-text-caption); font-weight: 700; color: var(--ink-2); }
+  .ss-field-help { font-size: var(--ss-text-caption); color: var(--muted); }
+  .ss-field-error { display: none; align-items: center; gap: .25rem; font-size: var(--ss-text-caption); font-weight: 600; color: var(--danger); }
   .ss-field-error::before { content: ""; width: .95rem; height: .95rem; flex: none; background: currentColor; mask: var(--ss-i-alert) center / contain no-repeat; }
   .ss-field.is-invalid .ss-field-error, .ss-field:has(:user-invalid) .ss-field-error { display: flex; }
   .ss-field.is-invalid .ss-field-help, .ss-field:has(:user-invalid) .ss-field-help { display: none; }
@@ -906,16 +938,16 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   .ss-field.is-invalid .ss-input, .ss-field .ss-input:user-invalid { border-color: var(--danger); }
   .ss-field.is-invalid .ss-input:focus, .ss-field .ss-input:user-invalid:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 16%, transparent); }
   /* Valor em dinheiro: DM Mono, à direita. Use junto com .ss-input. */
-  .ss-money { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; font-size: 1.05rem; letter-spacing: -.01em; }
+  .ss-money { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; font-size: var(--ss-text-body); letter-spacing: -.01em; }
 
   /* Atalhos de data: botões com aria-pressed + <label>Outra…<input type="date" required></label>. */
   .ss-date-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
   .ss-date-chips > * { display: inline-flex; align-items: center; gap: .25rem; height: calc(var(--ss-chip-h) + 2px); padding: 0 var(--ss-pad-x); border-radius: 999px; border: 1px solid var(--line);
-                       background: var(--surface); color: var(--ink-2); font: 700 .82rem var(--font-sans); cursor: pointer; transition: background var(--ss-dur-short), border-color var(--ss-dur-short), transform .12s; }
+                       background: var(--surface); color: var(--ink-2); font: 700 var(--ss-text-detail) var(--font-sans); cursor: pointer; transition: background var(--ss-dur-short), border-color var(--ss-dur-short), transform .12s; }
   .ss-date-chips > :active { transform: scale(.97); }
   .ss-date-chips > [aria-pressed="true"], .ss-date-chips > label:has(input:valid) {
     background: color-mix(in oklab, var(--accent) 12%, var(--surface)); border-color: color-mix(in oklab, var(--accent) 40%, transparent); color: var(--accent); }
-  .ss-date-chips input[type="date"] { border: 0; outline: 0; background: none; color: inherit; font: 500 .8rem var(--font-mono); }
+  .ss-date-chips input[type="date"] { border: 0; outline: 0; background: none; color: inherit; font: 500 var(--ss-text-caption) var(--font-mono); }
   .ss-date-chips > label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* Escolha em tile: <label class="ss-choice"><span>Rótulo</span><select>…</select></label>. */
@@ -923,15 +955,15 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
                border: 1px solid var(--line); cursor: pointer; transition: border-color var(--ss-dur-short), box-shadow var(--ss-dur-short); }
   .ss-choice::after { content: ""; position: absolute; right: .9rem; top: 50%; width: 1rem; height: 1rem; translate: 0 -50%; background: var(--muted);
                       mask: var(--ss-i-chev) center / contain no-repeat; pointer-events: none; }
-  .ss-choice > span { font-size: .72rem; font-weight: 700; color: var(--muted); }
-  .ss-choice select { appearance: none; width: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 700 .95rem var(--font-sans); cursor: pointer; }
+  .ss-choice > span { font-size: var(--ss-text-caption); font-weight: 700; color: var(--muted); }
+  .ss-choice select { appearance: none; width: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 700 var(--ss-text-body) var(--font-sans); cursor: pointer; }
   .ss-choice:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
   .ss-choice:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
 
   /* Linha com chave: <label class="ss-switch-row"><span>Texto<small>ajuda</small></span><input type="checkbox" role="switch"></label>. */
   .ss-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--ss-row-h); padding: var(--ss-pad-y) .25rem; cursor: pointer; }
-  .ss-switch-row > span { font-weight: 600; font-size: calc(.92rem * var(--ss-font-scale)); }
-  .ss-switch-row small { display: block; font-size: .78rem; font-weight: 500; color: var(--muted); }
+  .ss-switch-row > span { font-weight: 600; font-size: var(--ss-text-detail); }
+  .ss-switch-row small { display: block; font-size: var(--ss-text-caption); font-weight: 500; color: var(--muted); }
   /* Trilho: a cor de ligado é um líquido (círculo que cresce do lado de onde a bolinha sai,
      --ss-pour) e "derrama" no sentido do movimento; ao desligar, escoa de volta. */
   .ss-switch-row input { appearance: none; position: relative; isolation: isolate; flex: none; width: var(--ss-switch-w); height: var(--ss-switch-h); margin: 0; border-radius: 999px; cursor: pointer;
@@ -963,10 +995,10 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   /* − valor +: <div class="ss-stepper"><button aria-label="Menos">−</button><output>3</output><button aria-label="Mais">+</button></div>. */
   .ss-stepper { display: inline-flex; align-items: center; gap: .25rem; padding: 4px; border-radius: 999px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line); }
   .ss-stepper button { display: grid; place-items: center; width: var(--ss-target); height: var(--ss-target); border: 0; border-radius: 50%; background: var(--surface); color: var(--accent);
-                       font: 700 1.15rem var(--font-sans); cursor: pointer; box-shadow: 0 1px 2px rgba(20, 22, 40, .08); transition: transform var(--ss-dur-indicator) var(--ss-bounce); }
+                       font: 700 var(--ss-text-title) var(--font-sans); cursor: pointer; box-shadow: 0 1px 2px rgba(20, 22, 40, .08); transition: transform var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-stepper button:active:not(:disabled) { transform: scale(.88); transition: transform 80ms ease-out; }
   .ss-stepper button:disabled { color: var(--muted); opacity: .5; cursor: not-allowed; }
-  .ss-stepper :is(output, input) { min-width: var(--ss-target); border: 0; background: none; text-align: center; font: 500 1.05rem var(--font-mono); color: var(--ink); }
+  .ss-stepper :is(output, input) { min-width: var(--ss-target); border: 0; background: none; text-align: center; font: 500 var(--ss-text-body) var(--font-mono); color: var(--ink); }
   .ss-stepper input { width: 3rem; outline: 0; -moz-appearance: textfield; }
   .ss-stepper input::-webkit-inner-spin-button { display: none; }
 
@@ -978,8 +1010,8 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   .ss-timeline li::before { content: ""; position: absolute; left: 0; top: .1rem; z-index: 1; box-sizing: border-box; width: 1.15rem; height: 1.15rem; border-radius: 50%;
                             background: var(--surface); border: 2px solid var(--line); }
   .ss-timeline li:not(:last-child)::after { content: ""; position: absolute; left: calc(.575rem - 1px); top: 1.25rem; bottom: .1rem; width: 2px; background: var(--line); }
-  .ss-timeline b { display: block; font-weight: 700; font-size: .9rem; color: var(--muted); }
-  .ss-timeline small { display: block; font-size: .78rem; color: var(--muted); }
+  .ss-timeline b { display: block; font-weight: 700; font-size: var(--ss-text-detail); color: var(--muted); }
+  .ss-timeline small { display: block; font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-timeline .is-done::before { border-color: var(--accent); background: var(--accent) var(--ss-i-check-w) center / 70% no-repeat; }
   .ss-timeline .is-done:not(:last-child)::after { background: var(--accent); }
   .ss-timeline :is(.is-done, .is-current) b { color: var(--ink); }
@@ -992,8 +1024,8 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
                       mask: radial-gradient(farthest-side, transparent calc(100% - 14px), #000 calc(100% - 13px)); }
   .ss-gauge::after { content: ""; position: absolute; left: calc(var(--s) / 2 - 1.5px); top: calc(var(--s) * .14); width: 3px; height: calc(var(--s) * .36); border-radius: 999px; background: var(--ink);
                      transform-origin: 50% 100%; rotate: calc(-90deg + var(--v) * 180deg); animation: ss-needle .95s var(--ss-bounce) .1s backwards; }
-  .ss-gauge b { font: 500 1.35rem/1 var(--font-mono); color: var(--ink); }
-  .ss-gauge small { margin-top: .25rem; font-size: .72rem; font-weight: 600; color: var(--muted); }
+  .ss-gauge b { font: 500 var(--ss-text-title)/1 var(--font-mono); color: var(--ink); }
+  .ss-gauge small { margin-top: .25rem; font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); }
 
   /* Anel em gomos: <div class="ss-countdown" style="--n:10;--left:7"><b>7</b><small>dias</small></div> (helper ss_countdown). */
   .ss-countdown { --n: 10; --left: 0; position: relative; display: inline-grid; place-content: center; text-align: center; width: 112px; aspect-ratio: 1; }
@@ -1002,14 +1034,14 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
                           mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9px)),
                                 repeating-conic-gradient(#000 0 calc(360deg / var(--n) - 4deg), transparent 0 calc(360deg / var(--n)));
                           mask-composite: intersect; }
-  .ss-countdown b { font: 500 1.6rem/1 var(--font-mono); color: var(--ink); }
-  .ss-countdown small { font-size: .72rem; font-weight: 600; color: var(--muted); }
+  .ss-countdown b { font: 500 var(--ss-text-screen-title)/1 var(--font-mono); color: var(--ink); }
+  .ss-countdown small { font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); }
 
   /* Mês: <div class="ss-month"><span>D</span>…(7 cabeçalhos)<button>1<i></i></button>…; .is-out = outro mês. */
   .ss-month { display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; text-align: center; }
-  .ss-month > span { padding: .25rem 0; font-size: .68rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+  .ss-month > span { padding: .25rem 0; font-size: var(--ss-text-caption); font-weight: 800; text-transform: uppercase; color: var(--muted); }
   .ss-month > :is(button, a, div) { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-height: var(--ss-control-h); border: 0; border-radius: var(--r-field);
-                                    background: none; color: var(--ink); font: 500 .85rem var(--font-mono); cursor: pointer; text-decoration: none; transition: background var(--ss-dur-short); }
+                                    background: none; color: var(--ink); font: 500 var(--ss-text-detail) var(--font-mono); cursor: pointer; text-decoration: none; transition: background var(--ss-dur-short); }
   .ss-month > :is(button, a):hover { background: var(--field); }
   .ss-month > .is-out { color: color-mix(in srgb, var(--muted) 55%, transparent); }
   .ss-month > .is-today { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-weight: 700; }
@@ -1036,13 +1068,13 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   /* Proporção: <div class="ss-proportion"><div><i style="--w:40%;--c:…"></i>…</div><ul><li style="--c:…">Pix <b>40%</b></li></ul></div>. */
   .ss-proportion > div { display: flex; gap: 2px; height: .65rem; border-radius: 999px; overflow: hidden; background: var(--field); } /* ss-space: ok divisória de 2 px entre os segmentos da barra */
   .ss-proportion > div i { width: var(--w); background: var(--c, var(--accent)); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
-  .ss-proportion ul { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .75rem 0 0; padding: 0; list-style: none; font-size: .8rem; color: var(--ink-2); }
+  .ss-proportion ul { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .75rem 0 0; padding: 0; list-style: none; font-size: var(--ss-text-caption); color: var(--ink-2); }
   .ss-proportion li { display: inline-flex; align-items: center; gap: .5rem; }
   .ss-proportion li::before { content: ""; width: .6rem; height: .6rem; border-radius: 3px; background: var(--c, var(--accent)); }
-  .ss-proportion li b { font: 500 .78rem var(--font-mono); color: var(--muted); }
+  .ss-proportion li b { font: 500 var(--ss-text-caption) var(--font-mono); color: var(--muted); }
 
   /* Situação: pontinho + texto (helper ss_status). */
-  .ss-status { --c: var(--muted); display: inline-flex; align-items: center; gap: .5rem; font-size: .82rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+  .ss-status { --c: var(--muted); display: inline-flex; align-items: center; gap: .5rem; font-size: var(--ss-text-detail); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
   .ss-status::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent); }
   .ss-status[data-tone="info"] { --c: var(--ss-info); }
   .ss-status[data-tone="success"] { --c: var(--success); }
@@ -1051,14 +1083,14 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   .ss-status[data-tone="accent"] { --c: var(--accent); }
 
   /* Rótulo ⟷ valor: <div class="ss-value-row"><span>Subtotal</span><b>R$ 10,00</b></div>; .is-total realça. */
-  .ss-value-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: var(--ss-pad-y) 0; font-size: calc(.88rem * var(--ss-font-scale)); color: var(--muted); }
-  .ss-value-row > :last-child { font: 500 .92rem var(--font-mono); color: var(--ink); white-space: nowrap; }
+  .ss-value-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: var(--ss-pad-y) 0; font-size: var(--ss-text-detail); color: var(--muted); }
+  .ss-value-row > :last-child { font: 500 var(--ss-text-detail) var(--font-mono); color: var(--ink); white-space: nowrap; }
   .ss-value-row.is-total { margin-top: .25rem; padding-top: .75rem; border-top: 1px solid var(--line); font-weight: 700; color: var(--ink); }
-  .ss-value-row.is-total > :last-child { font-size: 1.1rem; }
+  .ss-value-row.is-total > :last-child { font-size: var(--ss-text-body); }
   .ss-dashed:empty + .ss-value-row.is-total { margin-top: 0; padding-top: .5rem; border-top: 0; }
   /* Tracejado: vazio = divisória; com conteúdo = caixa de "adicionar". */
   .ss-dashed { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: var(--ss-row-h); padding: var(--ss-row-py); border: 1.5px dashed var(--line);
-               border-radius: 14px; background: none; color: var(--muted); font: 600 .88rem var(--font-sans); text-decoration: none; }
+               border-radius: 14px; background: none; color: var(--muted); font: 600 var(--ss-text-detail) var(--font-sans); text-decoration: none; }
   a.ss-dashed:hover, button.ss-dashed:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); cursor: pointer; }
   .ss-dashed:empty { min-height: 0; padding: 0; margin: .75rem 0; border: 0; border-top: 1.5px dashed var(--line); border-radius: 0; }
 
@@ -1067,16 +1099,16 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
               border: 1.5px solid color-mix(in srgb, var(--line) 70%, transparent); }
   .ss-offer.is-best { border-color: var(--accent); }
   .ss-offer-tag { position: absolute; top: -.65rem; right: 1rem; padding: .25rem .5rem; border-radius: 999px; background: var(--accent); color: #fff;
-                  font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+                  font-size: var(--ss-text-caption); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
   .ss-offer:not(.is-best) .ss-offer-tag { display: none; }
-  .ss-offer-price { font: 500 1.4rem/1.1 var(--font-mono); color: var(--ink); letter-spacing: -.02em; }
+  .ss-offer-price { font: 500 var(--ss-text-title)/1.1 var(--font-mono); color: var(--ink); letter-spacing: -.02em; }
   /* Promoção: <span class="ss-deal"><s>R$ 10,00</s><b>R$ 7,90</b><em>−21%</em></span>. */
   .ss-deal { display: inline-flex; align-items: baseline; gap: .5rem; font-family: var(--font-mono); white-space: nowrap; }
-  .ss-deal s { font-size: .8rem; color: var(--muted); }
-  .ss-deal b { font-weight: 500; font-size: 1rem; color: var(--success); }
-  .ss-deal em { font-style: normal; font-size: .72rem; padding: 0 .5rem; border-radius: 6px; background: var(--success-soft); color: var(--success); }
+  .ss-deal s { font-size: var(--ss-text-caption); color: var(--muted); }
+  .ss-deal b { font-weight: 500; font-size: var(--ss-text-body); color: var(--success); }
+  .ss-deal em { font-style: normal; font-size: var(--ss-text-caption); padding: 0 .5rem; border-radius: 6px; background: var(--success-soft); color: var(--success); }
   /* Fonte do dado: <a class="ss-source"><img>loja.com.br<small>há 2 h</small></a>. */
-  .ss-source { display: inline-flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+  .ss-source { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); text-decoration: none; }
   .ss-source :is(img, svg) { width: 1rem; height: 1rem; border-radius: 4px; }
   .ss-source small { font-weight: 500; }
   .ss-source small::before { content: "· "; }
@@ -1094,7 +1126,7 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
                       background: color-mix(in srgb, var(--page) 94%, transparent); }
   .ss-screen-header h1 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ss-screen-header.is-compact { padding-block: .5rem; box-shadow: 0 1px 0 var(--line); }
-  .ss-screen-header.is-compact h1 { font-size: 1.1rem; }
+  .ss-screen-header.is-compact h1 { font-size: var(--ss-text-body); }
   @supports (animation-timeline: scroll()) {
     .ss-screen-header:not(.is-compact) { animation: ss-head linear both; animation-timeline: scroll(); animation-range: 0 80px; }
     .ss-screen-header:not(.is-compact) h1 { animation: ss-head-title linear both; animation-timeline: scroll(); animation-range: 0 80px; }
@@ -1102,7 +1134,7 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
 
   /* Boas-vindas: ilustração, título, texto, pontos (.ss-dots com aria-current) e ações. */
   .ss-onboarding { display: grid; justify-items: center; gap: .75rem; max-width: 26rem; margin: 0 auto; padding: 2rem 1.5rem; text-align: center; }
-  .ss-onboarding h2 { font-size: 1.4rem; letter-spacing: -.02em; }
+  .ss-onboarding h2 { font-size: var(--ss-text-title); letter-spacing: -.02em; }
   .ss-onboarding p { color: var(--muted); }
   .ss-onboarding .ss-dots { display: flex; gap: .25rem; margin: .5rem 0; }
   .ss-onboarding .ss-dots > * { width: .5rem; height: .5rem; margin: 0; border-radius: 999px; background: var(--line); animation: none;
@@ -1111,7 +1143,7 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
 
   /* Primeiros passos: <ol class="ss-checklist"><li class="is-done">…</li>… */
   .ss-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
-  .ss-checklist li { display: flex; align-items: center; gap: var(--ss-gap); padding: var(--ss-pad-y) .25rem; font-weight: 600; font-size: calc(.9rem * var(--ss-font-scale)); }
+  .ss-checklist li { display: flex; align-items: center; gap: var(--ss-gap); padding: var(--ss-pad-y) .25rem; font-weight: 600; font-size: var(--ss-text-detail); }
   .ss-checklist li::before { content: ""; flex: none; box-sizing: border-box; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid var(--line); }
   .ss-checklist .is-done { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent); }
   .ss-checklist .is-done::before { border-color: var(--success); background: var(--success) var(--ss-i-check-w) center / 65% no-repeat; }
@@ -1119,11 +1151,11 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
 
   /* Dica dispensável: <aside class="ss-tip"><svg/><p>…</p><button aria-label="Dispensar">×</button></aside>. */
   .ss-tip { display: flex; align-items: flex-start; gap: var(--ss-gap); padding: var(--ss-gap) .5rem var(--ss-gap) var(--ss-gap); border-radius: calc(var(--r-field) + 4px); background: var(--accent-soft);
-            color: var(--ink-2); font-size: .86rem; animation: ss-rise .35s ease both; }
+            color: var(--ink-2); font-size: var(--ss-text-detail); animation: ss-rise .35s ease both; }
   .ss-tip > svg { width: 1.2rem; height: 1.2rem; flex: none; margin-top: 0; color: var(--accent); }
   .ss-tip > p { flex: 1; margin: 0; }
   .ss-tip > button { flex: none; display: grid; place-items: center; width: var(--ss-control-h-sm); height: var(--ss-control-h-sm); margin: -.25rem 0; border: 0; border-radius: 50%; background: none;
-                     color: var(--muted); font-size: 1.1rem; cursor: pointer; }
+                     color: var(--muted); font-size: var(--ss-text-body); cursor: pointer; }
   .ss-tip > button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
   .ss-tip[hidden] { display: none; }
 
@@ -1132,13 +1164,13 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   .ss-plan-locked > * { grid-area: 1 / 1; }
   .ss-plan-locked > :first-child { opacity: .3; pointer-events: none; user-select: none; }
   .ss-plan-locked-cta { z-index: 1; align-self: center; justify-self: center; display: grid; justify-items: center; gap: .5rem; max-width: 18rem; padding: 1rem 1.5rem;
-                        text-align: center; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); font-size: .86rem; color: var(--muted); }
+                        text-align: center; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow-card); font-size: var(--ss-text-detail); color: var(--muted); }
   .ss-plan-locked-cta svg { width: 1.6rem; height: 1.6rem; color: var(--accent); }
-  .ss-plan-locked-cta b { color: var(--ink); font-size: .95rem; }
+  .ss-plan-locked-cta b { color: var(--ink); font-size: var(--ss-text-body); }
 
   /* Cota: <div class="ss-quota" style="--v:.3"><span>Leituras de IA</span><b>3 de 10</b><i></i></div>; .is-low (aviso) / .is-out (acabou). */
-  .ss-quota { --v: 0; --c: var(--accent); display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .5rem .75rem; font-size: .82rem; color: var(--ink-2); }
-  .ss-quota b { font: 500 .8rem var(--font-mono); color: var(--muted); }
+  .ss-quota { --v: 0; --c: var(--accent); display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .5rem .75rem; font-size: var(--ss-text-detail); color: var(--ink-2); }
+  .ss-quota b { font: 500 var(--ss-text-caption) var(--font-mono); color: var(--muted); }
   .ss-quota i { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: linear-gradient(var(--c), var(--c)) 0 / calc(var(--v) * 100%) 100% no-repeat, var(--field); }
   .ss-quota.is-low { --c: var(--warn); }
   .ss-quota.is-out { --c: var(--danger); }
@@ -1147,9 +1179,9 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   /* Chat: <div class="ss-chat"><div class="ss-bubble">…</div><div class="ss-bubble is-me">…</div><span class="ss-thinking"><i></i><i></i><i></i></span></div>. */
   .ss-chat { display: flex; flex-direction: column; gap: .5rem; }
   .ss-bubble { align-self: flex-start; max-width: 85%; padding: .75rem 1rem; border-radius: 4px 18px 18px 18px; background: var(--surface); color: var(--ink);
-               box-shadow: var(--shadow-card); font-size: .9rem; white-space: pre-line; animation: ss-rise .3s cubic-bezier(.2, .8, .2, 1) both; }
+               box-shadow: var(--shadow-card); font-size: var(--ss-text-detail); white-space: pre-line; animation: ss-rise .3s cubic-bezier(.2, .8, .2, 1) both; }
   .ss-bubble.is-me { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: var(--accent); color: #fff; box-shadow: none; }
-  .ss-bubble small { display: block; margin-top: .25rem; font: .68rem var(--font-mono); opacity: .6; text-align: right; }
+  .ss-bubble small { display: block; margin-top: .25rem; font: var(--ss-text-caption) var(--font-mono); opacity: .6; text-align: right; }
   /* Pensando: três pontos que respiram (contínuo, como um carregando). */
   .ss-thinking { align-self: flex-start; display: inline-flex; align-items: center; gap: .25rem; padding: 1rem; border-radius: 4px 18px 18px 18px;
                  background: var(--surface); box-shadow: var(--shadow-card); }
@@ -1158,7 +1190,7 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   .ss-thinking > :nth-child(3) { animation-delay: .3s; }
 
   /* Sincronização: <span class="ss-sync" data-state="synced|pending|sending|failed|offline">texto</span>. */
-  .ss-sync { --c: var(--success); display: inline-flex; align-items: center; gap: .5rem; font-size: .78rem; font-weight: 700; color: var(--ink-2); }
+  .ss-sync { --c: var(--success); display: inline-flex; align-items: center; gap: .5rem; font-size: var(--ss-text-caption); font-weight: 700; color: var(--ink-2); }
   .ss-sync::before { content: ""; box-sizing: border-box; width: .55rem; height: .55rem; border-radius: 50%; background: var(--c); }
   .ss-sync[data-state="pending"] { --c: var(--warn); }
   .ss-sync[data-state="sending"] { color: var(--accent); }
@@ -1170,7 +1202,7 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   /* Menu ⋮: <details class="ss-menu"><summary aria-label="Mais ações">⋮</summary><div>…links/botões, hr…</div></details>. */
   .ss-menu { position: relative; display: inline-block; }
   .ss-menu > summary { display: grid; place-items: center; width: var(--ss-control-h); height: var(--ss-control-h); border-radius: var(--r-field); list-style: none; cursor: pointer;
-                       color: var(--muted); font-size: 1.25rem; font-weight: 800; line-height: 1;
+                       color: var(--muted); font-size: var(--ss-text-title); font-weight: 800; line-height: 1;
                        transition: background-color var(--ss-dur-short), color var(--ss-dur-short), scale var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-menu > summary:active { scale: .9; transition: background-color var(--ss-dur-short), color var(--ss-dur-short), scale 80ms ease-out; }
   .ss-menu > summary::-webkit-details-marker { display: none; }
@@ -1180,7 +1212,7 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
                              /* v1.99.0: nasce do centro do summary e volta para ele (v1990_menu_nasce_web.css). */
                              transform-origin: top right; animation: ss-pop .16s cubic-bezier(.2, .8, .2, 1); }
   .ss-menu > :not(summary) > :is(a, button) { display: flex; align-items: center; gap: .5rem; width: 100%; padding: var(--ss-pad-y) var(--ss-gap); border: 0; border-radius: calc(var(--r-field) - 2px);
-                                               background: none; color: var(--ink); font: 600 calc(.88rem * var(--ss-font-scale)) var(--font-sans); text-align: left; text-decoration: none; cursor: pointer; }
+                                               background: none; color: var(--ink); font: 600 var(--ss-text-detail) var(--font-sans); text-align: left; text-decoration: none; cursor: pointer; }
   .ss-menu > :not(summary) svg { width: var(--ss-icon); height: var(--ss-icon); color: var(--muted); }
   .ss-menu > :not(summary) > :is(a, button):is(:hover, :focus-visible) { background: var(--field); }
   .ss-menu > :not(summary) > .is-danger, .ss-menu > :not(summary) > .is-danger svg { color: var(--danger); }
@@ -1197,10 +1229,10 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
   /* Barra de seleção em massa: pílula escura no rodapé (igual nos dois temas): <div class="ss-selection-bar"><b>3</b> selecionados <button>…</button></div>. */
   .ss-selection-bar { position: fixed; left: 50%; bottom: 1.25rem; z-index: 40; translate: -50% 0; display: flex; align-items: center; gap: .25rem;
                       padding: .5rem .5rem .5rem 1rem; border-radius: 999px; background: #1a1826; color: #fff; border: 1px solid rgba(255, 255, 255, .08);
-                      box-shadow: 0 14px 34px -10px rgba(0, 0, 0, .35); font-size: .88rem; font-weight: 700; white-space: nowrap; animation: ss-toast .42s var(--ss-spring); }
+                      box-shadow: 0 14px 34px -10px rgba(0, 0, 0, .35); font-size: var(--ss-text-detail); font-weight: 700; white-space: nowrap; animation: ss-toast .42s var(--ss-spring); }
   .ss-selection-bar b { font-family: var(--font-mono); font-weight: 500; }
   .ss-selection-bar :is(button, a) { display: inline-flex; align-items: center; gap: .25rem; min-height: var(--ss-control-h); padding: 0 var(--ss-pad-x); border: 0; border-radius: 999px;
-                                     background: none; color: #fff; font: 700 .85rem var(--font-sans); text-decoration: none; cursor: pointer; }
+                                     background: none; color: #fff; font: 700 var(--ss-text-detail) var(--font-sans); text-decoration: none; cursor: pointer; }
   .ss-selection-bar :is(button, a):first-of-type { margin-left: .5rem; }
   .ss-selection-bar :is(button, a):hover { background: rgba(255, 255, 255, .1); }
   .ss-selection-bar .is-danger { color: #f2899a; }
@@ -1251,7 +1283,7 @@ dialog.ss-sheet:not([open]) { translate: 0 24px; }
 @keyframes ss-pop-in { from { scale: 0; } }
 @keyframes ss-highlight { from { background-color: color-mix(in srgb, var(--accent) 22%, transparent); } to { background-color: transparent; } }
 @keyframes ss-head { to { padding-block: .5rem; box-shadow: 0 1px 0 var(--line); } }
-@keyframes ss-head-title { to { font-size: 1.1rem; } }
+@keyframes ss-head-title { to { font-size: var(--ss-text-body); } }
 
 @media (prefers-reduced-motion: reduce) {
   /* A barra de carregamento fica parada e cheia; o resto já para na regra geral acima. */

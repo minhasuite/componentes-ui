@@ -6,7 +6,7 @@
   .ss-fb-fields > .ss-fb-period .ss-date-range-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; }
   .ss-fb-fields > .ss-fb-period .ss-date-range-sep { display: none; }
   .ss-fb-fields:not(:has(> .ss-fb-group)) > .ss-fb-period > legend {
-    padding: .5rem .2rem .2rem; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    padding: .5rem .2rem .2rem; font-size: var(--ss-text-caption); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 }
 
 /* No celular o painel do "+ Filtro" se ancora na linha da barra (não no botão, que pode estar no meio dela): começa na

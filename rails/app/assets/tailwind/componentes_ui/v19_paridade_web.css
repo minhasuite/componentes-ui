@@ -10,7 +10,7 @@
   .ss-swipe-trail { position: absolute; inset-block: 0; left: 0; width: calc(var(--t) + (100% - var(--t)) * var(--p));
                     border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); }
   .ss-swipe-label, .ss-swipe-done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-                                    padding-inline: calc(var(--t) + 8px); font-weight: 800; font-size: calc(.95rem * var(--ss-font-scale, 1));
+                                    padding-inline: calc(var(--t) + 8px); font-weight: 800; font-size: var(--ss-text-body);
                                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
   .ss-swipe-label { color: var(--ink-2); opacity: clamp(0, 1 - var(--p) * 1.4, 1); }
   .ss-swipe-done { color: #fff; opacity: 0; }
@@ -51,7 +51,7 @@
   .ss-hold-base, .ss-hold-fill { position: absolute; inset: 0; display: flex; }
   .ss-hold-fill { background: var(--c); color: #fff; clip-path: inset(0 calc(100% - var(--p) * 100%) 0 0); }
   .ss-hold-row { display: flex; align-items: center; justify-content: center; gap: calc(var(--ss-gap, .75rem) - .25rem); width: 100%;
-                 padding-inline: calc(var(--ss-pad-x, 1rem) + 4px); font-weight: 800; font-size: calc(.95rem * var(--ss-font-scale, 1)); min-width: 0; }
+                 padding-inline: calc(var(--ss-pad-x, 1rem) + 4px); font-weight: 800; font-size: var(--ss-text-body); min-width: 0; }
   .ss-hold-row svg { width: 1.25rem; height: 1.25rem; flex: none; }
   .ss-hold-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ss-hold-ok, .ss-hold-d { display: none; }
@@ -102,7 +102,7 @@
   .ss-carousel-dots i { width: 7px; height: 7px; border-radius: 999px; background: var(--muted); opacity: .45;
                         transition: width var(--ss-dur-indicator) var(--ss-bounce), background-color var(--ss-dur-short) ease, opacity var(--ss-dur-short) ease; }
   .ss-carousel-dots i[data-current] { width: 20px; background: var(--accent); opacity: 1; }
-  .ss-carousel-count { padding: .3rem .75rem; border-radius: 999px; background: var(--field); color: var(--ink-2); font-size: .78rem; }
+  .ss-carousel-count { padding: .3rem .75rem; border-radius: 999px; background: var(--field); color: var(--ink-2); font-size: var(--ss-text-caption); }
   /* v1.91.0 · profundidade (depth: true, par do SsSnapCarousel(depth: true)): o central à frente e os vizinhos (até 2 de
      cada lado) menores, desfocados e por trás, puxados para o meio. --dx vem do controller (distância com sinal, em
      larguras de item); --a é o módulo. O vizinho fica com o centro na borda do central (.5) e o seguinte em .8. O slide
@@ -141,7 +141,7 @@
   .ss-story-svg .is-seen { stroke: var(--muted); opacity: .55; stroke-width: 2; }
   .ss-story.ss-iv:not([data-in-view]) .ss-story-svg circle { animation: none; stroke-dasharray: 0 100; }
   .ss-story-face { position: relative; display: grid; }
-  .ss-story-caption { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; font-weight: 600; color: var(--muted); }
+  .ss-story-caption { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); }
   .ss-story.has-news .ss-story-caption { color: var(--ink); font-weight: 700; }
   .ss-story-add { position: absolute; right: -4px; top: calc(var(--s) - var(--s) * .34 - 2px); display: grid; place-items: center;
                   width: max(calc(var(--s) * .34), 24px); height: max(calc(var(--s) * .34), 24px); border-radius: 50%; color: #fff;
@@ -152,10 +152,10 @@
   @keyframes ss-story-draw { from { stroke-dasharray: 0 100; } }
 
   /* ── Odômetro (Ss::OdometerComponent) ─────────────────────────────── */
-  .ss-odo { --ss-odo-size: 2rem; display: inline-flex; font-size: var(--ss-odo-size); line-height: 1; color: var(--ink); }
+  .ss-odo { --ss-odo-size: var(--ss-text-stat-num); display: inline-flex; font-size: var(--ss-odo-size); line-height: 1; color: var(--ink); } /* ss-font: ok odômetro pelo tamanho do componente (--ss-odo-size) */
   .ss-odo-n { display: inline-flex; align-items: baseline; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
               letter-spacing: -.03em; white-space: pre; }
-  .ss-odo-cents { display: inline-flex; font-size: .58em; opacity: .55; letter-spacing: 0; }
+  .ss-odo-cents { display: inline-flex; font-size: .58em; opacity: .55; letter-spacing: 0; } /* ss-font: ok centavos relativos ao valor (em) */
   .ss-odo-col { display: inline-block; height: 1em; overflow: hidden; vertical-align: baseline; }
   .ss-odo-reel { display: block; width: 1ch; line-height: 1em; word-break: break-all; white-space: normal; text-align: center;
                  translate: 0 calc(var(--pos, 10) * -1em); }
@@ -207,8 +207,8 @@
   .ss-heatcal-day[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--ink); }
   .ss-heatcal-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .ss-heatcal-foot { display: flex; align-items: center; gap: .75rem; min-height: 1.25rem; }
-  .ss-heatcal-out { flex: 1; margin: 0; font-size: .78rem; color: var(--ink-2); }
-  .ss-heatcal-legend { display: inline-flex; align-items: center; gap: 3px; font-size: .7rem; font-weight: 600; color: var(--muted); }
+  .ss-heatcal-out { flex: 1; margin: 0; font-size: var(--ss-text-caption); color: var(--ink-2); }
+  .ss-heatcal-legend { display: inline-flex; align-items: center; gap: 3px; font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); }
   .ss-heatcal-legend i { width: 10px; height: 10px; border-radius: 2.5px; background: var(--field); }
   .ss-heatcal-legend span:last-child { margin-left: 2px; }
 
@@ -231,9 +231,9 @@
   .ss-bigring.ss-iv:not([data-in-view]) .ss-bigring-arc { stroke-dasharray: 0 100; }
   .ss-bigring.ss-iv:not([data-in-view]) .ss-bigring-knob { rotate: 0deg; }
   .ss-bigring-center { position: relative; display: grid; justify-items: center; gap: 6px; }
-  .ss-bigring-n { font-family: var(--font-mono); font-size: calc(var(--s) * .24); font-weight: 400; line-height: 1; color: var(--ink); }
-  .ss-bigring-n small { font-size: .46em; color: var(--muted); }
-  .ss-bigring-cap { font-size: .82rem; font-weight: 600; color: var(--muted); }
+  .ss-bigring-n { font-family: var(--font-mono); font-size: calc(var(--s) * .24); font-weight: 400; line-height: 1; color: var(--ink); } /* ss-font: ok número pelo tamanho do anel */
+  .ss-bigring-n small { font-size: .46em; color: var(--muted); } /* ss-font: ok relativo ao número do anel (em) */
+  .ss-bigring-cap { font-size: var(--ss-text-detail); font-weight: 600; color: var(--muted); }
   @keyframes ss-bigring-arc { from { stroke-dasharray: 0 100; } }
   @keyframes ss-bigring-knob { from { rotate: 0deg; } }
   @keyframes ss-bigring-tick { from { stroke: var(--muted); opacity: .5; } }
@@ -245,7 +245,7 @@
   .ss-date-strip { --w: 3.5rem; --gap: .5rem; display: grid; gap: .5rem; min-width: 0; }
   .ss-date-strip-head { position: relative; display: flex; justify-content: center; }
   .ss-date-strip-month { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 .75rem; border: 0; border-radius: .75rem;
-                         background: none; cursor: pointer; color: var(--ink); font: inherit; font-size: 1.35rem; font-weight: 800; letter-spacing: -.01em; }
+                         background: none; cursor: pointer; color: var(--ink); font: inherit; font-size: var(--ss-text-title); font-weight: 800; letter-spacing: -.01em; }
   .ss-date-strip-month svg { width: 1.4rem; height: 1.4rem; color: var(--accent); }
   .ss-date-strip-month:hover { background: var(--field); }
   .ss-date-strip-month:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -258,8 +258,8 @@
                         transition: left var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-date-strip-day { position: relative; flex: 0 0 var(--w); height: 5.5rem; display: grid; justify-items: center; align-content: center; gap: 4px;
                        border-radius: 999px; color: var(--ink-2); text-decoration: none; scroll-snap-align: center; }
-  .ss-date-strip-day small { font-size: .72rem; font-weight: 700; text-transform: lowercase; color: var(--muted); }
-  .ss-date-strip-day b { font-size: 1.25rem; font-weight: 700; color: var(--ink); }
+  .ss-date-strip-day small { font-size: var(--ss-text-caption); font-weight: 700; text-transform: lowercase; color: var(--muted); }
+  .ss-date-strip-day b { font-size: var(--ss-text-title); font-weight: 700; color: var(--ink); }
   .ss-date-strip-day[data-today] b { color: var(--accent); }
   .ss-date-strip-day:hover { background: var(--field); }
   .ss-date-strip-day[aria-current] { background: none; }
@@ -291,7 +291,7 @@
                                                  background: var(--surface); border: 3px solid var(--c); box-shadow: var(--shadow-card, none); }
   .ss-split-slider-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 3px solid var(--c); }
   .ss-split-slider-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 999px; }
-  .ss-split-slider-foot { margin: 0; font-size: .82rem; color: var(--ink-2); }
+  .ss-split-slider-foot { margin: 0; font-size: var(--ss-text-detail); color: var(--ink-2); }
 
   /* ── Sincronização (Ss::SyncStatusComponent) ──────────────────────── */
   a.ss-sync-link { min-height: 2.25rem; padding: 0 .65rem; border-radius: 999px; background: var(--field); text-decoration: none; }

@@ -18,14 +18,14 @@
   .ss-affix:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
   .ss-affix:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
   .ss-affix > .ss-input { flex: 1; min-width: 0; border: 0; background: transparent; box-shadow: none !important; }
-  .ss-affix-pre, .ss-affix-suf { flex: none; font: 500 .85rem var(--font-mono); color: var(--muted); }
+  .ss-affix-pre, .ss-affix-suf { flex: none; font: 500 var(--ss-text-detail) var(--font-mono); color: var(--muted); }
   .ss-affix-pre { padding-left: var(--ss-pad-x); }
   .ss-affix-suf { padding-right: var(--ss-pad-x); }
   .ss-affix > .ss-affix-pre + .ss-input { padding-left: .5rem; }
   .ss-field.is-invalid .ss-affix, .ss-affix:has(:user-invalid) { border-color: var(--danger); }
 
   /* Contador de caracteres (counter:): fica embaixo, à direita. */
-  .ss-counter { justify-self: end; margin-top: -.25rem; font-size: .72rem; color: var(--muted); }
+  .ss-counter { justify-self: end; margin-top: -.25rem; font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-counter.is-near { color: var(--warn); font-weight: 500; }
 
   /* ── Combobox ── */
@@ -35,13 +35,13 @@
                       box-shadow: 0 18px 40px -16px rgba(20, 22, 40, .35); animation: ss-pop .16s cubic-bezier(.2, .8, .2, 1); }
   .ss-combobox-list[hidden] { display: none; }
   .ss-combobox-list [role="option"] { display: flex; align-items: baseline; gap: var(--ss-gap); padding: var(--ss-pad-y) var(--ss-gap); border-radius: calc(var(--r-field) - 2px);
-                                      font-weight: 600; font-size: calc(.9rem * var(--ss-font-scale)); color: var(--ink); cursor: pointer; }
-  .ss-combobox-list [role="option"] small { margin-left: auto; font-size: .75rem; font-weight: 500; color: var(--muted); }
+                                      font-weight: 600; font-size: var(--ss-text-detail); color: var(--ink); cursor: pointer; }
+  .ss-combobox-list [role="option"] small { margin-left: auto; font-size: var(--ss-text-caption); font-weight: 500; color: var(--muted); }
   .ss-combobox-list [role="option"]:hover { background: var(--field); }
   .ss-combobox-list [role="option"][aria-selected="true"] { background: var(--accent-soft); color: var(--accent); }
   .ss-combobox-list mark { background: none; color: var(--accent); font-weight: 800; text-decoration: underline 2px color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 3px; }
   .ss-combobox-list .is-create { margin-top: .25rem; border-top: 1px dashed var(--line); border-radius: 0 0 10px 10px; color: var(--accent); }
-  .ss-combobox-empty { padding: 1rem; text-align: center; font-size: .85rem; color: var(--muted); }
+  .ss-combobox-empty { padding: 1rem; text-align: center; font-size: var(--ss-text-detail); color: var(--muted); }
   .ss-combobox input[aria-busy="true"] { background-image: linear-gradient(90deg, transparent, var(--accent-soft), transparent); background-size: 200% 100%;
                                          animation: ss-combo-busy 1s linear infinite; }
 
@@ -50,7 +50,7 @@
   .ss-money-input .ss-input { color: transparent; caret-color: var(--ink); }
   .ss-money-input .ss-input::selection { background: var(--accent-soft); color: transparent; }
   .ss-money-view { position: absolute; inset: 0 .85rem 0 .85rem; display: flex; align-items: center; justify-content: flex-end; pointer-events: none; color: var(--ink); }
-  .ss-money-view .ss-amount { font-size: 1.05rem; letter-spacing: -.01em; }
+  .ss-money-view .ss-amount { font-size: var(--ss-text-body); letter-spacing: -.01em; }
 
   /* ── Período ── */
   .ss-date-range { display: grid; gap: var(--ss-pad-y); border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -71,12 +71,12 @@
   .ss-allot-bar i { --c: oklch(from var(--accent) l c calc(h + var(--i, 0) * 47)); display: block; height: 100%; background: var(--c);
                     transition: width var(--ss-dur-medium) cubic-bezier(.2, .8, .2, 1); }
   .ss-allot-row { display: grid; grid-template-columns: minmax(6rem, 9rem) 1fr minmax(5.5rem, auto); align-items: center; gap: .75rem; }
-  .ss-allot-row label { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: .88rem; }
+  .ss-allot-row label { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: var(--ss-text-detail); }
   .ss-allot-row .ss-range { --range-c: var(--c); }
   .ss-allot-dot { width: .7rem; height: .7rem; border-radius: 50%; background: var(--c); flex: none; }
   .ss-allot-out { display: grid; justify-items: end; line-height: 1.15; }
-  .ss-allot-out b { font-weight: 500; font-size: .95rem; }
-  .ss-allot-out small { font-size: .75rem; color: var(--muted); }
+  .ss-allot-out b { font-weight: 500; font-size: var(--ss-text-body); }
+  .ss-allot-out small { font-size: var(--ss-text-caption); color: var(--muted); }
   @media (max-width: 520px) { .ss-allot-row { grid-template-columns: 1fr auto; } .ss-allot-row .ss-range { grid-column: 1 / -1; grid-row: 2; } }
 
   /* ── Slider: <input type="range" class="ss-range" style="--p:40%"> (o --p pinta a parte cheia). ── */
@@ -104,11 +104,11 @@
   .ss-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px var(--ring), 0 2px 6px rgba(20, 22, 40, .25); }
   .ss-range:disabled { opacity: .5; cursor: not-allowed; }
   .ss-range-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-  .ss-range-head label { font-size: .78rem; font-weight: 700; color: var(--ink-2); }
-  .ss-range-out { font-size: 1.05rem; font-weight: 500; color: var(--accent); }
+  .ss-range-head label { font-size: var(--ss-text-caption); font-weight: 700; color: var(--ink-2); }
+  .ss-range-out { font-size: var(--ss-text-body); font-weight: 500; color: var(--accent); }
   /* Marcas: a margem de 12px acompanha o centro do seletor nas pontas. */
   .ss-range-ticks { position: relative; height: 1.4rem; margin: -.25rem .75rem 0; }
-  .ss-range-ticks span { position: absolute; top: 0; translate: -50% 0; padding-top: .5rem; font-size: .7rem; color: var(--muted); white-space: nowrap; }
+  .ss-range-ticks span { position: absolute; top: 0; translate: -50% 0; padding-top: .5rem; font-size: var(--ss-text-caption); color: var(--muted); white-space: nowrap; }
   .ss-range-ticks span::before { content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: .3rem; background: var(--line); }
 
   /* ── Arquivos ── */
@@ -116,8 +116,8 @@
                        border: 2px dashed color-mix(in srgb, var(--muted) 35%, var(--line)); border-radius: 18px; background: var(--surface);
                        transition: border-color var(--ss-dur-short), background-color var(--ss-dur-short), transform var(--ss-dur-short); }
   .ss-file-drop-zone svg { box-sizing: content-box; width: 1.4rem; height: 1.4rem; padding: .75rem; border-radius: 14px; color: var(--accent); background: var(--accent-soft); margin-bottom: .25rem; }
-  .ss-file-drop-zone strong { font-size: .92rem; color: var(--ink); }
-  .ss-file-drop-zone small { font-size: .75rem; color: var(--muted); }
+  .ss-file-drop-zone strong { font-size: var(--ss-text-detail); color: var(--ink); }
+  .ss-file-drop-zone small { font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-file-drop-zone:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
   .ss-file-drop-zone.is-over { border-color: var(--accent); border-style: solid; background: color-mix(in srgb, var(--accent) 7%, var(--surface)); transform: scale(1.01); }
   .ss-file-drop-zone:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -129,13 +129,13 @@
   /* O ss-validate foca o input do 1º campo errado depois do clique em Enviar (sem :focus-visible): no erro, o contorno vale
      para qualquer foco. */
   .ss-field.is-invalid > .ss-file-drop-zone:has(:focus) { outline: 2px solid var(--danger); outline-offset: 2px; }
-  .ss-file-drop-warn { display: flex; align-items: center; gap: .25rem; font-size: .78rem; font-weight: 600; color: var(--warn); }
+  .ss-file-drop-warn { display: flex; align-items: center; gap: .25rem; font-size: var(--ss-text-caption); font-weight: 600; color: var(--warn); }
   .ss-file-drop-warn::before { content: ""; width: .95rem; height: .95rem; flex: none; background: currentColor; mask: var(--ss-i-alert) center / contain no-repeat; }
   .ss-file-drop-warn[hidden] { display: none; }
   .ss-file-drop-zone.is-compact { display: flex; align-items: center; justify-content: flex-start; gap: .5rem; min-height: var(--ss-field-h);
                                   padding: var(--ss-pad-y) var(--ss-pad-x); border-width: 1.5px; border-radius: var(--r-field); text-align: left; }
   .ss-file-drop-zone.is-compact svg { width: 1rem; height: 1rem; padding: 0; margin: 0; border-radius: 0; background: none; flex: none; }
-  .ss-file-drop-zone.is-compact strong { min-width: 0; font-size: .86rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ss-file-drop-zone.is-compact strong { min-width: 0; font-size: var(--ss-text-detail); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ss-file-drop-zone.is-compact small { flex: none; margin-left: auto; white-space: nowrap; }
   .ss-file-drop-zone.is-compact.is-over { transform: none; }
   @media (max-width: 40rem) { .ss-file-drop-zone.is-compact small { display: none; } }
@@ -143,18 +143,18 @@
   .ss-file-list:empty { display: none; }
   .ss-file { display: flex; align-items: center; gap: var(--ss-gap); padding: var(--ss-pad-y) var(--ss-gap); border-radius: calc(var(--r-field) + 2px); background: var(--surface); border: 1px solid var(--line); animation: ss-rise .25s ease both; }
   .ss-file-thumb { display: grid; place-items: center; width: calc(var(--ss-icon-tile) + .25rem); height: calc(var(--ss-icon-tile) + .25rem); flex: none; overflow: hidden; border-radius: calc(var(--r-field) - 2px);
-                   background: var(--field); font: 500 .66rem var(--font-mono); color: var(--muted); }
+                   background: var(--field); font: 500 var(--ss-text-caption) var(--font-mono); color: var(--muted); }
   .ss-file-thumb img { width: 100%; height: 100%; object-fit: cover; }
   .ss-file-main { display: grid; gap: .25rem; flex: 1; min-width: 0; }
-  .ss-file-main b { font-size: .86rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ss-file-main small { font-size: .72rem; color: var(--muted); }
+  .ss-file-main b { font-size: var(--ss-text-detail); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ss-file-main small { font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-file-progress { height: 4px; margin-top: .25rem; opacity: 0; transition: opacity var(--ss-dur-short); }
   .ss-file.is-uploading .ss-file-progress, .ss-file.is-done .ss-file-progress { opacity: 1; }
   .ss-file.is-done .ss-progress-bar { background: var(--success); }
   .ss-file.is-error { border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
   .ss-file.is-error small { color: var(--danger); }
   .ss-file-remove { display: grid; place-items: center; width: var(--ss-control-h-sm); height: var(--ss-control-h-sm); flex: none; border: 0; border-radius: 50%; background: none;
-                    color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+                    color: var(--muted); font-size: var(--ss-text-title); cursor: pointer; }
   .ss-file-remove:hover { background: var(--danger-soft); color: var(--danger); }
 
   /* ── Edição no lugar ── */
@@ -167,7 +167,7 @@
   .ss-inline-edit-view:hover, .ss-inline-edit-view:focus-visible { background: var(--field); }
   .ss-inline-edit-view:hover svg, .ss-inline-edit-view:focus-visible svg { opacity: 1; }
   .ss-inline-edit-form { display: grid; gap: .25rem; min-width: 12rem; }
-  .ss-inline-edit-hint { font-size: .7rem; color: var(--muted); }
+  .ss-inline-edit-hint { font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-inline-edit.is-invalid .ss-input { border-color: var(--danger); }
   .ss-inline-edit[aria-busy="true"] .ss-input { opacity: .6; }
 
@@ -175,13 +175,13 @@
   .ss-wizard { display: grid; gap: var(--ss-pad-x); }
   .ss-wizard [hidden] { display: none !important; }
   .ss-wizard-steps { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); margin: 0; padding: 0; list-style: none; counter-reset: s; }
-  .ss-wizard-steps li { position: relative; display: grid; justify-items: center; gap: .25rem; text-align: center; font-size: .78rem; color: var(--muted); }
+  .ss-wizard-steps li { position: relative; display: grid; justify-items: center; gap: .25rem; text-align: center; font-size: var(--ss-text-caption); color: var(--muted); }
   /* Ligação entre passos: a parte cheia cresce da esquerda com a mola quando o passo de trás conclui. */
   .ss-wizard-steps li + li::before { content: ""; position: absolute; top: 1rem; right: calc(50% + 1.35rem); width: calc(100% - 2.7rem); height: 2px;
                                      border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 0 / 0% 100% no-repeat, var(--line);
                                      transition: background-size var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-wizard-steps li > span { position: relative; z-index: 1; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--field);
-                               box-shadow: inset 0 0 0 1px var(--line); font-size: .8rem; font-weight: 500;
+                               box-shadow: inset 0 0 0 1px var(--line); font-size: var(--ss-text-caption); font-weight: 500;
                                transition: background var(--ss-dur-medium), color var(--ss-dur-medium), box-shadow var(--ss-dur-medium), transform var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-wizard-steps b { font-weight: 700; }
   .ss-wizard-steps li[aria-current="step"] { color: var(--ink); }
@@ -227,7 +227,7 @@
   /* ── Código (OTP) ── */
   .ss-otp { border: 0; padding: 0; margin: 0; min-width: 0; }
   .ss-otp-boxes { display: flex; gap: .5rem; }
-  .ss-otp-boxes input { width: calc(var(--ss-control-h) + .5rem); height: calc(var(--ss-control-h) + 1rem); padding: 0; text-align: center; font-size: calc(1.4rem * var(--ss-font-scale)); font-weight: 500; color: var(--ink);
+  .ss-otp-boxes input { width: calc(var(--ss-control-h) + .5rem); height: calc(var(--ss-control-h) + 1rem); padding: 0; text-align: center; font-size: var(--ss-text-title); font-weight: 500; color: var(--ink);
                         border-radius: var(--r-field); border: 1px solid var(--line); background: var(--surface); caret-color: var(--accent);
                         transition: border-color var(--ss-dur-short), box-shadow var(--ss-dur-short), transform var(--ss-dur-short) var(--ss-spring); }
   .ss-otp-boxes input:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
@@ -236,7 +236,7 @@
   .ss-otp-boxes input:not(:placeholder-shown) { background: var(--field); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
   .ss-otp.is-complete .ss-otp-boxes input { border-color: var(--success); background: var(--success-soft); }
   /* O estalo por dígito e a onda ao completar são WAAPI no `scale`/`translate` (ss-otp). */
-  @media (max-width: 420px) { .ss-otp-boxes { gap: .25rem; } .ss-otp-boxes input { width: 2.5rem; height: 3rem; font-size: 1.2rem; } }
+  @media (max-width: 420px) { .ss-otp-boxes { gap: .25rem; } .ss-otp-boxes input { width: 2.5rem; height: 3rem; font-size: var(--ss-text-title); } }
 
   /* ── Cor (pílula de vidro com círculos sobrepostos; radio por baixo) ── */
   .ss-swatch-picker { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -267,16 +267,16 @@
   .ss-tags-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
   .ss-tags-list { display: contents; }
   .ss-tag { display: inline-flex; align-items: center; gap: .25rem; height: calc(var(--ss-chip-h) - .15rem); padding: 0 .25rem 0 .75rem; border-radius: 999px;
-            background: var(--accent-soft); color: var(--accent); font-size: calc(.8rem * var(--ss-font-scale)); font-weight: 700; animation: ss-pop .18s cubic-bezier(.2, .8, .2, 1); }
+            background: var(--accent-soft); color: var(--accent); font-size: var(--ss-text-caption); font-weight: 700; animation: ss-pop .18s cubic-bezier(.2, .8, .2, 1); }
   /* Nova (criada pelo ss-tags): entra crescendo com a mola. A que sai encolhe (WAAPI no controller). */
   .ss-tag.is-new { animation: ss-tag-in var(--ss-dur-indicator) var(--ss-bounce) both; }
   .ss-tag.is-leaving { pointer-events: none; overflow: hidden; white-space: nowrap; }
   .ss-tag button { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border: 0; border-radius: 50%; background: none;
-                   color: inherit; font-size: 1rem; line-height: 1; cursor: pointer; }
+                   color: inherit; font-size: var(--ss-text-body); line-height: 1; cursor: pointer; }
   .ss-tag button:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
   .ss-tag button { transition: background-color var(--ss-dur-short), scale var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-tag button:active { scale: .8; transition: background-color var(--ss-dur-short), scale 80ms ease-out; }
-  .ss-tags-box input { flex: 1; min-width: 8rem; height: calc(var(--ss-chip-h) - .1rem); padding: 0 .25rem; border: 0; outline: 0; background: none; color: var(--ink); font-size: calc(.9rem * var(--ss-font-scale)); }
+  .ss-tags-box input { flex: 1; min-width: 8rem; height: calc(var(--ss-chip-h) - .1rem); padding: 0 .25rem; border: 0; outline: 0; background: none; color: var(--ink); font-size: var(--ss-text-detail); }
   .ss-tags-box input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
 
   /* ── Card de opção (radio/checkbox) ── */
@@ -295,8 +295,8 @@
                          transition: background var(--ss-dur-short), color var(--ss-dur-short), scale var(--ss-dur-short) ease; }
   .ss-option-card-icon svg { width: calc(var(--ss-icon-tile) * .5); height: calc(var(--ss-icon-tile) * .5); }
   .ss-option-card-body { display: grid; gap: .25rem; }
-  .ss-option-card-body strong { font-size: calc(.92rem * var(--ss-font-scale)); font-weight: 800; color: var(--ink); }
-  .ss-option-card-body small { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+  .ss-option-card-body strong { font-size: var(--ss-text-detail); font-weight: 800; color: var(--ink); }
+  .ss-option-card-body small { font-size: var(--ss-text-caption); color: var(--muted); line-height: 1.4; }
   .ss-option-card:has(:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--surface)); box-shadow: 0 0 0 3px var(--ring); }
   .ss-option-card:has(:checked) .ss-option-card-icon { background: var(--accent); color: #fff; }
   /* Acabou de marcar (o input tem foco): o ícone estala uma vez; no load não toca. */

@@ -14,7 +14,7 @@
   .ss-table tr.is-dimmed > :is(td, th) { opacity: .5; }
 
   /* ── Texto em tom (data-tone): subtítulo e valor do item, valor do KPI, sobrelinha do card ── */
-  .ss-item-sub { font-size: .82rem; color: var(--muted); }
+  .ss-item-sub { font-size: var(--ss-text-detail); color: var(--muted); }
   :is(.ss-item-main > .ss-item-sub, .ss-item-value, .ss-kpi-card-value, .ss-card-eyebrow)[data-tone] { color: var(--ss-tone-ink, inherit); }
   :is(.ss-item-main > .ss-item-sub)[data-tone] { font-weight: 600; }
   [data-tone="danger"]:is(.ss-item-sub, .ss-item-value, .ss-kpi-card-value, .ss-card-eyebrow) { --ss-tone-ink: var(--danger); }
@@ -25,7 +25,7 @@
   [data-tone="muted"]:is(.ss-item-sub, .ss-item-value, .ss-kpi-card-value, .ss-card-eyebrow) { --ss-tone-ink: var(--muted); }
 
   /* ── Sobrelinha do cabeçalho de card (CardHeaderComponent(eyebrow:)) ── */
-  .ss-card-eyebrow { margin: 0 0 .1rem; font-size: calc(.68rem * var(--ss-font-scale)); font-weight: 800; letter-spacing: .05em;
+  .ss-card-eyebrow { margin: 0 0 .1rem; font-size: var(--ss-text-caption); font-weight: 800; letter-spacing: .05em;
                      text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ── Tabela: 1ª coluna parada, linha-link, total e sem card (DataTableComponent v0.20) ── */
@@ -50,7 +50,7 @@
 
   /* ── Barra fixa com resumo à esquerda (StickyActionBarComponent#with_summary) ── */
   .ss-sticky-bar-summary { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .75rem; min-width: 0; font-weight: 700; color: var(--ink); }
-  .ss-sticky-bar-summary .ss-amount { font-size: calc(1.05rem * var(--ss-font-scale)); }
+  .ss-sticky-bar-summary .ss-amount { font-size: var(--ss-text-body); }
 
   /* ── Ação ao lado da busca: paleta (with_action) e combobox (with_action) ── */
   .ss-command-bar { display: flex; align-items: center; gap: .25rem; padding-right: .5rem; border-bottom: 1px solid var(--line); }
@@ -73,7 +73,7 @@
   .ss-repeater.has-header .ss-repeater-list, .ss-repeater-head { width: 100%; }
   .ss-repeater-head { display: none; align-items: end; gap: .4rem; padding-bottom: .1rem; border-bottom: 1px solid var(--line); }
   .ss-repeater-head-cells { flex: 1; min-width: 0; display: grid; gap: .5rem; grid-template-columns: var(--ss-repeater-cols, repeat(auto-fit, minmax(min(100%, 10rem), 1fr))); }
-  .ss-repeater-head-cell { font-size: .7rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ss-repeater-head-cell { font-size: var(--ss-text-caption); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ss-repeater-head-cell.is-end { text-align: end; }
   .ss-repeater-head-x { flex: none; width: var(--ss-control-h-sm); }
   @media (min-width: 48rem) {
@@ -93,7 +93,7 @@
   .ss-link { color: var(--accent); font-weight: 700; text-decoration: none; text-underline-offset: 3px; }
   .ss-link:hover, .ss-link:focus-visible { text-decoration: underline 2px color-mix(in srgb, var(--accent) 45%, transparent); }
   .ss-link > svg { display: inline-block; width: .8em; height: .8em; margin-left: .15em; vertical-align: -.05em; }
-  .ss-terms-notice { margin: 0; font-size: calc(.78rem * var(--ss-font-scale)); line-height: 1.5; color: var(--muted); text-align: center; text-wrap: pretty; }
+  .ss-terms-notice { margin: 0; font-size: var(--ss-text-caption); line-height: 1.5; color: var(--muted); text-align: center; text-wrap: pretty; }
   .ss-terms-notice.is-start { text-align: start; }
 
   /* ── Valor editável ao toque (EditableValueComponent) ── */
@@ -102,10 +102,10 @@
   .ss-editable-value.is-start { justify-items: start; text-align: start; }
   .ss-editable-value:hover { background: var(--field); }
   .ss-editable-value:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .ss-editable-value > small { font-size: .68rem; color: var(--muted); }
-  .ss-editable-value-v { font-size: calc(1rem * var(--ss-font-scale)); font-weight: 800; }
+  .ss-editable-value > small { font-size: var(--ss-text-caption); color: var(--muted); }
+  .ss-editable-value-v { font-size: var(--ss-text-body); font-weight: 800; }
   .ss-editable-value-v.num { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
-  .ss-editable-value > em { font-style: normal; font-size: .75rem; font-weight: 700; color: var(--accent); }
+  .ss-editable-value > em { font-style: normal; font-size: var(--ss-text-caption); font-weight: 700; color: var(--accent); }
 
   /* ── Google Identity Services: o iframe do Google centrado, na largura do contêiner ── */
   .ss-google-gis { display: flex; justify-content: center; width: 100%; min-height: 44px; }
@@ -144,7 +144,7 @@
   .ss-node-canvas.is-sketch .connection .main-path { stroke-width: 12px; stroke: transparent; }
   .ss-node-canvas.is-sketch .connection .main-path:is(:hover, .selected) { stroke: color-mix(in srgb, var(--accent) 18%, transparent); }
   .ss-node-canvas .connection.is-changed :is(.main-path, [data-rough] path) { filter: drop-shadow(0 0 4px var(--success)); }
-  .ss-node-label { fill: var(--muted); stroke: var(--surface); stroke-width: 4px; paint-order: stroke; font-size: 11px; font-weight: 700; text-anchor: middle; }
+  .ss-node-label { fill: var(--muted); stroke: var(--surface); stroke-width: 4px; paint-order: stroke; font-size: var(--ss-text-caption); font-weight: 700; text-anchor: middle; }
   .ss-node-canvas .drawflow-delete { position: absolute; display: grid; place-items: center; width: 26px; height: 26px; z-index: 4; border-radius: 50%; cursor: pointer;
                                      background: var(--danger); color: var(--surface); border: 2px solid var(--surface); font-weight: 700; line-height: 1; }
   .ss-node-canvas .drawflow > .drawflow-delete { margin: 13px 0 0 -13px; }

@@ -33,7 +33,7 @@
   .ss-switch-row.ss-switch-solo { display: inline-flex; min-height: max(var(--ss-target), 2.5rem); padding: 0; justify-content: flex-start; }
   .ss-switch-row.ss-switch-solo.is-label-end { flex-direction: row-reverse; }
   .ss-switch-cmd { display: inline-flex; align-items: center; gap: var(--ss-gap); }
-  .ss-switch-cmd > span { font-weight: 600; font-size: calc(.92rem * var(--ss-font-scale)); }
+  .ss-switch-cmd > span { font-weight: 600; font-size: var(--ss-text-detail); }
   .ss-switch-form { display: inline-flex; margin: 0; }
   .ss-switch { appearance: none; position: relative; isolation: isolate; flex: none; width: var(--ss-switch-w); height: var(--ss-switch-h); margin: 0; padding: 0; border: 0; border-radius: 999px;
                cursor: pointer; font: inherit; color: inherit;
@@ -77,8 +77,8 @@
   .ss-device-ico svg { width: calc(var(--ss-icon-tile) * .54); height: calc(var(--ss-icon-tile) * .54); }
   .ss-device-text { grid-area: text; display: block; min-width: 0; color: inherit; text-decoration: none; }
   .ss-device-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
-                    font-weight: 700; font-size: calc(.9rem * var(--ss-font-scale)); line-height: 1.25; color: var(--ink); }
-  .ss-device-state { display: block; margin-top: .15rem; font-size: calc(.8rem * var(--ss-font-scale)); font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                    font-weight: 700; font-size: var(--ss-text-detail); line-height: 1.25; color: var(--ink); }
+  .ss-device-state { display: block; margin-top: .15rem; font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ss-device-end { grid-area: end; position: relative; z-index: 2; display: flex; align-items: center; min-height: max(var(--ss-target), 2.5rem); }
   .ss-device-lock { display: grid; place-items: center; width: max(var(--ss-target), 2.5rem); height: max(var(--ss-target), 2.5rem); color: var(--muted); }
   .ss-device-lock svg { width: calc(var(--ss-icon) * 1.15); height: calc(var(--ss-icon) * 1.15); }
@@ -129,7 +129,7 @@
                           container-type: inline-size; }
   .ss-range-bubble { position: absolute; bottom: calc(100% - .1rem); left: calc(.75rem + (100% - 1.5rem) * var(--pn, .5)); z-index: 3;
                      translate: -50% 0; scale: 0; transform-origin: 50% 100%; pointer-events: none; padding: .2rem .5rem; border-radius: 9px;
-                     background: var(--ink); color: var(--surface); font: 500 .78rem var(--font-mono); white-space: nowrap;
+                     background: var(--ink); color: var(--surface); font: 500 var(--ss-text-caption) var(--font-mono); white-space: nowrap;
                      box-shadow: 0 6px 14px -6px rgba(20, 22, 40, .45); transition: scale var(--ss-dur-medium) var(--ss-bounce); }
   .ss-range-bubble::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% -1px; border: 5px solid transparent; border-top-color: var(--ink); }
   .ss-range-bubble-lane > .ss-range-bubble {
@@ -162,7 +162,7 @@
   .ss-range.is-fill.is-gradient::-moz-range-progress { background: var(--range-track); }
   .ss-range-fill-text { position: absolute; inset: 0; padding: 0 calc(var(--ss-pad-x) * 1.1); z-index: 2; display: flex; align-items: center; gap: calc(var(--ss-gap) * .75); pointer-events: none; color: var(--ink); }
   .ss-range-fill-text svg { width: calc(var(--ss-icon) * 1.15); height: calc(var(--ss-icon) * 1.15); flex: none; }
-  .ss-range-fill-text b { flex: 1; min-width: 0; font-size: calc(.9rem * var(--ss-font-scale)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ss-range-fill-text b { flex: 1; min-width: 0; font-size: var(--ss-text-detail); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ss-range-fill-text .ss-range-out { color: inherit; }
   /* A cópia branca do texto só aparece em cima da parte cheia (recorte em --p). */
   .ss-range-fill-text.is-on { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .2); clip-path: inset(0 calc(100% - var(--p)) 0 0); }
@@ -190,11 +190,11 @@
   .ss-thermo-cur line { stroke: var(--ink-2); stroke-width: 3; stroke-linecap: round; }
   .ss-thermo[data-dragging] :is(.ss-thermo-bar, .ss-thermo-knob) { transition: none; }
   .ss-thermo-center { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; pointer-events: none; }
-  .ss-thermo-legend { display: inline-flex; align-items: center; gap: .35rem; font-size: .68rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+  .ss-thermo-legend { display: inline-flex; align-items: center; gap: .35rem; font-size: var(--ss-text-caption); font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
   .ss-thermo[data-hvac="heating"] .ss-thermo-legend { color: color-mix(in srgb, var(--thermo-heat) 70%, var(--ink)); }
   .ss-thermo[data-hvac="cooling"] .ss-thermo-legend { color: color-mix(in srgb, var(--thermo-cool) 75%, var(--ink)); }
-  .ss-thermo-value { display: block; margin-top: .2rem; font: 500 calc(var(--ss-thermo-size) * .19)/1 var(--font-mono); letter-spacing: -.02em; color: var(--ink); transition: opacity var(--ss-dur-short) ease, scale var(--ss-dur-medium) var(--ss-bounce); }
-  .ss-thermo-now { margin-top: .4rem; font-size: calc(.82rem * var(--ss-font-scale)); font-weight: 600; color: var(--ink-2); }
+  .ss-thermo-value { display: block; margin-top: .2rem; font: 500 calc(var(--ss-thermo-size) * .19)/1 var(--font-mono); letter-spacing: -.02em; color: var(--ink); transition: opacity var(--ss-dur-short) ease, scale var(--ss-dur-medium) var(--ss-bounce); } /* ss-font: ok número pelo tamanho do termostato */
+  .ss-thermo-now { margin-top: .4rem; font-size: var(--ss-text-detail); font-weight: 600; color: var(--ink-2); }
   .ss-thermo[data-mode="off"] :is(.ss-thermo-bar, .ss-thermo-knob) { opacity: 0; }
   .ss-thermo[data-mode="off"] .ss-thermo-value { opacity: .45; }
   /* adjust_when_off: desligado, mas o alvo ainda muda (o botão do anel aparece apagado). */
@@ -212,7 +212,7 @@
   .ss-thermo-steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .ss-thermo-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--ss-gap) * .67); margin: .3rem 0 0; padding: 0; border: 0; min-width: 0; }
   .ss-thermo-mode { --mc: var(--accent); position: relative; display: inline-flex; align-items: center; gap: .35rem; min-height: var(--ss-control-h); padding: 0 calc(var(--ss-pad-x) * .9); border-radius: 999px;
-                    border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-weight: 700; font-size: calc(.82rem * var(--ss-font-scale)); cursor: pointer;
+                    border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-weight: 700; font-size: var(--ss-text-detail); cursor: pointer;
                     transition: background-color var(--ss-dur-short), border-color var(--ss-dur-short), color var(--ss-dur-short), scale var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-thermo-mode[data-value="heat"] { --mc: var(--thermo-heat); }
   .ss-thermo-mode[data-value="cool"] { --mc: var(--thermo-cool); }
@@ -228,17 +228,17 @@
 
   /* ── Teclado de código (Ss::CodeKeypadComponent) ── */
   .ss-keypad { display: grid; gap: calc(var(--ss-gap) * .8); width: min(var(--ss-keypad-w), 100%); margin: 0 auto; outline: 0; }
-  .ss-keypad-title { text-align: center; font-weight: 700; font-size: 1rem; color: var(--ink); }
+  .ss-keypad-title { text-align: center; font-weight: 700; font-size: var(--ss-text-body); color: var(--ink); }
   .ss-keypad-dots { display: flex; justify-content: center; align-items: center; gap: .85rem; height: 1.8rem; }
   .ss-keypad-dots i { width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--muted) 45%, transparent); scale: .75;
                       transition: background-color var(--ss-dur-short), border-color var(--ss-dur-short), scale .45s var(--ss-bounce); }
   .ss-keypad-dots i.is-on { background: var(--accent); border-color: var(--accent); scale: 1; }
-  .ss-keypad-dots b { min-width: 1rem; text-align: center; font: 500 1.4rem var(--font-mono); color: var(--accent); }
+  .ss-keypad-dots b { min-width: 1rem; text-align: center; font: 500 var(--ss-text-title) var(--font-mono); color: var(--accent); }
   .ss-keypad[data-state="error"] .ss-keypad-dots i.is-on { background: var(--danger); border-color: var(--danger); }
   .ss-keypad[data-state="error"] .ss-keypad-dots b { color: var(--danger); }
   .ss-keypad[data-state="success"] .ss-keypad-dots i.is-on { background: var(--success); border-color: var(--success); }
   .ss-keypad[data-shake] .ss-keypad-dots { animation: ss-keypad-shake .48s ease-out; }
-  .ss-keypad-msg { min-height: 1.3rem; text-align: center; font-size: .85rem; font-weight: 700; color: var(--muted); }
+  .ss-keypad-msg { min-height: 1.3rem; text-align: center; font-size: var(--ss-text-detail); font-weight: 700; color: var(--muted); }
   .ss-keypad[data-state="error"] .ss-keypad-msg { color: var(--danger); }
   .ss-keypad[data-state="success"] .ss-keypad-msg { color: var(--success); }
   .ss-keypad[data-state="success"] .ss-keypad-msg::before { content: ""; display: inline-block; width: 1rem; height: 1rem; margin: 0 .3rem -.18rem 0;
@@ -247,7 +247,7 @@
                                                         border: 2px solid var(--accent); border-right-color: transparent; animation: ss-spin .8s linear infinite; }
   .ss-keypad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--ss-gap) * .73); }
   .ss-keypad-grid button { display: grid; place-items: center; height: var(--ss-keypad-key); border: 0; border-radius: calc(var(--r-field) + 4px); background: var(--field); color: var(--ink);
-                           font: 500 calc(var(--ss-keypad-key) * .38) var(--font-mono); cursor: pointer; transition: scale var(--ss-dur-indicator) var(--ss-bounce), background-color var(--ss-dur-short); }
+                           font: 500 calc(var(--ss-keypad-key) * .38) var(--font-mono); cursor: pointer; transition: scale var(--ss-dur-indicator) var(--ss-bounce), background-color var(--ss-dur-short); } /* ss-font: ok tecla pelo tamanho do teclado */
   .ss-keypad-grid button:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 8%, var(--field)); }
   .ss-keypad-grid button:active:not(:disabled), .ss-keypad-grid button[data-pressed] { scale: .9; transition: scale 80ms ease-out; }
   .ss-keypad-grid button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -260,7 +260,7 @@
   /* ── Campo −/+ (Ss::StepperInputComponent): o .ss-stepper do engine com input e unidade. ── */
   .ss-stepper-input { width: fit-content; }
   .ss-stepper-input input { width: 4rem; padding: 0; }
-  .ss-stepper-unit { margin: 0 .2rem 0 -.35rem; font: 500 .85rem var(--font-mono); color: var(--muted); }
+  .ss-stepper-unit { margin: 0 .2rem 0 -.35rem; font: 500 var(--ss-text-detail) var(--font-mono); color: var(--muted); }
   .ss-stepper-input:has(input:focus-visible) { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--ring); }
   .ss-stepper-input:has(input:disabled) { opacity: .55; }
   .ss-stepper-input button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -272,7 +272,7 @@
   .ss-weekday-day { position: relative; display: grid; place-items: center; width: var(--ss-target); height: var(--ss-target); flex: 0 1 var(--ss-target); min-width: 2.25rem; cursor: pointer; }
   .ss-weekday-day input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
   .ss-weekday-day span { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--line); background: var(--field);
-                         color: var(--ink-2); font-weight: 800; font-size: calc(.88rem * var(--ss-font-scale)); scale: .92; pointer-events: none;
+                         color: var(--ink-2); font-weight: 800; font-size: var(--ss-text-detail); scale: .92; pointer-events: none;
                          transition: background-color var(--ss-dur-short), border-color var(--ss-dur-short), color var(--ss-dur-short), scale .45s var(--ss-bounce), box-shadow var(--ss-dur-short); }
   .ss-weekday-day:has(:checked) span { background: var(--accent); border-color: var(--accent); color: #fff; scale: 1;
                                        box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
@@ -282,7 +282,7 @@
   .ss-weekday-shortcuts { display: flex; flex-wrap: wrap; gap: .45rem; }
   .ss-weekday-shortcuts[hidden] { display: none; }
   .ss-weekday-shortcuts button { min-height: calc(var(--ss-control-h-sm) + .25rem); padding: 0 calc(var(--ss-pad-x) * .85); border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
-                                 font-weight: 700; font-size: calc(.78rem * var(--ss-font-scale)); cursor: pointer; transition: background-color var(--ss-dur-short), border-color var(--ss-dur-short), color var(--ss-dur-short), scale var(--ss-dur-indicator) var(--ss-bounce); }
+                                 font-weight: 700; font-size: var(--ss-text-caption); cursor: pointer; transition: background-color var(--ss-dur-short), border-color var(--ss-dur-short), color var(--ss-dur-short), scale var(--ss-dur-indicator) var(--ss-bounce); }
   .ss-weekday-shortcuts button[aria-pressed="true"] { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent); }
   .ss-weekday-shortcuts button:active { scale: .94; transition: scale 80ms ease-out; }
   .ss-weekday-shortcuts button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
