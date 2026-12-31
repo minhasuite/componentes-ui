@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.128.0
+      ref: v1.129.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.128.0
+      ref: v1.129.0
 ```
 
 ## Acesso
@@ -667,6 +667,72 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.129.0: as peças das pastas v14 em diante na grade de 8 (SsSpace) e a trava bloqueante na CI
+
+Parte 4 de minhasuite/issues#447 (card minhasuite/issues#450), a última do pacote Flutter. **Menor, a assinatura não
+quebra** (nenhum construtor perdeu ou renomeou parâmetro, nenhum símbolo exportado saiu), mas **o visual muda alguns
+px**: todo respiro das peças em `flutter/lib/src/v14` em diante (`v14`…`v28`, `v19/paridade_*`, `v19/produto`, `v191`,
+`v192`, `v100`, `v125`, `v130` e as `v1xxx`/`v11xxx`) sai do `SsSpace` pelo nome ou de token da densidade (`d.gap`,
+`d.padX`, `d.cardPad`, `d.rowPadV`, `d.space(v)`). Fora da escala foi para o degrau mais perto pela regra do
+`SsSpace.nearest` (1, 2, 3 e 5 → 4; 6, 7 e 9 → 8; 10 e 11 → 12; 14, 15 e 18 → 16; 20 e 22 → 24; 28 → 32; 40 → 48), e
+as contas com número em cima do token (`d.padX - 4`, `d.cardPad * .92`, `d.gap * 1.33`) viraram o token mais perto nas
+três densidades ou `d.gap - SsSpace.fine`. Com isso o pacote inteiro está na escala e **a trava passa a reprovar na CI**:
+
+```sh
+# na pasta flutter
+dart run bin/conferir_espacamento.dart lib
+# conferir_espacamento: tudo na escala.
+dart run bin/conferir_espacamento.dart --relatorio lib
+# Total: 0 fora da escala (4, 8, 12, 16, 24, 32, 48 e 0).
+```
+
+- **A trava na CI:** o job `flutter` do `.github/workflows/ci.yml` roda `dart run bin/conferir_espacamento.dart lib`
+  (sem `--relatorio`) antes do `flutter test`; literal fora da escala em `flutter/lib` reprova. O
+  `conferir_espacamento_test.dart` faz o mesmo no `flutter test` (`ssSpaceConferirPasta('lib')` vazio, com os achados
+  na mensagem) e confere que toda exceção tem motivo concreto.
+- **Peças que mudaram mais de 4 px:**
+  - `SsAuthCartaz` (`SsAuthLayout.cartaz`): da marca ao texto 40 → 48 no largo e 20 → 24 no estreito; antes dos fatos
+    40 → 48; topo do formulário no celular 28 → 32; vão dos links do rodapé 20 → 24 e dos fatos 18 → 16.
+  - `SsSideMenu`: cada linha ganha 4 de altura (2 → 4 em cima e embaixo), a lista fica a 12 da borda (era 10), o
+    rodapé e a linha das versões a 24 (eram 20), o título de seção com 16 em cima (era 18) e o cabeçalho em cartaz com
+    16 (era 18); o selo de contagem fica com 8/4 (era 7/2).
+  - Pílulas de contagem e de "Novo" que tinham 1 em cima e embaixo passam a 4 (6 px mais altas): `SsTreeView` (contagem
+    do nó) e `SsWhatsNew` ("Novo"); o selo do `SsProductCard` vai de 9/3 a 8/4.
+  - `SsJobProgress`: a caixa de erro usa `d.gap` dos lados (era `padX - 3`: 21 → 16 no confortável) e `rowPadV - 4`
+    na vertical; o card usa o `cardPad` puro (+2).
+  - `SsNfeCard`: a caixa da chave usa `d.gap` (era `padX - 4`: 20 → 16 no confortável); `SsPixCard`: a caixa do código
+    com `padX` e 12 (eram `padX - 2` e 10).
+  - `SsCaptureHub`: o destaque com 16 (era 18), a grade com 12 entre blocos (era 10) e 16 do ícone ao texto (era 14).
+  - `SsChatActionCard`: 12 do ícone ao título, antes das linhas e dos botões (eram 10), 8 antes da descrição (era 6)
+    e a caixa das linhas com 12/8 (era 10/8).
+  - `SsNewsDialog`: o círculo do play do vídeo com 8 em volta (era 6: 4 px maior).
+- **Mudaram 1 a 4 px** (o resto): `SsFilterSheet` (laterais 20 → 24, como a `SsSheet` da v1.126.0, e a alça com
+  12/8), `SsPopover` (`cardPad * .8`/`* .72` → `d.gap`), `SsInputChip` (`padX - 6` → `d.gap`), `SsBentoGrid` e
+  `SsPersonCard` (`gap * 1.33` e `cardPad * .92` → `cardPad`), `SsAuditTrail`, `SsSkeleton` (linhas da tabela em 12/16),
+  `SsSplitView`, `SsDateRangeField`, `SsTagField`, `SsOtpField`, `SsGantt`, `SsTour`, `SsWizard`, `SsAttentionLine`,
+  `SsBarChart` (legenda 14 → 16, balão 10/7 → 12/8), `SsProgressRow`, `SsCompareTable`, `SsDayStrip`,
+  `SsAchievementCard`, `SsRosterGrid`, `SsSortChips`, `SsPeriodCompare`, `SsAssistantView`, `SsNotificationCenter`,
+  `SsSideSearchRow`, `SsStickyActionBar`, `SsRepeater`, `SsEditableValue`, `SsAiInbox`, `SsCepField`, `SsPixKeyField`,
+  `ssActionSheetView` e a alça do `SsSideMenu` (área de toque 18 → 16 em cima e embaixo).
+- **Padrões públicos que mudaram de valor:** `SsDetentSheet(padding:)` e `showSsDetentSheet(padding:)`:
+  `fromLTRB(20, 0, 20, 16)` → `fromLTRB(24, 0, 24, 16)` (o cabeçalho acompanha), igual à `SsSheet`. Os padrões
+  numéricos que não são `EdgeInsets` ficam como estavam (`AncoraLayout(gap: 10, margin: 12)`, o posicionamento
+  interno do menu que nasce do botão, e `SsQrImage(margin: 2)`, que conta módulos do QR).
+- **`SsCepField`:** o spinner da busca fica com 12 em volta (o degrau mais perto de 14 seria 16, e 16 + 18 + 16
+  passaria dos 48 do campo e o esticaria).
+- **Exceções (`// ss-space: ok <motivo>`), 5 nestas pastas**, só onde não é respiro:
+  - `v1100/job_progress.dart`: o `SizedBox(width: 22)` que reserva o lugar do ícone da etapa na linha do total;
+  - `v1100/tree_view.dart`: a margem de 17 que põe o fio da árvore no centro do chevron do nó pai;
+  - `v14/pecas.dart` (`SsNote`): 1 px que alinha o ícone à 1ª linha do texto;
+  - `v1130/since_last_visit.dart`: 2 px que assentam o rótulo na linha de base do número do contador;
+  - `v19/produto/assistant_view.dart`: os 36 (o ✦ de 28 + 8) que alinham o rodapé com a bolha, como no `ss_chat.dart`.
+- **Confira ao subir:** caixa de altura fixa em volta dessas peças (grade com `childAspectRatio`, `SizedBox(height:)`
+  com lista dentro) pode estourar uns px, principalmente no confortável e no `SsSideMenu` com muitas linhas. O catálogo
+  deste pacote precisou de caixas um pouco maiores em `SsCompareTable` (+4) e no `SsChatActionCard` vencido e
+  substituído (+40); nas três densidades, em claro e escuro, nenhuma peça estoura.
+- Ficam de fora o CSS da gem fora dos arquivos da v1.128.0 (partes 5b e 5c de minhasuite/issues#447) e a migração dos
+  apps (cada um no seu card). Nenhum produto precisa subir a tag agora.
+
 ## v1.128.0: o CSS da gem na escala de espaçamento e a trava do CSS
 
 Parte 5a de minhasuite/issues#447 (card minhasuite/issues#451). **Menor, nenhuma classe nem token mudou de nome**, mas
@@ -902,7 +968,8 @@ Catálogo em `flutter/test/catalogo_v11250.dart`.
 Pedido de minhasuite/issues#447 (ui-design, seção 1: grade de 8, 4 só para ajuste fino). **Muda o visual da
 densidade** (alguns px em linhas, gaps e cards, no web e no app; tabela abaixo); fora isso é acréscimo. As peças
 ainda escrevem número solto: a troca delas pelo `SsSpace` vem nas próximas partes do card (1b no Flutter, 1c nos CSS
-da gem), e a trava fica em modo relatório até lá.
+da gem), e a trava fica em modo relatório até lá (no Flutter, até a v1.129.0, quando as peças fecharam e ela passou a
+reprovar na CI).
 
 ### A escala
 
@@ -970,8 +1037,9 @@ Exceção por linha, com o motivo (sem motivo não vale), no fim da linha ou soz
 const SizedBox(height: 6), // ss-space: ok o desenho do cartão pede 6 entre bandeira e número
 ```
 
-Na CI deste pacote a trava roda com `--relatorio` sobre `flutter/lib` (não reprova); vira bloqueante quando a última
-fatia da migração das peças fechar. Nos apps, cada um liga a trava bloqueante no card de migração dele.
+Na CI deste pacote a trava rodou com `--relatorio` sobre `flutter/lib` (só relatava) até a v1.128.0; desde a
+**v1.129.0** ela é bloqueante (sem `--relatorio`: literal fora da escala reprova o job `flutter`). Nos apps, cada um
+liga a trava bloqueante no card de migração dele.
 
 **Catálogo:** `ss-space` em `flutter/test/catalogo_v11240.dart` e em `rails/catalogo/index.html` (a régua e a mesma
 linha de lista e card nas três densidades). Testes: `flutter/test/v11240_test.dart`,
@@ -7399,7 +7467,7 @@ migração). Tudo aditivo; nada quebra da v0.13. Vitrine Rails: grupo "Painéis 
 ```bash
 # Flutter (na raiz do repo)
 podman run --rm --security-opt label=disable -v "$PWD":/r -w /r/flutter -v flutter_pub350:/root/.pub-cache localhost/flutter:3.50.0 \
-  bash -c 'git config --global --add safe.directory "*"; flutter pub get; dart format --set-exit-if-changed lib test example bin; flutter analyze; dart run bin/conferir_espacamento.dart --relatorio lib; flutter test'
+  bash -c 'git config --global --add safe.directory "*"; flutter pub get; dart format --set-exit-if-changed lib test example bin; flutter analyze; dart run bin/conferir_espacamento.dart lib; flutter test'
 # Capturas da densidade (compacta, padrão, confortável; claro e escuro): DENSIDADE_SAIDA=<pasta> flutter test test/densidade_test.dart
 # Rails
 podman run --rm -v "$PWD":/r -w /r/rails/sample -v cui_sample_gems:/usr/local/bundle localhost/ci-ruby:3.3-suite \
@@ -7418,6 +7486,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.129.0` (30/12/2026): seção "v1.129.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças de `flutter/lib/src/v14` em diante (`v1xxx`, `v19/*`, `v20`…`v28`) foram para a grade de 8 pelo `SsSpace` e pelos tokens da densidade; mais de 4 px em `SsAuthCartaz`, `SsSideMenu` (linhas 4 px mais altas), pílulas do `SsTreeView` e do `SsWhatsNew`, `SsJobProgress`, `SsNfeCard`, `SsCaptureHub`, `SsChatActionCard` e `SsNewsDialog`. Padrão que mudou: `SsDetentSheet`/`showSsDetentSheet` `padding` 20 → 24 dos lados. 5 exceções com motivo. O pacote inteiro está na escala e **a trava `conferir_espacamento` passa a reprovar na CI** (minhasuite/issues#450). Confira as telas ao subir.
 - `v1.128.0` (30/12/2026): seção "v1.128.0". Menor, nenhuma classe muda de nome, mas **o visual de respiro do web muda alguns px**: padding, margin e gap de `engine.css`, dos `v09_*.css` e do `safe_area_web.css` foram para a escala `SsSpace` (passo mais perto; as contas com multiplicador da densidade viraram o token mais perto). Mais de 4 px só em `.ss-empty`, `.ss-choice`, `.ss-dialog-body` e `.ss-file-drop-zone`. Acréscimo: a trava do CSS (`trava_espacamento_test.rb`, exceção `/* ss-space: ok <motivo> */`), que reprova esses arquivos e só relata os demais (minhasuite/issues#451). Confira as telas ao subir.
 - `v1.127.0` (30/12/2026): seção "v1.127.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças de `flutter/lib/src/v09`, `v10`, `v12` e `v13` foram para a grade de 8 pelo `SsSpace` e pelos tokens da densidade (sem conta com número em cima do token); cards com 20 → 24, `SsDataTable` com a célula em 8/12/16, e caixa de altura fixa em volta de uma peça pode estourar. Nenhum valor padrão de parâmetro mudou; 7 exceções com motivo. A trava zera nas quatro pastas (`conferir_espacamento_pastas_test`) e segue em `--relatorio` na CI (minhasuite/issues#449).
 - `v1.126.0` (30/12/2026): seção "v1.126.0". Menor, a assinatura não quebra, mas **o visual muda alguns px**: os respiros das peças da raiz de `flutter/lib/src` foram para a grade de 8 pelo `SsSpace` (6 → 8, 10 → 12, 14 → 16, 20 → 24); caixa de altura fixa em volta de uma peça pode estourar. Padrões que mudaram: `showSsSheet`/`SsSheet` `padding` 20 → 24 dos lados e o `contentPadding` horizontal do campo no `AppTheme` (`padX - 2` → `padX`). As subpastas ficam para as próximas partes; a trava segue em `--relatorio` na CI (minhasuite/issues#448).

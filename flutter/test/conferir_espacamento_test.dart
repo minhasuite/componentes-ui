@@ -133,4 +133,35 @@ void main() {
       expect(ssSpaceMain(['${dir.path}/nada'], StringBuffer()), 2);
     });
   });
+
+  // v1.129.0 (minhasuite/issues#450, parte 4 da #447): o pacote inteiro está na escala, e a trava
+  // reprova na CI. Este teste pega o literal que voltar antes mesmo do passo da CI.
+  group('flutter/lib inteira', () {
+    test('a trava não acusa nada em lib', () {
+      final achados = ssSpaceConferirPasta('lib');
+      expect(achados, isEmpty, reason: 'fora da escala do SsSpace:\n${achados.join('\n')}');
+    });
+
+    test('toda exceção (// ss-space: ok) tem motivo concreto', () {
+      final marca = RegExp(r'//\s*ss-space:\s*ok\b(.*)$');
+      final vago = RegExp(r'^(ajuste visual|fica melhor|ajuste|visual|ok)\.?$', caseSensitive: false);
+      final ruins = <String>[];
+      final arquivos = Directory('lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          // A ferramenta e a escala citam a marca na documentação.
+          .where((f) => !f.path.endsWith('conferir_espacamento.dart') && !f.path.endsWith('/space.dart'));
+      for (final f in arquivos) {
+        final linhas = f.readAsLinesSync();
+        for (var i = 0; i < linhas.length; i++) {
+          final m = marca.firstMatch(linhas[i]);
+          if (m == null) continue;
+          final motivo = m.group(1)!.trim();
+          if (motivo.length <= 15 || vago.hasMatch(motivo)) ruins.add('${f.path}:${i + 1}: "$motivo"');
+        }
+      }
+      expect(ruins, isEmpty, reason: 'exceção sem motivo concreto:\n${ruins.join('\n')}');
+    });
+  });
 }
