@@ -13,8 +13,10 @@ module Ss
   #     footer: [{ label: "Ver todos os alertas", href: alertas_path }])
   #
   # items: title: (obrigatório), subtitle:, tone: (:danger, :warn/:warning, :success, :info, :accent; padrão :info),
-  # icon: (nome do ss_icon ou <svg>), href: (o item vira link na lista) e actions: [{ label:, href:, method:, primary:,
-  # data: }] (botões pequenos; method: :post etc. vira button_to; primary: true = o primário). footer: [{ label:, href: }].
+  # icon: (nome do ss_icon ou <svg>), href: (o item vira link na lista), id:/data: (no <li>, v1.138.0) e actions:
+  # [{ label:, href:, method:, primary:, data:, aria:, submitting:, confirm: }] (botões pequenos pelo Ss::ButtonComponent;
+  # method: :post etc. vira button_to; primary: true = o primário; aria:/submitting:/confirm* desde a v1.138.0).
+  # footer: [{ label:, href: }].
   # id: o do diálogo (padrão "ss-attention"; dois na mesma página pedem ids diferentes). title: o do diálogo
   # (padrão "Pedem atenção"). Textos em componentes_ui.attention_line.*.
   class AttentionLineComponent < BaseComponent
@@ -61,6 +63,7 @@ module Ss
     def normalize(item)
       h = item.to_h.symbolize_keys
       { title: h[:title].to_s, subtitle: h[:subtitle].presence, tone: self.class.tone(h[:tone]), icon: h[:icon], href: h[:href].presence,
+        id: h[:id].presence, data: h[:data].presence,
         actions: Array(h[:actions]).map { |a| a.to_h.symbolize_keys }.select { |a| a[:label].present? } }
     end
 
@@ -98,14 +101,17 @@ module Ss
                         end,
                         (ss_icon("chevron-right", css: "ss-attention-go") if i[:href])].compact)
       head = i[:href] ? link_to(i[:href], class: "ss-attention-item-link") { body } : tag.div(body, class: "ss-attention-item-link")
-      tag.li(class: "ss-attention-item") do
+      tag.li(class: "ss-attention-item", id: i[:id], data: i[:data]) do
         safe_join([head, (tag.div(safe_join(i[:actions].map { |a| action(a) }), class: "ss-attention-actions") if i[:actions].any?)].compact)
       end
     end
 
+    ACTION_OPTS = %i[aria submitting confirm confirm_title confirm_tone confirm_button].freeze
+
     def action(a)
+      opts = a.slice(*ACTION_OPTS).compact
       render(Ss::ButtonComponent.new(label: a[:label], href: a[:href], method: a[:method], size: :sm,
-                                     variant: (a[:primary] ? :primary : :ghost), data: a[:data] || {}))
+                                     variant: (a[:primary] ? :primary : :ghost), data: a[:data] || {}, **opts))
     end
   end
 end

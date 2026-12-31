@@ -25,7 +25,7 @@ Vitrine: `rails/sample/app/views/vitrine/pecas_v190_paridade.html.erb`. Catálog
 | `SsRings` | `Ss::RingsComponent(rings: [{ value:, label:, tone: }], center:, size:, stroke:, label:)` | `ss-in-view` |
 | `SsDateStrip` | `Ss::DateStripComponent(selected:, url: "…%{date}", markers:, today:, show_header:, turbo_frame:)` | `ss-date-strip` |
 | `SsSplitSlider` | `Ss::SplitSliderComponent(name:, total:, entries: [{ key:, name:, cents: }], locked:, step:, marks:)` | `ss-split-slider` |
-| `SsAttentionLine` (v1.136.0) | `Ss::AttentionLineComponent(items: [{ title:, subtitle:, tone:, icon:, href:, actions: }], footer:, id:, title:)`: um item de link vira a linha com o link; dois ou mais abrem a lista no `Ss::DialogComponent` | `ss-dialog` |
+| `SsAttentionLine` (v1.136.0) | `Ss::AttentionLineComponent(items: [{ title:, subtitle:, tone:, icon:, href:, id:, data:, actions: }], footer:, id:, title:)` (`id:`/`data:` e `aria:`/`submitting:`/`confirm:` nas ações desde a v1.138.0): um item de link vira a linha com o link; dois ou mais abrem a lista no `Ss::DialogComponent` | `ss-dialog` |
 | `SsSwap` (v1.117.0: efeitos em `SsSwapEffects`) | `Ss::SwapComponent(effect:, tag:)` + `el.ssSwap(conteudo)`; registro `Ss::SwapComponent.register`/`effects`/`options` e `registerSwapEffect` no JS | `ss-swap` |
 | `SsHeroSlot` (v1.123.0) | `Ss::HeroSlotComponent(tag:)` ou `**ss_hero_attrs` (v1.137.0): `data-ss-hero`, sem efeito visual | — |
 | `SsSyncStatus` | `Ss::SyncStatusComponent(state:, pending_count:, failed_count:, last_synced_at:, href:)` | — |
