@@ -9,7 +9,7 @@
   .ss-ai-inbox-list { list-style: none; margin: 0; padding: .25rem .5rem; display: grid; grid-template-columns: minmax(0, 1fr); }
   .ss-ai-inbox-list > li + li { border-top: 1px solid var(--line); }
   .ss-ai-inbox-list .ss-item { min-height: var(--ss-target, 44px); }
-  .ss-ai-inbox-list .ss-item-value { display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; color: var(--muted); font-size: calc(.8rem * var(--ss-font-scale)); }
+  .ss-ai-inbox-list .ss-item-value { display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; color: var(--muted); font-size: var(--ss-text-caption); }
   .ss-ai-inbox-list .ss-item-value small { margin: 0; }
   .ss-ai-inbox-list .ss-item > .ss-badge { flex: none; max-width: 9rem; }
   /* O novo: o ponto na cor da marca no canto do ícone e o "Novo" em texto. */
@@ -31,24 +31,24 @@
   .ss-approval-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-width: 0; }
   .ss-approval-head > .ss-ai-badge { min-width: 0; max-width: 60%; }
   .ss-approval-head > .ss-ai-badge > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ss-approval-kicker, .ss-approval-label { display: block; font-size: calc(.68rem * var(--ss-font-scale)); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .ss-approval-kicker, .ss-approval-label { display: block; font-size: var(--ss-text-caption); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
   .ss-approval-kicker { color: var(--accent); }
   .ss-approval-label { color: var(--muted); margin-bottom: .2rem; }
   .ss-approval-state { flex: none; }
-  .ss-approval-summary { margin: 0; font-size: calc(1rem * var(--ss-font-scale)); font-weight: 800; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
+  .ss-approval-summary { margin: 0; font-size: var(--ss-text-body); font-weight: 800; line-height: 1.35; color: var(--ink); overflow-wrap: anywhere; }
   .ss-approval-details { display: grid; gap: .3rem; margin: 0; padding: .55rem .75rem; border-radius: var(--r-field); background: var(--field); }
-  .ss-approval-details > div { display: flex; justify-content: space-between; gap: 1rem; font-size: calc(.85rem * var(--ss-font-scale)); }
+  .ss-approval-details > div { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--ss-text-detail); }
   .ss-approval-details dt { color: var(--muted); }
   .ss-approval-details dd { margin: 0; font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink); overflow-wrap: anywhere; }
-  .ss-approval-reason p { margin: 0; font-size: calc(.88rem * var(--ss-font-scale)); line-height: 1.45; color: var(--ink-2); }
-  .ss-approval-validity, .ss-approval-result { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: calc(.85rem * var(--ss-font-scale)); font-weight: 600; color: var(--ink-2); }
+  .ss-approval-reason p { margin: 0; font-size: var(--ss-text-detail); line-height: 1.45; color: var(--ink-2); }
+  .ss-approval-validity, .ss-approval-result { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: var(--ss-text-detail); font-weight: 600; color: var(--ink-2); }
   .ss-approval-validity > svg { flex: none; }
   .ss-approval-validity.is-near { color: var(--warn); }
   .ss-approval-num { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
   .ss-approval-result strong { font-weight: 800; color: var(--ink); }
   .ss-approval-review { justify-self: start; }
   /* v1.62.0: aviso de mudança (pendente) e falha da execução. */
-  .ss-approval-notice, .ss-approval-failure { display: flex; align-items: flex-start; gap: .5rem; padding: .6rem .75rem; border-radius: var(--r-field); font-size: calc(.85rem * var(--ss-font-scale)); line-height: 1.4; }
+  .ss-approval-notice, .ss-approval-failure { display: flex; align-items: flex-start; gap: .5rem; padding: .6rem .75rem; border-radius: var(--r-field); font-size: var(--ss-text-detail); line-height: 1.4; }
   .ss-approval-notice { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--ink); }
   .ss-approval-notice > svg { flex: none; margin-top: .15rem; color: var(--warn); }
   .ss-approval-failure { background: var(--danger-soft); color: var(--ink); }

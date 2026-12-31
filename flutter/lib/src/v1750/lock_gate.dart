@@ -208,7 +208,7 @@ class SsLockGateState extends State<SsLockGate> with WidgetsBindingObserver {
                             child: Text(
                               widget.title,
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: AppType.lg, fontWeight: FontWeight.w800, color: c.ink),
+                              style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800, color: c.ink),
                             ),
                           ),
                           const SizedBox(height: 24),

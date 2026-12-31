@@ -326,7 +326,7 @@ class _SsPillBarsState extends State<SsPillBars> {
                             maxLines: 1,
                             softWrap: false,
                             overflow: TextOverflow.visible,
-                            style: AppTheme.number(context, size: AppType.micro, color: c.ink),
+                            style: AppTheme.number(context, size: AppType.caption, color: c.ink),
                           ),
                         ),
                         const SizedBox(height: SsSpace.fine),
@@ -350,7 +350,7 @@ class _SsPillBarsState extends State<SsPillBars> {
                           widget.labels[i],
                           style: TextStyle(
                             color: i == destaque ? c.ink : c.muted,
-                            fontSize: AppType.micro,
+                            fontSize: AppType.caption,
                             fontWeight: i == destaque ? FontWeight.w800 : FontWeight.w600,
                           ),
                         ),

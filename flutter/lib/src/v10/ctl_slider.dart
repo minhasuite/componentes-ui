@@ -269,14 +269,18 @@ class _SsSliderState extends State<SsSlider> {
                     Expanded(
                       child: Text(
                         widget.label!,
-                        style: TextStyle(color: c.ink2, fontSize: dn.font(AppType.meta), fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                          color: c.ink2,
+                          fontSize: dn.font(AppType.caption),
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     )
                   else
                     const Spacer(),
                   Text(
                     _fmt(widget.value),
-                    style: AppTheme.number(context, size: dn.font(AppType.md), color: c.accentText),
+                    style: AppTheme.number(context, size: dn.font(AppType.body), color: c.accentText),
                   ),
                 ],
               ),
@@ -511,7 +515,7 @@ class _SsSliderState extends State<SsSlider> {
                   widget.label!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: dn.font(AppType.set)),
+                  style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: dn.font(AppType.detail)),
                 ),
               )
             else
@@ -522,7 +526,7 @@ class _SsSliderState extends State<SsSlider> {
               curve: SsMotion.bounce,
               child: Text(
                 _fmt(widget.value),
-                style: AppTheme.number(context, size: dn.font(AppType.md), color: fg),
+                style: AppTheme.number(context, size: dn.font(AppType.body), color: fg),
               ),
             ),
           ],
@@ -563,7 +567,7 @@ class _Bolha extends StatelessWidget {
               softWrap: false,
               style: AppTheme.number(
                 context,
-                size: AppType.sub,
+                size: AppType.detail,
                 color: ThemeData.estimateBrightnessForColor(cor) == Brightness.dark ? Colors.white : AppColors.inkLight,
               ),
             ),

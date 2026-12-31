@@ -32,7 +32,7 @@ void main() {
 import 'package:material_ui/material_ui.dart';
 // Comentário pode citar AppBar( e Colors.red sem reprovar.
 Widget build(c) => Scaffold(appBar: SsTopBar(title: 'x'), body: SsButton(label: 'ok', onPressed: () {}));
-final estilo = TextStyle(color: SsColors.of(c).ink, fontSize: AppType.meta, height: AppType.leading);
+final estilo = TextStyle(color: SsColors.of(c).ink, fontSize: AppType.caption, height: AppType.leading);
 ''',
       },
     );
@@ -117,8 +117,8 @@ Widget build(c) => Row(children: [
   StoreIcon(color: ssColorFromHex('#E43225')),
   Box(color: ssColorFromRgb(0x3A6EA5), border: selected ? c.accent : AppColors.transparent),
 ]);
-final estilo = TextStyle(fontSize: AppType.micro, height: AppType.tight, letterSpacing: AppType.trackingTight);
-final glifo = ssIconTextStyle(icon, size: AppType.headerTitle, color: cor);
+final estilo = TextStyle(fontSize: AppType.caption, height: AppType.tight, letterSpacing: AppType.trackingTight);
+final glifo = ssIconTextStyle(icon, size: AppType.title, color: cor);
 void abre(c) => showSsFullscreen<void>(c, title: 'Frase', child: Text('x'));
 ''',
       },

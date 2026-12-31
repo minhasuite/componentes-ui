@@ -32,7 +32,7 @@ class SsMoneyText extends StatelessWidget {
     final hidden = SsPrivacyScope.hiddenOf(context);
     final number = AppTheme.number(
       context,
-      size: base.fontSize ?? AppType.set,
+      size: base.fontSize ?? AppType.detail,
       weight: base.fontWeight ?? FontWeight.w500,
       color: base.color,
     ).copyWith(height: base.height);

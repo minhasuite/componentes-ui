@@ -259,11 +259,14 @@ void main() {
       }
       // Só o rótulo encolhe, e nunca abaixo do tamanho normal.
       final lanc = t.widget<Text>(find.text('Lançamentos'));
-      final escala = lanc.textScaler!.scale(AppType.label);
-      expect(escala, lessThan(AppType.label * 1.6));
+      final escala = lanc.textScaler!.scale(AppType.caption);
+      expect(escala, lessThan(AppType.caption * 1.6));
       expect(escala, greaterThanOrEqualTo(SsNavBar.minLabelSize));
       // Rótulo curto fica com a escala inteira.
-      expect(t.widget<Text>(find.text('Início')).textScaler!.scale(AppType.label), closeTo(AppType.label * 1.6, .01));
+      expect(
+        t.widget<Text>(find.text('Início')).textScaler!.scale(AppType.caption),
+        closeTo(AppType.caption * 1.6, .01),
+      );
       final h = t.ensureSemantics();
       final aba = _noDe(t, find.bySemanticsLabel('Lançamentos, aba 2 de 5'));
       expect(aba.height, greaterThanOrEqualTo(48));
@@ -291,7 +294,7 @@ void main() {
     );
     final p = t.renderObject<RenderParagraph>(find.text('Receita recorrente'));
     expect(p.didExceedMaxLines, isFalse);
-    expect(t.getSize(find.text('Receita recorrente')).height, greaterThan(AppType.sub * 1.6 * 1.5));
+    expect(t.getSize(find.text('Receita recorrente')).height, greaterThan(AppType.detail * 1.6 * 1.5));
     // "recorrente" não cabe ao lado do ícone: o ícone sobe e a palavra não parte no meio.
     final ico = t.getRect(find.byIcon(Icons.trending_up));
     final rot = t.getRect(find.text('Receita recorrente'));

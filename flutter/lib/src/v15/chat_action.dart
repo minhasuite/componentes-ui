@@ -187,7 +187,7 @@ class _SsChatActionCardState extends State<SsChatActionCard> {
       liveRegion: true,
       child: Text(
         frase,
-        style: TextStyle(fontSize: AppType.sub, fontWeight: FontWeight.w700, color: corFrase),
+        style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w700, color: corFrase),
       ),
     );
     // Os botões do pendente ou a linha do resultado (com successCheck, dentro do AnimatedSize).
@@ -319,7 +319,7 @@ class _SsChatActionCardState extends State<SsChatActionCard> {
                     Text(
                       (source == null ? s.chatAction : '${s.chatAction} · $source').toUpperCase(),
                       style: TextStyle(
-                        fontSize: AppType.micro,
+                        fontSize: AppType.caption,
                         fontWeight: FontWeight.w800,
                         letterSpacing: .8,
                         color: c.accentText,
@@ -338,7 +338,7 @@ class _SsChatActionCardState extends State<SsChatActionCard> {
             const SizedBox(height: SsSpace.inGroup),
             Text(
               description,
-              style: TextStyle(fontSize: AppType.sub, color: c.ink2),
+              style: TextStyle(fontSize: AppType.detail, color: c.ink2),
             ),
           ],
           if (rows.isNotEmpty) ...[
@@ -356,14 +356,14 @@ class _SsChatActionCardState extends State<SsChatActionCard> {
                         children: [
                           Text(
                             k,
-                            style: TextStyle(fontSize: AppType.sub, color: c.muted),
+                            style: TextStyle(fontSize: AppType.detail, color: c.muted),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
                               v,
                               textAlign: TextAlign.right,
-                              style: TextStyle(fontSize: AppType.sub, fontWeight: FontWeight.w700, color: c.ink),
+                              style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w700, color: c.ink),
                             ),
                           ),
                         ],
@@ -382,7 +382,7 @@ class _SsChatActionCardState extends State<SsChatActionCard> {
                 Expanded(
                   child: Text(
                     expiresLabel,
-                    style: TextStyle(fontSize: AppType.sub, color: c.muted),
+                    style: TextStyle(fontSize: AppType.detail, color: c.muted),
                   ),
                 ),
               ],

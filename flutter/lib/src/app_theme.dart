@@ -428,19 +428,65 @@ class AppShadows {
 }
 
 /// Escala tipográfica (px lógicos). Manrope para UI, DM Mono tabular p/ números.
+///
+/// v1.131.0: 6 degraus pelo uso, os mesmos do web (`--ss-text-*` e as
+/// utilitárias `text-caption` … `text-stat-num` da gem). É a regra da skill
+/// `ui-design` §4: nada abaixo de 12, no máximo 6 tamanhos, e o valor no meio
+/// de dois degraus sobe pelo papel (13→14, 15→16, 18→20). A densidade
+/// multiplica todos igualmente (`d.font(AppType.x)`); não escreva `fontSize:`
+/// com número (a trava `scripts/conferir-fontes.sh` reprova na CI).
 class AppType {
   const AppType._();
+
+  /// 12: legenda, selo, rótulo pequeno em caixa alta, meta de rodapé.
+  static const caption = 12.0;
+
+  /// 14: texto secundário e meta (sob o título, na linha da lista, ajuda).
+  static const detail = 14.0;
+
+  /// 16: corpo (texto corrido, campo, botão, item de lista). Era 15 até a v1.130.
+  static const body = 16.0;
+
+  /// 20: título de seção e de card.
+  static const title = 20.0;
+
+  /// 28: título de tela.
   static const screenTitle = 28.0;
+
+  /// 34: número de destaque (saldo, total, indicador).
   static const statNum = 34.0;
-  static const headerTitle = 20.0;
-  static const lg = 18.0;
-  static const md = 16.0;
-  static const body = 15.0;
-  static const set = 14.0;
-  static const sub = 13.0;
-  static const meta = 12.0;
-  static const label = 11.0;
-  static const micro = 10.0;
+
+  /// Apelido da v1.130 (10). Sai na versão seguinte.
+  @Deprecated('Use AppType.caption (12). O apelido sai na versão seguinte.')
+  static const micro = caption;
+
+  /// Apelido da v1.130 (11). Sai na versão seguinte.
+  @Deprecated('Use AppType.caption (12). O apelido sai na versão seguinte.')
+  static const label = caption;
+
+  /// Apelido da v1.130 (12). Sai na versão seguinte.
+  @Deprecated('Use AppType.caption (12). O apelido sai na versão seguinte.')
+  static const meta = caption;
+
+  /// Apelido da v1.130 (13). Sai na versão seguinte.
+  @Deprecated('Use AppType.detail (14). O apelido sai na versão seguinte.')
+  static const sub = detail;
+
+  /// Apelido da v1.130 (14). Sai na versão seguinte.
+  @Deprecated('Use AppType.detail (14). O apelido sai na versão seguinte.')
+  static const set = detail;
+
+  /// Apelido da v1.130 (16). Sai na versão seguinte.
+  @Deprecated('Use AppType.body (16). O apelido sai na versão seguinte.')
+  static const md = body;
+
+  /// Apelido da v1.130 (18). Sai na versão seguinte.
+  @Deprecated('Use AppType.title (20). O apelido sai na versão seguinte.')
+  static const lg = title;
+
+  /// Apelido da v1.130 (20). Sai na versão seguinte.
+  @Deprecated('Use AppType.title (20). O apelido sai na versão seguinte.')
+  static const headerTitle = title;
 
   /// v0.19: entrelinha (`TextStyle.height`) de texto corrido: explicação,
   /// mensagem, parágrafo de folha. No produto, no lugar do `height: 1.4` solto.
@@ -757,8 +803,8 @@ class AppTheme {
         selectedColor: accentSoft,
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.pill)),
-        labelStyle: GoogleFonts.manrope(fontSize: AppType.sub, fontWeight: FontWeight.w700, color: muted),
-        secondaryLabelStyle: GoogleFonts.manrope(fontSize: AppType.sub, fontWeight: FontWeight.w700, color: accent),
+        labelStyle: GoogleFonts.manrope(fontSize: AppType.detail, fontWeight: FontWeight.w700, color: muted),
+        secondaryLabelStyle: GoogleFonts.manrope(fontSize: AppType.detail, fontWeight: FontWeight.w700, color: accent),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -837,7 +883,7 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: isDark ? AppColors.fieldDark : AppColors.headerLightBg,
-        contentTextStyle: GoogleFonts.manrope(color: AppColors.onDark, fontSize: AppType.set),
+        contentTextStyle: GoogleFonts.manrope(color: AppColors.onDark, fontSize: AppType.detail),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(d.radiusField)),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -858,16 +904,16 @@ class AppTheme {
         s?.copyWith(color: muted, fontWeight: w, fontSize: size);
     return m.copyWith(
       headlineLarge: ink800(m.headlineLarge, AppType.screenTitle),
-      headlineMedium: ink800(m.headlineMedium, 24),
-      titleLarge: ink800(m.titleLarge, AppType.headerTitle),
-      titleMedium: inkW(m.titleMedium, AppType.md, FontWeight.w700),
-      titleSmall: inkW(m.titleSmall, AppType.set, FontWeight.w700),
+      headlineMedium: ink800(m.headlineMedium, AppType.screenTitle),
+      titleLarge: ink800(m.titleLarge, AppType.title),
+      titleMedium: inkW(m.titleMedium, AppType.body, FontWeight.w700),
+      titleSmall: inkW(m.titleSmall, AppType.detail, FontWeight.w700),
       bodyLarge: inkW(m.bodyLarge, AppType.body),
-      bodyMedium: inkW(m.bodyMedium, AppType.set),
-      bodySmall: mutedW(m.bodySmall, AppType.meta),
+      bodyMedium: inkW(m.bodyMedium, AppType.detail),
+      bodySmall: mutedW(m.bodySmall, AppType.caption),
       labelLarge: inkW(m.labelLarge, AppType.body, FontWeight.w700),
-      labelMedium: mutedW(m.labelMedium, AppType.sub, FontWeight.w600),
-      labelSmall: mutedW(m.labelSmall, AppType.label, FontWeight.w700),
+      labelMedium: mutedW(m.labelMedium, AppType.detail, FontWeight.w600),
+      labelSmall: mutedW(m.labelSmall, AppType.caption, FontWeight.w700),
     );
   }
 
@@ -876,7 +922,7 @@ class AppTheme {
   /// curtos e números grandes; texto corrido continua na Manrope.
   static TextStyle display(
     BuildContext context, {
-    double size = 40,
+    double size = AppType.statNum,
     FontWeight weight = FontWeight.w900,
     Color? color,
   }) {
@@ -890,7 +936,12 @@ class AppTheme {
   }
 
   /// Estilo para NÚMEROS (DM Mono + tabular) — o `.num` do design system.
-  static TextStyle number(BuildContext context, {double size = 16, FontWeight weight = FontWeight.w500, Color? color}) {
+  static TextStyle number(
+    BuildContext context, {
+    double size = AppType.body,
+    FontWeight weight = FontWeight.w500,
+    Color? color,
+  }) {
     return GoogleFonts.dmMono(
       fontSize: size,
       fontWeight: weight,

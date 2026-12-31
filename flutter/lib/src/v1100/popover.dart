@@ -212,7 +212,7 @@ class _Balao extends StatelessWidget {
         child: Material(
           type: MaterialType.transparency,
           child: DefaultTextStyle.merge(
-            style: TextStyle(color: c.ink2, fontSize: d.font(AppType.sub), height: 1.4),
+            style: TextStyle(color: c.ink2, fontSize: d.font(AppType.detail), height: 1.4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,7 +222,7 @@ class _Balao extends StatelessWidget {
                     header: true,
                     child: Text(
                       title!,
-                      style: TextStyle(color: c.ink, fontSize: d.font(AppType.set), fontWeight: FontWeight.w800),
+                      style: TextStyle(color: c.ink, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w800),
                     ),
                   ),
                   SizedBox(height: d.space(6)),

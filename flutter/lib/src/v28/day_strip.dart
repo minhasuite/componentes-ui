@@ -83,7 +83,7 @@ class SsDayStrip extends StatelessWidget {
             if (showTitle) ...[
               Text(
                 title,
-                style: TextStyle(color: c.ink, fontSize: AppType.sub, fontWeight: FontWeight.w700),
+                style: TextStyle(color: c.ink, fontSize: AppType.detail, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: SsSpace.inGroup),
             ],
@@ -116,11 +116,11 @@ class SsDayStrip extends StatelessWidget {
               children: [
                 Text(
                   startLabel ?? days.first.label,
-                  style: AppTheme.number(context, size: AppType.sub - 1, color: c.muted),
+                  style: AppTheme.number(context, size: AppType.detail, color: c.muted),
                 ),
                 Text(
                   endLabel ?? days.last.label,
-                  style: AppTheme.number(context, size: AppType.sub - 1, color: c.muted),
+                  style: AppTheme.number(context, size: AppType.detail, color: c.muted),
                 ),
               ],
             ),

@@ -160,7 +160,7 @@ class _SsSplitSliderState extends State<SsSplitSlider> {
                               : (diff > 0 ? SsStrings.of(context).missing : SsStrings.of(context).over)),
                     style: TextStyle(
                       color: !widget.locked && diff != 0 ? c.dangerText : c.muted,
-                      fontSize: AppType.sub,
+                      fontSize: AppType.detail,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -228,7 +228,7 @@ class _SplitRow extends StatelessWidget {
             ),
             Text(
               money(cents, SsFormats.of(context)),
-              style: AppTheme.number(context, size: dn.font(AppType.md), weight: FontWeight.w500, color: c.ink),
+              style: AppTheme.number(context, size: dn.font(AppType.body), weight: FontWeight.w500, color: c.ink),
             ),
           ],
         ),
@@ -481,7 +481,12 @@ class _SsVerticalSliderState extends State<SsVerticalSlider> {
                           child: FittedBox(
                             child: Text(
                               _fmt(widget.value),
-                              style: AppTheme.number(context, size: AppType.md, weight: FontWeight.w500, color: c.ink),
+                              style: AppTheme.number(
+                                context,
+                                size: AppType.body,
+                                weight: FontWeight.w500,
+                                color: c.ink,
+                              ),
                             ),
                           ),
                         ),
@@ -638,7 +643,7 @@ class _SsDialState extends State<SsDial> {
                           const SizedBox(height: SsSpace.inGroup),
                           Text(
                             widget.caption!,
-                            style: TextStyle(color: c.muted, fontSize: AppType.sub, fontWeight: FontWeight.w600),
+                            style: TextStyle(color: c.muted, fontSize: AppType.detail, fontWeight: FontWeight.w600),
                           ),
                         ],
                       ],

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
@@ -98,7 +100,9 @@ class _SsPalettePickerState extends State<SsPalettePicker> {
     final c = SsColors.of(context);
     final s = widget.chipSize;
     final i = _index;
-    final altura = _chipTop + s + _ringGap + 2 + (widget.showNames ? 20 : 0);
+    // v1.131.0: a faixa dos nomes cresce com a fonte do sistema (a 1,6× o nome de 12 não cabia nos 20 fixos).
+    final nome = MediaQuery.textScalerOf(context).scale(AppType.caption) * 1.2 + 2;
+    final altura = _chipTop + s + _ringGap + 2 + (widget.showNames ? math.max(20.0, nome) : 0);
     return SizedBox(
       height: altura,
       child: SingleChildScrollView(
@@ -178,7 +182,7 @@ class _SsPalettePickerState extends State<SsPalettePicker> {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: AppType.label,
+                      fontSize: AppType.caption,
                       height: 1.2,
                       fontWeight: marcada ? FontWeight.w800 : FontWeight.w600,
                       color: marcada ? c.accentText : c.muted,

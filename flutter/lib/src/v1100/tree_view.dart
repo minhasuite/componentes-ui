@@ -259,7 +259,7 @@ class _Linha extends StatelessWidget {
                   overflow: wrap ? null : TextOverflow.ellipsis,
                   style: TextStyle(
                     color: escolhido ? c.accentText : c.ink,
-                    fontSize: d.font(AppType.set),
+                    fontSize: d.font(AppType.detail),
                     fontWeight: galho ? FontWeight.w800 : FontWeight.w600,
                     height: 1.3,
                   ),
@@ -272,7 +272,7 @@ class _Linha extends StatelessWidget {
                   decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(AppRadius.pill)),
                   child: Text(
                     '${node.count}',
-                    style: AppTheme.number(context, size: d.font(AppType.label), color: c.muted),
+                    style: AppTheme.number(context, size: d.font(AppType.caption), color: c.muted),
                   ),
                 ),
               ],
@@ -281,7 +281,7 @@ class _Linha extends StatelessWidget {
                 SsPrivate(
                   child: Text(
                     node.value!,
-                    style: AppTheme.number(context, size: d.font(AppType.sub), color: c.ink2),
+                    style: AppTheme.number(context, size: d.font(AppType.detail), color: c.ink2),
                   ),
                 ),
               ],

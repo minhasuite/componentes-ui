@@ -452,7 +452,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
               const SizedBox(height: SsSpace.inGroup),
               Text(
                 widget.emptyText ?? _s.chartNoReadings,
-                style: TextStyle(color: c.muted, fontSize: SsDensity.of(context).font(AppType.sub)),
+                style: TextStyle(color: c.muted, fontSize: SsDensity.of(context).font(AppType.detail)),
               ),
             ],
           ),
@@ -518,7 +518,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
                                       surface: c.surface,
                                       axis: AppTheme.number(
                                         context,
-                                        size: SsDensity.of(context).font(AppType.micro),
+                                        size: SsDensity.of(context).font(AppType.caption),
                                         color: c.muted,
                                       ),
                                     ),
@@ -643,7 +643,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
                         Text(
                           s.name,
                           style: TextStyle(
-                            fontSize: SsDensity.of(context).font(AppType.meta),
+                            fontSize: SsDensity.of(context).font(AppType.caption),
                             fontWeight: FontWeight.w600,
                             color: on ? c.ink : c.muted,
                             decoration: on ? null : TextDecoration.lineThrough,
@@ -655,7 +655,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
                             fmt.value(_valorLegenda(s), unit: s.unit, decimals: s.decimals),
                             style: AppTheme.number(
                               context,
-                              size: SsDensity.of(context).font(AppType.meta),
+                              size: SsDensity.of(context).font(AppType.caption),
                               color: on ? c.ink : c.muted,
                             ),
                           ),
@@ -663,7 +663,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
                           const SizedBox(width: SsSpace.fine),
                           Text(
                             s.unit!,
-                            style: TextStyle(fontSize: SsDensity.of(context).font(AppType.label), color: c.muted),
+                            style: TextStyle(fontSize: SsDensity.of(context).font(AppType.caption), color: c.muted),
                           ),
                         ],
                       ],
@@ -690,13 +690,13 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
               nome,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: SsDensity.of(context).font(AppType.label), color: c.ink2),
+              style: TextStyle(fontSize: SsDensity.of(context).font(AppType.caption), color: c.ink2),
             ),
           ),
           const SizedBox(width: SsSpace.inGroup),
           Text(
             valor,
-            style: AppTheme.number(context, size: SsDensity.of(context).font(AppType.meta), color: c.ink),
+            style: AppTheme.number(context, size: SsDensity.of(context).font(AppType.caption), color: c.ink),
           ),
         ],
       ),
@@ -717,7 +717,7 @@ class _SsTimeChartState extends State<SsTimeChart> with SingleTickerProviderStat
             fmt.when(t),
             style: AppTheme.number(
               context,
-              size: SsDensity.of(context).font(AppType.label),
+              size: SsDensity.of(context).font(AppType.caption),
               weight: FontWeight.w700,
               color: c.ink,
             ),
@@ -795,7 +795,7 @@ class _BotaoVerTudo extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: SsDensity.of(context).font(AppType.label),
+                    fontSize: SsDensity.of(context).font(AppType.caption),
                     fontWeight: FontWeight.w700,
                     color: c.accentText,
                   ),

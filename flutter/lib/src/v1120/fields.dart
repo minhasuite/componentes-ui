@@ -53,7 +53,7 @@ class _Retorno extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: tone == SsTone.neutral || tone == SsTone.success ? c.ink2 : cores.text,
-                  fontSize: d.font(AppType.sub),
+                  fontSize: d.font(AppType.detail),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -328,7 +328,7 @@ class _SsBoletoFieldState extends State<SsBoletoField> with _Controlado {
           inputFormatters: const [SsBoletoMask()],
           style: AppTheme.number(
             context,
-            size: SsDensity.of(context).font(AppType.sub),
+            size: SsDensity.of(context).font(AppType.detail),
             color: SsColors.of(context).ink,
           ),
           maxLines: 2,

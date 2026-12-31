@@ -117,7 +117,7 @@ class SsOfferCard extends StatelessWidget {
             maxLines: 1,
             style: AppTheme.number(
               context,
-              size: AppType.lg,
+              size: AppType.title,
               weight: FontWeight.w700,
               color: verde ? c.successText : c.ink,
             ),
@@ -131,7 +131,7 @@ class SsOfferCard extends StatelessWidget {
               maxLines: 1,
               style: AppTheme.number(
                 context,
-                size: AppType.meta,
+                size: AppType.caption,
                 color: c.muted,
               ).copyWith(decoration: TextDecoration.lineThrough, decorationColor: c.muted),
             ),
@@ -144,7 +144,7 @@ class SsOfferCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: empilhado ? TextAlign.start : TextAlign.end,
-              style: TextStyle(color: c.muted, fontSize: AppType.label, fontWeight: FontWeight.w600),
+              style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w600),
             ),
           ),
         if ((savings ?? '').isNotEmpty)
@@ -157,7 +157,7 @@ class SsOfferCard extends StatelessWidget {
               textAlign: empilhado ? TextAlign.start : TextAlign.end,
               style: TextStyle(
                 color: savingsGood ? c.successText : c.muted,
-                fontSize: AppType.meta,
+                fontSize: AppType.caption,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -184,7 +184,7 @@ class SsOfferCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: c.muted,
-                    fontSize: AppType.micro,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.w800,
                     letterSpacing: .6,
                   ),
@@ -205,7 +205,7 @@ class SsOfferCard extends StatelessWidget {
             note!,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: c.muted, fontSize: AppType.meta),
+            style: TextStyle(color: c.muted, fontSize: AppType.caption),
           ),
       ],
     );
@@ -261,7 +261,7 @@ class SsOfferCard extends StatelessWidget {
                 meta!,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: c.muted, fontSize: AppType.label),
+                style: TextStyle(color: c.muted, fontSize: AppType.caption),
               ),
             ),
           ],
@@ -304,7 +304,7 @@ class SsOfferCard extends StatelessWidget {
                           s.cheapestBadge,
                           style: const TextStyle(
                             color: AppColors.inkLight,
-                            fontSize: AppType.micro,
+                            fontSize: AppType.caption,
                             fontWeight: FontWeight.w800,
                             letterSpacing: .6,
                           ),
@@ -388,7 +388,7 @@ class SsDealBadge extends StatelessWidget {
         ),
         child: Text(
           text,
-          style: AppTheme.number(context, size: AppType.meta, weight: FontWeight.w700, color: t.text),
+          style: AppTheme.number(context, size: AppType.caption, weight: FontWeight.w700, color: t.text),
         ),
       ),
     );
@@ -439,7 +439,7 @@ class SsSourceChip extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: c.ink2, fontSize: AppType.meta, fontWeight: FontWeight.w700),
+                style: TextStyle(color: c.ink2, fontSize: AppType.caption, fontWeight: FontWeight.w700),
               ),
             ),
             if (trailing != null) ...[

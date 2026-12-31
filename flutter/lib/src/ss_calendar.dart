@@ -98,7 +98,7 @@ class _SsMonthSwitcherState extends State<SsMonthSwitcher> {
                       key: atual,
                       child: Text(
                         ssMonthName(m, s),
-                        style: TextStyle(fontSize: AppType.md, fontWeight: FontWeight.w800, color: c.ink),
+                        style: TextStyle(fontSize: AppType.body, fontWeight: FontWeight.w800, color: c.ink),
                       ),
                     ),
                   ),
@@ -195,7 +195,7 @@ class SsMonthGrid extends StatelessWidget {
                   '${d.day}',
                   style: AppTheme.number(
                     context,
-                    size: AppType.set,
+                    size: AppType.detail,
                     weight: eSel || eHoje ? FontWeight.w700 : FontWeight.w500,
                     color: cor,
                   ),
@@ -259,7 +259,7 @@ class SsMonthGrid extends StatelessWidget {
                     child: Text(
                       w,
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: AppType.micro, fontWeight: FontWeight.w700, color: c.muted),
+                      style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: c.muted),
                     ),
                   ),
                 ),
@@ -374,7 +374,7 @@ class _SsHeatCalendarState extends State<SsHeatCalendar> {
                 liveRegion: true,
                 child: Text(
                   _sel == null ? '' : '${s.formatDate(_sel!)}: ${vals[_sel] == null ? s.nothing : fmt(vals[_sel]!)}',
-                  style: AppTheme.number(context, size: AppType.meta, color: c.ink2),
+                  style: AppTheme.number(context, size: AppType.caption, color: c.ink2),
                 ),
               ),
             ),
@@ -430,7 +430,7 @@ class SsHeatLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
-    final s = TextStyle(fontSize: AppType.micro, color: c.muted, fontWeight: FontWeight.w600);
+    final s = TextStyle(fontSize: AppType.caption, color: c.muted, fontWeight: FontWeight.w600);
     final t = SsStrings.of(context);
     return ExcludeSemantics(
       child: Row(

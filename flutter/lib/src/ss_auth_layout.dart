@@ -320,8 +320,11 @@ class _SsAuthLayoutState extends State<SsAuthLayout> {
     height: st.lineHeight,
   );
 
-  TextStyle _subtitleStyle(ColorScheme s, SsAuthHeaderStep st) =>
-      TextStyle(color: s.onSurfaceVariant, fontSize: 15, height: st.lineHeight == null ? null : st.lineHeight! + .1);
+  TextStyle _subtitleStyle(ColorScheme s, SsAuthHeaderStep st) => TextStyle(
+    color: s.onSurfaceVariant,
+    fontSize: AppType.detail, // v1.131.0: a frase sob o título é texto secundário (era 15)
+    height: st.lineHeight == null ? null : st.lineHeight! + .1,
+  );
 
   /// O maior degrau que cabe na altura que sobrou para o cabeçalho.
   Widget _header(BuildContext context, BoxConstraints c) {
@@ -400,7 +403,7 @@ class SsAuthLegalLinks extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = SsStrings.of(context);
     final c = SsColors.of(context);
-    final size = SsDensity.of(context).font(AppType.meta);
+    final size = SsDensity.of(context).font(AppType.caption);
     Widget link(String text, String url) {
       void open() => onOpen(url);
       return GestureDetector(

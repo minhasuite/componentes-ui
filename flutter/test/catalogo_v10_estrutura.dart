@@ -71,12 +71,12 @@ Widget _campo(String rotulo, String valor) => Builder(
         children: [
           Text(
             rotulo,
-            style: TextStyle(color: c.muted, fontSize: AppType.meta),
+            style: TextStyle(color: c.muted, fontSize: AppType.caption),
           ),
           const Spacer(),
           Text(
             valor,
-            style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: AppType.sub),
+            style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: AppType.detail),
           ),
         ],
       ),

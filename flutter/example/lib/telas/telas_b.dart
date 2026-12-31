@@ -75,7 +75,7 @@ class _DividirContaState extends State<_DividirConta> {
                     'Jantar da equipe',
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: .8),
-                      fontSize: AppType.sub,
+                      fontSize: AppType.detail,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -87,7 +87,7 @@ class _DividirContaState extends State<_DividirConta> {
                       Expanded(
                         child: Text(
                           '${entradas.length} pessoas · ${money(_total ~/ entradas.length)} cada',
-                          style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: AppType.sub),
+                          style: TextStyle(color: Colors.white.withValues(alpha: .85), fontSize: AppType.detail),
                         ),
                       ),
                       SsAvatarStack([for (final e in entradas) e.name], max: 3, size: 30),
@@ -119,7 +119,7 @@ class _DividirContaState extends State<_DividirConta> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Text(
               'Mexa em uma parte e o resto se ajusta para fechar o total.',
-              style: TextStyle(color: c.muted, fontSize: AppType.meta),
+              style: TextStyle(color: c.muted, fontSize: AppType.caption),
             ),
           ),
         ],
@@ -210,7 +210,7 @@ class _MinhasTarefasState extends State<_MinhasTarefas> {
                 e.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: AppType.sub),
+                style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: AppType.detail),
               ),
             ),
           ],
@@ -238,7 +238,7 @@ class _MinhasTarefasState extends State<_MinhasTarefas> {
                   const Spacer(),
                   Text(
                     '${(progresso * 100).round()}%',
-                    style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                    style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                   ),
                 ],
               ),

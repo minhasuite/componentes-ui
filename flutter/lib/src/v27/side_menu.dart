@@ -167,7 +167,7 @@ class SsSideMenu extends StatelessWidget {
                 s.title!.toUpperCase(),
                 style: TextStyle(
                   color: c.muted,
-                  fontSize: AppType.label,
+                  fontSize: AppType.caption,
                   fontWeight: FontWeight.w800,
                   letterSpacing: AppType.trackingCaps,
                 ),
@@ -237,7 +237,7 @@ class SsSideMenu extends StatelessWidget {
           child: Text(
             versoes,
             maxLines: 2,
-            style: TextStyle(color: c.muted2, fontSize: AppType.label, fontWeight: FontWeight.w600),
+            style: TextStyle(color: c.muted2, fontSize: AppType.caption, fontWeight: FontWeight.w600),
           ),
         ),
       ],
@@ -326,7 +326,7 @@ class _Cabecalho extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.onDark.withValues(alpha: .86),
-                      fontSize: AppType.sub,
+                      fontSize: AppType.detail,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -431,7 +431,7 @@ class _SideRow extends StatelessWidget {
                                 item.subtitle!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                                style: TextStyle(color: c.muted, fontSize: AppType.caption),
                               ),
                           ],
                         ),
@@ -447,7 +447,7 @@ class _SideRow extends StatelessWidget {
                             n > 99 ? '99+' : '$n',
                             style: AppTheme.number(
                               context,
-                            ).copyWith(color: AppColors.onDark, fontSize: AppType.label, fontWeight: FontWeight.w800),
+                            ).copyWith(color: AppColors.onDark, fontSize: AppType.caption, fontWeight: FontWeight.w800),
                           ),
                         ),
                       if (item.external && tag == null && n == 0) ...[

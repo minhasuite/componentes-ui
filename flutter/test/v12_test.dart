@@ -187,7 +187,7 @@ void main() {
     // Título de card: 14 / 800.
     final titulo = t.widget<Text>(find.text('Consumo por aparelho'));
     expect(titulo.style!.fontWeight, FontWeight.w800);
-    expect(titulo.style!.fontSize, AppType.set);
+    expect(titulo.style!.fontSize, AppType.detail);
     sem.dispose();
   });
 

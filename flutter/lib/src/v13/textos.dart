@@ -37,7 +37,7 @@ class SsProse extends StatelessWidget {
   /// Estilo do título dentro do texto (h2 do web).
   static TextStyle heading(BuildContext context) => TextStyle(
     color: SsColors.of(context).ink,
-    fontSize: SsDensity.of(context).font(AppType.lg),
+    fontSize: SsDensity.of(context).font(AppType.title),
     fontWeight: FontWeight.w800,
     height: 1.25,
   );
@@ -101,7 +101,7 @@ class SsProseList extends StatelessWidget {
                         '${start + k}',
                         style: AppTheme.number(
                           context,
-                          size: AppType.meta,
+                          size: AppType.caption,
                           weight: FontWeight.w700,
                           color: c.accentText,
                         ).copyWith(height: AppType.solid),
@@ -155,7 +155,7 @@ class SsIntro extends StatelessWidget {
       padding: EdgeInsets.only(bottom: d.gap),
       child: Text(
         text,
-        style: TextStyle(color: SsColors.of(context).muted, fontSize: d.font(AppType.set), height: 1.5),
+        style: TextStyle(color: SsColors.of(context).muted, fontSize: d.font(AppType.detail), height: 1.5),
       ),
     );
   }
@@ -188,7 +188,7 @@ class SsFieldGroup extends StatelessWidget {
           ExcludeSemantics(
             child: Text(
               label,
-              style: TextStyle(color: c.ink2, fontSize: d.font(AppType.set), fontWeight: FontWeight.w700),
+              style: TextStyle(color: c.ink2, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w700),
             ),
           ),
           if (helperText != null) ExcludeSemantics(child: SsFieldHelper(helperText!)),

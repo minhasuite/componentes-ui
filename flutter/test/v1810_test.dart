@@ -127,8 +127,8 @@ void main() {
   }
 
   test('versão 1.116.0; seção no README, linha em Versões, paridade e catálogo', () {
-    expect(ssComponentesUiVersion, '1.130.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.130.0'));
+    expect(ssComponentesUiVersion, '1.131.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.131.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.81.0: umidade do solo com planta'));
     expect(readme, contains('- `v1.81.0` ('));
@@ -139,7 +139,7 @@ void main() {
     }
   });
 
-  testWidgets('peça estreita (< 88 px): faixa e nome menores, sem estouro', (tester) async {
+  testWidgets('peça estreita (< 88 px): faixa menor, nada abaixo de 12 e sem estouro', (tester) async {
     await tester.pumpWidget(
       _app(
         const SizedBox(
@@ -150,10 +150,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(tester.widget<Text>(find.text('Atenção')).style!.fontSize, 11);
-    expect(tester.widget<Text>(find.text('Vaso da varanda')).style!.fontSize, 10);
+    expect(tester.widget<Text>(find.text('Atenção')).style!.fontSize, AppType.caption);
+    expect(tester.widget<Text>(find.text('Vaso da varanda')).style!.fontSize, AppType.caption);
     await tester.pumpWidget(_app(const SsSoilMoisture(value: .22, band: SsSoilBand.warn, label: 'Horta')));
     await tester.pumpAndSettle();
-    expect(tester.widget<Text>(find.text('Atenção')).style!.fontSize, AppType.sub);
+    expect(tester.widget<Text>(find.text('Atenção')).style!.fontSize, AppType.detail);
   });
 }

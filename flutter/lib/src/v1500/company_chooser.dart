@@ -479,7 +479,7 @@ class _SsCompanyPromptDialogState extends State<SsCompanyPromptDialog> {
               if (widget.message != null) ...[
                 Text(
                   widget.message!,
-                  style: TextStyle(color: SsColors.of(context).ink2, fontSize: AppType.sub),
+                  style: TextStyle(color: SsColors.of(context).ink2, fontSize: AppType.detail),
                 ),
                 const SizedBox(height: 16),
               ],

@@ -136,7 +136,7 @@ class SsQuote extends StatelessWidget {
               quoted ? '“$text”' : text,
               style: TextStyle(
                 color: c.ink2,
-                fontSize: d.font(AppType.sub),
+                fontSize: d.font(AppType.detail),
                 fontStyle: FontStyle.italic,
                 height: AppType.leading,
               ),
@@ -146,7 +146,7 @@ class SsQuote extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   '— $author',
-                  style: TextStyle(color: c.muted, fontSize: d.font(AppType.label), fontWeight: FontWeight.w700),
+                  style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption), fontWeight: FontWeight.w700),
                 ),
               ),
           ],

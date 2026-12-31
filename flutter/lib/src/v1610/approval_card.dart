@@ -134,13 +134,13 @@ class SsApprovalCard extends StatelessWidget {
                 children: [
                   Text(
                     titulo,
-                    style: TextStyle(fontSize: d.font(AppType.sub), fontWeight: FontWeight.w800, color: c.ink),
+                    style: TextStyle(fontSize: d.font(AppType.detail), fontWeight: FontWeight.w800, color: c.ink),
                   ),
                   if (texto != null && texto.isNotEmpty) ...[
                     SizedBox(height: d.space(2)),
                     Text(
                       texto,
-                      style: TextStyle(fontSize: d.font(AppType.sub), color: c.ink2, height: 1.4),
+                      style: TextStyle(fontSize: d.font(AppType.detail), color: c.ink2, height: 1.4),
                     ),
                   ],
                 ],
@@ -164,8 +164,8 @@ class SsApprovalCard extends StatelessWidget {
           )
         : null;
 
-    final base = TextStyle(fontSize: d.font(AppType.sub), color: c.ink2, fontWeight: FontWeight.w600);
-    final mono = AppTheme.number(context, size: d.font(AppType.sub), color: c.ink2, weight: FontWeight.w500);
+    final base = TextStyle(fontSize: d.font(AppType.detail), color: c.ink2, fontWeight: FontWeight.w600);
+    final mono = AppTheme.number(context, size: d.font(AppType.detail), color: c.ink2, weight: FontWeight.w500);
 
     Widget? linhaTempo;
     if (aberto && expiresAt != null) {
@@ -212,7 +212,7 @@ class SsApprovalCard extends StatelessWidget {
                   assistantName ?? s.assistant,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: d.font(AppType.sub), fontWeight: FontWeight.w800, color: c.accentText),
+                  style: TextStyle(fontSize: d.font(AppType.detail), fontWeight: FontWeight.w800, color: c.accentText),
                 ),
               ),
             ],
@@ -220,7 +220,7 @@ class SsApprovalCard extends StatelessWidget {
         : Text(
             (kicker ?? s.approvalKicker).toUpperCase(),
             style: TextStyle(
-              fontSize: AppType.micro,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w800,
               letterSpacing: .8,
               color: c.accentText,
@@ -277,7 +277,7 @@ class SsApprovalCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 k,
-                                style: TextStyle(fontSize: d.font(AppType.sub), color: c.muted),
+                                style: TextStyle(fontSize: d.font(AppType.detail), color: c.muted),
                               ),
                             ),
                             SizedBox(width: d.space(12)),
@@ -286,7 +286,7 @@ class SsApprovalCard extends StatelessWidget {
                               child: Text(
                                 v,
                                 textAlign: TextAlign.end,
-                                style: AppTheme.number(context, size: d.font(AppType.sub), color: c.ink),
+                                style: AppTheme.number(context, size: d.font(AppType.detail), color: c.ink),
                               ),
                             ),
                           ],
@@ -301,7 +301,7 @@ class SsApprovalCard extends StatelessWidget {
               Text(
                 s.approvalReason.toUpperCase(),
                 style: TextStyle(
-                  fontSize: AppType.micro,
+                  fontSize: AppType.caption,
                   fontWeight: FontWeight.w800,
                   letterSpacing: .8,
                   color: c.muted,
@@ -310,7 +310,7 @@ class SsApprovalCard extends StatelessWidget {
               SizedBox(height: d.space(4)),
               Text(
                 reason!,
-                style: TextStyle(fontSize: d.font(AppType.sub), color: c.ink2, height: 1.4),
+                style: TextStyle(fontSize: d.font(AppType.detail), color: c.ink2, height: 1.4),
               ),
             ],
             if (linhaTempo != null) ...[SizedBox(height: d.space(12)), linhaTempo],

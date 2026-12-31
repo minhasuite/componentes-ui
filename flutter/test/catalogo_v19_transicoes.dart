@@ -31,7 +31,7 @@ Widget _pedido(BuildContext context, VoidCallback open) {
                   ),
                   Text(
                     'Mercado Bom Preço · 3 itens',
-                    style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                    style: TextStyle(color: c.muted, fontSize: AppType.caption),
                   ),
                 ],
               ),

@@ -117,7 +117,7 @@ class SsSuiteSwitcher extends StatelessWidget {
         child: Text(
           text.toUpperCase(),
           style: TextStyle(
-            fontSize: AppType.label,
+            fontSize: AppType.caption,
             fontWeight: FontWeight.w800,
             letterSpacing: AppType.trackingCaps,
             color: c.muted,

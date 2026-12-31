@@ -152,13 +152,13 @@ class _SsAiActionPreviewState extends State<SsAiActionPreview> {
             header: true,
             child: Text(
               widget.title ?? t.previewTitle,
-              style: TextStyle(fontSize: AppType.lg, fontWeight: FontWeight.w800, color: c.ink),
+              style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800, color: c.ink),
             ),
           ),
           SizedBox(height: d.space(4)),
           Text(
             widget.subtitle ?? t.previewSubtitle,
-            style: TextStyle(fontSize: AppType.sub, color: c.muted),
+            style: TextStyle(fontSize: AppType.detail, color: c.muted),
           ),
           SizedBox(height: d.space(12)),
         ],
@@ -170,7 +170,7 @@ class _SsAiActionPreviewState extends State<SsAiActionPreview> {
                   liveRegion: true,
                   child: Text(
                     SsTrustStrings.fill(t.previewSelected, {'count': _on.length, 'total': total}),
-                    style: TextStyle(fontSize: AppType.sub, fontWeight: FontWeight.w600, color: c.ink2),
+                    style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w600, color: c.ink2),
                   ),
                 ),
               ),
@@ -198,7 +198,7 @@ class _SsAiActionPreviewState extends State<SsAiActionPreview> {
               liveRegion: true,
               child: Text(
                 t.previewNone,
-                style: TextStyle(fontSize: AppType.sub, color: c.aquecText),
+                style: TextStyle(fontSize: AppType.detail, color: c.aquecText),
               ),
             ),
           ),
@@ -277,12 +277,12 @@ class _ChangeCard extends StatelessWidget {
                             children: [
                               Text(
                                 change.title,
-                                style: TextStyle(fontSize: AppType.set, fontWeight: FontWeight.w800, color: c.ink),
+                                style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w800, color: c.ink),
                               ),
                               if (change.subtitle != null)
                                 Text(
                                   change.subtitle!,
-                                  style: TextStyle(fontSize: AppType.meta, color: c.muted),
+                                  style: TextStyle(fontSize: AppType.caption, color: c.muted),
                                 ),
                             ],
                           ),
@@ -328,7 +328,7 @@ class _FieldRow extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: AppType.sub,
+          fontSize: AppType.detail,
           color: tone.text,
           fontWeight: FontWeight.w600,
           decoration: strike ? TextDecoration.lineThrough : null,
@@ -356,7 +356,7 @@ class _FieldRow extends StatelessWidget {
                 Flexible(
                   child: Text(
                     f.label,
-                    style: TextStyle(fontSize: AppType.meta, fontWeight: FontWeight.w700, color: c.muted),
+                    style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: c.muted),
                   ),
                 ),
                 SizedBox(width: d.space(8)),

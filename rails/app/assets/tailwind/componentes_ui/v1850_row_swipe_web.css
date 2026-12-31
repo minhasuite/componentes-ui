@@ -39,7 +39,7 @@
       flex: 1 1 auto; min-width: 0; width: 100%; height: auto; min-height: 100%; margin: 0; padding: .25rem;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem;
       border: 0; border-radius: 0; box-shadow: none; overflow: hidden; white-space: nowrap;
-      font-size: .75rem; font-weight: 800; line-height: 1.2; text-decoration: none;
+      font-size: var(--ss-text-caption); font-weight: 800; line-height: 1.2; text-decoration: none;
       background: var(--accent-solid); color: #fff;
     }
     [data-ss-swipe-row] .ss-row-actions.is-swipe :is(.ss-btn-danger, .is-danger) { background: var(--danger); color: var(--surface); }

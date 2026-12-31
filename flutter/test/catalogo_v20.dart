@@ -251,7 +251,7 @@ final Map<String, (List<String>, List<Estado>)> _v20 = {
             ],
           ),
         ),
-        tamanho: const Size(360, 260),
+        tamanho: const Size(360, 284),
       ),
     ],
   ),

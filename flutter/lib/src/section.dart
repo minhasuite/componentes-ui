@@ -35,7 +35,7 @@ class SsSection extends StatelessWidget {
                 semanticsLabel: title,
                 style: TextStyle(
                   color: c.muted,
-                  fontSize: AppType.label,
+                  fontSize: AppType.caption,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.8,
                 ),
@@ -51,7 +51,7 @@ class SsSection extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup),
                   ),
-                  child: Text(action!, style: TextStyle(fontSize: d.font(AppType.sub))),
+                  child: Text(action!, style: TextStyle(fontSize: d.font(AppType.detail))),
                 ),
               ),
           ],

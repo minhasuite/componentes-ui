@@ -36,15 +36,15 @@
   .ss-pass-ends { display: flex; justify-content: space-between; gap: 1rem; margin-top: .5rem; }
   .ss-pass-ends > div { display: grid; gap: 0; }
   .ss-pass-ends > .is-end { text-align: right; }
-  .ss-pass-code { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--ink); }
-  .ss-pass-ends span { font-size: .84rem; font-weight: 600; color: var(--ink-2); }
-  .ss-pass-ends small { font-size: .74rem; color: var(--muted); }
+  .ss-pass-code { font-size: var(--ss-text-screen-title); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; color: var(--ink); }
+  .ss-pass-ends span { font-size: var(--ss-text-detail); font-weight: 600; color: var(--ink-2); }
+  .ss-pass-ends small { font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-pass-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem 1rem; margin: 1rem 0 .25rem; }
-  .ss-pass-fields dt { font-size: .7rem; font-weight: 600; color: var(--muted); }
-  .ss-pass-fields dd { margin: 0; font-weight: 800; font-size: .95rem; color: var(--ink); }
+  .ss-pass-fields dt { font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); }
+  .ss-pass-fields dd { margin: 0; font-weight: 800; font-size: var(--ss-text-body); color: var(--ink); }
   .ss-pass-stub { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .ss-pass-carrier { display: grid; gap: .25rem; }
-  .ss-pass-carrier small { font-size: .76rem; color: var(--muted); }
+  .ss-pass-carrier small { font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-pass-qr { width: 6.5rem; flex: none; padding: .5rem; }
 
   /* Caixa branca do QR (igual nos dois temas: o leitor precisa de contraste). */
@@ -64,14 +64,14 @@
   .ss-product:hover .ss-product-img { scale: 1.06; rotate: -3deg; translate: 0 -4px; }
   .ss-product-img > :is(img, svg) { width: 100%; height: 100%; object-fit: contain; display: block; }
   .ss-product-badge { position: absolute; top: .9rem; left: .9rem; }
-  .ss-product h3 { font-size: 1rem; font-weight: 800; color: var(--ink); }
+  .ss-product h3 { font-size: var(--ss-text-body); font-weight: 800; color: var(--ink); }
   .ss-product-link { text-decoration: none; }
   .ss-product-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .ss-product-link:focus-visible { outline: none; }
   .ss-product:has(.ss-product-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .ss-product p { margin-top: .25rem; font-size: .84rem; color: var(--muted); }
+  .ss-product p { margin-top: .25rem; font-size: var(--ss-text-detail); color: var(--muted); }
   .ss-product-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: auto; padding-top: 1rem; text-align: left; }
-  .ss-product-foot .ss-amount { font-size: 1.25rem; }
+  .ss-product-foot .ss-amount { font-size: var(--ss-text-title); }
   .ss-product-foot form { display: contents; }
   .ss-product-btn { position: relative; z-index: 1; display: grid; place-items: center; width: calc(var(--ss-control-h) + .1rem); height: calc(var(--ss-control-h) + .1rem); flex: none; border: 0; border-radius: calc(var(--r-field) + 2px); cursor: pointer;
                     background: var(--accent); color: var(--surface); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent); transition: transform var(--ss-dur-short), background var(--ss-dur-short); }
@@ -82,37 +82,37 @@
   /* ── Depoimento (Ss::ReviewCardComponent) ── */
   .ss-review { position: relative; display: grid; gap: var(--ss-gap); margin: 0; padding: var(--ss-card-pad);
                 animation: ss-iv-rise .7s var(--ss-bounce) backwards; animation-delay: calc(var(--ss-iv-i, 0) * 80ms); }
-  .ss-review::before { content: "\201C"; position: absolute; top: .2rem; right: 1rem; font: 800 4.5rem/1 Georgia, serif; color: var(--accent-soft); pointer-events: none; }
+  .ss-review::before { content: "\201C"; position: absolute; top: .2rem; right: 1rem; font: 800 4.5rem/1 Georgia, serif; color: var(--accent-soft); pointer-events: none; } /* ss-font: ok aspas decorativas, fora da semântica (o 72 do app) */
   .ss-stars { --v: 5; --star: color-mix(in oklab, #f5a524 65%, var(--warn)); display: inline-block; width: 6rem; height: 1.2rem;
               background: linear-gradient(90deg, var(--star) calc(var(--v) / 5 * 100%), var(--line) 0);
               mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z'/%3E%3C/svg%3E") 0 0 / 1.2rem 1.2rem repeat-x; }
-  .ss-review blockquote { position: relative; margin: 0; font-size: .95rem; line-height: 1.55; color: var(--ink-2); }
+  .ss-review blockquote { position: relative; margin: 0; font-size: var(--ss-text-body); line-height: 1.55; color: var(--ink-2); }
   .ss-review figcaption { display: flex; align-items: center; gap: .75rem; }
   .ss-review figcaption > span { display: grid; }
-  .ss-review figcaption b { font-size: .9rem; color: var(--ink); }
-  .ss-review figcaption small { font-size: .76rem; color: var(--muted); }
+  .ss-review figcaption b { font-size: var(--ss-text-detail); color: var(--ink); }
+  .ss-review figcaption small { font-size: var(--ss-text-caption); color: var(--muted); }
 
   /* ── Planos (Ss::PricingTableComponent) ── */
   .ss-pricing { display: grid; gap: 1.5rem; }
-  .ss-seg.ss-pricing-toggle { justify-self: center; width: 17rem; }
+  .ss-seg.ss-pricing-toggle { justify-self: center; width: min(17rem, 100%); }
   .ss-seg.ss-pricing-toggle > label { gap: .25rem; grid-auto-flow: column; }
   .ss-pricing-toggle input { position: absolute; opacity: 0; pointer-events: none; }
   .ss-pricing-toggle:has(> :nth-child(2) input:checked) { --i: 1; }
   .ss-pricing-toggle > label:has(input:checked) { color: var(--accent); font-weight: 800; }
   .ss-pricing-toggle > label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 999px; }
-  .ss-pricing-save { padding: 0 .5rem; border-radius: 999px; background: var(--success-soft); color: var(--success); font-size: .66rem; font-weight: 800; }
-  .ss-pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; align-items: stretch; }
+  .ss-pricing-save { padding: 0 .5rem; border-radius: 999px; background: var(--success-soft); color: var(--success); font-size: var(--ss-text-caption); font-weight: 800; }
+  .ss-pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1.5rem; align-items: stretch; }
   .ss-pricing-plan { position: relative; display: flex; flex-direction: column; gap: .5rem; padding: 1.5rem 1.5rem 1.5rem;
                       animation: ss-iv-rise .7s var(--ss-bounce) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
   .ss-pricing-plan.is-featured { box-shadow: var(--shadow-hover); }
   @media (min-width: 900px) { .ss-pricing-plan.is-featured { translate: 0 -.5rem; } }
   .ss-pricing-seal { position: absolute; top: -.8rem; left: 50%; translate: -50% 0; white-space: nowrap; }
-  .ss-pricing-plan h3 { font-size: 1.05rem; font-weight: 800; }
-  .ss-pricing-desc { font-size: .84rem; color: var(--muted); min-height: 2.5em; }
+  .ss-pricing-plan h3 { font-size: var(--ss-text-body); font-weight: 800; }
+  .ss-pricing-desc { font-size: var(--ss-text-detail); color: var(--muted); min-height: 2.5em; }
   .ss-pricing-price { display: flex; align-items: baseline; gap: .25rem; margin: .5rem 0 0; }
-  .ss-pricing-price > small { font-size: .82rem; color: var(--muted); }
-  .ss-pricing-note { font-size: .76rem; font-weight: 700; color: var(--success); }
-  .ss-pricing-features { display: grid; gap: .5rem; margin: 1rem 0 1.5rem; padding: 0; list-style: none; font-size: .87rem; color: var(--ink-2); }
+  .ss-pricing-price > small { font-size: var(--ss-text-detail); color: var(--muted); }
+  .ss-pricing-note { font-size: var(--ss-text-caption); font-weight: 700; color: var(--success); }
+  .ss-pricing-features { display: grid; gap: .5rem; margin: 1rem 0 1.5rem; padding: 0; list-style: none; font-size: var(--ss-text-detail); color: var(--ink-2); }
   .ss-pricing-features li { display: flex; gap: .5rem; align-items: flex-start; }
   .ss-pricing-features svg { width: 1.05rem; height: 1.05rem; flex: none; margin-top: 0; color: var(--success); }
   .ss-pricing-cta { margin-top: auto; width: 100%; }
@@ -124,7 +124,7 @@
   .ss-pricing-features li.is-strong { font-weight: 700; color: var(--ink); }
   .ss-pricing-features li.is-off { color: var(--muted); text-decoration: line-through; } /* sem opacity: o apagado da v1.42 */
   .ss-pricing-off { width: 1.05rem; flex: none; text-align: center; }
-  .ss-pricing-plan-note { font-size: .78rem; color: var(--muted); margin: -.5rem 0 1rem; }
+  .ss-pricing-plan-note { font-size: var(--ss-text-caption); color: var(--muted); margin: -.5rem 0 1rem; }
   .ss-pricing-action { display: grid; gap: .5rem; margin-top: auto; }
   .ss-pricing-cta + .ss-pricing-action, .ss-pricing-cta + .ss-pricing-cta + .ss-pricing-action { margin-top: .5rem; }
   .ss-pricing.is-both .ss-pricing-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
@@ -132,12 +132,12 @@
   .ss-pricing.is-both .ss-pricing-plan { gap: .75rem; padding: var(--ss-card-pad, 1.25rem); }
   .ss-pricing.is-both .ss-pricing-plan.is-marked { box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 40%, transparent); }
   .ss-pricing.is-both .ss-pricing-plan.is-current { box-shadow: 0 0 0 2px var(--accent); }
-  .ss-pricing-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-width: 0; }
-  .ss-pricing.is-both .ss-pricing-plan h3 { font-size: 1.125rem; font-weight: 800; }
+  .ss-pricing-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; min-width: 0; }
+  .ss-pricing.is-both .ss-pricing-plan h3 { font-size: var(--ss-text-title); font-weight: 800; }
   .ss-pricing.is-both .ss-pricing-desc { min-height: 0; }
   .ss-pricing-both .ss-pricing-price { margin: 0; }
-  .ss-pricing-amount { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.875rem; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; color: var(--ink); }
-  .ss-pricing-sub { font-size: .76rem; color: var(--muted); }
+  .ss-pricing-amount { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--ss-text-screen-title); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; color: var(--ink); }
+  .ss-pricing-sub { font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-pricing.is-both .ss-pricing-features { flex: 1; align-content: start; gap: .5rem; margin: 0; }
   .ss-pricing.is-both .ss-pricing-features svg { color: var(--accent); }
   .ss-pricing.is-both .ss-pricing-plan-note { margin: 0; }
@@ -150,11 +150,11 @@
   .ss-tabcard[data-tone="info"] { --tone: var(--ss-info); }
   .ss-tabcard-top { display: flex; align-items: center; gap: .75rem; min-height: 2.6rem; }
   .ss-tabcard-tab { position: relative; align-self: stretch; display: flex; align-items: center; padding: .5rem 1rem .25rem; border-radius: var(--r) var(--r) 0 0;
-                    background: var(--bg); color: var(--ink); font-size: .8rem; font-weight: 800; }
+                    background: var(--bg); color: var(--ink); font-size: var(--ss-text-caption); font-weight: 800; }
   .ss-tabcard-tab::after { content: ""; position: absolute; left: calc(100% - 1px); bottom: 0; width: var(--r); height: var(--r);
                            background: radial-gradient(circle at 100% 0, transparent calc(var(--r) - .5px), var(--bg) var(--r)); }
   .ss-tabcard-top .ss-avatars { margin-left: calc(var(--r) - .25rem); }
-  .ss-tabcard-progress { display: flex; align-items: center; gap: .5rem; margin-left: auto; font-size: .78rem; color: var(--tone); padding-right: .25rem; }
+  .ss-tabcard-progress { display: flex; align-items: center; gap: .5rem; margin-left: auto; font-size: var(--ss-text-caption); color: var(--tone); padding-right: .25rem; }
   .ss-tabcard-progress > i { display: block; width: 4.5rem; height: 6px; border-radius: 999px; background: color-mix(in oklab, var(--tone) 18%, var(--field)); overflow: hidden; }
   .ss-tabcard-progress > i b { display: block; height: 100%; border-radius: inherit; background: var(--tone); }
   .ss-tabcard-body { display: flex; align-items: center; gap: var(--ss-pad-x); padding: var(--ss-card-pad) .75rem var(--ss-card-pad) var(--ss-card-pad); border-radius: 0 var(--r) var(--r) var(--r); background: var(--bg); }
@@ -162,28 +162,28 @@
                      background: var(--tone); color: var(--surface); }
   .ss-tabcard-icon svg { width: 1.35rem; height: 1.35rem; rotate: -45deg; }
   .ss-tabcard-text { flex: 1; min-width: 0; }
-  .ss-tabcard-text h3 { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+  .ss-tabcard-text h3 { font-size: var(--ss-text-body); font-weight: 800; color: var(--ink); }
   .ss-tabcard-text h3 a { text-decoration: none; }
   .ss-tabcard-text h3 a:hover { text-decoration: underline; }
-  .ss-tabcard-text p { font-size: .84rem; color: var(--ink-2); }
+  .ss-tabcard-text p { font-size: var(--ss-text-detail); color: var(--ink-2); }
   .ss-tabcard .ss-menu > summary { color: var(--ink-2); }
   .ss-tabcard .ss-menu > summary:hover, .ss-tabcard .ss-menu[open] > summary { background: color-mix(in oklab, var(--tone) 18%, transparent); }
 
   /* ── Pix/QR (Ss::QrCardComponent) ── */
   .ss-qrcard { display: grid; gap: var(--ss-gap); max-width: 22rem; padding: var(--ss-card-pad); text-align: center; }
-  .ss-qrcard-head h3 { font-size: .95rem; font-weight: 800; color: var(--muted); }
-  .ss-qrcard-head .ss-amount { display: block; margin-top: .25rem; font-size: 1.8rem; }
+  .ss-qrcard-head h3 { font-size: var(--ss-text-body); font-weight: 800; color: var(--muted); }
+  .ss-qrcard-head .ss-amount { display: block; margin-top: .25rem; font-size: var(--ss-text-screen-title); }
   .ss-qrcard > .ss-qr-box { width: min(13rem, 100%); justify-self: center; transition: opacity var(--ss-dur-medium); }
-  .ss-qrcard-timer { font-size: .84rem; color: var(--muted); }
+  .ss-qrcard-timer { font-size: var(--ss-text-detail); color: var(--muted); }
   .ss-qrcard-timer b { color: var(--ink); font-weight: 500; }
   .ss-qrcard-expired { display: none; color: var(--danger); font-weight: 700; }
   .ss-qrcard[data-expired] .ss-qrcard-expired { display: inline; }
   .ss-qrcard[data-expired] .ss-qrcard-valid { display: none; }
   .ss-qrcard[data-expired] > .ss-qr-box { opacity: .25; }
   .ss-qrcard-code { display: flex; gap: .5rem; padding: .25rem; border-radius: 14px; background: var(--field); border: 1px solid var(--line); }
-  .ss-qrcard-code input { flex: 1; min-width: 0; padding: 0 .5rem; border: 0; outline: 0; background: none; color: var(--ink-2); font-size: .78rem; text-overflow: ellipsis; }
+  .ss-qrcard-code input { flex: 1; min-width: 0; padding: 0 .5rem; border: 0; outline: 0; background: none; color: var(--ink-2); font-size: var(--ss-text-caption); text-overflow: ellipsis; }
   .ss-qrcard-code.is-copied .ss-btn { background: var(--success); box-shadow: none; }
-  .ss-qrcard-hint { font-size: .78rem; color: var(--muted); }
+  .ss-qrcard-hint { font-size: var(--ss-text-caption); color: var(--muted); }
 
   /* ── Insight da IA (Ss::AiInsightCardComponent) ── */
   .ss-ai-card { position: relative; padding: 1.5px; border-radius: var(--r-card); isolation: isolate; /* ss-space: ok espessura da borda em degradê */
@@ -195,15 +195,15 @@
                  background: radial-gradient(120% 90% at 100% 0, color-mix(in oklab, var(--accent) 8%, transparent), transparent 55%), var(--surface); }
   .ss-ai-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
   .ss-ai-badge { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .5rem .25rem .5rem; border-radius: 999px; background: var(--accent); color: var(--surface);
-                 font-size: .72rem; font-weight: 800; letter-spacing: .04em; }
+                 font-size: var(--ss-text-caption); font-weight: 800; letter-spacing: .04em; }
   .ss-ai-badge svg { width: .9rem; height: .9rem; animation: ss-twinkle 3.2s ease-in-out infinite; }
-  .ss-ai-conf { font-size: .74rem; color: var(--muted); }
+  .ss-ai-conf { font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-ai-conf b { color: var(--ink-2); }
-  .ss-ai-when { margin-left: auto; font-size: .74rem; color: var(--muted); }
-  .ss-ai-title { font-size: 1.05rem; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
-  .ss-ai-text { font-size: .9rem; line-height: 1.55; color: var(--ink-2); }
+  .ss-ai-when { margin-left: auto; font-size: var(--ss-text-caption); color: var(--muted); }
+  .ss-ai-title { font-size: var(--ss-text-body); font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+  .ss-ai-text { font-size: var(--ss-text-detail); line-height: 1.55; color: var(--ink-2); }
   .ss-ai-text b, .ss-ai-text strong { color: var(--ink); }
-  .ss-ai-sources { font-size: .82rem; }
+  .ss-ai-sources { font-size: var(--ss-text-detail); }
   .ss-ai-sources > summary { display: inline-flex; align-items: center; gap: .25rem; list-style: none; cursor: pointer; color: var(--accent); font-weight: 700; }
   .ss-ai-sources > summary::-webkit-details-marker { display: none; }
   .ss-ai-sources > summary::after { content: ""; width: .85rem; height: .85rem; background: currentColor; mask: var(--ss-i-chev) center / contain no-repeat; transition: rotate var(--ss-dur-short); }
@@ -215,25 +215,25 @@
   .ss-ai-sources li small { color: var(--muted); }
   .ss-ai-actions { display: flex; gap: .5rem; margin-top: .25rem; }
   .ss-ai-form { display: contents; }
-  .ss-ai-thinking { display: flex; align-items: center; gap: .5rem; font-size: .88rem; font-weight: 600; color: var(--ink-2); }
+  .ss-ai-thinking { display: flex; align-items: center; gap: .5rem; font-size: var(--ss-text-detail); font-weight: 600; color: var(--ink-2); }
   .ss-ai-thinking .ss-thinking { padding: 0; background: none; box-shadow: none; }
 
   /* ── Nível/pontos (Ss::LevelCardComponent) ── */
   .ss-level { display: grid; gap: var(--ss-pad-x); padding: var(--ss-card-pad); }
   .ss-level-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
   .ss-level-points { display: grid; padding-left: .75rem; border-left: 4px solid var(--accent); }
-  .ss-level-points b { font-size: 2.6rem; font-weight: 500; line-height: 1; letter-spacing: -.03em; color: var(--ink); }
-  .ss-level-points span { font-size: .82rem; color: var(--muted); }
+  .ss-level-points b { font-size: var(--ss-text-stat-num); font-weight: 500; line-height: 1; letter-spacing: -.03em; color: var(--ink); }
+  .ss-level-points span { font-size: var(--ss-text-detail); color: var(--muted); }
   .ss-level-seal { display: inline-flex; align-items: center; gap: .5rem; }
-  .ss-level-seal small { font-size: 1.15rem; font-weight: 800; color: var(--ink); }
-  .ss-level-seal b { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--accent); color: var(--surface); font-size: .85rem; }
+  .ss-level-seal small { font-size: var(--ss-text-title); font-weight: 800; color: var(--ink); }
+  .ss-level-seal b { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--accent); color: var(--surface); font-size: var(--ss-text-detail); }
   .ss-level-next { display: grid; gap: .5rem; }
   .ss-level .ss-progress-bar { transition: width .7s var(--ss-bounce); animation: ss-fill 1s var(--ss-bounce) .2s backwards; }
-  .ss-level-next small { font-size: .78rem; color: var(--muted); }
+  .ss-level-next small { font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-level-next small b { color: var(--ink); font-weight: 500; }
-  .ss-level-list { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .ss-level-list { width: 100%; border-collapse: collapse; font-size: var(--ss-text-detail); }
   .ss-level-list th, .ss-level-list td { padding: .5rem 0; text-align: left; border-bottom: 1px solid var(--line); }
-  .ss-level-list thead th { font-size: .7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .ss-level-list thead th { font-size: var(--ss-text-caption); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
   .ss-level-list tbody th { font-weight: 600; color: var(--ink); }
   .ss-level-list tr:last-child > * { border-bottom: 0; }
   .ss-level-list .r { text-align: right; }
@@ -249,16 +249,16 @@
   /* ── Pessoa (Ss::PersonCardComponent) ── */
   .ss-person { display: grid; gap: var(--ss-pad-x); padding: var(--ss-card-pad); animation: ss-iv-rise .7s var(--ss-bounce) backwards; animation-delay: calc(var(--ss-iv-i, 0) * 80ms); }
   .ss-person-head { display: flex; align-items: center; gap: .75rem; }
-  .ss-person-head h3 { font-size: 1.02rem; font-weight: 800; }
+  .ss-person-head h3 { font-size: var(--ss-text-body); font-weight: 800; }
   .ss-person-head h3 a { text-decoration: none; }
   .ss-person-head h3 a:hover { color: var(--accent); }
-  .ss-person-head p { font-size: .82rem; color: var(--muted); }
+  .ss-person-head p { font-size: var(--ss-text-detail); color: var(--muted); }
   .ss-person-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: .5rem; margin: 0; }
   .ss-person-metrics > div { padding: .5rem .75rem; border-radius: 12px; background: var(--field); }
-  .ss-person-metrics dt { font-size: .7rem; font-weight: 700; color: var(--muted); }
-  .ss-person-metrics dd { margin: .25rem 0 0; font-size: 1rem; color: var(--ink); }
+  .ss-person-metrics dt { font-size: var(--ss-text-caption); font-weight: 700; color: var(--muted); }
+  .ss-person-metrics dd { margin: .25rem 0 0; font-size: var(--ss-text-body); color: var(--ink); }
   .ss-person-team { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-  .ss-person-team small { font-size: .76rem; font-weight: 600; color: var(--muted); }
+  .ss-person-team small { font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); }
   .ss-person-actions { display: flex; gap: .5rem; }
   .ss-person-actions > * { flex: 1; }
 }

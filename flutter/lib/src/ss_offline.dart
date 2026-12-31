@@ -130,7 +130,7 @@ class _SsOfflineBannerState extends State<SsOfflineBanner> with SingleTickerProv
                                           style: TextStyle(
                                             color: fg,
                                             fontWeight: FontWeight.w700,
-                                            fontSize: AppType.sub,
+                                            fontSize: AppType.detail,
                                           ),
                                         ),
                                       ),
@@ -147,7 +147,7 @@ class _SsOfflineBannerState extends State<SsOfflineBanner> with SingleTickerProv
                                 style: TextButton.styleFrom(
                                   foregroundColor: fg,
                                   visualDensity: VisualDensity.compact,
-                                  textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.sub),
+                                  textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.detail),
                                 ),
                               ),
                           ],

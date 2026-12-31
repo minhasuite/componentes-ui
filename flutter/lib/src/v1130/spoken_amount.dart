@@ -43,7 +43,7 @@ class SsSpokenAmount extends StatelessWidget {
             Expanded(
               child: Text(
                 msg,
-                style: TextStyle(fontSize: AppType.meta, color: color),
+                style: TextStyle(fontSize: AppType.caption, color: color),
               ),
             ),
           ],

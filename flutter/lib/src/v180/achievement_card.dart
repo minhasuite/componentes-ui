@@ -99,7 +99,7 @@ class SsAchievementCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               description,
-              style: TextStyle(color: c.muted, fontSize: AppType.sub, height: AppType.leading),
+              style: TextStyle(color: c.muted, fontSize: AppType.detail, height: AppType.leading),
             ),
             if (earned) ...[
               SizedBox(height: d.gap),
@@ -126,13 +126,13 @@ class SsAchievementCard extends StatelessWidget {
                           TextSpan(text: s.achievementEarned),
                         ],
                       ),
-                      style: TextStyle(color: c.accentText, fontSize: AppType.label, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: c.accentText, fontSize: AppType.caption, fontWeight: FontWeight.w700),
                     ),
                   ),
                   if (caption != null)
                     Text(
                       caption!,
-                      style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                      style: TextStyle(color: c.muted, fontSize: AppType.caption),
                     ),
                 ],
               ),
@@ -143,7 +143,7 @@ class SsAchievementCard extends StatelessWidget {
                 if (progress != null) const SizedBox(height: 4),
                 Text(
                   progressLabel!,
-                  style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                  style: TextStyle(color: c.muted, fontSize: AppType.caption),
                 ),
               ],
             ],

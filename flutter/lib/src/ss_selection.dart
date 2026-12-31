@@ -61,7 +61,7 @@ class _SsSelectionBarState extends State<SsSelectionBar> {
                     onPressed: widget.onClear,
                     icon: const Icon(Icons.close_rounded, color: AppColors.onDarkIcon),
                   ),
-                  SsOdometer('$_ultimo', size: AppType.md, weight: FontWeight.w700, color: AppColors.onDark),
+                  SsOdometer('$_ultimo', size: AppType.body, weight: FontWeight.w700, color: AppColors.onDark),
                   const SizedBox(width: SsSpace.inGroup),
                   Expanded(
                     child: Text(

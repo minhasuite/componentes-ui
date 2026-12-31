@@ -132,7 +132,7 @@ class SsJobProgress extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: TextStyle(color: c.ink, fontSize: d.font(AppType.md), fontWeight: FontWeight.w800),
+                style: TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w800),
               ),
             ),
             SizedBox(width: d.space(12)),
@@ -168,7 +168,7 @@ class SsJobProgress extends StatelessWidget {
           SizedBox(height: d.space(10)),
           Text(
             detail!,
-            style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+            style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
           ),
         ],
         if (state == SsJobState.failed) ...[SizedBox(height: d.space(12)), _Erro(error ?? s.jobError)],
@@ -273,7 +273,7 @@ class _Passo extends StatelessWidget {
           Flexible(
             child: Text(
               nome,
-              style: TextStyle(color: fg, fontSize: d.font(AppType.meta), fontWeight: peso),
+              style: TextStyle(color: fg, fontSize: d.font(AppType.caption), fontWeight: peso),
             ),
           ),
         ],
@@ -297,7 +297,7 @@ class _Etapas extends StatelessWidget {
     final soma =
         total ??
         stages.map((e) => e.duration).whereType<Duration>().fold<Duration?>(null, (a, b) => (a ?? Duration.zero) + b);
-    final num = AppTheme.number(context, size: d.font(AppType.meta), color: c.ink2);
+    final num = AppTheme.number(context, size: d.font(AppType.caption), color: c.ink2);
     Widget linha(Widget ico, String nome, String? detalhe, String? t, {bool forte = false, String? sr}) => Semantics(
       container: true,
       label: [nome, ?sr, ?detalhe, ?t].join(', '),
@@ -319,14 +319,14 @@ class _Etapas extends StatelessWidget {
                     nome,
                     style: TextStyle(
                       color: c.ink,
-                      fontSize: d.font(AppType.sub),
+                      fontSize: d.font(AppType.detail),
                       fontWeight: forte ? FontWeight.w800 : FontWeight.w600,
                     ),
                   ),
                   if (detalhe != null)
                     Text(
                       detalhe,
-                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
                     ),
                 ],
               ),
@@ -401,7 +401,7 @@ class _Erro extends StatelessWidget {
           Expanded(
             child: Text(
               texto,
-              style: TextStyle(color: t.text, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600),
+              style: TextStyle(color: t.text, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600),
             ),
           ),
         ],

@@ -143,7 +143,7 @@ final catalogoOnda2 = <Componente>[
         (_) => _pad(
           const _Invalido(SsTextField(label: 'Nome', hint: 'Como aparece no pedido', validator: SsValidators.required)),
         ),
-        tamanho: const Size(360, 140),
+        tamanho: const Size(360, 164),
         aguarde: 700,
       ),
       Estado(
@@ -159,7 +159,7 @@ final catalogoOnda2 = <Componente>[
             helperText: 'O teclado não corrige nem sugere.',
           ),
         ),
-        tamanho: const Size(360, 160),
+        tamanho: const Size(360, 184),
       ),
       Estado(
         'desabilitado',

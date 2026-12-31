@@ -3,7 +3,7 @@
    foco visível e alvo de toque de 44 px no celular. */
 @layer components {
   .ss-feedback-vote { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; min-width: 0; }
-  .ss-feedback-vote-q { font-size: calc(.85rem * var(--ss-font-scale)); font-weight: 600; color: var(--ink-2); }
+  .ss-feedback-vote-q { font-size: var(--ss-text-detail); font-weight: 600; color: var(--ink-2); }
   /* O form só agrupa os botões (o leiaute é o da raiz): a linha do erro desce inteira embaixo. */
   .ss-feedback-vote-form { display: contents; }
   .ss-feedback-vote-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -11,7 +11,7 @@
   /* O botão: pílula com o polegar e o rótulo em texto. */
   .ss-feedback-vote-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--ss-control-h-sm); padding: 0 .875rem;
                           border: 1px solid var(--line); border-radius: 999px; background: var(--field); color: var(--ink-2);
-                          font: inherit; font-size: calc(.85rem * var(--ss-font-scale)); font-weight: 700; white-space: nowrap; cursor: pointer;
+                          font: inherit; font-size: var(--ss-text-detail); font-weight: 700; white-space: nowrap; cursor: pointer;
                           transition: background-color var(--ss-dur-short) ease, border-color var(--ss-dur-short) ease, color var(--ss-dur-short) ease; }
   .ss-feedback-vote-btn > svg { width: 1rem; height: 1rem; flex: none; }
   .ss-feedback-vote-btn:hover:not(:disabled):not([aria-pressed="true"]) { border-color: var(--accent); color: var(--ink); }
@@ -34,7 +34,7 @@
 
   /* Erro: a mensagem curta e o "Tentar de novo", numa linha inteira embaixo. */
   .ss-feedback-vote-error { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; margin: 0;
-                            font-size: calc(.85rem * var(--ss-font-scale)); color: var(--danger); }
+                            font-size: var(--ss-text-detail); color: var(--danger); }
   .ss-feedback-vote-error > svg { width: 1rem; height: 1rem; flex: none; }
   .ss-feedback-vote-retry.ss-btn { min-height: var(--ss-control-h-sm); }
   .ss-feedback-vote-retry[aria-busy="true"]::after { position: static; }

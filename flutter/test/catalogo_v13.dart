@@ -299,7 +299,7 @@ final catalogoV13 = <Componente>[
             ],
           ),
         ),
-        tamanho: const Size(390, 260),
+        tamanho: const Size(390, 284),
       ),
     ],
   ),

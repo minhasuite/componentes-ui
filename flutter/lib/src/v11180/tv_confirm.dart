@@ -148,7 +148,7 @@ class _SsTvConfirmState extends State<SsTvConfirm> with SingleTickerProviderStat
                       message!,
                       maxLines: 4,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: c.ink2, fontSize: d.font(AppType.headerTitle), height: AppType.snug),
+                      style: TextStyle(color: c.ink2, fontSize: d.font(AppType.title), height: AppType.snug),
                     ),
                   ),
                 Padding(
@@ -178,7 +178,7 @@ class _SsTvConfirmState extends State<SsTvConfirm> with SingleTickerProviderStat
                 SizedBox(height: d.space(8)),
                 Text(
                   s.tvConfirmHint(seconds),
-                  style: TextStyle(color: c.muted, fontSize: d.font(AppType.md)),
+                  style: TextStyle(color: c.muted, fontSize: d.font(AppType.body)),
                 ),
               ],
             ),

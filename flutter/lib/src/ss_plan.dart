@@ -65,14 +65,14 @@ class SsPlanLimit extends StatelessWidget {
           child: Text(
             title,
             textAlign: TextAlign.center,
-            style: TextStyle(color: c.ink, fontSize: AppType.lg, fontWeight: FontWeight.w800, height: 1.25),
+            style: TextStyle(color: c.ink, fontSize: AppType.title, fontWeight: FontWeight.w800, height: 1.25),
           ),
         ),
         const SizedBox(height: SsSpace.inGroup),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: TextStyle(color: c.muted, fontSize: AppType.set, height: 1.45),
+          style: TextStyle(color: c.muted, fontSize: AppType.detail, height: 1.45),
         ),
         const SizedBox(height: SsSpace.betweenGroups),
         SsButton(
@@ -164,11 +164,11 @@ class SsPlanLocked extends StatelessWidget {
                   children: [
                     Text(
                       feature,
-                      style: TextStyle(color: c.ink, fontSize: AppType.md, fontWeight: FontWeight.w800),
+                      style: TextStyle(color: c.ink, fontSize: AppType.body, fontWeight: FontWeight.w800),
                     ),
                     Text(
                       SsStrings.of(context).paidPlanOnly,
-                      style: TextStyle(color: c.accentText, fontSize: AppType.meta, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: c.accentText, fontSize: AppType.caption, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -178,7 +178,7 @@ class SsPlanLocked extends StatelessWidget {
           const SizedBox(height: SsSpace.betweenItems),
           Text(
             text,
-            style: TextStyle(color: c.ink2, fontSize: AppType.sub, height: 1.45),
+            style: TextStyle(color: c.ink2, fontSize: AppType.detail, height: 1.45),
           ),
           const SizedBox(height: SsSpace.betweenItems),
           SsButton(
@@ -271,7 +271,7 @@ class SsQuota extends StatelessWidget {
                 frase,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: texto, fontSize: AppType.meta, fontWeight: FontWeight.w700),
+                style: TextStyle(color: texto, fontSize: AppType.caption, fontWeight: FontWeight.w700),
               ),
             ),
           ],

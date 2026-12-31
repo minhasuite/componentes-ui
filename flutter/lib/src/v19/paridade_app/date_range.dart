@@ -132,7 +132,7 @@ class SsDateRangeField extends StatelessWidget {
         children: [
           Text(
             rotulo,
-            style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: c.muted),
+            style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: c.muted),
           ),
           const SizedBox(height: SsSpace.fine),
           Text(

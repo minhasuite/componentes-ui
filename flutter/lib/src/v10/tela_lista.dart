@@ -235,13 +235,13 @@ class SsDangerZone extends StatelessWidget {
           SsDashedDivider(color: c.danger.withValues(alpha: .45), height: 24),
           Text(
             title ?? SsStrings.of(context).dangerZone,
-            style: TextStyle(color: c.dangerText, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w800),
+            style: TextStyle(color: c.dangerText, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w800),
           ),
           if (message != null) ...[
             SizedBox(height: d.space(4)),
             Text(
               message!,
-              style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub), height: 1.4),
+              style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail), height: 1.4),
             ),
           ],
           SizedBox(height: d.space(10)),
@@ -314,7 +314,7 @@ class SsCallout extends StatelessWidget {
                       title!,
                       style: TextStyle(
                         color: cores.text,
-                        fontSize: d.font(AppType.set),
+                        fontSize: d.font(AppType.detail),
                         fontWeight: FontWeight.w800,
                         height: 1.3,
                       ),
@@ -324,7 +324,7 @@ class SsCallout extends StatelessWidget {
                       padding: EdgeInsets.only(top: title == null ? 0 : SsSpace.fine),
                       child: Text(
                         message!,
-                        style: TextStyle(color: c.ink2, fontSize: d.font(AppType.sub), height: 1.4),
+                        style: TextStyle(color: c.ink2, fontSize: d.font(AppType.detail), height: 1.4),
                       ),
                     ),
                   if (child != null)
@@ -396,7 +396,7 @@ class _SsCodeBlockState extends State<SsCodeBlock> {
     final s = SsStrings.of(context);
     final fg = widget.terminal ? const Color(0xFFE7E4F6) : c.ink;
     final bg = widget.terminal ? AppColors.headerDarkBg : c.field;
-    final estilo = AppTheme.number(context, size: 12.5, color: fg).copyWith(height: 1.45);
+    final estilo = AppTheme.number(context, size: AppType.caption, color: fg).copyWith(height: 1.45);
     Widget texto = SelectableText(widget.text, style: estilo);
     if (!widget.wrap) {
       texto = SingleChildScrollView(scrollDirection: Axis.horizontal, child: texto);
@@ -576,7 +576,7 @@ class SsStepHeading extends StatelessWidget {
                       '$number',
                       style: AppTheme.number(
                         context,
-                        size: d.font(AppType.meta),
+                        size: d.font(AppType.caption),
                         weight: FontWeight.w800,
                         color: AppColors.onDark,
                       ),
@@ -592,12 +592,12 @@ class SsStepHeading extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(color: c.ink, fontSize: d.font(AppType.md), fontWeight: FontWeight.w800),
+                    style: TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w800),
                   ),
                   if (subtitle != null)
                     Text(
                       subtitle!,
-                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
+                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail)),
                     ),
                 ],
               ),
@@ -654,7 +654,7 @@ class SsDivider extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: d.padX),
             child: Text(
               label!,
-              style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta), fontWeight: FontWeight.w700),
+              style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption), fontWeight: FontWeight.w700),
             ),
           ),
           Expanded(child: Divider(thickness: 1, color: c.line)),

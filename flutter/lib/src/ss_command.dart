@@ -263,7 +263,7 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
                         if (buscando && lista.isNotEmpty) widget.onSelected(lista.first);
                       },
                       textInputAction: TextInputAction.go,
-                      style: TextStyle(color: c.ink, fontSize: AppType.md, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: c.ink, fontSize: AppType.body, fontWeight: FontWeight.w600),
                       decoration: InputDecoration(
                         isCollapsed: true,
                         border: InputBorder.none,
@@ -272,7 +272,7 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
                         filled: false,
                         contentPadding: const EdgeInsets.symmetric(vertical: SsSpace.standard),
                         hintText: widget.hint ?? SsStrings.of(context).commandHint,
-                        hintStyle: TextStyle(color: c.muted, fontSize: AppType.md, fontWeight: FontWeight.w500),
+                        hintStyle: TextStyle(color: c.muted, fontSize: AppType.body, fontWeight: FontWeight.w500),
                       ),
                     ),
                   ),
@@ -302,7 +302,7 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
                       child: Text(
                         SsStrings.of(context).nothingFoundFor(_ctrl.text.trim()),
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: c.muted, fontSize: AppType.sub),
+                        style: TextStyle(color: c.muted, fontSize: AppType.detail),
                       ),
                     )
                   : ListView(
@@ -373,7 +373,7 @@ class _SsCommandPaletteState extends State<SsCommandPalette> {
                                     sub,
                                     TextStyle(
                                       color: c.muted,
-                                      fontSize: d.font(AppType.meta),
+                                      fontSize: d.font(AppType.caption),
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),

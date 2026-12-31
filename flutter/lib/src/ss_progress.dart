@@ -81,7 +81,7 @@ class SsProgress extends StatelessWidget {
                   alignment: Alignment(marker!.clamp(0.0, 1.0) / escala * 2 - 1, 0),
                   child: Text(
                     markerLabel!,
-                    style: TextStyle(fontSize: AppType.micro, fontWeight: FontWeight.w700, color: c.muted),
+                    style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w700, color: c.muted),
                   ),
                 ),
                 const SizedBox(height: SsSpace.fine),
@@ -292,7 +292,7 @@ class _SsProportionBarState extends State<SsProportionBar> {
                                 f.qty(partes[i].$1),
                                 style: AppTheme.number(
                                   context,
-                                  size: AppType.meta,
+                                  size: AppType.caption,
                                   weight: FontWeight.w700,
                                   color: tinta,
                                 ),
@@ -302,7 +302,7 @@ class _SsProportionBarState extends State<SsProportionBar> {
                             Text(
                               partes[i].$2,
                               style: TextStyle(
-                                fontSize: AppType.meta,
+                                fontSize: AppType.caption,
                                 fontWeight: _sel == i || contagem ? FontWeight.w800 : FontWeight.w600,
                                 color: _sel == null || _sel == i ? tinta : apagado,
                               ),
@@ -311,7 +311,7 @@ class _SsProportionBarState extends State<SsProportionBar> {
                               const SizedBox(width: SsSpace.fine),
                               Text(
                                 '${partes[i].$4}%',
-                                style: AppTheme.number(context, size: AppType.meta, color: apagado),
+                                style: AppTheme.number(context, size: AppType.caption, color: apagado),
                               ),
                             ],
                           ],

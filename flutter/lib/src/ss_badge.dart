@@ -56,7 +56,8 @@ class SsBadge extends StatelessWidget {
     final c = SsColors.of(context);
     var (fg, bg) = _cores(c);
     if (solid) (fg, bg) = _solidas(c);
-    final fontSize = micro ? AppType.micro : AppType.label;
+    // v1.131.0: o micro (10) e o normal (11) caem no mesmo degrau (caption 12); o micro segue mais espaçado.
+    const fontSize = AppType.caption;
     final base = TextStyle(
       color: fg,
       fontSize: fontSize,
@@ -176,7 +177,7 @@ class SsSeal extends StatelessWidget {
             text.toUpperCase(),
             style: TextStyle(
               color: c.accentText,
-              fontSize: AppType.label,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w800,
               letterSpacing: .8,
             ),
@@ -252,7 +253,7 @@ class SsStatusBadge extends StatelessWidget {
                 text,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: t.text, fontSize: AppType.label, fontWeight: FontWeight.w700, height: 1.1),
+                style: TextStyle(color: t.text, fontSize: AppType.caption, fontWeight: FontWeight.w700, height: 1.1),
               ),
             ),
           ],

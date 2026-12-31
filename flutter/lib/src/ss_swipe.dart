@@ -392,7 +392,7 @@ class _SsSwipeActionState extends State<SsSwipeAction> with TickerProviderStateM
                     side.label,
                     style: const TextStyle(
                       color: AppColors.onDark,
-                      fontSize: AppType.label,
+                      fontSize: AppType.caption,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -479,7 +479,7 @@ class _SwipeButtonState extends State<_SwipeButton> {
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: AppColors.onDark,
-                            fontSize: AppType.label,
+                            fontSize: AppType.caption,
                             fontWeight: FontWeight.w800,
                           ),
                         ),

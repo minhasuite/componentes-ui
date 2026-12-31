@@ -9,7 +9,7 @@
   .ss-signup-company > [hidden] { display: none; }
   .ss-signup-submit { width: 100%; min-height: 3rem; }
   .ss-signup-submit:disabled { cursor: progress; }
-  .ss-signup-foot { margin: 1.5rem 0 0; text-align: center; font-size: calc(.875rem * var(--ss-font-scale)); color: var(--muted); }
+  .ss-signup-foot { margin: 1.5rem 0 0; text-align: center; font-size: var(--ss-text-detail); color: var(--muted); }
   .ss-signup-terms { margin-top: .5rem; }
 }
 

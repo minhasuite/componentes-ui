@@ -81,7 +81,7 @@ class SsGauge extends StatelessWidget {
                 child: Text(
                   rotulo,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: AppType.sub, fontWeight: FontWeight.w800, color: c.ink),
+                  style: TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w800, color: c.ink),
                 ),
               ),
             ],
@@ -90,7 +90,7 @@ class SsGauge extends StatelessWidget {
             Text(
               label!,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppType.meta, color: c.muted),
+              style: TextStyle(fontSize: AppType.caption, color: c.muted),
             ),
         ],
       ),
@@ -236,7 +236,7 @@ class SsCountdownRing extends StatelessWidget {
                 Text(
                   label,
                   style: TextStyle(
-                    fontSize: AppType.micro,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.w700,
                     color: onDark ? AppColors.onDark.withValues(alpha: .75) : c.muted,
                   ),

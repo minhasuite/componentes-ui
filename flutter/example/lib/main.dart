@@ -414,7 +414,7 @@ class _ComponenteCorpo extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
               comp.nome,
-              style: TextStyle(fontSize: AppType.lg, fontWeight: FontWeight.w800, color: c.ink),
+              style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800, color: c.ink),
             ),
           ),
         Wrap(
@@ -531,7 +531,7 @@ class _Sobre extends StatelessWidget {
         children: [
           Text(
             'Componentes da Suíte',
-            style: TextStyle(fontSize: AppType.lg, fontWeight: FontWeight.w800, color: c.ink),
+            style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800, color: c.ink),
           ),
           const SizedBox(height: 8),
           Text(

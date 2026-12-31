@@ -252,7 +252,7 @@ class _SsFlowDiagramState extends State<SsFlowDiagram> with SingleTickerProvider
                                   n.value!,
                                   style: AppTheme.number(
                                     context,
-                                    size: r > 40 ? AppType.sub : AppType.label,
+                                    size: r > 40 ? AppType.detail : AppType.caption,
                                     weight: FontWeight.w600,
                                     color: c.ink,
                                   ),
@@ -268,11 +268,7 @@ class _SsFlowDiagramState extends State<SsFlowDiagram> with SingleTickerProvider
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: c.muted,
-                        fontSize: k < 1 ? AppType.label - 1 : AppType.label,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
@@ -574,7 +570,7 @@ class SsDPad extends StatelessWidget {
                 shadow: c.primaryShadow,
                 child: Text(
                   labels.ok!,
-                  style: const TextStyle(color: AppColors.onDark, fontWeight: FontWeight.w800, fontSize: AppType.md),
+                  style: const TextStyle(color: AppColors.onDark, fontWeight: FontWeight.w800, fontSize: AppType.body),
                 ),
               ),
             ),
@@ -614,7 +610,7 @@ class SsDPad extends StatelessWidget {
             child: ExcludeSemantics(
               child: Text(
                 titulo,
-                style: TextStyle(color: c.muted, fontSize: d.font(AppType.label), fontWeight: FontWeight.w800),
+                style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption), fontWeight: FontWeight.w800),
               ),
             ),
           ),
@@ -748,7 +744,7 @@ class _BotaoExtra extends StatelessWidget {
                     ],
                     Text(
                       botao.label,
-                      style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: d.font(AppType.sub)),
+                      style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: d.font(AppType.detail)),
                     ),
                   ],
                 ),

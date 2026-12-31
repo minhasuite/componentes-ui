@@ -108,10 +108,10 @@ class SsTimeAxis extends StatelessWidget {
               ticks: fmt.ticks(from, to, maxTicks: math.max(2, (box.maxWidth / 72).floor())),
               from: from,
               to: to,
-              style: AppTheme.number(context, size: SsDensity.of(context).font(AppType.micro), color: c.muted),
+              style: AppTheme.number(context, size: SsDensity.of(context).font(AppType.caption), color: c.muted),
               major: AppTheme.number(
                 context,
-                size: SsDensity.of(context).font(AppType.micro),
+                size: SsDensity.of(context).font(AppType.caption),
                 weight: FontWeight.w700,
                 color: c.ink2,
               ),
@@ -255,7 +255,7 @@ class _SsStateBandsState extends State<SsStateBands> {
         decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(AppRadius.thumb)),
         child: Text(
           widget.emptyText ?? SsStrings.of(context).stateBandsEmpty,
-          style: TextStyle(color: c.muted, fontSize: SsDensity.of(context).font(AppType.sub)),
+          style: TextStyle(color: c.muted, fontSize: SsDensity.of(context).font(AppType.detail)),
         ),
       );
     }
@@ -390,7 +390,7 @@ class SsStateBandRow extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontSize: labelOnTop ? AppType.label : AppType.sub,
+        fontSize: labelOnTop ? AppType.caption : AppType.detail,
         fontWeight: FontWeight.w600,
         color: labelOnTop ? c.muted : c.ink,
       ),
@@ -415,7 +415,7 @@ class SsStateBandRow extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           child: Text(
                             noDataText,
-                            style: TextStyle(fontSize: SsDensity.of(context).font(AppType.label), color: c.muted),
+                            style: TextStyle(fontSize: SsDensity.of(context).font(AppType.caption), color: c.muted),
                           ),
                         ),
                       )
@@ -479,7 +479,7 @@ class SsStateBandRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: SsDensity.of(context).font(AppType.meta),
+                        fontSize: SsDensity.of(context).font(AppType.caption),
                         color: c.muted,
                         fontWeight: FontWeight.w600,
                       ),
@@ -548,7 +548,7 @@ class SsStateBandRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: SsDensity.of(context).font(AppType.meta),
+                        fontSize: SsDensity.of(context).font(AppType.caption),
                         fontWeight: FontWeight.w800,
                         color: c.ink,
                       ),
@@ -559,7 +559,7 @@ class SsStateBandRow extends StatelessWidget {
               const SizedBox(height: SsSpace.fine),
               Text(
                 '${fmt.when(s.from)} – ${fmt.hm(s.to)} · ${fmt.duration(s.to.difference(s.from))}',
-                style: AppTheme.number(context, size: SsDensity.of(context).font(AppType.micro), color: c.muted),
+                style: AppTheme.number(context, size: SsDensity.of(context).font(AppType.caption), color: c.muted),
               ),
             ],
           ),

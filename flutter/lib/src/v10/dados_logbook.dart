@@ -347,7 +347,7 @@ class _SsLogbookState extends State<SsLogbook> {
 
   Widget _rodape(BuildContext context) {
     final c = SsColors.of(context);
-    final estilo = TextStyle(color: c.muted, fontSize: AppType.sub);
+    final estilo = TextStyle(color: c.muted, fontSize: AppType.detail);
     final Widget filho;
     if (widget.error != null) {
       filho = Column(
@@ -439,7 +439,7 @@ class _Cabecalho extends SliverPersistentHeaderDelegate {
       child: Text(
         titulo.toUpperCase(),
         style: TextStyle(
-          fontSize: SsDensity.of(context).font(AppType.label),
+          fontSize: SsDensity.of(context).font(AppType.caption),
           fontWeight: FontWeight.w800,
           letterSpacing: 1.3,
           color: cor,
@@ -479,7 +479,7 @@ class _Linha extends StatelessWidget {
               child: Text(
                 hora,
                 textAlign: TextAlign.right,
-                style: AppTheme.number(context, size: d.font(AppType.meta), color: c.muted),
+                style: AppTheme.number(context, size: d.font(AppType.caption), color: c.muted),
               ),
             ),
           ),
@@ -527,7 +527,7 @@ class _Linha extends StatelessWidget {
                     children: [
                       Text(
                         e.title,
-                        style: TextStyle(fontSize: d.font(AppType.set), fontWeight: FontWeight.w700, color: c.ink),
+                        style: TextStyle(fontSize: d.font(AppType.detail), fontWeight: FontWeight.w700, color: c.ink),
                       ),
                       if (e.state != null)
                         Container(
@@ -539,7 +539,7 @@ class _Linha extends StatelessWidget {
                           child: Text(
                             e.state!,
                             style: TextStyle(
-                              fontSize: d.font(AppType.label),
+                              fontSize: d.font(AppType.caption),
                               fontWeight: FontWeight.w700,
                               color: neutro ? c.ink2 : tom.text,
                             ),
@@ -552,7 +552,7 @@ class _Linha extends StatelessWidget {
                       padding: const EdgeInsets.only(top: SsSpace.fine),
                       child: Text(
                         e.detail!,
-                        style: TextStyle(fontSize: d.font(AppType.meta), color: c.muted),
+                        style: TextStyle(fontSize: d.font(AppType.caption), color: c.muted),
                       ),
                     ),
                 ],

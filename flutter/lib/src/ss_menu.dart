@@ -325,12 +325,12 @@ class SsMenuActionRow extends StatelessWidget {
             children: [
               Text(
                 action.label,
-                style: TextStyle(color: cor, fontSize: d.font(AppType.set), fontWeight: FontWeight.w600),
+                style: TextStyle(color: cor, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600),
               ),
               if (action.subtitle != null)
                 Text(
                   action.subtitle!,
-                  style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+                  style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
                 ),
             ],
           ),

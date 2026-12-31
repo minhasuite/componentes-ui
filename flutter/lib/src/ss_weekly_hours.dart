@@ -400,7 +400,7 @@ class _Dia extends StatelessWidget {
                 if (!_open) ...[
                   Text(
                     t.closed,
-                    style: TextStyle(color: c.muted, fontSize: d.font(AppType.set)),
+                    style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail)),
                   ),
                   SizedBox(width: gap),
                 ],
@@ -475,7 +475,7 @@ class _Dia extends StatelessWidget {
                         style: TextStyle(
                           color: c.dangerText,
                           fontWeight: FontWeight.w600,
-                          fontSize: d.font(AppType.sub),
+                          fontSize: d.font(AppType.detail),
                         ),
                       ),
                     ),
@@ -549,7 +549,7 @@ class _Hora extends StatelessWidget {
               child: Text(
                 vazio ? '--:--' : value,
                 maxLines: 1,
-                style: AppTheme.number(context, size: d.font(AppType.md), color: vazio || !enabled ? c.muted : c.ink),
+                style: AppTheme.number(context, size: d.font(AppType.body), color: vazio || !enabled ? c.muted : c.ink),
               ),
             ),
           ),

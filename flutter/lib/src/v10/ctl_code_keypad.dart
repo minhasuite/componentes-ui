@@ -286,7 +286,7 @@ class _SsCodeKeypadState extends State<SsCodeKeypad> with SingleTickerProviderSt
           SsCodeStatus.error => Text(
             widget.errorText ?? _s.codeError,
             key: const ValueKey('erro'),
-            style: TextStyle(color: c.dangerText, fontWeight: FontWeight.w700, fontSize: d.font(AppType.sub)),
+            style: TextStyle(color: c.dangerText, fontWeight: FontWeight.w700, fontSize: d.font(AppType.detail)),
           ),
           SsCodeStatus.success => Row(
             key: const ValueKey('ok'),
@@ -296,7 +296,7 @@ class _SsCodeKeypadState extends State<SsCodeKeypad> with SingleTickerProviderSt
               const SizedBox(width: SsSpace.inGroup),
               Text(
                 widget.successText ?? _s.done,
-                style: TextStyle(color: c.successText, fontWeight: FontWeight.w700, fontSize: d.font(AppType.sub)),
+                style: TextStyle(color: c.successText, fontWeight: FontWeight.w700, fontSize: d.font(AppType.detail)),
               ),
             ],
           ),
@@ -333,7 +333,11 @@ class _SsCodeKeypadState extends State<SsCodeKeypad> with SingleTickerProviderSt
                     ? Icon(Icons.backspace_outlined, size: d.iconSize + 4, color: ativo ? c.ink2 : c.muted2)
                     : Text(
                         k,
-                        style: AppTheme.number(context, size: d.font(24), color: _travado ? c.muted : c.ink),
+                        style: AppTheme.number(
+                          context,
+                          size: d.font(AppType.screenTitle),
+                          color: _travado ? c.muted : c.ink,
+                        ),
                       ),
               ),
             ),
@@ -358,7 +362,7 @@ class _SsCodeKeypadState extends State<SsCodeKeypad> with SingleTickerProviderSt
               Text(
                 widget.title!,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: d.font(AppType.md)),
+                style: TextStyle(color: c.ink, fontWeight: FontWeight.w700, fontSize: d.font(AppType.body)),
               ),
               SizedBox(height: d.space(14)),
             ],
@@ -430,7 +434,7 @@ class _Ponto extends StatelessWidget {
         child: Text(
           digito!,
           textAlign: TextAlign.center,
-          style: AppTheme.number(context, size: 22, color: cor),
+          style: AppTheme.number(context, size: AppType.title, color: cor),
         ),
       );
     }

@@ -76,7 +76,11 @@ class SsToast extends StatelessWidget {
               Flexible(
                 child: Text(
                   message,
-                  style: const TextStyle(color: AppColors.onDark, fontSize: AppType.set, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    color: AppColors.onDark,
+                    fontSize: AppType.detail,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               if (actionLabel != null) ...[
@@ -86,7 +90,7 @@ class SsToast extends StatelessWidget {
                   style: TextButton.styleFrom(
                     foregroundColor: c.brand.accentDark,
                     shape: const StadiumBorder(),
-                    textStyle: GoogleFonts.manrope(fontWeight: FontWeight.w800, fontSize: AppType.set),
+                    textStyle: GoogleFonts.manrope(fontWeight: FontWeight.w800, fontSize: AppType.detail),
                   ),
                   child: Text(actionLabel!),
                 ),

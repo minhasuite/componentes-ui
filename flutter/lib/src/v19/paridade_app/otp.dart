@@ -121,9 +121,12 @@ class _SsOtpFieldState extends State<SsOtpField> {
         child: ch.isEmpty
             ? Text(
                 '·',
-                style: TextStyle(fontSize: AppType.lg, color: c.muted2),
+                style: TextStyle(fontSize: AppType.title, color: c.muted2),
               )
-            : Text(ch, style: AppTheme.number(context, size: 22, color: c.ink)),
+            : Text(
+                ch,
+                style: AppTheme.number(context, size: AppType.title, color: c.ink),
+              ),
       );
     }
 
@@ -140,7 +143,7 @@ class _SsOtpFieldState extends State<SsOtpField> {
       showCursor: false,
       enableSuggestions: false,
       autocorrect: false,
-      style: const TextStyle(color: AppColors.transparent, fontSize: 1),
+      style: const TextStyle(color: AppColors.transparent, fontSize: 1), // ss-font: ok campo invisível do OTP
       // v1.14.6: o campo é invisível; sem isso ele herdava do inputDecorationTheme a borda de foco
       // (o .collapsed só zera `border`) e desenhava um traço colorido sob o rótulo.
       decoration: const InputDecoration(
@@ -190,7 +193,7 @@ class _SsOtpFieldState extends State<SsOtpField> {
           const SizedBox(height: SsSpace.inGroup),
           Text(
             widget.errorText!,
-            style: TextStyle(fontSize: AppType.meta, color: c.dangerText),
+            style: TextStyle(fontSize: AppType.caption, color: c.dangerText),
           ),
         ],
       ],

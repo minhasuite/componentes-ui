@@ -281,7 +281,7 @@ class _Delegate extends SliverPersistentHeaderDelegate {
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: c.muted,
-                                      fontSize: AppType.sub,
+                                      fontSize: AppType.detail,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -321,7 +321,7 @@ class _Delegate extends SliverPersistentHeaderDelegate {
                             h.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: c.ink, fontSize: AppType.lg, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: c.ink, fontSize: AppType.title, fontWeight: FontWeight.w800),
                           ),
                         ),
                       ),

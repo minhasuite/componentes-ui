@@ -130,7 +130,7 @@ class SsListItem extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: subtitleTone?.colors(context).text ?? c.muted,
-                        fontSize: d.font(AppType.sub),
+                        fontSize: d.font(AppType.detail),
                         fontWeight: subtitleTone == null ? null : FontWeight.w600,
                       ),
                     ),
@@ -155,7 +155,7 @@ class SsListItem extends StatelessWidget {
                     const SizedBox(height: SsSpace.fine),
                     Text(
                       valueCaption!,
-                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
                     ),
                   ],
                 ],
@@ -226,13 +226,18 @@ class SsGroupHeader extends StatelessWidget {
           Expanded(
             child: Text(
               title.toUpperCase(),
-              style: TextStyle(color: c.muted, fontSize: AppType.label, fontWeight: FontWeight.w800, letterSpacing: 1),
+              style: TextStyle(
+                color: c.muted,
+                fontSize: AppType.caption,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1,
+              ),
             ),
           ),
           if (trailing != null)
             Text(
               trailing!,
-              style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+              style: AppTheme.number(context, size: AppType.caption, color: c.muted),
             ),
         ],
       ),
@@ -348,7 +353,7 @@ class SsAvatar extends StatelessWidget {
                       textScaler: TextScaler.noScaling,
                       style: AppTheme.number(
                         context,
-                        size: math.max(10, size * .22),
+                        size: math.max(AppType.caption, size * .22),
                         weight: FontWeight.w600,
                         color: AppColors.onDark,
                       ),

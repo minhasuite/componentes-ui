@@ -483,7 +483,7 @@ class _BotaoFiltros extends StatelessWidget {
                 SizedBox(width: d.space(6)),
                 Text(
                   s.filters,
-                  style: TextStyle(color: fg, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w700),
+                  style: TextStyle(color: fg, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w700),
                 ),
                 if (on) ...[
                   SizedBox(width: d.space(6)),
@@ -500,7 +500,7 @@ class _BotaoFiltros extends StatelessWidget {
                       '$n',
                       style: AppTheme.number(
                         context,
-                        size: AppType.meta,
+                        size: AppType.caption,
                         weight: FontWeight.w600,
                         color: AppColors.onDark,
                       ),

@@ -276,12 +276,12 @@ void main() {
   });
 
   test('versão 1.118.0; seção no README, linha em Versões e paridade', () {
-    expect(ssComponentesUiVersion, '1.130.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.130.0'));
+    expect(ssComponentesUiVersion, '1.131.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.131.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.118.0'));
     expect(readme, contains('- `v1.118.0`'));
-    expect(readme, contains('ref: v1.130.0'));
+    expect(readme, contains('ref: v1.131.0'));
     expect(File('../paridade.yml').readAsStringSync(), contains('SsTvConfirm:'));
   });
 }

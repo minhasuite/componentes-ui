@@ -53,7 +53,7 @@ class SsEmptyState extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.lg, color: c.ink),
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: AppType.title, color: c.ink),
         ),
         if (subtitle != null) ...[
           const SizedBox(height: SsSpace.inGroup),

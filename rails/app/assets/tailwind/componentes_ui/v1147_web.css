@@ -3,5 +3,5 @@
 @layer components {
   .ss-fbars-empty { flex: 1; display: grid; place-items: center; margin: 0; text-align: center;
                     color: color-mix(in srgb, var(--on-accent, #fff) 85%, transparent);
-                    font-size: calc(.8125rem * var(--ss-font-scale, 1)); }
+                    font-size: var(--ss-text-detail); }
 }

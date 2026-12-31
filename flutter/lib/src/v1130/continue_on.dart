@@ -127,7 +127,7 @@ class _SsContinueOnState extends State<SsContinueOn> {
         child: SelectableText(
           widget.url,
           maxLines: 3,
-          style: AppTheme.number(context, size: AppType.meta, color: c.ink),
+          style: AppTheme.number(context, size: AppType.caption, color: c.ink),
         ),
       ),
     );
@@ -137,7 +137,7 @@ class _SsContinueOnState extends State<SsContinueOn> {
       children: [
         Text(
           hint,
-          style: TextStyle(fontSize: AppType.sub, color: c.ink2, height: AppType.leading),
+          style: TextStyle(fontSize: AppType.detail, color: c.ink2, height: AppType.leading),
         ),
         SizedBox(height: d.space(16)),
         if (phone) ...[qr, SizedBox(height: d.space(16)), link] else ...[link, SizedBox(height: d.space(16)), qr],
@@ -145,7 +145,7 @@ class _SsContinueOnState extends State<SsContinueOn> {
           SizedBox(height: d.space(8)),
           Text(
             t.continueLong,
-            style: TextStyle(fontSize: AppType.meta, color: c.aquecText),
+            style: TextStyle(fontSize: AppType.caption, color: c.aquecText),
           ),
         ],
         SizedBox(height: d.space(12)),

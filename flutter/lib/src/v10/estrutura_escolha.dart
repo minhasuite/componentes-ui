@@ -108,7 +108,7 @@ class _SsIconPickerState extends State<SsIconPicker> {
                   child: Text(
                     (widget.emptyText ?? s.noIconFor)(_q.text.trim()),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600),
+                    style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600),
                   ),
                 )
               : GridView.builder(
@@ -305,13 +305,13 @@ class SsLocalePicker extends StatelessWidget {
                           borderRadius: BorderRadius.circular(d.radiusField - 4),
                         ),
                         child: showFlag && l.flag != null
-                            ? Text(l.flag!, style: TextStyle(fontSize: d.font(18)))
+                            ? Text(l.flag!, style: TextStyle(fontSize: d.font(AppType.title)))
                             : Text(
                                 shortCode(l.code),
                                 style: TextStyle(
                                   color: c.ink2,
                                   fontWeight: FontWeight.w800,
-                                  fontSize: d.font(AppType.label),
+                                  fontSize: d.font(AppType.caption),
                                 ),
                               ),
                       ),

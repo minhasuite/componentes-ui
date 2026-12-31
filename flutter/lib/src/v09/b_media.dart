@@ -90,7 +90,7 @@ class SsAttachBar extends StatelessWidget {
                         items[i].label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: c.ink2, fontSize: AppType.meta, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: c.ink2, fontSize: AppType.caption, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -461,7 +461,7 @@ class _SsSnapCarouselState extends State<SsSnapCarousel> {
             child: Text(
               '${_atual + 1}/${widget.itemCount}',
               semanticsLabel: SsStrings.of(context).nOfTotal(_atual + 1, widget.itemCount),
-              style: AppTheme.number(context, size: AppType.meta, color: c.ink2),
+              style: AppTheme.number(context, size: AppType.caption, color: c.ink2),
             ),
           ),
           SsCarouselIndicator.dots => ExcludeSemantics(

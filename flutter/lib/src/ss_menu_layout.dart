@@ -6,6 +6,7 @@ import 'density.dart';
 import 'ss_controls.dart' show SsSegmented;
 import 'ss_fields.dart' show SsSwitch;
 import 'ss_async.dart' show SsSelfScrolling;
+import 'app_theme.dart';
 import 'space.dart';
 import 'ss_strings.dart';
 import 'v130/appearance.dart' show SsAppearanceController, SsAppearancePanel;
@@ -222,7 +223,7 @@ class _SsMenuViewState extends State<SsMenuView> {
                       w.email,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: s.onSurfaceVariant, fontSize: 13),
+                      style: TextStyle(color: s.onSurfaceVariant, fontSize: AppType.detail),
                     ),
                   ],
                 ),
@@ -242,7 +243,11 @@ class _SsMenuViewState extends State<SsMenuView> {
                       w.badge!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: s.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        color: s.onSurfaceVariant,
+                        fontSize: AppType.caption,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -270,7 +275,10 @@ class _SsMenuViewState extends State<SsMenuView> {
                         style: TextStyle(fontWeight: FontWeight.w700, color: s.onSurface),
                       ),
                       if (w.planLabel != null)
-                        Text(w.planLabel!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 13)),
+                        Text(
+                          w.planLabel!,
+                          style: TextStyle(color: s.onSurfaceVariant, fontSize: AppType.detail),
+                        ),
                     ],
                   ),
                 ),
@@ -329,7 +337,7 @@ class _SsMenuViewState extends State<SsMenuView> {
                 backgroundColor: s.error,
                 foregroundColor: s.onError,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(dd.radiusField)),
-                textStyle: GoogleFonts.manrope(fontWeight: FontWeight.w700, fontSize: dd.font(15)),
+                textStyle: GoogleFonts.manrope(fontWeight: FontWeight.w700, fontSize: dd.font(AppType.body)),
               ),
             ),
           ),
@@ -345,7 +353,7 @@ class _SsMenuViewState extends State<SsMenuView> {
               foregroundColor: s.onSurface,
               side: BorderSide(color: s.outlineVariant),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(dd.radiusField)),
-              textStyle: GoogleFonts.manrope(fontWeight: FontWeight.w700, fontSize: dd.font(15)),
+              textStyle: GoogleFonts.manrope(fontWeight: FontWeight.w700, fontSize: dd.font(AppType.body)),
             ),
           ),
         ),
@@ -395,7 +403,7 @@ class SsMenuRow extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: item.danger ? s.error : s.onSurface,
-                    fontSize: d.font(15),
+                    fontSize: d.font(AppType.body),
                   ),
                 ),
                 if (item.subtitle != null && item.subtitle!.isNotEmpty) ...[
@@ -404,7 +412,7 @@ class SsMenuRow extends StatelessWidget {
                     item.subtitle!,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: s.onSurfaceVariant, fontSize: d.font(13)),
+                    style: TextStyle(color: s.onSurfaceVariant, fontSize: d.font(AppType.detail)),
                   ),
                 ],
               ],
@@ -486,7 +494,12 @@ class SsMenuGroup extends StatelessWidget {
         childrenPadding: EdgeInsets.zero,
         title: Text(
           title.toUpperCase(),
-          style: TextStyle(color: s.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: .6),
+          style: TextStyle(
+            color: s.onSurfaceVariant,
+            fontSize: AppType.caption,
+            fontWeight: FontWeight.w800,
+            letterSpacing: .6,
+          ),
         ),
         children: children,
       ),

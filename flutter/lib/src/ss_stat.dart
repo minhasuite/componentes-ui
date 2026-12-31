@@ -234,7 +234,7 @@ class SsDelta extends StatelessWidget {
           const SizedBox(width: SsSpace.fine),
           Text(
             text,
-            style: AppTheme.number(context, size: AppType.meta, weight: FontWeight.w500, color: fg),
+            style: AppTheme.number(context, size: AppType.caption, weight: FontWeight.w500, color: fg),
           ),
         ],
       ),
@@ -339,7 +339,7 @@ class SsStatCard extends StatelessWidget {
                                 caption!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                                style: TextStyle(color: c.muted, fontSize: AppType.caption),
                               ),
                             ),
                         ],
@@ -369,7 +369,7 @@ class _StatLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = SsColors.of(context);
     final d = SsDensity.of(context);
-    final estilo = TextStyle(color: c.muted, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600);
+    final estilo = TextStyle(color: c.muted, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600);
     final texto = Text(label, maxLines: 3, overflow: TextOverflow.ellipsis, style: estilo);
     if (icon == null) return texto;
     return LayoutBuilder(

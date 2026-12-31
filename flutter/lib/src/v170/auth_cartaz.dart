@@ -221,7 +221,7 @@ class _SsAuthCartazState extends State<SsAuthCartaz> with SingleTickerProviderSt
                 Flexible(
                   child: Text(
                     widget.product,
-                    style: TextStyle(color: k.ink, fontWeight: FontWeight.w800, fontSize: AppType.headerTitle),
+                    style: TextStyle(color: k.ink, fontWeight: FontWeight.w800, fontSize: AppType.title),
                   ),
                 ),
               ],
@@ -254,7 +254,7 @@ class _SsAuthCartazState extends State<SsAuthCartaz> with SingleTickerProviderSt
                   ),
                 Text(
                   widget.facts[i],
-                  style: AppTheme.number(context, size: AppType.md, color: k.ink),
+                  style: AppTheme.number(context, size: AppType.body, color: k.ink),
                 ),
               ],
             ],
@@ -353,7 +353,7 @@ class _SsAuthCartazState extends State<SsAuthCartaz> with SingleTickerProviderSt
         children: [
           Text(
             s.authPartOf('${widget.brand.$1}${widget.brand.$2}'),
-            style: AppTheme.number(context, size: AppType.set, color: c.muted),
+            style: AppTheme.number(context, size: AppType.detail, color: c.muted),
           ),
           const SizedBox(height: 12),
           ssTituloQueDecifra(
@@ -365,7 +365,7 @@ class _SsAuthCartazState extends State<SsAuthCartaz> with SingleTickerProviderSt
             const SizedBox(height: 4),
             Text(
               widget.subtitle!,
-              style: TextStyle(color: c.muted, fontSize: AppType.md),
+              style: TextStyle(color: c.muted, fontSize: AppType.body),
             ),
           ],
           const SizedBox(height: 24),

@@ -105,7 +105,7 @@ class _SsConflictResolverState extends State<SsConflictResolver> {
                 header: true,
                 child: Text(
                   widget.title ?? t.conflictTitle,
-                  style: TextStyle(fontSize: AppType.lg, fontWeight: FontWeight.w800, color: c.ink),
+                  style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800, color: c.ink),
                 ),
               ),
             ),
@@ -114,7 +114,7 @@ class _SsConflictResolverState extends State<SsConflictResolver> {
         SizedBox(height: d.space(4)),
         Text(
           widget.title == null ? t.conflictHint : '${t.conflictTitle}. ${t.conflictHint}',
-          style: TextStyle(fontSize: AppType.sub, color: c.muted),
+          style: TextStyle(fontSize: AppType.detail, color: c.muted),
         ),
         SizedBox(height: d.space(12)),
         Wrap(
@@ -143,7 +143,7 @@ class _SsConflictResolverState extends State<SsConflictResolver> {
             header: true,
             child: Text(
               f.label,
-              style: TextStyle(fontSize: AppType.meta, fontWeight: FontWeight.w800, color: c.ink2),
+              style: TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, color: c.ink2),
             ),
           ),
           SizedBox(height: d.space(6)),
@@ -165,7 +165,7 @@ class _SsConflictResolverState extends State<SsConflictResolver> {
           SizedBox(height: d.space(12)),
           Text(
             same == 1 ? t.conflictSameOne : SsTrustStrings.fill(t.conflictSame, {'count': same}),
-            style: TextStyle(fontSize: AppType.meta, color: c.muted),
+            style: TextStyle(fontSize: AppType.caption, color: c.muted),
           ),
         ],
         SizedBox(height: d.space(16)),
@@ -236,12 +236,12 @@ class _Option extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(fontSize: AppType.meta, color: c.muted),
+                      style: TextStyle(fontSize: AppType.caption, color: c.muted),
                     ),
                     Text(
                       v.isEmpty ? t.conflictEmpty : v,
                       style: TextStyle(
-                        fontSize: AppType.set,
+                        fontSize: AppType.detail,
                         fontWeight: FontWeight.w600,
                         color: v.isEmpty ? c.muted : c.ink,
                       ),

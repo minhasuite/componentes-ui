@@ -159,7 +159,7 @@ class _Dia extends StatelessWidget {
                   style: TextStyle(
                     color: marcado ? Colors.white : c.ink2,
                     fontWeight: FontWeight.w800,
-                    fontSize: d.font(AppType.set),
+                    fontSize: d.font(AppType.detail),
                   ),
                 ),
               ),
@@ -212,7 +212,7 @@ class _Atalho extends StatelessWidget {
           style: TextStyle(
             color: marcado ? c.accentText : c.ink2,
             fontWeight: FontWeight.w700,
-            fontSize: d.font(AppType.meta),
+            fontSize: d.font(AppType.caption),
           ),
         ),
       ),

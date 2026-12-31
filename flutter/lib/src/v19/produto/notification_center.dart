@@ -955,7 +955,7 @@ class _Faixa extends StatelessWidget {
               liveRegion: true,
               child: Text(
                 s.notifUnreadCount(unread),
-                style: TextStyle(color: c.accentText, fontSize: AppType.meta, fontWeight: FontWeight.w800),
+                style: TextStyle(color: c.accentText, fontSize: AppType.caption, fontWeight: FontWeight.w800),
               ),
             ),
           ),
@@ -1084,7 +1084,7 @@ class _SsNotificationTileState extends State<SsNotificationTile> {
                     const SizedBox(width: 8),
                     Text(
                       hora,
-                      style: AppTheme.number(context, size: AppType.label, color: c.muted),
+                      style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                     ),
                   ],
                   if (n.unread) ...[
@@ -1116,7 +1116,7 @@ class _SsNotificationTileState extends State<SsNotificationTile> {
                   n.body!,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: c.muted, fontSize: AppType.sub, height: 1.35),
+                  style: TextStyle(color: c.muted, fontSize: AppType.detail, height: 1.35),
                 ),
               ],
               if (n.image != null)

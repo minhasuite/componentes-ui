@@ -88,7 +88,7 @@ class SsChatBubble extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: fromMe ? AppColors.onDark.withValues(alpha: .85) : c.muted,
-                    fontSize: AppType.label,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -102,7 +102,7 @@ class SsChatBubble extends StatelessWidget {
       if (time != null)
         Text(
           time!,
-          style: TextStyle(color: c.muted, fontSize: AppType.label),
+          style: TextStyle(color: c.muted, fontSize: AppType.caption),
         ),
       if (status != null) ...[const SizedBox(width: SsSpace.fine), _Status(status!)],
     ];
@@ -200,7 +200,7 @@ class _Status extends StatelessWidget {
           const SizedBox(width: SsSpace.fine),
           Text(
             SsStrings.of(context).chatNotSent,
-            style: TextStyle(color: c.dangerText, fontSize: AppType.label, fontWeight: FontWeight.w700),
+            style: TextStyle(color: c.dangerText, fontSize: AppType.caption, fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -237,7 +237,7 @@ class SsChatDivider extends StatelessWidget {
                 decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(999)),
                 child: Text(
                   label,
-                  style: TextStyle(color: c.muted, fontSize: AppType.label, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w700),
                 ),
               ),
               const SizedBox(width: SsSpace.betweenItems),
@@ -364,7 +364,7 @@ class _SsThinkingState extends State<SsThinking> with SingleTickerProviderStateM
                       const SizedBox(width: SsSpace.betweenItems),
                       Text(
                         widget.text!,
-                        style: TextStyle(color: c.muted, fontSize: AppType.sub, fontWeight: FontWeight.w600),
+                        style: TextStyle(color: c.muted, fontSize: AppType.detail, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ],
@@ -521,7 +521,7 @@ class SsChatInput extends StatelessWidget {
                         '$currentLength/$maxLength',
                         style: AppTheme.number(
                           context,
-                          size: AppType.label,
+                          size: AppType.caption,
                           color: currentLength >= maxLength ? c.dangerText : c.muted,
                         ),
                       ),

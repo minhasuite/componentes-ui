@@ -348,7 +348,7 @@ class _SsThermostatState extends State<SsThermostat> {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: widget.pending ? c.muted : corLegenda,
-                                fontSize: dn.font(AppType.label),
+                                fontSize: dn.font(AppType.caption),
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 1.1,
                               ),
@@ -370,7 +370,11 @@ class _SsThermostatState extends State<SsThermostat> {
                         Text(
                           linhaAtual,
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: c.ink2, fontSize: dn.font(AppType.sub), fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            color: c.ink2,
+                            fontSize: dn.font(AppType.detail),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ],
@@ -571,7 +575,7 @@ class _ModeChip extends StatelessWidget {
           Flexible(
             child: Text(
               mode.labelIn(SsStrings.of(context)),
-              style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: d.font(AppType.sub)),
+              style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: d.font(AppType.detail)),
             ),
           ),
         ],

@@ -201,7 +201,7 @@ class _Bloco extends StatelessWidget {
                     desc,
                     style: TextStyle(
                       color: o.disabledReason != null ? c.ink2 : c.muted,
-                      fontSize: AppType.label,
+                      fontSize: AppType.caption,
                       height: AppType.snug,
                       fontWeight: o.disabledReason != null ? FontWeight.w700 : FontWeight.w500,
                     ),
@@ -240,17 +240,17 @@ class _Destaque extends StatelessWidget {
               children: [
                 Text(
                   s.captureRecommended.toUpperCase(),
-                  style: const TextStyle(fontSize: AppType.micro, fontWeight: FontWeight.w800, letterSpacing: .8),
+                  style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w800, letterSpacing: .8),
                 ),
                 Text(
                   titulo,
-                  style: const TextStyle(fontSize: AppType.lg, fontWeight: FontWeight.w800),
+                  style: const TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800),
                 ),
                 if (desc != null) ...[
                   const SizedBox(height: SsSpace.fine),
                   Text(
                     desc,
-                    style: const TextStyle(fontSize: AppType.meta, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: AppType.caption, fontWeight: FontWeight.w600),
                   ),
                 ],
               ],

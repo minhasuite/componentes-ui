@@ -117,7 +117,7 @@ class _SsNfeCardState extends State<SsNfeCard> {
             width: 88,
             child: Text(
               rotulo,
-              style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
+              style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail)),
             ),
           ),
           Expanded(
@@ -125,8 +125,8 @@ class _SsNfeCardState extends State<SsNfeCard> {
               valor,
               textAlign: TextAlign.right,
               style: mono
-                  ? AppTheme.number(context, size: d.font(AppType.sub), color: c.ink)
-                  : TextStyle(color: c.ink, fontSize: d.font(AppType.sub), fontWeight: FontWeight.w600),
+                  ? AppTheme.number(context, size: d.font(AppType.detail), color: c.ink)
+                  : TextStyle(color: c.ink, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -139,7 +139,7 @@ class _SsNfeCardState extends State<SsNfeCard> {
       excludeSemantics: true,
       child: Text(
         SsBr.formatNfeKey(widget.accessKey),
-        style: AppTheme.number(context, size: d.font(AppType.sub), color: c.ink).copyWith(height: 1.5),
+        style: AppTheme.number(context, size: d.font(AppType.detail), color: c.ink).copyWith(height: 1.5),
       ),
     );
 
@@ -171,12 +171,12 @@ class _SsNfeCardState extends State<SsNfeCard> {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(color: c.ink, fontSize: d.font(AppType.set), fontWeight: FontWeight.w800),
+                      style: TextStyle(color: c.ink, fontSize: d.font(AppType.detail), fontWeight: FontWeight.w800),
                     ),
                     if (number != null)
                       Text(
                         number,
-                        style: TextStyle(color: c.muted, fontSize: d.font(AppType.meta)),
+                        style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
                       ),
                   ],
                 ),
@@ -196,12 +196,12 @@ class _SsNfeCardState extends State<SsNfeCard> {
                   Expanded(
                     child: Text(
                       br.nfeAmount,
-                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
+                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail)),
                     ),
                   ),
                   Text(
                     f.money(widget.amountCents),
-                    style: AppTheme.number(context, size: d.font(AppType.lg), weight: FontWeight.w700, color: c.ink),
+                    style: AppTheme.number(context, size: d.font(AppType.title), weight: FontWeight.w700, color: c.ink),
                   ),
                 ],
               ),
@@ -221,7 +221,7 @@ class _SsNfeCardState extends State<SsNfeCard> {
                         br.nfeKey.toUpperCase(),
                         style: TextStyle(
                           color: c.muted,
-                          fontSize: AppType.label,
+                          fontSize: AppType.caption,
                           fontWeight: FontWeight.w800,
                           letterSpacing: AppType.trackingCaps,
                         ),

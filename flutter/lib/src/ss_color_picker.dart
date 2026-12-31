@@ -283,7 +283,7 @@ class _SsColorPickerSheetState extends State<SsColorPickerSheet> {
             padding: const EdgeInsets.only(top: SsSpace.inGroup),
             child: Text(
               _erro!,
-              style: TextStyle(color: c.dangerText, fontSize: AppType.meta, fontWeight: FontWeight.w600),
+              style: TextStyle(color: c.dangerText, fontSize: AppType.caption, fontWeight: FontWeight.w600),
             ),
           ),
         const SizedBox(height: SsSpace.standard),

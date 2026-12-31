@@ -44,7 +44,7 @@ final catalogoV180 = <Componente>[
       'Sem altura fixa: serve em 2 colunas num celular de 360 e com texto 1,6× (o texto quebra, a altura cresce).',
     ],
     estados: [
-      Estado('grade', 'conquistada e em andamento', (_) => _grade(), tamanho: const Size(360, 280), aguarde: 1200),
+      Estado('grade', 'conquistada e em andamento', (_) => _grade(), tamanho: const Size(360, 304), aguarde: 1200),
       Estado(
         'bloqueada',
         'ainda sem progresso',
@@ -55,7 +55,7 @@ final catalogoV180 = <Componente>[
             description: 'Conclua 100 checklists antes do prazo.',
           ),
         ),
-        tamanho: const Size(240, 200),
+        tamanho: const Size(240, 224),
       ),
     ],
   ),

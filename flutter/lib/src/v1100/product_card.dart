@@ -94,7 +94,7 @@ class SsProductCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: c.ink,
-                    fontSize: d.font(AppType.md),
+                    fontSize: d.font(AppType.body),
                     fontWeight: FontWeight.w800,
                     height: 1.25,
                   ),
@@ -106,7 +106,7 @@ class SsProductCard extends StatelessWidget {
                   text!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: c.muted, fontSize: d.font(AppType.sub)),
+                  style: TextStyle(color: c.muted, fontSize: d.font(AppType.detail)),
                 ),
               ],
               if (price != null || action != null) ...[
@@ -119,7 +119,7 @@ class SsProductCard extends StatelessWidget {
                           alignment: Alignment.centerLeft,
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: SsAmount(price!, size: d.font(20), weight: FontWeight.w600),
+                            child: SsAmount(price!, size: d.font(AppType.title), weight: FontWeight.w600),
                           ),
                         ),
                       )
@@ -176,7 +176,7 @@ class _Selo extends StatelessWidget {
       decoration: BoxDecoration(color: c.accentSoft, borderRadius: BorderRadius.circular(AppRadius.pill)),
       child: Text(
         text,
-        style: TextStyle(color: c.accentText, fontSize: AppType.label, fontWeight: FontWeight.w800),
+        style: TextStyle(color: c.accentText, fontSize: AppType.caption, fontWeight: FontWeight.w800),
       ),
     );
   }

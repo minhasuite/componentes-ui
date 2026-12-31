@@ -130,7 +130,12 @@ class _SsOnboardingState extends State<SsOnboarding> {
                       ssTituloQueDecifra(
                         p.title,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: c.ink, fontSize: 24, fontWeight: FontWeight.w800, height: 1.2),
+                        style: TextStyle(
+                          color: c.ink,
+                          fontSize: AppType.screenTitle,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                        ),
                         scramble: widget.scrambleTitles && i == _decifrando,
                       ),
                       const SizedBox(height: SsSpace.betweenItems),
@@ -228,12 +233,12 @@ class _SsChecklistCardState extends State<SsChecklistCard> {
               Expanded(
                 child: Text(
                   widget.title ?? s.firstSteps,
-                  style: TextStyle(color: c.ink, fontSize: AppType.md, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: c.ink, fontSize: AppType.body, fontWeight: FontWeight.w800),
                 ),
               ),
               Text(
                 s.countOf(feitos, total),
-                style: AppTheme.number(context, size: AppType.sub, color: pronto ? c.successText : c.muted),
+                style: AppTheme.number(context, size: AppType.detail, color: pronto ? c.successText : c.muted),
               ),
             ],
           ),
@@ -324,7 +329,7 @@ class _Passo extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: Color.lerp(c.ink, c.muted, t),
-                            fontSize: AppType.set,
+                            fontSize: AppType.detail,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

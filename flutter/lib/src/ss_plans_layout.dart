@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'app_theme.dart';
 import 'space.dart';
 import 'ss_strings.dart';
 import 'v09/b_media.dart' show SsSnapCarousel;
@@ -187,7 +188,7 @@ class SsPlansView extends StatelessWidget {
                       str.yourPlan,
                       style: TextStyle(
                         color: s.onSurfaceVariant,
-                        fontSize: 12,
+                        fontSize: AppType.caption,
                         fontWeight: FontWeight.w800,
                         letterSpacing: .6,
                       ),
@@ -200,7 +201,7 @@ class SsPlansView extends StatelessWidget {
                         Expanded(
                           child: Text(
                             currentName,
-                            style: TextStyle(color: s.onSurface, fontSize: 22, fontWeight: FontWeight.w800),
+                            style: TextStyle(color: s.onSurface, fontSize: AppType.title, fontWeight: FontWeight.w800),
                           ),
                         ),
                       ],
@@ -216,7 +217,10 @@ class SsPlansView extends StatelessWidget {
                     for (final l in currentLines)
                       Padding(
                         padding: const EdgeInsets.only(top: SsSpace.fine),
-                        child: Text(l, style: TextStyle(color: s.onSurfaceVariant, fontSize: 13.5)),
+                        child: Text(
+                          l,
+                          style: TextStyle(color: s.onSurfaceVariant, fontSize: AppType.detail),
+                        ),
                       ),
                     if (currentExtra != null) ...[const SizedBox(height: SsSpace.betweenItems), currentExtra!],
                   ],
@@ -275,7 +279,10 @@ class SsPlansView extends StatelessWidget {
                 ),
               if (footnote != null) ...[
                 const SizedBox(height: SsSpace.standard),
-                Text(footnote!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12.5)),
+                Text(
+                  footnote!,
+                  style: TextStyle(color: s.onSurfaceVariant, fontSize: AppType.caption),
+                ),
               ],
               if (onRestore != null || onManage != null) ...[
                 const SizedBox(height: SsSpace.inGroup),
@@ -311,7 +318,10 @@ class SsPlansView extends StatelessWidget {
                 children: [
                   const CircularProgressIndicator(),
                   const SizedBox(height: SsSpace.standard),
-                  Text(str.confirmingSubscription, style: const TextStyle(color: Colors.white, fontSize: 14)),
+                  Text(
+                    str.confirmingSubscription,
+                    style: const TextStyle(color: Colors.white, fontSize: AppType.detail),
+                  ),
                 ],
               ),
             ),
@@ -356,7 +366,7 @@ class SsPlanCard extends StatelessWidget {
         children: [
           Text(
             o.name,
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color),
+            style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800, color: color),
           ),
           if (badge != null) _pill(badge, color),
         ],
@@ -368,11 +378,15 @@ class SsPlanCard extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Text(
             o.price!,
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: s.onSurface),
+            style: TextStyle(fontSize: AppType.title, fontWeight: FontWeight.w800, color: s.onSurface),
           ),
         ),
       ],
-      if (o.priceNote != null) Text(o.priceNote!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12.5)),
+      if (o.priceNote != null)
+        Text(
+          o.priceNote!,
+          style: TextStyle(color: s.onSurfaceVariant, fontSize: AppType.caption),
+        ),
       const SizedBox(height: SsSpace.standard),
     ];
     final recursos = <Widget>[
@@ -385,7 +399,10 @@ class SsPlanCard extends StatelessWidget {
               Icon(Icons.check_circle, color: color, size: 19),
               const SizedBox(width: SsSpace.inGroup),
               Expanded(
-                child: Text(f, style: TextStyle(fontSize: 14, height: 1.3, color: s.onSurface)),
+                child: Text(
+                  f,
+                  style: TextStyle(fontSize: AppType.detail, height: 1.3, color: s.onSurface),
+                ),
               ),
             ],
           ),
@@ -405,7 +422,7 @@ class SsPlanCard extends StatelessWidget {
               const SizedBox(width: SsSpace.inGroup),
               Text(
                 SsStrings.of(context).currentPlan,
-                style: TextStyle(color: color, fontSize: 15, fontWeight: FontWeight.w700),
+                style: TextStyle(color: color, fontSize: AppType.body, fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -421,7 +438,7 @@ class SsPlanCard extends StatelessWidget {
               backgroundColor: color,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              textStyle: GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w700),
+              textStyle: GoogleFonts.manrope(fontSize: AppType.body, fontWeight: FontWeight.w700),
             ),
             child: o.busy
                 ? const SizedBox(
@@ -436,7 +453,10 @@ class SsPlanCard extends StatelessWidget {
       if (o.note != null)
         Padding(
           padding: const EdgeInsets.only(top: SsSpace.inGroup),
-          child: Text(o.note!, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12.5)),
+          child: Text(
+            o.note!,
+            style: TextStyle(color: s.onSurfaceVariant, fontSize: AppType.caption),
+          ),
         ),
     ];
     if (!fill) {
@@ -594,7 +614,7 @@ class SsPlanCompareTable extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: color,
-            fontSize: head ? 13 : 13.5,
+            fontSize: AppType.detail,
             fontWeight: head || on ? FontWeight.w800 : FontWeight.w600,
           ),
         ),
@@ -606,7 +626,7 @@ class SsPlanCompareTable extends StatelessWidget {
       children: [
         Text(
           str.comparePlans,
-          style: TextStyle(color: s.onSurface, fontSize: 18, fontWeight: FontWeight.w800),
+          style: TextStyle(color: s.onSurface, fontSize: AppType.title, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: SsSpace.betweenItems),
         _box(
@@ -643,7 +663,7 @@ class SsPlanCompareTable extends StatelessWidget {
                         flex: 3,
                         child: Text(
                           r.label,
-                          style: TextStyle(color: s.onSurface, fontSize: 13.5, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: s.onSurface, fontSize: AppType.detail, fontWeight: FontWeight.w700),
                         ),
                       ),
                       cell(r.free, SsTier.free),
@@ -665,7 +685,7 @@ Widget _pill(String text, Color color) => Container(
   decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(999)),
   child: Text(
     text,
-    style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
+    style: TextStyle(color: color, fontSize: AppType.caption, fontWeight: FontWeight.w700),
   ),
 );
 

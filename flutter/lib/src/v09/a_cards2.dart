@@ -112,7 +112,7 @@ class SsWalletCard extends StatelessWidget {
                         if (expiry != null)
                           Text(
                             expiry!,
-                            style: AppTheme.number(context, size: AppType.sub, color: muted),
+                            style: AppTheme.number(context, size: AppType.detail, color: muted),
                           ),
                       ],
                     ),
@@ -121,7 +121,7 @@ class SsWalletCard extends StatelessWidget {
                     const SizedBox(height: SsSpace.fine),
                     Text(
                       label,
-                      style: const TextStyle(color: muted, fontSize: AppType.sub, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: muted, fontSize: AppType.detail, fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: SsSpace.betweenItems),
                     Row(
@@ -132,7 +132,7 @@ class SsWalletCard extends StatelessWidget {
                               holder!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: AppType.sub, fontWeight: FontWeight.w700),
+                              style: const TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w700),
                             ),
                           )
                         else
@@ -140,14 +140,14 @@ class SsWalletCard extends StatelessWidget {
                         if (number != null)
                           Text(
                             number!,
-                            style: AppTheme.number(context, size: AppType.sub, color: muted),
+                            style: AppTheme.number(context, size: AppType.detail, color: muted),
                           ),
                         if (network != null) ...[
                           const SizedBox(width: SsSpace.betweenItems),
                           Text(
                             network!.toUpperCase(),
                             style: const TextStyle(
-                              fontSize: AppType.md,
+                              fontSize: AppType.body,
                               fontWeight: FontWeight.w900,
                               fontStyle: FontStyle.italic,
                               letterSpacing: 1,
@@ -246,7 +246,7 @@ class _TouchTiltState extends State<_TouchTilt> {
 
 // Valor grande em DM Mono que encolhe para caber (usado nos cards).
 class _FitAmount extends StatelessWidget {
-  const _FitAmount(this.text, {this.size = 30, this.color = AppColors.onDark});
+  const _FitAmount(this.text, {this.size = AppType.screenTitle, this.color = AppColors.onDark});
   final String text;
   final double size;
   final Color color;
@@ -436,21 +436,21 @@ class SsPopOutCard extends StatelessWidget {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: c.ink, fontSize: AppType.md, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: c.ink, fontSize: AppType.body, fontWeight: FontWeight.w800),
                 ),
                 if (subtitle != null)
                   Text(
                     subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: c.muted, fontSize: AppType.meta),
+                    style: TextStyle(color: c.muted, fontSize: AppType.caption),
                   ),
                 const SizedBox(height: SsSpace.inGroup),
                 Row(
                   children: [
                     if (price != null)
                       Expanded(
-                        child: _FitAmount(price!, size: AppType.lg, color: c.ink),
+                        child: _FitAmount(price!, size: AppType.title, color: c.ink),
                       )
                     else
                       const Spacer(),
@@ -580,12 +580,16 @@ class SsDuoStat extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: i == index ? AppColors.onDarkSoft : c.muted,
-                                fontSize: AppType.meta,
+                                fontSize: AppType.caption,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: SsSpace.fine),
-                            _FitAmount(items[i].value, size: AppType.lg, color: i == index ? AppColors.onDark : c.ink),
+                            _FitAmount(
+                              items[i].value,
+                              size: AppType.title,
+                              color: i == index ? AppColors.onDark : c.ink,
+                            ),
                           ],
                         ),
                       ),
@@ -672,7 +676,7 @@ class SsGoalCard extends StatelessWidget {
                   Text(
                     actionLabel,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: c.accentText, fontSize: AppType.md, fontWeight: FontWeight.w700),
+                    style: TextStyle(color: c.accentText, fontSize: AppType.body, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: SsSpace.fine),
                   // O sublinhado se desenha do meio para as pontas, depois da arte.
@@ -736,7 +740,7 @@ class SsQrCard extends StatelessWidget {
               Text(
                 title!.toUpperCase(),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: AppType.sub, fontWeight: FontWeight.w800, letterSpacing: 1.6),
+                style: const TextStyle(fontSize: AppType.detail, fontWeight: FontWeight.w800, letterSpacing: 1.6),
               ),
               const SizedBox(height: SsSpace.standard),
             ],
@@ -757,7 +761,7 @@ class SsQrCard extends StatelessWidget {
               Text(
                 instruction!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.onDarkSoft, fontSize: AppType.sub),
+                style: const TextStyle(color: AppColors.onDarkSoft, fontSize: AppType.detail),
               ),
             ],
             if (footer != null) ...[const SizedBox(height: SsSpace.standard), footer!],
@@ -847,14 +851,14 @@ class SsRecurringCard extends StatelessWidget {
                           schedule,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: c.ink2, fontSize: AppType.sub, fontWeight: FontWeight.w700),
+                          style: TextStyle(color: c.ink2, fontSize: AppType.detail, fontWeight: FontWeight.w700),
                         ),
                         if (time != null)
                           Text(
                             time!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTheme.number(context, size: AppType.meta, color: c.muted),
+                            style: AppTheme.number(context, size: AppType.caption, color: c.muted),
                           ),
                       ],
                     ),
@@ -870,13 +874,13 @@ class SsRecurringCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _FitAmount(amount, size: 24, color: c.ink),
+                      _FitAmount(amount, size: AppType.title, color: c.ink),
                       if (destination != null)
                         Text(
                           destination!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: c.muted, fontSize: AppType.meta, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: c.muted, fontSize: AppType.caption, fontWeight: FontWeight.w600),
                         ),
                     ],
                   ),
@@ -935,13 +939,13 @@ class SsFeatureTile extends StatelessWidget {
             SizedBox(height: d.space(14)),
             Text(
               title,
-              style: TextStyle(color: c.ink, fontSize: d.font(AppType.md), fontWeight: FontWeight.w800),
+              style: TextStyle(color: c.ink, fontSize: d.font(AppType.body), fontWeight: FontWeight.w800),
             ),
             if (text != null) ...[
               const SizedBox(height: SsSpace.fine),
               Text(
                 text!,
-                style: TextStyle(color: c.ink2, fontSize: AppType.sub, height: 1.35),
+                style: TextStyle(color: c.ink2, fontSize: AppType.detail, height: 1.35),
               ),
             ],
           ],

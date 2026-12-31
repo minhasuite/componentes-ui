@@ -115,7 +115,7 @@ class _Cartao extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'Manjericão, alecrim e cebolinha. Rega pela manhã, a cada dois dias.',
-                  style: TextStyle(color: c.ink2, fontSize: AppType.sub),
+                  style: TextStyle(color: c.ink2, fontSize: AppType.detail),
                 ),
               ],
             ),

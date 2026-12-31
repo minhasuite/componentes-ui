@@ -187,7 +187,7 @@ class _SsPeriodCompareState extends State<SsPeriodCompare> {
                 ? '${widget.labels[sel]} · ${t.periodVs}'
                 : '${fmt(antes)} · ${nomeAntes.toLowerCase()}',
             maxLines: 2,
-            style: TextStyle(fontSize: AppType.meta, color: c.muted),
+            style: TextStyle(fontSize: AppType.caption, color: c.muted),
           ),
         ),
         SsLineChart(

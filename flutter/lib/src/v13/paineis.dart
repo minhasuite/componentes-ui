@@ -222,7 +222,7 @@ class SsPhotoCard extends StatelessWidget {
                                   ? const TextStyle(color: AppColors.onDark, fontWeight: FontWeight.w700)
                                   : TextStyle(
                                       color: AppColors.onDark,
-                                      fontSize: d.font(AppType.headerTitle),
+                                      fontSize: d.font(AppType.title),
                                       fontWeight: FontWeight.w800,
                                       height: AppType.tight,
                                       shadows: _sombra,
@@ -233,7 +233,7 @@ class SsPhotoCard extends StatelessWidget {
                                 subtitle!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: AppColors.onDarkIcon, fontSize: d.font(AppType.sub)),
+                                style: TextStyle(color: AppColors.onDarkIcon, fontSize: d.font(AppType.detail)),
                               ),
                           ],
                         ),
@@ -253,7 +253,7 @@ class SsPhotoCard extends StatelessWidget {
                               badge!,
                               style: const TextStyle(
                                 color: AppColors.onDark,
-                                fontSize: AppType.meta,
+                                fontSize: AppType.caption,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -322,7 +322,11 @@ class _Credito extends StatelessWidget {
         text,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: AppColors.onDarkIcon, fontSize: AppType.micro, shadows: [Shadow(blurRadius: 4)]),
+        style: const TextStyle(
+          color: AppColors.onDarkIcon,
+          fontSize: AppType.caption,
+          shadows: [Shadow(blurRadius: 4)],
+        ),
       ),
     );
     if (onTap == null) return t;

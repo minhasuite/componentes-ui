@@ -19,7 +19,7 @@ Widget _cabecalho({double rolado = 0, bool voltar = false}) => SsScreenHeader(
   summary: Builder(
     builder: (context) => Text(
       'R\$ 4.210,90',
-      style: AppTheme.number(context, size: AppType.set, weight: FontWeight.w700),
+      style: AppTheme.number(context, size: AppType.detail, weight: FontWeight.w700),
     ),
   ),
   actions: const [
@@ -253,7 +253,7 @@ final catalogoOnda4 = <Componente>[
         'simples',
         'só texto',
         (_) => _pad(const SsTip(text: 'Deslize um lançamento para a esquerda para excluir.', onDismiss: _nada)),
-        tamanho: const Size(360, 120),
+        tamanho: const Size(360, 144),
       ),
       Estado(
         'completa',
@@ -268,7 +268,7 @@ final catalogoOnda4 = <Componente>[
             onDismiss: _nada,
           ),
         ),
-        tamanho: const Size(360, 190),
+        tamanho: const Size(360, 214),
       ),
     ],
   ),
@@ -351,12 +351,12 @@ final catalogoOnda4 = <Componente>[
       'v0.10.3: com onMicHoldStart, o campo vazio mostra o microfone compacto de segurar para falar (SsMicButton) no lugar do enviar; micState/micLevel desenham os anéis; escrever devolve o enviar.',
     ],
     estados: [
-      Estado('conversa', 'conversa', (_) => const _Chat(), tamanho: const Size(360, 300)),
+      Estado('conversa', 'conversa', (_) => const _Chat(), tamanho: const Size(360, 324)),
       Estado(
         'pensando',
         'IA pensando',
         (_) => const _Chat(pensando: true),
-        tamanho: const Size(360, 300),
+        tamanho: const Size(360, 324),
         aguarde: 250,
       ),
       Estado(
@@ -366,7 +366,7 @@ final catalogoOnda4 = <Componente>[
           alignment: Alignment.bottomCenter,
           child: SsChatInput(controller: TextEditingController(), onSend: (_) {}),
         ),
-        tamanho: const Size(360, 80),
+        tamanho: const Size(360, 128),
       ),
       Estado(
         'campo-texto',
@@ -378,7 +378,7 @@ final catalogoOnda4 = <Componente>[
             onSend: (_) {},
           ),
         ),
-        tamanho: const Size(360, 80),
+        tamanho: const Size(360, 128),
       ),
       Estado(
         'campo-voz',
@@ -402,7 +402,7 @@ final catalogoOnda4 = <Componente>[
             ),
           ],
         ),
-        tamanho: const Size(360, 150),
+        tamanho: const Size(360, 198),
       ),
       Estado(
         'campo-enviando',
@@ -415,7 +415,7 @@ final catalogoOnda4 = <Componente>[
             sending: true,
           ),
         ),
-        tamanho: const Size(360, 80),
+        tamanho: const Size(360, 128),
       ),
     ],
   ),
