@@ -626,6 +626,13 @@ module ComponentesUi
 
     def ss_icon_names = ComponentesUi::Icons::OUTLINE.keys
 
+    # v1.137.0 · a marca do herói (ui-design 4b) num elemento que já existe, par do SsHeroSlot:
+    # tag.section(**ss_hero_attrs(class: "grid")) ou render Ss::KpiCardComponent.new(..., **ss_hero_attrs).
+    # Mescla com o data: que vier; o teste da tela acha o herói por [data-ss-hero].
+    def ss_hero_attrs(**attrs)
+      attrs.merge(data: attrs[:data].to_h.merge(ss_hero: ""))
+    end
+
     def ss_icon(name, variant: :outline, size: :sm, css: nil, title: nil)
       n = ss_icon_name(name) || ICON_FALLBACK
       solid = variant.to_s == "solid" && ComponentesUi::Icons::SOLID.key?(n)
