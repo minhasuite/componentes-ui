@@ -40,6 +40,7 @@ class SsNote extends StatelessWidget {
       children: [
         if (icon != null) ...[
           Padding(
+            // ss-space: ok alinha o ícone à 1ª linha do texto (deslocamento ótico de 1 px)
             padding: const EdgeInsets.only(top: 1),
             child: Icon(icon, size: d.font(18), color: iconColor),
           ),

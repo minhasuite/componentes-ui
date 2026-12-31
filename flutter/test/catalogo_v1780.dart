@@ -66,7 +66,7 @@ final _aprovacao = Componente(
           ],
         ),
       ),
-      tamanho: const Size(390, 560),
+      tamanho: const Size(390, 600),
       aguarde: 700,
     ),
   ],

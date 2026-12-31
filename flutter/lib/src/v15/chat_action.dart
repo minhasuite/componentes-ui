@@ -5,6 +5,7 @@ import '../app_theme.dart';
 import '../density.dart';
 import '../motion.dart';
 import '../motion_view.dart';
+import '../space.dart';
 import '../ss_button.dart';
 import '../ss_strings.dart';
 import '../v1130/strings.dart';
@@ -309,7 +310,7 @@ class _SsChatActionCardState extends State<SsChatActionCard> {
                   decoration: BoxDecoration(color: c.accentSoft, borderRadius: BorderRadius.circular(AppRadius.thumb)),
                   child: Icon(icon, size: 18, color: c.accentText),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: SsSpace.betweenItems),
               ],
               Expanded(
                 child: Column(
@@ -334,22 +335,22 @@ class _SsChatActionCardState extends State<SsChatActionCard> {
             ],
           ),
           if (description != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: SsSpace.inGroup),
             Text(
               description,
               style: TextStyle(fontSize: AppType.sub, color: c.ink2),
             ),
           ],
           if (rows.isNotEmpty) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: SsSpace.betweenItems),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: SsSpace.betweenItems, vertical: SsSpace.inGroup),
               decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(AppRadius.thumb)),
               child: Column(
                 children: [
                   for (final (k, v) in rows)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      padding: const EdgeInsets.symmetric(vertical: SsSpace.fine),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -387,7 +388,7 @@ class _SsChatActionCardState extends State<SsChatActionCard> {
               ],
             ),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: SsSpace.betweenItems),
           // Com reduzir movimento a troca é imediata (o AnimatedSize de duração zero não serve: se marca sujo no layout).
           if (successCheck && !reduceMotion(context))
             AnimatedSize(

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_theme.dart';
 import '../density.dart';
 import '../motion.dart';
+import '../space.dart';
 import '../ss_badge.dart';
 import '../ss_button.dart';
 import '../ss_card.dart';
@@ -179,7 +180,7 @@ class SsJobProgress extends StatelessWidget {
     );
     final semantica = Semantics(container: true, label: '$title, $situacao', child: corpo);
     if (flush) return semantica;
-    return SsCard(padding: EdgeInsets.all(d.cardPad - 2), child: semantica);
+    return SsCard(padding: EdgeInsets.all(d.cardPad), child: semantica);
   }
 
   Widget? _acoes(SsStrings s) {
@@ -340,6 +341,7 @@ class _Etapas extends StatelessWidget {
       children: [
         for (final e in stages) linha(_IcoEtapa(e.status), e.name, e.detail, tempo(e), sr: _rotulo(s, e.status)),
         if (soma != null)
+          // ss-space: ok reserva o lugar do ícone da etapa (22), para o total alinhar com os nomes
           linha(const SizedBox(width: 22), s.jobTotal, null, SsJobProgress.durationText(soma, s), forte: true),
       ],
     );
@@ -389,7 +391,7 @@ class _Erro extends StatelessWidget {
     final d = SsDensity.of(context);
     final t = SsTone.danger.colors(context);
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: d.padX - 3, vertical: d.rowPadV - 2),
+      padding: EdgeInsets.symmetric(horizontal: d.gap, vertical: d.rowPadV - SsSpace.fine),
       decoration: BoxDecoration(color: t.soft, borderRadius: BorderRadius.circular(d.radiusField)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -2,6 +2,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
+import '../space.dart';
 import '../ss_badge.dart' show SsTone;
 import '../ss_strings.dart';
 import '../v191/pecas.dart' show SsTooltip;
@@ -84,14 +85,14 @@ class SsDayStrip extends StatelessWidget {
                 title,
                 style: TextStyle(color: c.ink, fontSize: AppType.sub, fontWeight: FontWeight.w700),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: SsSpace.inGroup),
             ],
             SizedBox(
               height: height,
               child: Row(
                 children: [
                   for (var i = 0; i < days.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 3),
+                    if (i > 0) const SizedBox(width: SsSpace.fine),
                     Expanded(
                       child: SsTooltip(
                         message: [days[i].label, nome(days[i].tone), ?days[i].text].join(' · '),
@@ -109,7 +110,7 @@ class SsDayStrip extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: SsSpace.inGroup),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

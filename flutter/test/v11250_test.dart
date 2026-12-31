@@ -325,8 +325,8 @@ void main() {
   });
 
   test('versão', () {
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.128.0'));
-    expect(ssComponentesUiVersion, '1.128.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.129.0'));
+    expect(ssComponentesUiVersion, '1.129.0');
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.125.0: a tela de ponta a ponta'));
     expect(readme, contains('- `v1.125.0` ('));

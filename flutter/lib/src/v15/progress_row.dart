@@ -1,4 +1,6 @@
 // v0.15: linha de progresso (par do Ss::ProgressRowComponent da gem).
+import '../space.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -146,7 +148,7 @@ class SsProgressRow extends StatelessWidget {
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           spacing: 8,
-          runSpacing: 2,
+          runSpacing: SsSpace.fine,
           children: [
             Text(
               oculto ? '•••' : gasto,
@@ -170,7 +172,10 @@ class SsProgressRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.field),
-      child: Padding(padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4), child: tile),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: SsSpace.inGroup, horizontal: SsSpace.fine),
+        child: tile,
+      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_theme.dart';
 import '../../density.dart';
 import '../../motion.dart';
+import '../../space.dart';
 import '../../ss_fields.dart' show SsFieldLabel;
 import '../../ss_strings.dart';
 
@@ -186,7 +187,7 @@ class _SsOtpFieldState extends State<SsOtpField> {
           ],
         ),
         if (erro) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: SsSpace.inGroup),
           Text(
             widget.errorText!,
             style: TextStyle(fontSize: AppType.meta, color: c.dangerText),

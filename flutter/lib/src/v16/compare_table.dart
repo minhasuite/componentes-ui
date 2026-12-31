@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../ss_strings.dart';
 
 /// Uma coluna do [SsCompareTable] (plano, fornecedor, destino): nome, preço
@@ -133,7 +134,7 @@ class SsCompareTable extends StatelessWidget {
                   if (p.recommended)
                     Container(
                       margin: EdgeInsets.only(bottom: d.space(6)),
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
                       decoration: BoxDecoration(
                         color: c.accentSolid,
                         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -160,7 +161,7 @@ class SsCompareTable extends StatelessWidget {
                   ),
                   if (p.price != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: SsSpace.fine),
                       child: Text(
                         p.price!,
                         textAlign: TextAlign.center,

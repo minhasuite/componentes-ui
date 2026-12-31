@@ -2,6 +2,8 @@
 // gem). Todos são um SsTextField por baixo (rótulo, validação ao sair, alvo de 48, densidade); o que é do
 // Brasil fica aqui: máscara, dígito verificador e o retorno embaixo do campo. Buscar CEP ou CNPJ é do app
 // (`onLookup`); ler o código de barras com a câmera também (`onScan`).
+import '../space.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -33,7 +35,7 @@ class _Retorno extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Padding(
-        padding: const EdgeInsets.only(top: 6, left: 4),
+        padding: const EdgeInsets.only(top: SsSpace.inGroup, left: SsSpace.fine),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -42,7 +44,7 @@ class _Retorno extends StatelessWidget {
               const SizedBox(width: 8),
             ] else if (icon != null) ...[
               Icon(icon, size: 16, color: tone == SsTone.neutral ? c.muted : cores.solid),
-              const SizedBox(width: 6),
+              const SizedBox(width: SsSpace.inGroup),
             ],
             Expanded(
               child: Text(
@@ -500,7 +502,7 @@ class _SsCepFieldState extends State<SsCepField> with _Controlado {
           onChanged: _changed,
           suffix: _busca == _Busca.buscando
               ? Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(SsSpace.betweenItems),
                   child: SsSpinner(size: 18, semanticsLabel: br.cepLooking),
                 )
               : null,

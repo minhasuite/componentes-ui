@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../density.dart';
 import '../../motion.dart';
+import '../../space.dart';
 import '../../ss_fields.dart' show SsFieldLabel, SsFieldHelper;
 import '../../ss_strings.dart';
 import '../../v16/input_chip.dart';
@@ -112,15 +113,15 @@ class _SsTagFieldState extends State<SsTagField> {
             container: true,
             label: ssFill(s.tagFieldChosen, {'label': widget.label}),
             child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: SsSpace.inGroup,
+              runSpacing: SsSpace.inGroup,
               children: [
                 for (var i = 0; i < widget.values.length; i++)
                   SsInputChip(widget.values[i], key: ValueKey(widget.values[i]), onDeleted: () => _tirar(i)),
               ],
             ),
           ),
-          SizedBox(height: d.gap - 4),
+          SizedBox(height: d.gap - SsSpace.fine),
         ],
         if (!cheio)
           Focus(

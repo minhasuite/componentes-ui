@@ -1,5 +1,7 @@
 // v1.12.0 "Kit Brasil": o cartão do Pix (par do Ss::PixCardComponent). Só exibe: gerar a cobrança e saber que
 // pagou é do app (o PSP dele); o cartão recebe o copia e cola, o estado e a validade.
+import '../space.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -271,7 +273,7 @@ class _SsPixCardState extends State<SsPixCard> {
           if (st == SsPixStatus.waiting) ...[
             const SizedBox(height: 16),
             Container(
-              padding: EdgeInsets.symmetric(horizontal: d.padX - 2, vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: d.padX, vertical: SsSpace.betweenItems),
               decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(d.radiusField)),
               child: Semantics(
                 label: br.pixCode,

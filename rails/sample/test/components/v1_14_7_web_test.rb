@@ -12,9 +12,9 @@ class V1147WebTest < ComponentTest
   MIN = ->(v) { "#{v.round} min" }
 
   test "versão 1.116.0" do
-    assert_equal "1.128.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.128.0"
-    assert_includes REPO.join("README.md").read, "ref: v1.128.0"
+    assert_equal "1.129.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.129.0"
+    assert_includes REPO.join("README.md").read, "ref: v1.129.0"
     assert_includes REPO.join("README.md").read, "## v1.14.7"
   end
 

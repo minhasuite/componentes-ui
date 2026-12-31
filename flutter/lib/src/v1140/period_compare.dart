@@ -1,4 +1,6 @@
 // v1.14.0 "interface e animação": este período × o anterior no mesmo gráfico. Par do Ss::PeriodCompareComponent.
+import '../space.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -179,7 +181,7 @@ class _SsPeriodCompareState extends State<SsPeriodCompare> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 2, bottom: 12),
+          padding: const EdgeInsets.only(top: SsSpace.fine, bottom: SsSpace.betweenItems),
           child: Text(
             sel != null && sel < widget.labels.length
                 ? '${widget.labels[sel]} · ${t.periodVs}'

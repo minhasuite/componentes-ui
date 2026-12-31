@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_theme.dart';
 import '../../density.dart';
 import '../../motion.dart';
+import '../../space.dart';
 import '../../ss_controls.dart' show SsFilterChip;
 import '../../ss_fields.dart' show SsFieldLabel;
 import '../../ss_strings.dart';
@@ -133,7 +134,7 @@ class SsDateRangeField extends StatelessWidget {
             rotulo,
             style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: c.muted),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: SsSpace.fine),
           Text(
             dia == null ? '—' : MaterialLocalizations.of(context).formatCompactDate(dia),
             style: AppTheme.number(context, size: AppType.body, color: dia == null ? c.muted : c.ink),
@@ -152,7 +153,7 @@ class SsDateRangeField extends StatelessWidget {
         onTap: () => _abrir(context),
         child: Container(
           constraints: BoxConstraints(minHeight: d.fieldHeight + 8),
-          padding: EdgeInsets.symmetric(horizontal: d.padX * .8, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: d.gap, vertical: SsSpace.inGroup),
           decoration: BoxDecoration(
             color: c.field,
             borderRadius: BorderRadius.circular(d.radiusField),
@@ -182,8 +183,8 @@ class SsDateRangeField extends StatelessWidget {
           container: true,
           label: s.dateRangeShortcuts,
           child: Wrap(
-            spacing: d.gap - 4,
-            runSpacing: d.gap - 4,
+            spacing: d.gap - SsSpace.fine,
+            runSpacing: d.gap - SsSpace.fine,
             children: [
               for (final a in shortcuts)
                 Builder(

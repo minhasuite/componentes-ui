@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
 import '../density.dart';
+import '../space.dart';
 import '../ss_card.dart';
 import '../ss_progress.dart';
 import '../ss_strings.dart';
@@ -103,8 +104,8 @@ class SsAchievementCard extends StatelessWidget {
             if (earned) ...[
               SizedBox(height: d.gap),
               Wrap(
-                spacing: 6,
-                runSpacing: 4,
+                spacing: SsSpace.inGroup,
+                runSpacing: SsSpace.fine,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   // O selo do SsBadge, mas que quebra a linha com texto grande (o SsBadge termina em "…").

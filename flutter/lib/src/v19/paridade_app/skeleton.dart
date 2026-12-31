@@ -1,4 +1,6 @@
 // v1.9 · paridade_app: esqueleto por forma (par do Ss::SkeletonComponent).
+import '../../space.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
@@ -139,17 +141,17 @@ class _SsSkeletonState extends State<SsSkeleton> with SingleTickerProviderStateM
     final corpo = switch (widget.shape) {
       SsSkeletonShape.line => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10,
+        spacing: SsSpace.betweenItems,
         children: [for (var i = 0; i < widget.lines; i++) bar(i == widget.lines - 1 ? .55 : w[i % 6])],
       ),
       SsSkeletonShape.card => caixa(
         pad: EdgeInsets.all(d.cardPad),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 10,
+          spacing: SsSpace.betweenItems,
           children: [
             bar(1, h: 136, radius: 14),
-            const SizedBox(height: 2),
+            const SizedBox(height: SsSpace.fine),
             bar(.6, h: 17),
             for (var i = 0; i < widget.lines; i++) bar(w[i % 6]),
           ],
@@ -160,7 +162,10 @@ class _SsSkeletonState extends State<SsSkeleton> with SingleTickerProviderStateM
           children: [
             for (var r = -1; r < widget.rows; r++)
               Container(
-                padding: EdgeInsets.symmetric(horizontal: d.padX * .8, vertical: r < 0 ? 13 : 15),
+                padding: EdgeInsets.symmetric(
+                  horizontal: d.gap,
+                  vertical: r < 0 ? SsSpace.betweenItems : SsSpace.standard,
+                ),
                 decoration: BoxDecoration(
                   color: r < 0 ? c.field : null,
                   border: r < 0 ? null : Border(top: BorderSide(color: c.line)),
@@ -181,7 +186,7 @@ class _SsSkeletonState extends State<SsSkeleton> with SingleTickerProviderStateM
         children: [
           for (var i = 0; i < widget.rows; i++)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 4),
+              padding: const EdgeInsets.symmetric(vertical: SsSpace.inGroup, horizontal: SsSpace.fine),
               child: Row(
                 spacing: 12,
                 children: [
@@ -193,7 +198,7 @@ class _SsSkeletonState extends State<SsSkeleton> with SingleTickerProviderStateM
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 7,
+                      spacing: SsSpace.inGroup,
                       children: [bar(w[i % 6]), bar(.4, h: 9)],
                     ),
                   ),

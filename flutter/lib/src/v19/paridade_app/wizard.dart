@@ -1,4 +1,6 @@
 // v1.9 · paridade_app: passo a passo (par do Ss::WizardComponent).
+import '../../space.dart';
+
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -173,14 +175,14 @@ class SsWizardState extends State<SsWizard> with SingleTickerProviderStateMixin 
             child: ExcludeFocus(
               excluding: i != _i,
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(d.padX, d.gap, d.padX, d.gap * 2),
+                padding: EdgeInsets.fromLTRB(d.padX, d.gap, d.padX, d.space(SsSpace.betweenGroups)),
                 child: Form(
                   key: _forms[i],
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       SsStepHeading(i + 1, titulo(i)),
-                      SizedBox(height: d.gap * 1.5),
+                      SizedBox(height: d.space(18)),
                       Builder(builder: i < widget.steps.length ? widget.steps[i].builder : widget.summary!),
                     ],
                   ),

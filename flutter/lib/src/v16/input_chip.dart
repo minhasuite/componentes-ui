@@ -43,7 +43,7 @@ class SsInputChip extends StatelessWidget {
     final fg = c.accentText;
     final h = d.chipHeight - 2;
     Widget corpo = Padding(
-      padding: EdgeInsets.only(left: d.padX - 6, right: onDeleted == null ? d.padX - 6 : 0),
+      padding: EdgeInsets.only(left: d.gap, right: onDeleted == null ? d.gap : 0),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

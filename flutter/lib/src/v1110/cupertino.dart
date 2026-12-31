@@ -26,6 +26,7 @@ import '../app_theme.dart';
 import '../density.dart';
 import '../motion.dart' show SsHaptics;
 import '../motion_view.dart';
+import '../space.dart';
 import '../ss_strings.dart';
 
 /// A fonte do tema (a Manrope do pacote).
@@ -253,7 +254,7 @@ Widget ssActionSheetView<T>(
       children: [
         if (e.icon != null) ...[
           Icon(e.icon, size: 20, color: e.destructive ? vermelho : c.accent),
-          const SizedBox(width: 10),
+          const SizedBox(width: SsSpace.betweenItems),
         ],
         Flexible(
           child: Text(

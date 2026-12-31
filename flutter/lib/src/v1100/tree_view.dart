@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_theme.dart';
 import '../density.dart';
 import '../motion.dart';
+import '../space.dart';
 import '../ss_strings.dart';
 import '../v15/privacy.dart';
 
@@ -144,8 +145,9 @@ class _SsTreeViewState extends State<SsTreeView> {
         reduce: reduz,
         child: aberto
             ? Container(
+                // ss-space: ok põe o fio da árvore no centro do chevron do nó pai (posição de desenho)
                 margin: const EdgeInsets.only(left: 17),
-                padding: const EdgeInsets.only(left: 9),
+                padding: const EdgeInsets.only(left: SsSpace.inGroup),
                 decoration: BoxDecoration(
                   border: Border(left: BorderSide(color: c.line, width: 1.5)),
                 ),
@@ -266,7 +268,7 @@ class _Linha extends StatelessWidget {
               if (node.count != null) ...[
                 SizedBox(width: d.space(6)),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                  padding: const EdgeInsets.symmetric(horizontal: SsSpace.inGroup, vertical: SsSpace.fine),
                   decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(AppRadius.pill)),
                   child: Text(
                     '${node.count}',

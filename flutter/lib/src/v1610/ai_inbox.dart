@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_theme.dart';
 import '../density.dart';
 import '../format.dart';
+import '../space.dart';
 import '../ss_badge.dart';
 import '../ss_card.dart';
 import '../ss_controls.dart';
@@ -310,7 +311,7 @@ class _Linha extends StatelessWidget {
           // O selo de situação desce para baixo do título (na linha, espremia o título no celular).
           if (item.status != null)
             Padding(
-              padding: EdgeInsetsDirectional.only(start: d.iconTile + d.gap + 4, bottom: d.rowPadV),
+              padding: EdgeInsetsDirectional.only(start: SsSpace.fine + d.iconTile + d.gap, bottom: d.rowPadV),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: SsBadge(item.status!, variant: item.statusVariant),
@@ -327,7 +328,7 @@ class _Linha extends StatelessWidget {
       children: [
         linha,
         Padding(
-          padding: EdgeInsetsDirectional.only(start: d.iconTile + d.gap + 4, bottom: d.rowPadV),
+          padding: EdgeInsetsDirectional.only(start: SsSpace.fine + d.iconTile + d.gap, bottom: d.rowPadV),
           child: Align(alignment: AlignmentDirectional.centerStart, child: footer),
         ),
       ],

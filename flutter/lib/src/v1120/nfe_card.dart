@@ -1,6 +1,8 @@
 // v1.12.0 "Kit Brasil": o cartão da nota fiscal (par do Ss::NfeCardComponent): chave de acesso em blocos com
 // copiar e a conferência do DV, emitente, CNPJ, data, valor, situação e o QR da consulta. Só exibe: a nota vem
 // do app (o XML, a consulta à Sefaz).
+import '../space.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -146,7 +148,7 @@ class _SsNfeCardState extends State<SsNfeCard> {
         : Container(
             width: 96,
             height: 96,
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(SsSpace.inGroup),
             decoration: BoxDecoration(
               color: AppColors.onDark,
               borderRadius: BorderRadius.circular(AppRadius.thumb),
@@ -206,7 +208,7 @@ class _SsNfeCardState extends State<SsNfeCard> {
             ),
           const SizedBox(height: 12),
           Container(
-            padding: EdgeInsets.all(d.padX - 4),
+            padding: EdgeInsets.all(d.gap),
             decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(d.radiusField)),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,

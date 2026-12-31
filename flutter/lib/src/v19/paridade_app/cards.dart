@@ -1,5 +1,7 @@
 // v1.9 · paridade_app: depoimento, pessoa e mosaico (pares do Ss::ReviewCardComponent,
 // Ss::PersonCardComponent e Ss::BentoGridComponent).
+import '../../space.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -72,7 +74,7 @@ class SsReviewCard extends StatelessWidget {
               Row(
                 children: [
                   ExcludeSemantics(child: SsAvatar(name, size: 38)),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: SsSpace.betweenItems),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,12 +150,12 @@ class SsPersonCard extends StatelessWidget {
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: d.gap * 1.33,
+        spacing: d.cardPad,
         children: [
           Row(
             children: [
               ExcludeSemantics(child: SsAvatar(name, size: 56, status: status?.colors(context).solid)),
-              const SizedBox(width: 14),
+              const SizedBox(width: SsSpace.standard),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -188,7 +190,10 @@ class SsPersonCard extends StatelessWidget {
                     for (final (l, v) in metrics)
                       Container(
                         width: w,
-                        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: SsSpace.betweenItems,
+                          vertical: SsSpace.inGroup,
+                        ),
                         decoration: BoxDecoration(color: c.field, borderRadius: BorderRadius.circular(12)),
                         child: MergeSemantics(
                           child: Column(
@@ -198,7 +203,7 @@ class SsPersonCard extends StatelessWidget {
                                 l,
                                 style: TextStyle(fontSize: AppType.label, fontWeight: FontWeight.w700, color: c.muted),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: SsSpace.fine),
                               SsPrivate(
                                 child: Text(
                                   v,
@@ -319,7 +324,7 @@ class SsBentoGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = SsDensity.of(context);
-    final gap = d.gap * 1.33;
+    final gap = d.cardPad;
     final alto = MediaQuery.textScalerOf(context).scale(rowHeight);
     return LayoutBuilder(
       builder: (context, k) {
@@ -401,7 +406,7 @@ class _Bloco extends StatelessWidget {
     corpo = Container(
       clipBehavior: Clip.antiAlias,
       decoration: deco,
-      padding: b.tone == SsBentoTone.image ? EdgeInsets.zero : EdgeInsets.all(d.cardPad * .92),
+      padding: b.tone == SsBentoTone.image ? EdgeInsets.zero : EdgeInsets.all(d.cardPad),
       child: corpo,
     );
     if (b.onTap != null) corpo = SsPressable(onTap: b.onTap, scale: .98, child: corpo);

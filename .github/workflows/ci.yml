@@ -25,9 +25,9 @@ jobs:
       - run: flutter pub get
       - run: dart format --set-exit-if-changed lib test example bin
       - run: flutter analyze
-      # v1.124.0: a trava da escala de espaçamento (SsSpace) só relata; vira bloqueante (sem --relatorio) quando as
-      # peças forem migradas (parte 1b de minhasuite/issues#447).
-      - run: dart run bin/conferir_espacamento.dart --relatorio lib
+      # v1.129.0: a trava da escala de espaçamento (SsSpace) reprova: literal de respiro fora da escala em lib/ sai com 1.
+      # Exceção só com // ss-space: ok <motivo> (seção v1.129.0 do README; minhasuite/issues#447).
+      - run: dart run bin/conferir_espacamento.dart lib
       - run: flutter test
 
   # O cliente do meulog (pasta meulog/, pacote `meulog`): separado do componentes_ui, sem tela.

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_theme.dart';
 import '../density.dart';
 import '../motion_view.dart';
+import '../space.dart';
 import '../ss_button.dart';
 import '../ss_card.dart';
 import '../ss_net_image.dart';
@@ -120,7 +121,10 @@ class SsNewsDialog extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (var i = 0; i < shown.length; i++) ...[if (i > 0) SizedBox(height: d.gap - 4), _Item(shown[i])],
+                    for (var i = 0; i < shown.length; i++) ...[
+                      if (i > 0) SizedBox(height: d.gap - SsSpace.fine),
+                      _Item(shown[i]),
+                    ],
                     if (rest > 0) ...[
                       SizedBox(height: d.gap),
                       Text(
@@ -139,7 +143,7 @@ class SsNewsDialog extends StatelessWidget {
                 children: [
                   SsButton(label: s.close, autofocus: true, onPressed: () => Navigator.of(context).pop()),
                   if (onSeeAll != null) ...[
-                    SizedBox(height: d.gap - 4),
+                    SizedBox(height: d.gap - SsSpace.fine),
                     SsButton.ghost(label: s.newsSeeAll, icon: Icons.open_in_new_rounded, onPressed: onSeeAll),
                   ],
                 ],
@@ -187,7 +191,7 @@ class _Item extends StatelessWidget {
         if (item.onWatch != null)
           // O rótulo alinha com o texto de cima (o botão de texto tem o respiro dele por dentro).
           Transform.translate(
-            offset: Offset(-(d.padX - 4), 0),
+            offset: Offset(-(d.padX - SsSpace.fine), 0),
             child: SsButton.text(
               label: s.newsWatch,
               icon: Icons.play_circle_outline_rounded,
@@ -251,7 +255,7 @@ class _Cover extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(color: c.ink.withValues(alpha: .62), shape: BoxShape.circle),
               child: Padding(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(SsSpace.inGroup),
                 child: Icon(Icons.play_arrow_rounded, size: 20, color: c.page),
               ),
             ),
