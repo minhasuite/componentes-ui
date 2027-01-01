@@ -1068,6 +1068,21 @@ es:
     br:
       boleto: "Línea digitable"
       boleto_bank: "Boleto bancario"
+      # v1.139.0: o cartão da guia/boleto a pagar (Ss::BoletoCardComponent ↔ SsBoletoCard).
+      boleto_card_amount: "Valor a pagar"
+      boleto_card_copied: "Copiado"
+      boleto_card_copy: "Copiar código"
+      boleto_card_due: "Vencimiento %{date}"
+      boleto_card_expired_hint: "Pasó el plazo para pagar este código. Genera otro."
+      boleto_card_hint: "En la app del banco, elige pagar boleto y pega el código."
+      boleto_card_paid_hint: "Ya está pagado. No hace falta nada más."
+      boleto_card_status:
+        open: "Pendiente"
+        overdue: "Vencido"
+        paid: "Pagado"
+        expired: "Caducado"
+      boleto_card_title: "Boleto"
+      boleto_card_total: "Total"
       boleto_collection: "Factura de servicio o impuesto"
       boleto_due: "Vence el %{date}"
       boleto_hint: "Escribe o pega los números del boleto"

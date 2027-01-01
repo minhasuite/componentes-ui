@@ -7,8 +7,8 @@ class V11280WebTest < ComponentTest
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
 
   test "versão 1.128.0; seção no README acima da anterior e linha em Versões" do
-    assert_equal "1.138.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.138.0"
+    assert_equal "1.139.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.139.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.128.0: o CSS da gem na escala de espaçamento e a trava do CSS"
     assert_includes readme, "- `v1.128.0` ("

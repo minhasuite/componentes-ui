@@ -7,12 +7,12 @@ class V11340WebTest < ComponentTest
   ICONES = REPO.join("marca/icones")
 
   test "versão 1.134.0; seção no README acima da v1.133.0 e linha em Versões" do
-    assert_equal "1.138.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.138.0"
+    assert_equal "1.139.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.139.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.134.0: o ícone do Meu Contador na família (marca/icones)"
     assert_includes readme, "- `v1.134.0` (31/12/2026): "
-    assert_includes readme, "ref: v1.138.0"
+    assert_includes readme, "ref: v1.139.0"
     refute_includes readme, "ref: v1.133.0"
     assert_operator readme.index("## v1.134.0"), :<, readme.index("## v1.133.0")
   end

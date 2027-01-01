@@ -6,7 +6,7 @@ class V11341WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
   test "versão 1.135.0; seção v1.134.1 no README acima da v1.134.0 e linha em Versões com os dois cards" do
-    assert_equal "1.138.0", ComponentesUi::VERSION
+    assert_equal "1.139.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.134.1: ids únicos nos SVGs da família de ícones (marca/icones) e a trava na CI"
     assert_operator readme.index("## v1.134.1"), :<, readme.index("## v1.134.0")

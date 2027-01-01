@@ -71,6 +71,18 @@ class SsBrStrings {
     required this.pasteSummary,
     required this.pasteWhat,
     required this.pasteInvalid,
+    // v1.139.0: o cartão da guia/boleto a pagar (SsBoletoCard). Com padrão em pt, para não quebrar quem monta o
+    // SsBrStrings à mão; o en e o es passam os deles.
+    this.boletoCardTitle = 'Boleto',
+    this.boletoCardAmount = 'Valor a pagar',
+    this.boletoCardDue = 'Vencimento %{date}',
+    this.boletoCardTotal = 'Total',
+    this.boletoCardCopy = 'Copiar código',
+    this.boletoCardCopied = 'Copiado',
+    this.boletoCardHint = 'No app do banco, escolha pagar boleto e cole o código.',
+    this.boletoCardPaidHint = 'Já está pago. Não precisa fazer mais nada.',
+    this.boletoCardExpiredHint = 'Passou do prazo para pagar este código. Gere outro.',
+    this.boletoCardStatus = const {'open': 'Em aberto', 'overdue': 'Vencido', 'paid': 'Pago', 'expired': 'Expirado'},
   });
 
   final String pixTitle;
@@ -156,6 +168,28 @@ class SsBrStrings {
 
   /// "Parece %{what}, mas os dígitos verificadores não conferem."
   final String pasteInvalid;
+
+  /// v1.139.0 ([SsBoletoCard]): o título padrão do cartão.
+  final String boletoCardTitle;
+
+  /// v1.139.0: o nome do valor grande para o leitor de tela.
+  final String boletoCardAmount;
+
+  /// v1.139.0: "Vencimento %{date}".
+  final String boletoCardDue;
+
+  /// v1.139.0: o rótulo padrão da linha de total da composição.
+  final String boletoCardTotal;
+  final String boletoCardCopy;
+  final String boletoCardCopied;
+
+  /// v1.139.0: a dica padrão embaixo do copiar (em aberto e vencido).
+  final String boletoCardHint;
+  final String boletoCardPaidHint;
+  final String boletoCardExpiredHint;
+
+  /// v1.139.0: open, overdue, paid, expired → o texto do selo.
+  final Map<String, String> boletoCardStatus;
 
   /// O texto com %{x} trocado pelos valores.
   static String fill(String template, Map<String, String> values) =>
@@ -358,6 +392,16 @@ class SsBrStrings {
       'email': 'an email',
     },
     pasteInvalid: 'Looks like %{what}, but the digits do not match.',
+    boletoCardTitle: 'Boleto',
+    boletoCardAmount: 'Amount due',
+    boletoCardDue: 'Due %{date}',
+    boletoCardTotal: 'Total',
+    boletoCardCopy: 'Copy code',
+    boletoCardCopied: 'Copied',
+    boletoCardHint: 'In your bank app, choose pay boleto and paste the code.',
+    boletoCardPaidHint: 'Already paid. Nothing else to do.',
+    boletoCardExpiredHint: 'The deadline to pay this code has passed. Generate a new one.',
+    boletoCardStatus: {'open': 'Open', 'overdue': 'Overdue', 'paid': 'Paid', 'expired': 'Expired'},
   );
 
   static const es = SsBrStrings(
@@ -451,5 +495,15 @@ class SsBrStrings {
       'email': 'un correo',
     },
     pasteInvalid: 'Parece %{what}, pero los números no coinciden.',
+    boletoCardTitle: 'Boleto',
+    boletoCardAmount: 'Valor a pagar',
+    boletoCardDue: 'Vencimiento %{date}',
+    boletoCardTotal: 'Total',
+    boletoCardCopy: 'Copiar código',
+    boletoCardCopied: 'Copiado',
+    boletoCardHint: 'En la app del banco, elige pagar boleto y pega el código.',
+    boletoCardPaidHint: 'Ya está pagado. No hace falta nada más.',
+    boletoCardExpiredHint: 'Pasó el plazo para pagar este código. Genera otro.',
+    boletoCardStatus: {'open': 'Pendiente', 'overdue': 'Vencido', 'paid': 'Pagado', 'expired': 'Caducado'},
   );
 }

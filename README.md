@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.138.0
+      ref: v1.139.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.138.0
+      ref: v1.139.0
 ```
 
 ## Acesso
@@ -666,6 +666,57 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.139.0: o cartão da guia/boleto a pagar (SsBoletoCard ↔ Ss::BoletoCardComponent)
+
+Card minhasuite/meu-contador#3 (o DAS do MEI). **Menor, acréscimo**: peça nova nos dois lados, nada muda para quem não
+usa. Serve também às contas do Meu Financeiro e aos títulos do Minhas Vendas. Só exibe: emitir a guia e saber que pagou
+é do produto.
+
+- **O cartão:** título (padrão "Boleto") e subtítulo, o selo do estado, o valor grande em DM Mono com os centavos menores
+  (`SsAmount` ↔ `ss_amount`), o vencimento ("Vencimento 20/02/2026", ou o `due_label:`/`dueLabel:` pronto, como "Pagar
+  até 20/02/2026"), a composição (`rows:`, ex. Principal, Multa, Juros) com a linha de total em destaque quando há valor
+  (`total_label:`/`totalLabel:`, padrão "Total"), a linha digitável e o "Copiar código", a dica e as ações do produto
+  no pé (`with_action` ↔ `actions:`).
+- **A linha digitável:** aceita 47 dígitos (boleto bancário), 48 (arrecadação: DAS, tributo, conta de consumo; 4 blocos
+  de 12) ou o código de barras de 44 (vira a linha), com ou sem pontuação. Sai formatada pelo `SsBr.formatBoleto` ↔
+  `ComponentesUi::Br.format_boleto`, em DM Mono, um bloco por pedaço que não quebra por dentro: a linha quebra entre os
+  blocos e cabe em 390 px sem rolagem lateral. O copiar põe **só os dígitos** na área de transferência (o que o app do
+  banco aceita colar), vira "Copiado" por 2 s (o leitor de tela anuncia; web pelo `ss-copy`) e, no Flutter, chama
+  `onCopy` depois.
+- **Estado:** `:open`/`SsBoletoStatus.open` (aviso, "Em aberto"), `:overdue` (perigo, "Vencido"), `:paid` (sucesso,
+  "Pago") e `:expired` (neutro, "Expirado"); `status_label:`/`statusLabel:` troca o texto. Sem status, sem selo. Pago e
+  expirado tiram a linha e o copiar (o valor fica) e trocam a dica ("Já está pago…", "Passou do prazo…"); gerar outra
+  guia é ação do produto. `hint: false`/`""` (Flutter `''`) tira a dica.
+- **Tabela com seleção por linha (só web):** `Ss::DataTableComponent(selectable_if: ->(row) { ... })` deixa a caixa só
+  nas linhas que podem entrar no lote (a competência já paga do DAS fica sem caixa); o "selecionar todas" marca só essas.
+  O `SsDataTable` do Flutter não tem seleção (o app marca na própria lista).
+- **Textos** pt/en/es: `componentes_ui.br.boleto_card_*` na gem ↔ `SsBrStrings.boletoCard*` (campos novos com padrão em
+  pt, sem quebrar quem monta o `SsBrStrings` à mão).
+
+```dart
+SsBoletoCard(
+  line: das.linhaDigitavel,
+  amountCents: 8090,
+  dueDate: DateTime(2026, 2, 20),
+  title: 'DAS de janeiro/2026',
+  rows: const [SsBoletoRow(label: 'INSS', amountCents: 7590), SsBoletoRow(label: 'ISS', amountCents: 500)],
+  status: SsBoletoStatus.open,
+  onCopy: () => meulog.track('das_copiado'),
+  actions: [SsButton(label: 'Ver detalhes', variant: SsButtonVariant.ghost, expand: false, onPressed: abrir)],
+)
+```
+
+```erb
+<%= render(Ss::BoletoCardComponent.new(line: das.linha_digitavel, amount_cents: das.total_cents, due_on: das.vencimento,
+                                       title: "DAS de janeiro/2026", status: :open,
+                                       rows: [{ label: "INSS", amount_cents: 7590 }, { label: "ISS", amount_cents: 500 }])) do |c| %>
+  <% c.with_action { link_to "Ver detalhes", das_path(das), class: "ss-btn ss-btn-ghost" } %>
+<% end %>
+```
+
+Testes: `flutter/test/v11390_test.dart` e `rails/sample/test/components/v1_139_0_web_test.rb`. Catálogo: `ss-boleto-card`
+(`flutter/test/catalogo_v11390.dart` e `rails/catalogo/index.html`).
 
 ## v1.138.0: a linha de avisos com id e data no item, o contraste do herói e dois ajustes de celular
 
@@ -7818,6 +7869,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.139.0` (01/01/2027): seção "v1.139.0". Menor, acréscimo: `SsBoletoCard` ↔ `Ss::BoletoCardComponent`, o cartão da guia/boleto a pagar (valor com centavos menores, vencimento, composição com total, linha digitável em blocos com "Copiar código" e o estado em aberto, vencido, pago ou expirado), par novo no `paridade.yml` (minhasuite/meu-contador#3).
 - `v1.138.0` (31/12/2026): seção "v1.138.0". Menor, acréscimo: `id:`/`data:` no item, `aria:`/`submitting:`/`confirm:` nas ações e `drawer: true` (a lista numa gaveta) no `Ss::AttentionLineComponent`; contraste do herói (`.ss-hero .ss-kicker` a 92% e o `.ss-glass` do herói como véu escuro, muda o visual em todo produto); no celular, o valor do KPI no degrau de título e a seleção do cartão sem cobrir a data (minhasuite/meu-financeiro#219).
 - `v1.137.0` (31/12/2026): seção "v1.137.0". Menor, acréscimo: `Ss::HeroSlotComponent`/`ss_hero_attrs` (a marca do herói), par web do `SsHeroSlot` que sai do `so_app`, e o respiro do fim do conteúdo com o botão encaixado também de 1280 px em diante (minhasuite/minhas-vendas#199).
 - `v1.136.0` (31/12/2026): seção "v1.136.0". Menor, acréscimo, nada muda para quem não usa: `Ss::AttentionLineComponent(items:, footer:, id:, title:)`, o par web do `SsAttentionLine` (a linha que resume os avisos no tom mais grave e abre a lista num `Ss::DialogComponent`), que sai do `so_app` do `paridade.yml` (minhasuite/meu-gestor#257).

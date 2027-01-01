@@ -1,0 +1,37 @@
+/* v1.139.0 · o cartão da guia/boleto a pagar (Ss::BoletoCardComponent, par do SsBoletoCard; minhasuite/meu-contador#3).
+   Só tokens: cores semânticas do selo, a escala de fontes (--ss-text-*) e a de espaço (4, 8, 12, 16, 24). O valor grande
+   no degrau de título de tela com os centavos menores (.ss-amount small); a linha digitável em DM Mono, um <span> por
+   bloco que não quebra por dentro (a linha quebra entre os blocos: em 390 px sem rolagem lateral); o copiar com 44 px. */
+@layer components {
+  .ss-boleto-card { display: grid; gap: 1rem; max-width: 30rem; min-width: 0; padding: var(--ss-card-pad); }
+  .ss-boleto-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+  .ss-boleto-card-heading { display: grid; gap: .25rem; min-width: 0; }
+  .ss-boleto-card-title { font-size: var(--ss-text-body); font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+  .ss-boleto-card-sub { font-size: var(--ss-text-detail); color: var(--muted); overflow-wrap: anywhere; }
+  .ss-boleto-card-head > .ss-badge { flex: none; }
+
+  .ss-boleto-card-value { display: grid; gap: .25rem; }
+  .ss-boleto-card-amount { color: var(--ink); line-height: 1.1; }
+  .ss-boleto-card-amount .ss-amount { font-size: var(--ss-text-screen-title); font-weight: 700; }
+  .ss-boleto-card-due { font-size: var(--ss-text-detail); font-weight: 600; color: var(--ink-2); }
+
+  .ss-boleto-card-rows { display: grid; gap: .5rem; margin: 0; }
+  .ss-boleto-card-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; font-size: var(--ss-text-detail); }
+  .ss-boleto-card-rows dt { color: var(--muted); min-width: 0; }
+  .ss-boleto-card-rows dd { margin: 0; color: var(--ink); text-align: right; white-space: nowrap; }
+  .ss-boleto-card-rows > .is-total { margin-top: .25rem; padding-top: .75rem; border-top: 1px solid var(--line); font-size: var(--ss-text-body); }
+  .ss-boleto-card-rows > .is-total dt { color: var(--ink); font-weight: 700; }
+  .ss-boleto-card-rows > .is-total dd { font-weight: 700; }
+
+  .ss-boleto-card-pay { display: grid; gap: .75rem; }
+  .ss-boleto-card-code { display: grid; gap: .25rem; padding: .75rem var(--ss-pad-x); border-radius: var(--r-field); background: var(--field); min-width: 0; }
+  .ss-boleto-card-label { color: var(--muted); font-size: var(--ss-text-caption); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .ss-boleto-card-line { color: var(--ink); font-size: var(--ss-text-detail); font-weight: 500; line-height: 1.6; word-spacing: .25em; }
+  .ss-boleto-card-line > span { white-space: nowrap; }
+  .ss-boleto-card-copy { width: 100%; justify-content: center; min-height: var(--ss-target, 2.75rem); }
+  .ss-boleto-card-pay.is-copied .ss-boleto-card-copy { background: var(--success); border-color: var(--success); color: var(--on-accent); }
+  .ss-boleto-card-hint { color: var(--muted); font-size: var(--ss-text-caption); }
+
+  .ss-boleto-card-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .ss-boleto-card-actions > * { min-height: var(--ss-target, 2.75rem); }
+}

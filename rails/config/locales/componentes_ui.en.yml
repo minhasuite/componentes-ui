@@ -1068,6 +1068,21 @@ en:
     br:
       boleto: "Boleto number"
       boleto_bank: "Bank boleto"
+      # v1.139.0: o cartão da guia/boleto a pagar (Ss::BoletoCardComponent ↔ SsBoletoCard).
+      boleto_card_amount: "Amount due"
+      boleto_card_copied: "Copied"
+      boleto_card_copy: "Copy code"
+      boleto_card_due: "Due %{date}"
+      boleto_card_expired_hint: "The deadline to pay this code has passed. Generate a new one."
+      boleto_card_hint: "In your bank app, choose pay boleto and paste the code."
+      boleto_card_paid_hint: "Already paid. Nothing else to do."
+      boleto_card_status:
+        open: "Open"
+        overdue: "Overdue"
+        paid: "Paid"
+        expired: "Expired"
+      boleto_card_title: "Boleto"
+      boleto_card_total: "Total"
       boleto_collection: "Utility bill or tax"
       boleto_due: "Due on %{date}"
       boleto_hint: "Type or paste the boleto digits"

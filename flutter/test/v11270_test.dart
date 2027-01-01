@@ -8,12 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('versão atual; seção da v1.127.0 no README e linha em Versões', () {
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.138.0'));
-    expect(ssComponentesUiVersion, '1.138.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.139.0'));
+    expect(ssComponentesUiVersion, '1.139.0');
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.127.0: as peças das pastas v09, v10, v12 e v13 do pacote Flutter na grade de 8'));
     expect(readme, contains('- `v1.127.0` ('));
-    expect(readme, contains('ref: v1.138.0'));
+    expect(readme, contains('ref: v1.139.0'));
     expect(readme, contains('Confira ao subir'));
     expect(readme.indexOf('## v1.127.0'), lessThan(readme.indexOf('## v1.126.0')));
   });
