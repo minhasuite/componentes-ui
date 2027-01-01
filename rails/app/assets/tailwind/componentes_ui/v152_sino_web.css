@@ -24,7 +24,7 @@
                    font-variant-numeric: tabular-nums; box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }
   .ss-bell-count[hidden] { display: none; }
   .ss-bell-list { display: grid; gap: 2px; margin: 0; padding: .3rem; list-style: none; }
-  .ss-bell-item { display: flex; align-items: flex-start; gap: .65rem; width: 100%; padding: .6rem .65rem; border-radius: var(--r-field);
+  .ss-bell-item { display: flex; align-items: flex-start; gap: .75rem; width: 100%; padding: .5rem .75rem; border-radius: var(--r-field);
                   color: var(--ink); text-align: left; text-decoration: none; }
   .ss-bell-item:hover { background: var(--field); }
   .ss-bell-item .ss-icon-tile { flex: none; }

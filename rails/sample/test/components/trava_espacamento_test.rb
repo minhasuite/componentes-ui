@@ -8,10 +8,17 @@ require_relative "../support/trava_espacamento"
 class TravaEspacamentoTest < ActiveSupport::TestCase
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
 
-  # As partes 5b e 5c de minhasuite/issues#447 aumentam esta lista até ela cobrir todos os CSS da gem.
+  # Parte 5a (v1.128.0) e 5b (v1.140.0, minhasuite/issues#481) de minhasuite/issues#447 feitas; falta a 5c (v14_* a v28_*,
+  # v120/v121, v140–v180, v19_*, v1370 em diante e v11010+), que aumenta esta lista até ela cobrir todos os CSS da gem.
   MIGRADOS = %w[
     engine.css v09_fundacao.css v09_layout.css v09_dados.css v09_cards.css v09_forms.css v09_feedback.css
     v09_acabamento.css safe_area_web.css
+    v10_controles.css v10_dados.css v10_casa.css v10_estrutura.css v10_web.css v10_1_web.css v10_2_web.css
+    v10_3_web.css v11_densidade.css v12_web.css v13_web.css
+    v1100_web.css v1110_web.css v1120_web.css v1130_web.css v1140_web.css v1141_web.css v1142_web.css v1147_web.css
+    v1160_novidades_web.css v1170_menu_botao_web.css v1180_campos_web.css v1200_login_web.css v1210_vazio_web.css
+    v1220_escala_web.css v1240_filtros_web.css v1250_painel_web.css v1260_escala_pessoa_web.css
+    v1270_sino_acoes_web.css v1330_filtros_web.css v1340_erro_web.css
   ].freeze
   EXCECOES_MAX = 20
 
