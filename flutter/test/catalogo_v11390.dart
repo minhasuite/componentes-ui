@@ -103,14 +103,7 @@ final _boleto = Componente(
           amountCents: 12345,
           dueDate: DateTime(2026, 11, 27),
           title: 'Conta de luz',
-          actions: [
-            SsButton(
-              label: 'Ver detalhes',
-              variant: SsButtonVariant.ghost,
-              expand: false,
-              onPressed: () {},
-            ),
-          ],
+          actions: [SsButton(label: 'Ver detalhes', variant: SsButtonVariant.ghost, expand: false, onPressed: () {})],
         ),
       ),
       tamanho: const Size(360, 440),

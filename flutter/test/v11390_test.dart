@@ -101,10 +101,7 @@ void main() {
   });
 
   testWidgets('pago: o copiar e a linha saem, o valor e o selo ficam', (t) async {
-    await _pump(
-      t,
-      const SsBoletoCard(line: _das, amountCents: 8090, title: 'DAS', status: SsBoletoStatus.paid),
-    );
+    await _pump(t, const SsBoletoCard(line: _das, amountCents: 8090, title: 'DAS', status: SsBoletoStatus.paid));
     expect(find.text('Pago'), findsOneWidget);
     expect(find.text('Copiar código'), findsNothing);
     expect(find.byType(SsButton), findsNothing);
@@ -139,10 +136,7 @@ void main() {
       SsBoletoRow(label: 'Multa', amountCents: 300),
       SsBoletoRow(label: 'Juros', amountCents: 200),
     ];
-    await _pump(
-      t,
-      const SsBoletoCard(line: _das, amountCents: 8090, rows: rows, dueLabel: 'Pagar até 20/02/2026'),
-    );
+    await _pump(t, const SsBoletoCard(line: _das, amountCents: 8090, rows: rows, dueLabel: 'Pagar até 20/02/2026'));
     expect(find.bySemanticsLabel('Principal: ${money(7590)}'), findsOneWidget);
     expect(find.bySemanticsLabel('Multa: ${money(300)}'), findsOneWidget);
     expect(find.bySemanticsLabel('Juros: ${money(200)}'), findsOneWidget);
@@ -173,7 +167,11 @@ void main() {
     expect(find.text('Copied'), findsOneWidget);
     await t.pump(const Duration(seconds: 2));
 
-    await _pump(t, const SsBoletoCard(line: _das, status: SsBoletoStatus.paid, hint: ''), locale: const Locale('es'));
+    await _pump(
+      t,
+      const SsBoletoCard(line: _das, status: SsBoletoStatus.paid, hint: ''),
+      locale: const Locale('es'),
+    );
     expect(find.text('Pagado'), findsOneWidget);
     expect(find.text('Ya está pagado. No hace falta nada más.'), findsNothing);
   });
@@ -194,7 +192,10 @@ void main() {
               amountCents: 8090,
               dueDate: DateTime(2026, 2, 20),
               title: 'DAS de janeiro/2026',
-              rows: const [SsBoletoRow(label: 'INSS', amountCents: 7590), SsBoletoRow(label: 'ISS', amountCents: 500)],
+              rows: const [
+                SsBoletoRow(label: 'INSS', amountCents: 7590),
+                SsBoletoRow(label: 'ISS', amountCents: 500),
+              ],
               status: SsBoletoStatus.open,
               actions: [SsButton(label: 'Gerar outra guia', expand: false, onPressed: () => gerou++)],
             ),

@@ -161,9 +161,7 @@ class _SsBoletoCardState extends State<SsBoletoCard> {
 
     final due =
         widget.dueLabel ??
-        (widget.dueDate == null
-            ? null
-            : SsBrStrings.fill(br.boletoCardDue, {'date': s.formatDate(widget.dueDate!)}));
+        (widget.dueDate == null ? null : SsBrStrings.fill(br.boletoCardDue, {'date': s.formatDate(widget.dueDate!)}));
 
     final hint =
         widget.hint ??
@@ -246,7 +244,12 @@ class _SsBoletoCardState extends State<SsBoletoCard> {
               excludeSemantics: true,
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: SsAmount(f.money(amount), size: d.font(AppType.screenTitle), weight: FontWeight.w700, color: c.ink),
+                child: SsAmount(
+                  f.money(amount),
+                  size: d.font(AppType.screenTitle),
+                  weight: FontWeight.w700,
+                  color: c.ink,
+                ),
               ),
             ),
           ],
