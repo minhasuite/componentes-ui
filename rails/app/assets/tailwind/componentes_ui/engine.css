@@ -202,6 +202,8 @@
 @import "./v11390_boleto_card_web.css";
 /* v1.141.0: a barra do AppShell e a escala cabendo em 390 px com a fonte a 1,6× (container query em rem). */
 @import "./v11410_estreito_web.css";
+/* v1.143.0: fonte grande do navegador (160% em 390 px): linha de progresso, filtros, tabela empilhada e KPIs. */
+@import "./v11430_fonte_grande_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

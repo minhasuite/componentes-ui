@@ -46,7 +46,7 @@ final _clamp = Componente(
     'ssA11yLargeText e o padrão textScale da ssA11yAudit vêm da mesma constante ssMaxTextScale.',
   ],
   estados: [
-    Estado('sistema-1-3', 'sistema em 1,3× (passa como está)', (_) => _comSistema(1.3), tamanho: const Size(360, 150)),
-    Estado('sistema-3-0', 'sistema em 3,0× (fica em 1,6×)', (_) => _comSistema(3.0), tamanho: const Size(360, 170)),
+    Estado('sistema-1-3', 'sistema em 1,3× (passa como está)', (_) => _comSistema(1.3), tamanho: const Size(360, 180)),
+    Estado('sistema-3-0', 'sistema em 3,0× (fica em 1,6×)', (_) => _comSistema(3.0), tamanho: const Size(360, 200)),
   ],
 );

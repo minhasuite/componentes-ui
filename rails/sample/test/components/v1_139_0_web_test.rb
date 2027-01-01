@@ -12,13 +12,13 @@ class V11390WebTest < ComponentTest
   BANCO = "34191.09008 00012.345674 89012.345677 1 16560000012345".freeze
 
   test "versão 1.139.0; seção no README acima da v1.138.0, linha em Versões, paridade, doc, catálogo e CSS" do
-    assert_equal "1.142.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.142.0"
+    assert_equal "1.143.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.143.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.139.0: o cartão da guia/boleto a pagar"
     assert_includes readme, "- `v1.139.0` ("
     assert_includes readme, "minhasuite/meu-contador#3"
-    assert_includes readme, "ref: v1.142.0"
+    assert_includes readme, "ref: v1.143.0"
     refute_includes readme, "ref: v1.138.0"
     assert_operator readme.index("## v1.139.0"), :<, readme.index("## v1.138.0")
     assert_includes REPO.join("paridade.yml").read, 'SsBoletoCard: "Ss::BoletoCardComponent"'

@@ -7,8 +7,8 @@ class V11240WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
 
   test "versão 1.124.0; seção no README, linha em Versões e catálogo" do
-    assert_equal "1.142.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.142.0"
+    assert_equal "1.143.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.143.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.124.0: escala de espaçamento (SsSpace)"
     assert_includes readme, "- `v1.124.0` ("

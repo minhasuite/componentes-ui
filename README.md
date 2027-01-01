@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.142.0
+      ref: v1.143.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.142.0
+      ref: v1.143.0
 ```
 
 ## Acesso
@@ -666,6 +666,38 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.143.0: fonte grande (SsListItem, ProgressRow, filtros, tabela empilhada e KPIs)
+
+minhasuite/issues#536, achado da revisão de meu-financeiro#216. **Menor, nada muda a 100% nem em 1,0×**: nenhum
+parâmetro, classe ou token novo ou removido; só o desenho com fonte grande.
+
+- **`SsListItem` (app):** com a escala de texto a partir de **1,3×** (`MediaQuery.textScalerOf(context).scale(1) >=
+  SsListItem.bigTextScale`), `value` e `valueCaption` descem para a coluna do título, depois do título e do subtítulo
+  (`SsSpace.fine` de respiro), alinhados à esquerda. O valor nunca ganha reticência nem é cortado (dinheiro); antes ele
+  ficava ao lado, numa coluna sem limite, e espremia o título em 360 dp a 1,6×. Abaixo de 1,3× o layout é o de sempre
+  (valor à direita, alinhado pelo fim). `maxLines`/`subtitleMaxLines`, `leading`, `trailing`, `valueColor`,
+  `valueTone`, `dimmed`, `contextActions`, o deslizar e a altura mínima com `trailing` não mudam.
+- **Barra do topo do `Ss::AppShellComponent` (web):** já cabe em 390 px a 160% desde a v1.141.0 (minhasuite/issues#535,
+  `v11410_estreito_web.css`: botões até 44 px por container query em rem, numa linha só). Esta versão não mexe nela; o
+  teste confere que aquelas regras continuam.
+- **`Ss::ProgressRowComponent` (web):** `.ss-progress-row-head` e `.ss-progress-row-foot` quebram linha; o rótulo quebra
+  o texto em vez de reticências (e o percentual só desce quando nem 8rem de rótulo cabem ao lado), e "R$ x de R$ y" e a
+  legenda ("Restam R$ z") descem inteiros. Tons `warn`/`over`/`done` e o blur da privacidade seguem iguais.
+- **`Ss::FilterBarComponent`, `Ss::DataTableComponent` e `Ss::KpiStripComponent` (web):** nas telas de Lançamentos e
+  Carteira do meu-financeiro a página ainda rolava de lado a 160%. Os filhos da `.ss-filterbar` e da `.ss-dt` ganham
+  `min-width: 0` (o campo da busca crescia pela largura intrínseca do `<input>`), a tabela empilhada do celular tem a
+  coluna `minmax(0, 1fr)` e `min-width: 0` no conteúdo da célula (o texto longo fica com a reticência que já tinha) e,
+  no celular, a `.ss-kpis` vira container (`container: ss-kpis / inline-size`): abaixo de 21rem de largura (336 px a
+  100%, 538 px a 160%) cada indicador ocupa a linha inteira, com o fio em cima, em vez de duas colunas com o valor
+  passando da borda. A 100% em 390 px a faixa tem 356 px e segue em duas colunas.
+
+A 100% nada muda: com e sem as regras novas, as telas de Lançamentos, Carteira, Dívidas, Metas e Orçamentos do
+meu-financeiro saem com o mesmo desenho em 390 px e 1440 px. CSS em `v11430_fonte_grande_web.css`.
+
+Testes: `flutter/test/v11430_test.dart` (1,6× e 1,0× em 360 dp, o limite de 1,3× e os casos sem leading, sem valor e só
+com valor) e `rails/sample/test/components/v1_143_0_web_test.rb`. Catálogo: `ss-list-item` (estados `fonte-1-6` e
+`fonte-1-0`) no Flutter e `ss-fonte-grande` (barra do topo, linha de progresso e faixa de KPIs a 160% e a 100% em 390 px) no web.
 
 ## v1.142.0: os CSS v14 em diante na escala de espaçamento e a trava do CSS bloqueante para todos
 
@@ -8000,6 +8032,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.143.0` (01/01/2027): seção "v1.143.0". Menor, nada muda a 100%/1,0×: com fonte grande o valor e a legenda do `SsListItem` descem para baixo do título a partir de 1,3× de escala, a cabeça e o pé do `Ss::ProgressRowComponent` quebram linha, e a busca do `FilterBar`, a tabela empilhada e a faixa de KPIs cabem em 390 px a 160% (minhasuite/issues#536).
 - `v1.142.0` (01/01/2027): seção "v1.142.0". Menor, visual: os CSS `v14_*` em diante da gem (38 arquivos com achado) na escala de espaçamento e a trava do CSS bloqueante para todos os CSS da gem, sem lista de migrados, com 13 exceções do teto de 20 (minhasuite/issues#482).
 - `v1.141.0` (01/01/2027): seção "v1.141.0". Menor, só CSS do web: a barra do `Ss::AppShellComponent` e a escala (`Ss::RosterGridComponent`) cabem em 390 px com a fonte a 1,6× (container query em rem: botões a 44 px, espaço menor, nome da marca fora na barra estreita, grade e faixa dos dias rolando no próprio bloco e a troca grade ↔ lista pela largura do bloco); **a barra e a escala mudam no celular em todo produto que subir a tag**, nada muda no computador a 1× (minhasuite/issues#535).
 - `v1.140.0` (01/01/2027): seção "v1.140.0". Menor, visual: os CSS `v10_*` a `v13_*` e `v1100`–`v1340` da gem (31 arquivos) na escala de espaçamento e na lista `MIGRADOS` da trava do CSS, com 13 exceções no total (parte 5b de minhasuite/issues#447, card minhasuite/issues#481).
