@@ -8,13 +8,13 @@ class V11380WebTest < ComponentTest
   TAILWIND = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
 
   test "versão 1.138.0; seção no README acima da v1.137.0 e linha em Versões" do
-    assert_equal "1.140.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.140.0"
+    assert_equal "1.141.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.141.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.138.0: a linha de avisos com id e data no item"
     assert_includes readme, "- `v1.138.0` (31/12/2026): "
     assert_includes readme, "minhasuite/meu-financeiro#219"
-    assert_includes readme, "ref: v1.140.0"
+    assert_includes readme, "ref: v1.141.0"
     refute_includes readme, "ref: v1.137.0"
     assert_operator readme.index("## v1.138.0"), :<, readme.index("## v1.137.0")
   end

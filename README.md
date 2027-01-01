@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.140.0
+      ref: v1.141.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.140.0
+      ref: v1.141.0
 ```
 
 ## Acesso
@@ -667,6 +667,44 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.141.0: a barra do AppShell e a escala cabendo em 390 px com a fonte a 1,6×
+
+Card minhasuite/issues#535 (achado do meu-gestor#255). **Menor, só CSS do web, muda o visual no celular em todo produto
+com o `Ss::AppShellComponent` quando ele subir a tag**; a API dos slots do `Ss::AppShellComponent` e do
+`Ss::RosterGridComponent` não muda, o HTML é o mesmo e o produto não põe classe nem CSS. O Flutter é igual à v1.140.0.
+
+Com a fonte do navegador a 160% num celular de 390 px, cada botão da barra de cima virava 64 px (`--ss-control-h` em rem):
+a busca cobria o logo, o contador do sino saía da tela e a página ia a 438 px; a escala levava a página a 603 px (a 1× ela
+já ia a 813 px com a quinzena, porque a trilha do `.ss-roster` alargava pelo conteúdo da faixa de dias). Media query em px
+não acompanha a fonte (a tela continua com 390 px), então as duas peças apertam pela largura que sobra, por container
+query em rem (`v11410_estreito_web.css`):
+
+- **Barra de cima:** a coluna `.ss-shell-main` é o container `ss-shell` (`container-type` não prende o `position: fixed`
+  das abas de baixo nem o sticky da barra). Com até 36rem de coluna (576 px a 1×, 922 px a 1,6×) os botões quadrados
+  (menu, busca só com a lupa, ajuda, sino, apps da suíte e o `.ss-btn-icon` do `top_mobile`) ficam em
+  `max(min(--ss-control-h, 44px), --ss-control-px)`: 44 px a 1,3× e a 1,6×, e nunca menores que hoje a 1× (token novo
+  `--ss-control-px`: 34/40/46 px por densidade); o espaço entre eles cai a 8 px e a margem lateral a 16 px; o ícone
+  fica em até 24 px; a marca não encolhe mais até sumir (o logo fica inteiro) e o contador do sino fica em até 20 px,
+  rente ao botão. Com até 30rem o nome da marca some (fica o logo; antes só abaixo de 420 px de tela). Barra cheia (5 ou
+  mais itens no canto direito, ex.: olho, ajuda, sino, apps e usuário) usa 4 px de espaço e 8 px de margem, e 2 px e
+  4 px com até 23,5rem. Nenhum item vai para a gaveta: encolher bastou.
+- **Escala:** `.ss-roster` vira o container `ss-roster` com `grid-template-columns: minmax(0, 1fr)` e `min-width: 0`
+  nos filhos: a grade e a faixa dos dias rolam dentro do bloco e não alargam mais a página. A troca grade ↔ lista do dia
+  passa a valer pela largura do bloco (37,5rem = 600 px a 1×; antes `@media (max-width: 599.98px)`), e com até 20rem de
+  bloco o horário da lista desce para baixo do nome, que fica inteiro. A 1ª coluna da grade continua parada à esquerda.
+
+Conferido com `html { font-size: 160% }` no Playwright: 390 px a 1,6×, 1,3× e 1×, e 360 px a 1×, nas três densidades,
+com e sem apps/usuário: `scrollWidth` igual à tela, nenhum item da barra por cima de outro e o contador dentro da tela.
+No computador (1024, 1280 e 1440 px, fonte a 1×) as capturas saem idênticas em pixel às da v1.140.0.
+
+**Padrões que mudaram (celular):** botões da barra a 44 px com a fonte aumentada, espaço entre eles menor, nome da marca
+escondido na barra estreita e a lista do dia da escala também quando o bloco (não a tela) é estreito. Consulta de
+container sem nome (`@container (…)`, ex. `@md:` do Tailwind sem `@container` no pai) dentro do conteúdo passa a
+encontrar a `.ss-shell-main`; na gem todas têm o container mais perto.
+
+Catálogo: `ss-shell-estreito` (barra com todos os slots e a escala, semana e quinzena, num iframe de 390 px com a fonte a
+1,6× no claro e no escuro, e 390/360 px a 1×; gerador `rails/sample/script/catalogo_v11410.rb`). Teste:
+`rails/sample/test/components/v1_141_0_web_test.rb`.
 ## v1.140.0: os CSS v10 a v13 e v1100 a v1340 da gem na escala de espaçamento
 
 Parte 5b de minhasuite/issues#447 (card minhasuite/issues#481). **Menor, nenhuma classe nem token mudou de nome**, mas
@@ -7909,6 +7947,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.141.0` (01/01/2027): seção "v1.141.0". Menor, só CSS do web: a barra do `Ss::AppShellComponent` e a escala (`Ss::RosterGridComponent`) cabem em 390 px com a fonte a 1,6× (container query em rem: botões a 44 px, espaço menor, nome da marca fora na barra estreita, grade e faixa dos dias rolando no próprio bloco e a troca grade ↔ lista pela largura do bloco); **a barra e a escala mudam no celular em todo produto que subir a tag**, nada muda no computador a 1× (minhasuite/issues#535).
 - `v1.140.0` (01/01/2027): seção "v1.140.0". Menor, visual: os CSS `v10_*` a `v13_*` e `v1100`–`v1340` da gem (31 arquivos) na escala de espaçamento e na lista `MIGRADOS` da trava do CSS, com 13 exceções no total (parte 5b de minhasuite/issues#447, card minhasuite/issues#481).
 - `v1.139.0` (01/01/2027): seção "v1.139.0". Menor, acréscimo: `SsBoletoCard` ↔ `Ss::BoletoCardComponent`, o cartão da guia/boleto a pagar (valor com centavos menores, vencimento, composição com total, linha digitável em blocos com "Copiar código" e o estado em aberto, vencido, pago ou expirado), par novo no `paridade.yml` (minhasuite/meu-contador#3).
 - `v1.138.0` (31/12/2026): seção "v1.138.0". Menor, acréscimo: `id:`/`data:` no item, `aria:`/`submitting:`/`confirm:` nas ações e `drawer: true` (a lista numa gaveta) no `Ss::AttentionLineComponent`; contraste do herói (`.ss-hero .ss-kicker` a 92% e o `.ss-glass` do herói como véu escuro, muda o visual em todo produto); no celular, o valor do KPI no degrau de título e a seleção do cartão sem cobrir a data (minhasuite/meu-financeiro#219).
