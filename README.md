@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.139.0
+      ref: v1.140.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.139.0
+      ref: v1.140.0
 ```
 
 ## Acesso
@@ -666,6 +666,46 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
   60 lugares, que deixam de ganhar o card); ninguém usava o card fora da vitrine/catálogo da gem (que ganharam `.is-card`).
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
+
+## v1.140.0: os CSS v10 a v13 e v1100 a v1340 da gem na escala de espaçamento
+
+Parte 5b de minhasuite/issues#447 (card minhasuite/issues#481). **Menor, nenhuma classe nem token mudou de nome**, mas
+**muda o visual de respiro no web**, como na v1.128.0: todo `padding`, `margin`, `gap` e `scroll-padding` dos 31 CSS
+abaixo está na escala `SsSpace` (4, 8, 12, 16, 24, 32, 48 px; acima de 48, múltiplos de 8), com a mesma regra de
+arredondamento (passo mais perto, empate vai para o maior, abaixo de 2 px vai para 0) e as contas com a densidade
+(`calc(var(--ss-gap) * .67)`, `calc(var(--ss-card-pad) * .8)`…) trocadas pelo token mais perto nas três densidades
+(`--ss-gap`, `--ss-pad-x`, `--ss-pad-y`, `--ss-row-py` ou `--ss-card-pad`), sem multiplicador quebrado. Os 31 arquivos
+entram na lista `MIGRADOS` da trava (`trava_espacamento_test.rb`) e passam a reprovar:
+
+`v10_controles.css`, `v10_dados.css`, `v10_casa.css`, `v10_estrutura.css`, `v10_web.css`, `v10_1_web.css`,
+`v10_2_web.css`, `v10_3_web.css`, `v11_densidade.css`, `v12_web.css`, `v13_web.css`, `v1100_web.css`, `v1110_web.css`,
+`v1120_web.css`, `v1130_web.css`, `v1140_web.css`, `v1141_web.css`, `v1142_web.css`, `v1147_web.css`,
+`v1160_novidades_web.css`, `v1170_menu_botao_web.css`, `v1180_campos_web.css`, `v1200_login_web.css`,
+`v1210_vazio_web.css`, `v1220_escala_web.css`, `v1240_filtros_web.css`, `v1250_painel_web.css`,
+`v1260_escala_pessoa_web.css`, `v1270_sino_acoes_web.css`, `v1330_filtros_web.css` e `v1340_erro_web.css`.
+
+- **Nas telas dos produtos a diferença é de poucos px** (a maioria anda 1 a 4 px). Confira as telas ao subir a tag
+  (Financeiro, Vendas e Gestor sobem juntos). Peças que mudaram **mais de 4 px** (na densidade padrão):
+  - `.ss-iconpick-search .ss-input` (seletor de ícone): o recuo da lupa de `2.4rem` para `3rem` (o passo mais perto,
+    `2rem`, encostava o texto na lupa).
+  - `.ss-option-card.is-dense`: a lateral direita (lugar do rádio/caixa) de `2.4rem` para `3rem`, pelo mesmo motivo.
+  - `.ss-lb.is-error` (erro do logbook, `v10_dados`) e `.ss-profile-hero` no celular (`v1100`): `2.5rem` → `3rem`
+    embaixo; a hora da agenda em lista no celular entra no recuo do vazio pela largura real (`2.6rem`).
+  - `.ss-aside-layout` (`v13_web`): o vão entre o principal e a lateral de `gap * 1.67` para `--ss-pad-x` (20 → 16 px
+    no padrão).
+- **Também mudou de jeito:** o cursor do gráfico no tempo (`.ss-tc-cursor`) centraliza por `translate: -50% 0` em vez
+  da margem de meio pixel; o recuo do "Nada neste dia" da agenda soma a largura da hora (`--ss-agl-tw`) e a da barra
+  (`--ss-agl-bw`, nova custom property de 3 px) em vez de números soltos; o texto longo (`.ss-prose`) saiu de `em` para
+  a escala (`.85em` → `.75rem`, título `1.6em` → `2rem`…); e o item do sino (`.ss-bell-item`, do `v152_sino_web.css`,
+  parte 5c) foi junto para `.5rem .75rem` e vão `.75rem`, porque os botões do aviso (`v1270`) se alinham pelo recuo dele.
+- **Exceções** (`/* ss-space: ok <motivo> */`): 13 nos CSS migrados, do teto de 20: as 6 da v1.128.0, o relógio
+  (`.ss-clock-*`, 4 linhas em `em`, que acompanham o tamanho do relógio), a compensação de 1 px da borda de 2 px do
+  aviso não lido (`.ss-notice.is-unread`) e o respiro em `em` do código no meio do texto (`.ss-prose code`).
+- O relatório da trava (`SS_SPACE_RELATORIO=1`) só lista agora os CSS da parte 5c (`v14_*` a `v28_*`, `v120_web`,
+  `v121_web`, `v140`–`v180`, `v19_*`, `v1370` em diante e `v11010`+).
+
+Testes: `trava_espacamento_test.rb` (lista `MIGRADOS` nova) e `v1_140_0_web_test.rb`. Nenhum produto precisa subir a
+tag agora.
 
 ## v1.139.0: o cartão da guia/boleto a pagar (SsBoletoCard ↔ Ss::BoletoCardComponent)
 
@@ -7869,6 +7909,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.140.0` (01/01/2027): seção "v1.140.0". Menor, visual: os CSS `v10_*` a `v13_*` e `v1100`–`v1340` da gem (31 arquivos) na escala de espaçamento e na lista `MIGRADOS` da trava do CSS, com 13 exceções no total (parte 5b de minhasuite/issues#447, card minhasuite/issues#481).
 - `v1.139.0` (01/01/2027): seção "v1.139.0". Menor, acréscimo: `SsBoletoCard` ↔ `Ss::BoletoCardComponent`, o cartão da guia/boleto a pagar (valor com centavos menores, vencimento, composição com total, linha digitável em blocos com "Copiar código" e o estado em aberto, vencido, pago ou expirado), par novo no `paridade.yml` (minhasuite/meu-contador#3).
 - `v1.138.0` (31/12/2026): seção "v1.138.0". Menor, acréscimo: `id:`/`data:` no item, `aria:`/`submitting:`/`confirm:` nas ações e `drawer: true` (a lista numa gaveta) no `Ss::AttentionLineComponent`; contraste do herói (`.ss-hero .ss-kicker` a 92% e o `.ss-glass` do herói como véu escuro, muda o visual em todo produto); no celular, o valor do KPI no degrau de título e a seleção do cartão sem cobrir a data (minhasuite/meu-financeiro#219).
 - `v1.137.0` (31/12/2026): seção "v1.137.0". Menor, acréscimo: `Ss::HeroSlotComponent`/`ss_hero_attrs` (a marca do herói), par web do `SsHeroSlot` que sai do `so_app`, e o respiro do fim do conteúdo com o botão encaixado também de 1280 px em diante (minhasuite/minhas-vendas#199).
