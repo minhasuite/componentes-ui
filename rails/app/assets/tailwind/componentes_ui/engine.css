@@ -200,7 +200,7 @@
 @import "./v11370_hero_dock_web.css";
 /* v1.139.0: o cartão da guia/boleto a pagar (Ss::BoletoCardComponent), par do SsBoletoCard. */
 @import "./v11390_boleto_card_web.css";
-/* v1.140.0: a barra do AppShell e a escala cabendo em 390 px com a fonte a 1,6× (container query em rem). */
+/* v1.141.0: a barra do AppShell e a escala cabendo em 390 px com a fonte a 1,6× (container query em rem). */
 @import "./v11410_estreito_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));

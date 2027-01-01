@@ -30,7 +30,7 @@
   .ss-shell-top-brand .ss-shell-logo { flex: none; width: min(1.75rem, 32px); height: min(1.75rem, 32px); }
   /* O contador do sino sobe pouco além do botão, para ficar dentro da tela quando o sino é o último da barra. */
   .ss-shell-top .ss-bell-count { top: -2px; right: -2px; min-width: min(1.05rem, 20px); height: min(1.05rem, 20px); padding: 0 4px;
-                                 font-size: min(var(--ss-text-caption), 12px); line-height: min(1.05rem, 20px); }
+                                 font-size: min(var(--ss-text-caption), 12px); line-height: min(1.05rem, 20px); } /* ss-font: ok contador do sino com teto em px para caber no selo a 1,6× (a 1× é o caption) */
 }
 
 /* Sem espaço para o nome da marca: fica o logo (o nome segue no title= do menu e na gaveta). */
