@@ -4,7 +4,7 @@ require "tmpdir"
 
 # v1.128.0 · a trava do CSS (minhasuite/issues#451, parte 5a da #447): padding, margin, gap e scroll-padding dos CSS da
 # gem só com a escala SsSpace (4, 8, 12, 16, 24, 32, 48; acima de 48, múltiplos de 8), igual ao conferir_espacamento do
-# Flutter. Desde a v1.141.0 (parte 5c, minhasuite/issues#482) reprova todos os CSS da pasta, inclusive arquivo novo, sem
+# Flutter. Desde a v1.142.0 (parte 5c, minhasuite/issues#482) reprova todos os CSS da pasta, inclusive arquivo novo, sem
 # lista de migrados (SS_SPACE_RELATORIO=1 lista tudo o que conferiu).
 # Exceção na linha: /* ss-space: ok <motivo> */ no fim dela ou sozinha na linha de cima.
 class TravaEspacamentoTest < ActiveSupport::TestCase

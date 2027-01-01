@@ -23,7 +23,7 @@ module TravaEspacamento
 
   module_function
 
-  # Os CSS de uma pasta (todos os *.css, sem lista de inclusão): o que o teste bloqueante confere (v1.141.0).
+  # Os CSS de uma pasta (todos os *.css, sem lista de inclusão): o que o teste bloqueante confere (v1.142.0).
   def arquivos(pasta)
     Dir[File.join(pasta.to_s, "*.css")].sort
   end

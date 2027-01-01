@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.141.0
+      ref: v1.142.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.141.0
+      ref: v1.142.0
 ```
 
 ## Acesso
@@ -1292,7 +1292,7 @@ largura, raio, fonte e ícone.
   - o relógio (`.ss-clock-colon`, `.ss-clock-dot`, `.ss-clock-ampm`, `.ss-clock-sec`, `v10_casa.css`: 4 linhas em `em`
     que acompanham o tamanho do relógio);
   - o respiro em `em` do código no meio do texto (`.ss-prose code`, `v13_web.css`).
-- **Reprova todos os CSS da gem** (v1.141.0, parte 5c de minhasuite/issues#447): o teste bloqueante confere todos os
+- **Reprova todos os CSS da gem** (v1.142.0, parte 5c de minhasuite/issues#447): o teste bloqueante confere todos os
   `*.css` da pasta pelo `TravaEspacamento.arquivos` (o mesmo helper que o teste do arquivo novo usa numa pasta
   temporária), sem lista de migrados. Um CSS novo fora da escala quebra a CI na hora, com `arquivo:linha:valor`.
 
