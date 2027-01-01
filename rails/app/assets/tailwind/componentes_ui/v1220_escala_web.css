@@ -1,6 +1,6 @@
 /* v1.22.0 · Grade de escala (Ss::RosterGridComponent, par do SsRosterGrid): pessoa × dia com a 1ª coluna parada, o
    cabeçalho do dia com as marcas, a célula com sigla e cor (link) e o ponto de aviso; legenda numa linha acima.
-   Semana cabe em 1280 px sem rolagem lateral; .is-compact (quinzena) usa colunas estreitas. Abaixo de 600 px a grade
+   Semana cabe em 1280 px sem rolagem lateral; .is-compact (quinzena) usa colunas estreitas. Abaixo de 600 px (37,5rem de bloco, v1.141.0) a grade
    some e entra a lista do dia (faixa de dias + quem trabalha e quem folga). Só tokens. */
 @layer components {
   .ss-roster { display: grid; gap: .75rem; min-width: 0; --ss-roster-cell: 2.5rem; --ss-roster-col: 4.25rem; }
@@ -75,10 +75,8 @@
   .ss-roster-item-detail { font: 500 var(--ss-text-caption) var(--font-mono); color: var(--muted); text-align: right; }
   .ss-roster-item .ss-roster-dot { top: .5rem; right: auto; left: 1.75rem; }
 
-  @media (max-width: 599.98px) {
-    .ss-roster-scroll { display: none; }
-    .ss-roster-list { display: block; }
-  }
+  /* A troca grade ↔ lista do dia (abaixo de 600 px) mora no v11410_estreito_web.css desde a v1.141.0: pela largura do
+     bloco (container query em rem), que acompanha a fonte aumentada; a media query em px não acompanhava. */
 
   /* Estados: esqueleto na troca de período (turbo-frame [busy]) e erro com Tentar de novo. */
   .ss-roster-skel { display: none; }

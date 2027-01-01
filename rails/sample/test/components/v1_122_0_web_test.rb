@@ -9,7 +9,7 @@ class V11220WebTest < ComponentTest
   MARCA_MAE = %w[minhasuite minhasuite-favicon].freeze # v1.135.0 (minhasuite/issues#528)
 
   test "versão 1.122.0; seção no README, linha em Versões, tabela de helpers e paridade" do
-    assert_equal "1.140.0", ComponentesUi::VERSION
+    assert_equal "1.141.0", ComponentesUi::VERSION
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.122.0: a família de ícones da suíte (marca/icones) e os ícones do produto no head (ss_app_icons_tag)"
     assert_includes readme, "- `v1.122.0` ("

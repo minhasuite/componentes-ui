@@ -8,13 +8,13 @@ class V11360WebTest < ComponentTest
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui/v11360_attention_line_web.css").read
 
   test "versão 1.136.0; seção no README, linha em Versões, paridade, doc e catálogo" do
-    assert_equal "1.140.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.140.0"
+    assert_equal "1.141.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.141.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.136.0: a linha de avisos no web"
     assert_includes readme, "- `v1.136.0` ("
     assert_includes readme, "minhasuite/meu-gestor#257"
-    assert_includes readme, "ref: v1.140.0"
+    assert_includes readme, "ref: v1.141.0"
     assert_operator readme.index("## v1.136.0"), :<, readme.index("## v1.135.0")
     paridade = REPO.join("paridade.yml").read
     assert_includes paridade, 'SsAttentionLine: "Ss::AttentionLineComponent"'

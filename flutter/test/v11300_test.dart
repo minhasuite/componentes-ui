@@ -24,12 +24,12 @@ Widget _app(Brightness b, Widget child) => MaterialApp(
 
 void main() {
   test('versão 1.130.0; seção no README e linha em Versões', () {
-    expect(ssComponentesUiVersion, '1.140.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.140.0'));
+    expect(ssComponentesUiVersion, '1.141.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.141.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.130.0: contraste do botão primário no escuro'));
     expect(readme, contains('- `v1.130.0` ('));
-    expect(readme, contains('ref: v1.140.0'));
+    expect(readme, contains('ref: v1.141.0'));
     expect(readme.indexOf('## v1.130.0'), lessThan(readme.indexOf('## v1.129.0')));
   });
 

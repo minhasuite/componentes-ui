@@ -14,12 +14,12 @@ class V11400WebTest < ComponentTest
   ].map { |a| "#{a}.css" }.freeze
 
   test "versão 1.140.0; seção no README acima da v1.139.0 e linha em Versões" do
-    assert_equal "1.140.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.140.0"
+    assert_equal "1.141.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.141.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.140.0: os CSS v10 a v13 e v1100 a v1340 da gem na escala de espaçamento"
     assert_includes readme, "- `v1.140.0` ("
-    assert_includes readme, "ref: v1.140.0"
+    assert_includes readme, "ref: v1.141.0"
     assert_operator readme.index("## v1.140.0"), :<, readme.index("## v1.139.0")
     secao = readme[/## v1\.140\.0.*?(?=\n## v1\.139\.0)/m]
     ["minhasuite/issues#447", "minhasuite/issues#481", "SS_SPACE_RELATORIO=1", "ss-space: ok", "MIGRADOS"].each do |t|

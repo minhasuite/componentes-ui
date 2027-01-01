@@ -1,0 +1,69 @@
+/* v1.141.0 (minhasuite/issues#535) · a barra do Ss::AppShellComponent e a escala (Ss::RosterGridComponent) cabendo em
+   390 px com a fonte do navegador a 1,6×. Media query em px não acompanha a fonte aumentada (a 1,6× a tela continua com
+   390 px, mas cada botão da barra vira 64 px); por isso as duas peças viram container e apertam pela largura que sobra (a barra pela coluna .ss-shell-main),
+   em rem (que acompanha a fonte). No computador (≥ 1024 px, fonte a 1×) nenhuma regra daqui vale: a barra passa de 36rem
+   e a escala, de 37,5rem. Fora das camadas, como o v10_1_web.css, para vencer as regras de celular de lá. */
+
+/* Alvo de toque da barra estreita: até 44 px, nunca menos que o botão de hoje a 1× (o --ss-control-h da densidade em px). */
+:root, [data-ss-density="standard"] { --ss-control-px: 40px; }
+[data-ss-density="compact"] { --ss-control-px: 34px; }
+[data-ss-density="comfortable"] { --ss-control-px: 46px; }
+
+/* O container é a coluna da barra e do conteúdo (a própria barra não pode ser, porque a consulta só vale para os filhos).
+   container-type não prende o position: fixed (abas de baixo, avisos) nem o sticky da barra. */
+.ss-shell-main { container: ss-shell / inline-size; }
+
+@container ss-shell (max-width: 36rem) {
+  .ss-shell-top { --ss-shell-btn: max(min(var(--ss-control-h), 44px), var(--ss-control-px)); --ss-shell-gap: 8px;
+                  gap: var(--ss-shell-gap); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); min-height: calc(var(--ss-shell-btn) + 1rem); }
+  .ss-shell-top-end { gap: var(--ss-shell-gap); min-width: 0; }
+  /* Botões quadrados da barra: menu, busca (só a lupa), ajuda, sino, apps da suíte e o ícone do top_mobile. */
+  .ss-shell .ss-shell-top :is(.ss-shell-burger, .ss-shell-search.is-compact, .ss-shell-search, .ss-icon-btn, .ss-shell-top-mobile > .ss-btn-icon) {
+    flex: none; width: var(--ss-shell-btn); min-width: var(--ss-shell-btn); height: var(--ss-shell-btn); min-height: var(--ss-shell-btn); padding: 0;
+    justify-content: center; }
+  .ss-shell-top :is(.ss-shell-burger, .ss-shell-search, .ss-icon-btn, .ss-btn-icon) > svg { width: min(var(--ss-icon, 1.25rem), 24px); height: min(var(--ss-icon, 1.25rem), 24px); }
+  .ss-shell-top .ss-help-btn > svg { width: min(1.375rem, 26px); height: min(1.375rem, 26px); }
+  .ss-shell-top .ss-help-dot { top: min(.45rem, 7px); right: min(.45rem, 7px); width: min(.55rem, 9px); height: min(.55rem, 9px); }
+  .ss-shell-top .ss-shell-search :is(kbd, span) { display: none; }
+  /* A marca não encolhe até sumir (era o que a busca cobria): o logo fica inteiro. */
+  .ss-shell .ss-shell-top-brand { flex: 0 1 auto; }
+  .ss-shell-top-brand .ss-shell-logo { flex: none; width: min(1.75rem, 32px); height: min(1.75rem, 32px); }
+  /* O contador do sino sobe pouco além do botão, para ficar dentro da tela quando o sino é o último da barra. */
+  .ss-shell-top .ss-bell-count { top: -2px; right: -2px; min-width: min(1.05rem, 20px); height: min(1.05rem, 20px); padding: 0 4px;
+                                 font-size: min(var(--ss-text-caption), 12px); line-height: min(1.05rem, 20px); } /* ss-font: ok contador do sino com teto em px para caber no selo a 1,6× (a 1× é o caption) */
+}
+
+/* Sem espaço para o nome da marca: fica o logo (o nome segue no title= do menu e na gaveta). */
+@container ss-shell (max-width: 30rem) {
+  .ss-shell-top-brand .ss-shell-brand-name { display: none; }
+  .ss-shell .ss-shell-top-brand { flex: none; }
+}
+
+/* Barra cheia (5 ou mais itens no canto direito, ex.: olho, ajuda, sino, apps e usuário): espaço e margem menores. */
+@container ss-shell (max-width: 30rem) {
+  .ss-shell-top:has(> .ss-shell-top-end > :nth-child(5)) { --ss-shell-gap: 4px; padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+}
+/* Barra cheia em 360 px (ou 390 px com a fonte a 1,6× na densidade confortável): o botão não encolhe abaixo do de hoje,
+   então o que cede é o espaço. */
+@container ss-shell (max-width: 23.5rem) {
+  /* ss-space: ok 2 px entre botões de 40 a 46 px, a última folga antes de a barra cheia passar da tela em 360 px */
+  .ss-shell-top:has(> .ss-shell-top-end > :nth-child(5)) { --ss-shell-gap: 2px; padding-left: max(4px, env(safe-area-inset-left, 0px)); padding-right: max(4px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Escala: a trilha da grade nunca alarga pelo conteúdo (a tabela e a faixa dos dias rolam dentro do bloco) e a troca
+   grade ↔ lista do dia vale pela largura do bloco, não da tela (37,5rem = 600 px a 1×). Na camada, para o esqueleto do
+   turbo-frame[busy] continuar escondendo a lista. */
+@layer components {
+  .ss-roster { container: ss-roster / inline-size; grid-template-columns: minmax(0, 1fr); }
+  .ss-roster > *, .ss-roster-list, .ss-roster-panel { min-width: 0; }
+  @container ss-roster (max-width: 37.5rem) {
+    .ss-roster-scroll { display: none; }
+    .ss-roster-list { display: block; }
+  }
+  /* Lista do dia estreita (a fonte aumentada no celular): o horário desce para baixo do nome, que fica inteiro. */
+  @container ss-roster (max-width: 20rem) {
+    .ss-roster-item { grid-template-columns: auto minmax(0, 1fr); row-gap: 0; }
+    .ss-roster-item-detail { grid-column: 2; text-align: left; }
+    .ss-roster-item-person { width: min(2.75rem, 44px); height: min(2.75rem, 44px); }
+  }
+}
