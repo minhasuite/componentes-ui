@@ -131,7 +131,7 @@ class V11100WebTest < ComponentTest
 
   test "CSS: com o mouse o vão de antes; no gesto a faixa sai do fluxo" do
     css = TW.join("v11100_ncenter_swipe_web.css").read
-    assert_includes css, ".ss-ncenter-actions.is-swipe { gap: .1rem; }"
+    assert_includes css, ".ss-ncenter-actions.is-swipe { gap: 0; }"
     assert_includes css, "@media (hover: none), (pointer: coarse)"
     assert_includes css, "[data-ss-swipe-row] .ss-ncenter-actions.is-swipe { margin: 0; padding: 0; gap: 0; justify-content: normal; }"
   end

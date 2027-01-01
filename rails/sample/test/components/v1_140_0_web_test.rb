@@ -2,7 +2,8 @@ require "test_helper"
 require_relative "../support/trava_espacamento"
 
 # v1.140.0 · os CSS v10 a v13 e v1100 a v1340 da gem na escala de espaçamento (minhasuite/issues#481, parte 5b da #447):
-# os 31 arquivos na lista MIGRADOS da trava (trava_espacamento_test.rb), sem multiplicador quebrado, e a seção no README.
+# os 31 arquivos na trava (trava_espacamento_test.rb; a lista MIGRADOS saiu na v1.141.0), sem multiplicador quebrado,
+# e a seção no README.
 class V11400WebTest < ComponentTest
   REPO = Pathname(ComponentesUi::Engine.root).join("..")
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
@@ -28,13 +29,10 @@ class V11400WebTest < ComponentTest
     PARTE_5B.each { |a| assert_includes secao, "`#{a}`" }
   end
 
-  test "os 31 CSS da parte 5b estão na lista MIGRADOS da trava" do
+  test "os 31 CSS da parte 5b existem e passam na trava (bloqueante para todos desde a v1.141.0)" do
     assert_equal 31, PARTE_5B.size
-    migrados = Pathname(__dir__).join("trava_espacamento_test.rb").read[/MIGRADOS = %w\[(.*?)\]/m, 1].split
-    PARTE_5B.each do |a|
-      assert CSS.join(a).exist?, "#{a} existe"
-      assert_includes migrados, a
-    end
+    PARTE_5B.each { |a| assert CSS.join(a).exist?, "#{a} existe" }
+    assert_empty TravaEspacamento.conferir(PARTE_5B.map { |a| CSS.join(a).to_s }).map(&:to_s)
   end
 
   test "multiplicador quebrado de densidade saiu do respiro dos 31 CSS" do

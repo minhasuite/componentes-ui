@@ -61,7 +61,7 @@ class V28WebTest < ComponentTest
     assert_selector ".ss-day-strip-ends span", text: "ter"
     assert_selector "figcaption.ss-day-strip-title", text: "x"
     css = CSS.join("v28_web.css").read
-    assert_match(/\.ss-day-strip-days \{[^}]*gap: 3px/, css) # os dias não encostam
+    assert_match(/\.ss-day-strip-days \{[^}]*gap: 4px/, css) # os dias não encostam
   end
 
   # ── Busca solta ─────────────────────────────────────────────────────
