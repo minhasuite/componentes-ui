@@ -309,6 +309,7 @@ final _porSlug = <String, Categoria>{
     'ss-recurring-card', 'ss-pop-out-card', 'ss-level-card', 'ss-price-board', 'ss-privacy', 'ss-plan',
     'ss-split-slider', 'ss-product-card', // v1.10
     'ss-pix-card', 'ss-nfe-card', 'ss-smart-paste', 'ss-qr-image', // v1.12
+    'ss-boleto-card', // v1.139
   ])
     s: comercio,
   // Mídia e captura

@@ -233,3 +233,6 @@ export 'src/v11250/system_bars.dart' show ssEdgeToEdge, SsSystemBars;
 // v1.132.0: a luz ambiente da foto de destaque (SsAmbientLight, também pela opção ambient: do SsSliverHeader) e o
 // halo atrás do número de destaque só no escuro (SsHalo, também pela opção halo: do SsHeroCard), ui-design 6b.
 export 'src/v11320/ambient_light.dart' show SsAmbientLight, SsHalo;
+// v1.139.0: o cartão da guia/boleto a pagar (SsBoletoCard, par do Ss::BoletoCardComponent): valor, vencimento,
+// composição com total, a linha digitável em blocos com o copiar e o estado (em aberto, vencido, pago, expirado).
+export 'src/v11390/boleto_card.dart' show SsBoletoCard, SsBoletoRow, SsBoletoStatus;

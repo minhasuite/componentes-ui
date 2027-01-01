@@ -198,6 +198,8 @@
 @import "./v11360_attention_line_web.css";
 /* v1.137.0: a marca do herói (Ss::HeroSlotComponent) e o respiro do botão encaixado de 1280 px em diante. */
 @import "./v11370_hero_dock_web.css";
+/* v1.139.0: o cartão da guia/boleto a pagar (Ss::BoletoCardComponent), par do SsBoletoCard. */
+@import "./v11390_boleto_card_web.css";
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 

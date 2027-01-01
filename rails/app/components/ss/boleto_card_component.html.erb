@@ -1,0 +1,45 @@
+<%= tag.article(**root) do %>
+  <header class="ss-boleto-card-head">
+    <div class="ss-boleto-card-heading">
+      <h3 class="ss-boleto-card-title" id="<%= uid %>-title"><%= title %></h3>
+      <% if subtitle %><p class="ss-boleto-card-sub"><%= subtitle %></p><% end %>
+    </div>
+    <% if status_text %><span class="ss-badge ss-badge-<%= tone %> ss-badge-dot"><span><%= status_text %></span></span><% end %>
+  </header>
+
+  <% if amount? || due_text %>
+    <div class="ss-boleto-card-value">
+      <% if amount? %><p class="ss-boleto-card-amount"><span class="ss-sr"><%= t("boleto_card_amount") %>: </span><%= ss_amount(amount_text) %></p><% end %>
+      <% if due_text %><p class="ss-boleto-card-due"><%= due_text %></p><% end %>
+    </div>
+  <% end %>
+
+  <% if rows.any? %>
+    <dl class="ss-boleto-card-rows">
+      <% rows.each do |r| %>
+        <div><dt><%= r[:label] %></dt><dd class="num"><%= money(r[:amount_cents]) %></dd></div>
+      <% end %>
+      <% if total? %>
+        <div class="is-total"><dt><%= total_label %></dt><dd class="num"><%= amount_text %></dd></div>
+      <% end %>
+    </dl>
+  <% end %>
+
+  <% if payable? %>
+    <div class="ss-boleto-card-pay" data-controller="ss-copy" data-ss-copy-text-value="<%= digits %>" data-ss-copy-done-value="<%= t("boleto_card_copied") %>">
+      <div class="ss-boleto-card-code">
+        <span class="ss-boleto-card-label" id="<%= uid %>-line-label"><%= t("boleto") %></span>
+        <p class="ss-boleto-card-line num" id="<%= uid %>-line"><%= safe_join(blocks.map { |b| tag.span(b) }, " ") %></p>
+      </div>
+      <button type="button" class="ss-btn ss-btn-primary ss-boleto-card-copy" data-action="ss-copy#copy" data-ss-copy-target="button" aria-describedby="<%= uid %>-line" aria-live="polite"><%= ss_icon("duplicate", size: :xs) %><span data-ss-copy-target="label"><%= t("boleto_card_copy") %></span></button>
+    </div>
+  <% end %>
+
+  <% if hint %><p class="ss-boleto-card-hint"><%= hint %></p><% end %>
+
+  <% if actions? %>
+    <div class="ss-boleto-card-actions">
+      <% actions.each do |a| %><%= a %><% end %>
+    </div>
+  <% end %>
+<% end %>
