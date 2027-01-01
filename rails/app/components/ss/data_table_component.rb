@@ -66,6 +66,10 @@ module Ss
   # inteiro) ou :numero (o valor desse campo entra no "Selecionar %{name}"). Sem texto, "Selecionar linha N" (N =
   # a posição na página, nunca o id). Textos em componentes_ui.data_table.select_named / select_row.
   #
+  # v1.139.0 (meu-contador#3): selectable_if: ->(row) { ... } deixa a caixa só nas linhas que podem entrar no lote; as
+  # outras ficam com a célula vazia (o "selecionar todas" marca só as que têm caixa). Só web: o SsDataTable do Flutter
+  # não tem seleção.
+  #
   # max_height: a altura da caixa que rola, com o cabeçalho fixo ("28rem", "70vh"). Sem max_height (padrão desde a
   # v1.29.0; antes era uma caixa de 70vh) ou com max_height: "none" (v1.16.3), a tabela cresce com a página: sem
   # rolagem vertical interna (a página tem uma rolagem só) e sem cabeçalho fixo; a rolagem de lado continua na caixa.
@@ -97,7 +101,8 @@ module Ss
     def initialize(rows:, id:, caption:, sort: nil, dir: nil, sort_rows: false, selectable: false, bulk_url: nil,
                    row_id: :id, density: :comfortable, pagination: nil, params: nil, empty: nil, currency: nil,
                    max_height: nil, show_caption: false, tools: true, row_attrs: nil, empty_art: true, select_name: "ids[]",
-                   bulk_method: :post, row_href: nil, flat: false, stack: true, mobile: :cards, select_label: nil, **opts)
+                   bulk_method: :post, row_href: nil, flat: false, stack: true, mobile: :cards, select_label: nil,
+                   selectable_if: nil, **opts)
       super(**opts)
       @rows = rows.to_a
       @id = id
@@ -131,6 +136,7 @@ module Ss
       raise ArgumentError, "mobile: #{mobile.inspect} (use :cards ou :compact)" unless MOBILE.include?(@mobile)
 
       @select_label = select_label
+      @selectable_if = selectable_if
 
       @totals = {}
       @columns = []
@@ -323,6 +329,9 @@ module Ss
     def bulk? = !@bulk.nil?
     def bulk_html = capture_block(@bulk)
     def selectable? = @selectable
+    # v1.139.0: só a linha em que selectable_if: (Proc) dá verdadeiro tem a caixa; as outras ficam com a célula vazia e o
+    # "selecionar todas" não as marca (ex.: a competência já paga do DAS, meu-contador#3).
+    def row_selectable?(row) = @selectable_if.nil? || @selectable_if.call(row)
     def span = @columns.size + (@selectable ? 1 : 0) + (expansion? ? 1 : 0)
     def row_key(row, i) = (value_of(row, @row_id) || i).to_s
     def form_id = "#{@id}-bulk"

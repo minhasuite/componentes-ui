@@ -688,6 +688,9 @@ usa. Serve também às contas do Meu Financeiro e aos títulos do Minhas Vendas.
   "Pago") e `:expired` (neutro, "Expirado"); `status_label:`/`statusLabel:` troca o texto. Sem status, sem selo. Pago e
   expirado tiram a linha e o copiar (o valor fica) e trocam a dica ("Já está pago…", "Passou do prazo…"); gerar outra
   guia é ação do produto. `hint: false`/`""` (Flutter `''`) tira a dica.
+- **Tabela com seleção por linha (só web):** `Ss::DataTableComponent(selectable_if: ->(row) { ... })` deixa a caixa só
+  nas linhas que podem entrar no lote (a competência já paga do DAS fica sem caixa); o "selecionar todas" marca só essas.
+  O `SsDataTable` do Flutter não tem seleção (o app marca na própria lista).
 - **Textos** pt/en/es: `componentes_ui.br.boleto_card_*` na gem ↔ `SsBrStrings.boletoCard*` (campos novos com padrão em
   pt, sem quebrar quem monta o `SsBrStrings` à mão).
 

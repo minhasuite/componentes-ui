@@ -166,4 +166,19 @@ class V11390WebTest < ComponentTest
     erros = TravaEspacamento.conferir_texto(css, "v11390_boleto_card_web.css")
     assert_empty erros, erros.map(&:to_s).join("\n")
   end
+
+  test "tabela: selectable_if deixa a caixa só nas linhas que podem entrar no lote" do
+    rows = [{ id: 1, mes: "Janeiro", pago: true }, { id: 2, mes: "Fevereiro", pago: false }, { id: 3, mes: "Março", pago: false }]
+    render_inline(Ss::DataTableComponent.new(rows:, id: "das", caption: "x", selectable: true, bulk_url: "/das/confirmar",
+                                             selectable_if: ->(r) { !r[:pago] }, params: {})) do |t|
+      t.column(:mes, "Competência")
+      t.bulk_actions { "<button>Gerar</button>".html_safe }
+    end
+    assert_selector "tbody td.ss-dt-check", count: 3
+    assert_selector "tbody input[type=checkbox][name='ids[]']", count: 2
+    assert_no_selector "tbody input[type=checkbox][value='1']"
+    assert_selector "tbody input[type=checkbox][value='2'][aria-label='Selecionar Fevereiro']"
+    render_inline(Ss::DataTableComponent.new(rows:, id: "t", caption: "x", selectable: true, bulk_url: "/l", params: {})) { |t| t.column(:mes, "M") }
+    assert_selector "tbody input[type=checkbox]", count: 3
+  end
 end
