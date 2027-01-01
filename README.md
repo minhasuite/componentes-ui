@@ -686,8 +686,8 @@ perto, empate vai para o maior, abaixo de 2 px vai para 0) e as contas com a den
   relatório saíram de `trava_espacamento_test.rb`; o teste bloqueante lê a pasta pelo helper
   `TravaEspacamento.arquivos` (`test/support/trava_espacamento.rb`, a regra não mudou), um teste prova que um CSS novo
   com `padding: 10px` numa pasta temporária dá achado pelo mesmo caminho, e outro confere que o helper lê os mesmos
-  arquivos que `Dir[CSS.join("*.css")]`. O teto de exceções (`/* ss-space: ok <motivo> */`) conta todos os CSS: 12 do
-  teto de 20, nenhuma nova nesta versão (lista na seção "A trava do CSS" da v1.128.0).
+  arquivos que `Dir[CSS.join("*.css")]`. O teto de exceções (`/* ss-space: ok <motivo> */`) conta todos os CSS: 13 do
+  teto de 20, nenhuma nova nesta versão (a 13ª é a da barra do AppShell, da v1.141.0; lista na seção "A trava do CSS" da v1.128.0).
 - **Nas telas dos produtos a diferença é de poucos px** (a maioria anda 1 a 4 px). Peças que mudaram **mais de 4 px**:
   - `.ss-auth-poster` (entrada "Cartaz + papel", `v170_cartaz_web`): o vão do cartaz de `40px` para `48px`.
   - `.ss-auth-wall .ss-auth-head` (folhinha de parede, `v22_web`): o respiro de cima de `40px` para `48px`; o
@@ -1281,8 +1281,8 @@ largura, raio, fonte e ícone.
   .ss-ai-card { position: relative; padding: 1.5px; /* ss-space: ok espessura da borda em degradê */
   ```
 
-  Até 20 em todos os CSS da gem (o teste conta as marcas de todos os arquivos). Hoje são 12 (a v1.140.0
-  contou 13, mas o relógio tem 4 linhas e não 5):
+  Até 20 em todos os CSS da gem (o teste conta as marcas de todos os arquivos). Hoje são 13 (a v1.140.0
+  contou 13, mas o relógio tem 4 linhas e não 5; a 13ª veio na v1.141.0):
   - a malha do mapa de calor (`.ss-heat`, 3 px, `engine.css`);
   - as divisórias de 2 px das barras segmentadas (`.ss-proportion` em `engine.css`, `.ss-allot-bar` em `v09_forms.css`);
   - a borda em degradê do `.ss-ai-card` (1,5 px, `v09_cards.css`);
@@ -1291,7 +1291,9 @@ largura, raio, fonte e ícone.
   - a compensação de 1 px da borda de 2 px do aviso não lido (`.ss-notice.is-unread`, `v10_casa.css`);
   - o relógio (`.ss-clock-colon`, `.ss-clock-dot`, `.ss-clock-ampm`, `.ss-clock-sec`, `v10_casa.css`: 4 linhas em `em`
     que acompanham o tamanho do relógio);
-  - o respiro em `em` do código no meio do texto (`.ss-prose code`, `v13_web.css`).
+  - o respiro em `em` do código no meio do texto (`.ss-prose code`, `v13_web.css`);
+  - os 2 px entre os botões da barra cheia do AppShell com até 23,5rem de coluna (`.ss-shell-top`,
+    `v11410_estreito_web.css`, v1.141.0).
 - **Reprova todos os CSS da gem** (v1.142.0, parte 5c de minhasuite/issues#447): o teste bloqueante confere todos os
   `*.css` da pasta pelo `TravaEspacamento.arquivos` (o mesmo helper que o teste do arquivo novo usa numa pasta
   temporária), sem lista de migrados. Um CSS novo fora da escala quebra a CI na hora, com `arquivo:linha:valor`.
@@ -7998,7 +8000,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
-- `v1.142.0` (01/01/2027): seção "v1.142.0". Menor, visual: os CSS `v14_*` em diante da gem (38 arquivos com achado) na escala de espaçamento e a trava do CSS bloqueante para todos os CSS da gem, sem lista de migrados, com 12 exceções do teto de 20 (minhasuite/issues#482).
+- `v1.142.0` (01/01/2027): seção "v1.142.0". Menor, visual: os CSS `v14_*` em diante da gem (38 arquivos com achado) na escala de espaçamento e a trava do CSS bloqueante para todos os CSS da gem, sem lista de migrados, com 13 exceções do teto de 20 (minhasuite/issues#482).
 - `v1.141.0` (01/01/2027): seção "v1.141.0". Menor, só CSS do web: a barra do `Ss::AppShellComponent` e a escala (`Ss::RosterGridComponent`) cabem em 390 px com a fonte a 1,6× (container query em rem: botões a 44 px, espaço menor, nome da marca fora na barra estreita, grade e faixa dos dias rolando no próprio bloco e a troca grade ↔ lista pela largura do bloco); **a barra e a escala mudam no celular em todo produto que subir a tag**, nada muda no computador a 1× (minhasuite/issues#535).
 - `v1.140.0` (01/01/2027): seção "v1.140.0". Menor, visual: os CSS `v10_*` a `v13_*` e `v1100`–`v1340` da gem (31 arquivos) na escala de espaçamento e na lista `MIGRADOS` da trava do CSS, com 13 exceções no total (parte 5b de minhasuite/issues#447, card minhasuite/issues#481).
 - `v1.139.0` (01/01/2027): seção "v1.139.0". Menor, acréscimo: `SsBoletoCard` ↔ `Ss::BoletoCardComponent`, o cartão da guia/boleto a pagar (valor com centavos menores, vencimento, composição com total, linha digitável em blocos com "Copiar código" e o estado em aberto, vencido, pago ou expirado), par novo no `paridade.yml` (minhasuite/meu-contador#3).
