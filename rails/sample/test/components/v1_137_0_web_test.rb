@@ -9,12 +9,12 @@ class V11370WebTest < ComponentTest
   CSS = ROOT.join("app/assets/tailwind/componentes_ui/v11370_hero_dock_web.css").read
 
   test "versão 1.137.0; seção no README, linha em Versões, paridade, doc, catálogo e CSS" do
-    assert_equal "1.142.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.142.0"
+    assert_equal "1.143.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.143.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.137.0: a marca do herói no web"
     assert_includes readme, "- `v1.137.0` ("
-    assert_includes readme, "ref: v1.142.0"
+    assert_includes readme, "ref: v1.143.0"
     assert_operator readme.index("## v1.137.0"), :<, readme.index("## v1.136.0")
     paridade = YAML.load_file(REPO.join("paridade.yml"))
     assert_equal ["Ss::HeroSlotComponent", "helper:ss_hero_attrs"], paridade["pares"]["SsHeroSlot"]

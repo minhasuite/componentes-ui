@@ -1,0 +1,31 @@
+/* v1.143.0 · fonte grande do navegador (html { font-size: 160% } em 390 px; minhasuite/issues#536, achado de
+   meu-financeiro#216). Só vale quando falta espaço: a 100% tudo cabe e nada muda. A barra do topo do AppShell já cabe
+   desde a v1.141.0 (v11410_estreito_web.css, minhasuite/issues#535); aqui ficam as peças que ainda alargavam a página
+   nas telas do meu-financeiro.
+   - Linha de progresso (Ss::ProgressRowComponent): cabeça e pé quebram linha; o rótulo quebra o texto em vez de
+     reticências e o percentual desce só quando nem 8rem de rótulo cabem; "R$ x de R$ y" e a legenda descem inteiros.
+   - Barra de filtros (Ss::FilterBarComponent) e tabela (Ss::DataTableComponent): os filhos da grade não crescem pelo
+     conteúdo (min-width: 0); o campo da busca tinha a largura intrínseca do <input> e a tabela empilhada do celular
+     crescia pela linha mais longa. O texto longo da célula fica com a reticência que já tinha.
+   - Faixa de KPIs (Ss::KpiStripComponent) no celular: abaixo de 21rem de largura (o rem acompanha a fonte: 336 px a
+     100%, 538 px a 160%) cada indicador ocupa a linha inteira, com o fio entre eles em cima; em duas colunas o valor em
+     dinheiro passava da borda. A 100% em 390 px a faixa tem 356 px e segue em duas colunas. */
+@layer components {
+  .ss-progress-row-head, .ss-progress-row-foot { flex-wrap: wrap; row-gap: .25rem; }
+  .ss-progress-row-head > *, .ss-progress-row-foot > * { min-width: 0; overflow-wrap: anywhere; }
+  .ss-progress-row-label { flex: 1 1 8rem; }
+  .ss-progress-row-label > span:last-child { white-space: normal; overflow: visible; }
+  .ss-progress-row-pct { flex: none; }
+
+  .ss-filterbar > *, .ss-dt > * { min-width: 0; }
+
+  @media (max-width: 639px) {
+    .ss-dt:where(:not(.is-scroll)) .ss-table tbody { grid-template-columns: minmax(0, 1fr); }
+    .ss-dt:where(:not(.is-scroll)) .ss-table td > * { min-width: 0; }
+    .ss-kpis { container: ss-kpis / inline-size; }
+    @container ss-kpis (max-width: 21rem) {
+      .ss-kpis > .ss-kpi { grid-column: 1 / -1; border-left: 0; }
+      .ss-kpis > .ss-kpi + .ss-kpi { border-top: 1px solid var(--line); }
+    }
+  }
+}

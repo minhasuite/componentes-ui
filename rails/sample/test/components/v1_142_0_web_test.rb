@@ -9,14 +9,14 @@ class V11420WebTest < ComponentTest
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
 
   test "versão 1.142.0; seção no README acima da v1.141.0 e linha em Versões" do
-    assert_equal "1.142.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.142.0"
-    assert_includes REPO.join("flutter/lib/src/version.dart").read, "'1.142.0'"
-    assert_includes Rails.root.join("Gemfile.lock").read, "componentes_ui (1.142.0)"
+    assert_equal "1.143.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.143.0"
+    assert_includes REPO.join("flutter/lib/src/version.dart").read, "'1.143.0'"
+    assert_includes Rails.root.join("Gemfile.lock").read, "componentes_ui (1.143.0)"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.142.0: os CSS v14 em diante na escala de espaçamento e a trava do CSS bloqueante para todos"
     assert_includes readme, "- `v1.142.0` ("
-    assert_includes readme, "ref: v1.142.0"
+    assert_includes readme, "ref: v1.143.0"
     assert_operator readme.index("## v1.142.0"), :<, readme.index("## v1.141.0")
     secao = readme[/## v1\.142\.0.*?(?=\n## v1\.141\.0)/m]
     ["minhasuite/issues#447", "minhasuite/issues#482", "ss-space: ok", "mais de 4 px", "Nenhum produto precisa subir"].each do |t|

@@ -30,7 +30,7 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   test('versão 1.116.0', () {
-    expect(ssComponentesUiVersion, '1.142.0');
+    expect(ssComponentesUiVersion, '1.143.0');
   });
 
   group('SsChartScale (os mesmos casos do ComponentesUi::ChartScale)', () {

@@ -69,6 +69,10 @@ class SsListItem extends StatelessWidget {
   /// v0.20: pinta o valor no tom (o [valueColor], se houver, ganha).
   final SsTone? valueTone;
 
+  /// v1.143.0: escala de texto a partir da qual [value] e [valueCaption] descem para baixo do título e do
+  /// subtítulo, alinhados à esquerda; abaixo dela, o valor fica à direita, como sempre.
+  static const double bigTextScale = 1.3;
+
   final String title;
   final IconData? icon;
 
@@ -102,6 +106,25 @@ class SsListItem extends StatelessWidget {
     final d = SsDensity.of(context);
     final cor = tone ?? c.accent;
     final lead = leading ?? (icon == null ? null : SsIconTile(icon!, tone: cor));
+    // v1.143.0: a partir de 1,3× de texto o valor e a legenda vão para a coluna do título (ver [bigTextScale]).
+    final valorEmbaixo = value != null && MediaQuery.textScalerOf(context).scale(1) >= bigTextScale;
+    List<Widget> valor() => [
+      Text(
+        value!,
+        style: AppTheme.number(
+          context,
+          size: d.font(AppType.body),
+          color: valueColor ?? valueTone?.colors(context).text ?? c.ink,
+        ),
+      ),
+      if (valueCaption != null) ...[
+        const SizedBox(height: SsSpace.fine),
+        Text(
+          valueCaption!,
+          style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
+        ),
+      ],
+    ];
     final item = InkWell(
       onTap: onTap,
       onLongPress: contextActions.isEmpty ? onLongPress : null,
@@ -135,31 +158,15 @@ class SsListItem extends StatelessWidget {
                       ),
                     ),
                   ],
+                  // v1.143.0: com fonte grande (escala ≥ 1,3×) o valor desce para baixo do título, alinhado à
+                  // esquerda, e nunca é cortado (dinheiro); ao lado, espremia o título em 360 dp.
+                  if (valorEmbaixo) ...[const SizedBox(height: SsSpace.fine), ...valor()],
                 ],
               ),
             ),
-            if (value != null) ...[
+            if (value != null && !valorEmbaixo) ...[
               SizedBox(width: d.gap),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    value!,
-                    style: AppTheme.number(
-                      context,
-                      size: d.font(AppType.body),
-                      color: valueColor ?? valueTone?.colors(context).text ?? c.ink,
-                    ),
-                  ),
-                  if (valueCaption != null) ...[
-                    const SizedBox(height: SsSpace.fine),
-                    Text(
-                      valueCaption!,
-                      style: TextStyle(color: c.muted, fontSize: d.font(AppType.caption)),
-                    ),
-                  ],
-                ],
-              ),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: valor()),
             ],
             if (trailing != null) ...[SizedBox(width: d.gap - SsSpace.fine), trailing!],
           ],
