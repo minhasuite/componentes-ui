@@ -6,8 +6,8 @@
   .ss-bell-list > li.has-actions { display: grid; border-radius: var(--r-field); }
   .ss-bell-list > li.has-actions:hover { background: var(--field); }
   .ss-bell-list > li.has-actions > .ss-bell-item:hover { background: transparent; }
-  .ss-bell-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin-top: -.25rem; padding: 0 .65rem .6rem; }
-  .ss-bell-actions.has-icon { padding-left: calc(.65rem + var(--ss-icon-tile) + .65rem); }
+  .ss-bell-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .5rem; margin-top: -.25rem; padding: 0 .75rem .5rem; }
+  .ss-bell-actions.has-icon { padding-left: calc(.75rem + var(--ss-icon-tile) + .75rem); }
   .ss-bell-actions .ss-btn { max-width: 100%; }
   .ss-bell-actions .ss-btn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }

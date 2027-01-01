@@ -3,5 +3,5 @@
    do nome, como no SsSegmented do app (o .ss-seg > * empilha ícone e texto por padrão). */
 @layer components {
   .ss-ncenter-tabs { margin-bottom: .5rem; max-width: 28rem; }
-  .ss-ncenter-tabs .ss-seg > * { display: flex; align-items: center; justify-content: center; gap: .375rem; }
+  .ss-ncenter-tabs .ss-seg > * { display: flex; align-items: center; justify-content: center; gap: .5rem; }
 }

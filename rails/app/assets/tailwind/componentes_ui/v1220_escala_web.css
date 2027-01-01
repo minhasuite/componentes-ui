@@ -18,9 +18,9 @@
   :is(.ss-roster-code, .ss-roster-cell)[data-tone="muted"] { background: var(--field); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
   :is(.ss-roster-code, .ss-roster-cell)[data-tone="neutral"] { background: var(--field); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
 
-  .ss-roster-legend { display: flex; flex-wrap: wrap; gap: .375rem 1rem; margin: 0; padding: 0; list-style: none;
+  .ss-roster-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: 0; list-style: none;
                       font-size: var(--ss-text-caption); color: var(--muted); }
-  .ss-roster-legend li { display: inline-flex; align-items: center; gap: .375rem; }
+  .ss-roster-legend li { display: inline-flex; align-items: center; gap: .5rem; }
 
   /* Grade */
   .ss-roster-scroll { overflow-x: auto; min-width: 0; }
@@ -55,8 +55,8 @@
 
   /* Lista do dia (celular) */
   .ss-roster-list { display: none; }
-  .ss-roster-strip { display: flex; gap: .375rem; overflow-x: auto; padding-block: .125rem; scrollbar-width: none; }
-  .ss-roster-pill { flex: 1 0 2.9rem; min-height: 3.5rem; display: grid; justify-items: center; align-content: center; gap: 2px; border-radius: 999px;
+  .ss-roster-strip { display: flex; gap: .5rem; overflow-x: auto; padding-block: .25rem; scrollbar-width: none; }
+  .ss-roster-pill { flex: 1 0 2.9rem; min-height: 3.5rem; display: grid; justify-items: center; align-content: center; gap: 4px; border-radius: 999px;
                     border: 0; background: var(--field); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-2); cursor: pointer; position: relative; }
   .ss-roster-pill small { font-size: var(--ss-text-caption); font-weight: 700; color: var(--muted); text-transform: lowercase; }
   .ss-roster-pill b { font-size: var(--ss-text-body); color: var(--ink); }
@@ -68,7 +68,7 @@
   .ss-roster-panel-title { margin: .75rem 0 .25rem; font-size: var(--ss-text-detail); font-weight: 800; color: var(--ink); }
   .ss-roster-items { margin: 0; padding: 0; list-style: none; }
   .ss-roster-item { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; min-height: 3rem;
-                    padding: .375rem .25rem; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+                    padding: .5rem .25rem; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
   .ss-roster-items li:last-child .ss-roster-item { border-bottom: 0; }
   a.ss-roster-item:hover { background: var(--field); }
   .ss-roster-item-name { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

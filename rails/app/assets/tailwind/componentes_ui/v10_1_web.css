@@ -8,11 +8,11 @@
   .ss-shell-logo.has-mark { display: grid; place-items: center; overflow: hidden; background: none; box-shadow: none; }
   .ss-shell-logo.has-mark > :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: contain; }
   /* brand_url: a marca + nome viram um link (mesmo desenho). */
-  .ss-shell-brand-link { display: flex; align-items: center; gap: .6rem; flex: 1; min-width: 0; color: inherit; text-decoration: none; border-radius: 12px; }
+  .ss-shell-brand-link { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 0; color: inherit; text-decoration: none; border-radius: 12px; }
   .ss-shell-brand-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-brand-link { flex: none; }
   /* Linha divisória ({ separator: true }). */
-  .ss-shell-sep { margin: .45rem .55rem; border: 0; border-top: 1px solid rgba(255, 255, 255, .1); }
+  .ss-shell-sep { margin: .5rem .5rem; border: 0; border-top: 1px solid rgba(255, 255, 255, .1); }
   /* Marca na barra de cima: só no celular (no desktop está no menu). */
   .ss-shell-top-brand { display: none; align-items: center; gap: .5rem; min-width: 0; color: var(--ink); text-decoration: none; font-weight: 800; }
   .ss-shell-top-brand .ss-shell-logo { width: 1.75rem; height: 1.75rem; border-radius: 9px; }
@@ -33,7 +33,7 @@
   .ss-empty-art.is-custom > :is(img, svg) { display: block; width: 100%; height: auto; }
 
   /* ── .ss-menu: botão de texto (summary.ss-menu-btn) e itens em form > button (button_to) ── */
-  .ss-menu > summary.ss-menu-btn { display: inline-flex; align-items: center; gap: .4rem; width: auto; height: var(--ss-control-h); padding: 0 calc(var(--ss-pad-x) * .75) 0 var(--ss-pad-x);
+  .ss-menu > summary.ss-menu-btn { display: inline-flex; align-items: center; gap: .5rem; width: auto; height: var(--ss-control-h); padding: 0 var(--ss-gap) 0 var(--ss-pad-x);
                                    border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 var(--ss-text-detail) var(--font-sans); }
   .ss-menu > summary.ss-menu-btn svg { width: calc(var(--ss-icon) * .95); height: calc(var(--ss-icon) * .95); color: var(--muted); transition: rotate var(--ss-dur-medium) var(--ss-bounce); }
   .ss-menu[open] > summary.ss-menu-btn svg:last-child { rotate: 180deg; }
@@ -41,7 +41,7 @@
   .ss-menu > summary.ss-menu-btn + * { left: 0; right: auto; --ss-menu-start: 1; }
   .ss-menu.is-end > summary.ss-menu-btn + * { left: auto; right: 0; --ss-menu-start: 0; }
   .ss-menu > :not(summary) > form { display: block; margin: 0; }
-  .ss-menu > :not(summary) > form > :is(button, input[type="submit"]) { display: flex; align-items: center; gap: .6rem; width: 100%; padding: calc(var(--ss-row-py) * .73) calc(var(--ss-pad-x) * .7); border: 0;
+  .ss-menu > :not(summary) > form > :is(button, input[type="submit"]) { display: flex; align-items: center; gap: .5rem; width: 100%; padding: var(--ss-pad-y) var(--ss-gap); border: 0;
                                    border-radius: calc(var(--r-field) - 2px); background: none; color: var(--ink); font: 600 var(--ss-text-detail) var(--font-sans); text-align: left; cursor: pointer; }
   .ss-menu > :not(summary) > form > :is(button, input[type="submit"]):is(:hover, :focus-visible) { background: var(--field); }
   .ss-menu > :not(summary) > form > .is-danger, .ss-menu > :not(summary) > form.is-danger > button,
@@ -75,8 +75,8 @@
   .ss-option-card.is-link[aria-current="true"] .ss-option-card-icon { background: var(--accent); color: #fff; }
 
   /* ── Ss::JobProgressComponent(stages:): etapas com tempo ── */
-  .ss-job-stages { display: grid; gap: .1rem; margin: 0; padding: 0; list-style: none; font-size: var(--ss-text-detail); }
-  .ss-job-stages li { display: flex; align-items: center; gap: .6rem; padding: calc(var(--ss-row-py) * .53) 0; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  .ss-job-stages { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; font-size: var(--ss-text-detail); }
+  .ss-job-stages li { display: flex; align-items: center; gap: .5rem; padding: var(--ss-pad-y) 0; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
   .ss-job-stages li:first-child { border-top: 0; }
   .ss-job-stage-ico { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; flex: none; border-radius: 50%; background: var(--success-soft, color-mix(in srgb, var(--success) 15%, transparent)); color: var(--success); }
   .ss-job-stage-ico svg { width: .85rem; height: .85rem; }
@@ -90,7 +90,7 @@
   .ss-job-stages .is-failed .ss-job-stage-name { color: var(--danger); }
   .ss-job-stage-time { flex: none; font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-job-stage-total { font-weight: 800; }
-  .ss-job-stage-total .ss-job-stage-name { padding-left: 1.95rem; font-weight: 800; }
+  .ss-job-stage-total .ss-job-stage-name { padding-left: 2rem; font-weight: 800; }
   .ss-job-stage-total .ss-job-stage-time { color: var(--ink); font-weight: 700; }
 
   /* ── Ss::DeviceTileComponent(action_url:): tile de aperto (o botão cobre o tile) ── */
@@ -109,20 +109,20 @@
   .ss-device:has(.ss-device-press:active:not(:disabled)) .ss-device-run { background: var(--tone); color: #fff; }
 
   /* ── Ss::CameraTileComponent(status:): selo de texto ao lado do título ── */
-  .ss-cam-status { display: inline-flex; align-items: center; flex: none; max-width: 50%; padding: .18rem .5rem; border-radius: 999px; overflow: hidden;
+  .ss-cam-status { display: inline-flex; align-items: center; flex: none; max-width: 50%; padding: .25rem .5rem; border-radius: 999px; overflow: hidden;
                    background: rgba(0, 0, 0, .5); color: #fff; font-size: var(--ss-text-caption); font-weight: 800; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
 
   /* ── Ss::AgendaComponent: faixa dos eventos de dia inteiro (all_day: true) ── */
   .ss-agenda-allday { display: grid; grid-template-columns: var(--gutter) repeat(var(--days), 1fr); gap: .25rem; align-items: start;
                       margin-bottom: .75rem; padding-bottom: .5rem; border-bottom: 1.5px solid var(--line); }
-  .ss-agenda-allday-label { padding-top: .35rem; font-size: var(--ss-text-caption); font-weight: 700; line-height: 1.2; color: var(--muted); }
+  .ss-agenda-allday-label { padding-top: .25rem; font-size: var(--ss-text-caption); font-weight: 700; line-height: 1.2; color: var(--muted); }
   .ss-agenda-allday-col { display: grid; gap: .25rem; align-content: start; min-width: 0; margin: 0; padding: 0; list-style: none; }
   .ss-agenda-event.is-all-day { position: static; padding: 0; }
-  .ss-agenda-event.is-all-day .ss-agenda-in { height: auto; padding: .3rem .55rem; border-radius: 10px; }
+  .ss-agenda-event.is-all-day .ss-agenda-in { height: auto; padding: .25rem .5rem; border-radius: 10px; }
 }
 
 /* ── Paleta: subtítulo e sugestão (fora das camadas, como o .ss-command) ── */
-.ss-command-text { display: grid; min-width: 0; gap: .05rem; }
+.ss-command-text { display: grid; min-width: 0; gap: 0; }
 .ss-command-sub { font-size: var(--ss-text-caption); font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ss-command-item.is-fill { cursor: pointer; }
 .ss-command-item.is-fill::after { content: ""; flex: none; width: 1rem; height: 1rem; margin-left: auto; background: var(--muted);
@@ -134,14 +134,14 @@
 /* Celular: a marca aparece na barra de cima; recolhido não vale na gaveta (volta o desenho aberto). */
 @media (max-width: 1023px) {
   .ss-shell .ss-shell-top-brand { display: inline-flex; }
-  :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-brand { flex-direction: row; padding-inline: .35rem; }
+  :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-brand { flex-direction: row; padding-inline: .25rem; }
   :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-initial { display: none; }
   :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-collapse { rotate: none; }
-  :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-badge { position: static; min-width: 1.25rem; height: auto; padding: 0 .35rem; font-size: var(--ss-text-caption); }
-  :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-nav summary { height: auto; margin-top: .6rem; padding: .45rem .75rem; justify-content: flex-start; }
+  :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-badge { position: static; min-width: 1.25rem; height: auto; padding: 0 .25rem; font-size: var(--ss-text-caption); }
+  :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-nav summary { height: auto; margin-top: .5rem; padding: .5rem .75rem; justify-content: flex-start; }
   :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-nav summary::before { content: none; }
   :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-nav summary .ss-chev { display: revert; }
-  :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-tenant > summary { justify-content: flex-start; padding-inline: .55rem; }
+  :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-tenant > summary { justify-content: flex-start; padding-inline: .5rem; }
   :is(.ss-shell[data-collapsed], html[data-ss-shell-collapsed] .ss-shell) .ss-shell-brand-link { flex: 1; }
 }
 @media (max-width: 420px) {

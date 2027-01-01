@@ -5,7 +5,7 @@
 @layer components {
   .ss-dt-empty.is-state > td { text-align: center; }
   .ss-dt-empty.is-state .ss-empty-state { padding-block: 2rem; }
-  .ss-dt-empty.is-state .ss-empty-state.is-compact { padding-block: 1.25rem; }
+  .ss-dt-empty.is-state .ss-empty-state.is-compact { padding-block: 1.5rem; }
   .ss-dt-empty.is-state .ss-empty-state p { max-width: 32ch; margin-inline: auto; }
 
   @media (max-width: 639px) {
