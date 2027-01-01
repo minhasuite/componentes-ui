@@ -1,5 +1,6 @@
 /* v1.72.0 (meu-financeiro#172): o rodapé de um item do Ss::AiInboxComponent (footer:), par do SsAiInboxItem(footer:).
    Fica sob a linha, fora do link, alinhado ao título (o .ss-item-icon ocupa a coluna da esquerda). */
 @layer components {
-  .ss-ai-inbox-footer { min-width: 0; padding: 0 .25rem calc(var(--ss-row-py) * .8) calc(var(--ss-icon-tile) + 2px + var(--ss-gap) + .25rem); }
+  .ss-ai-inbox-footer { --ss-item-icon-w: calc(var(--ss-icon-tile) + 2px); /* a largura do .ss-item-icon (engine.css) */
+    min-width: 0; padding: 0 .25rem var(--ss-pad-y) calc(var(--ss-item-icon-w) + var(--ss-gap) + .25rem); }
 }

@@ -5,7 +5,7 @@
 @layer components {
   .ss-pagination.is-counted { justify-content: flex-end; row-gap: .5rem; }
   .ss-pagination.is-counted > .ss-dt-total { padding: 0; white-space: nowrap; }
-  .ss-pagination.is-inset { margin-top: 0; border-top: 1px solid var(--line); padding: .75rem 1.25rem; }
+  .ss-pagination.is-inset { margin-top: 0; border-top: 1px solid var(--line); padding: .75rem 1.5rem; }
 
   @media (max-width: 639.98px) {
     .ss-pagination.is-counted { justify-content: center; }

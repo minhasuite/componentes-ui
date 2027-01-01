@@ -9,7 +9,7 @@
   .ss-feedback-vote-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
 
   /* O botão: pílula com o polegar e o rótulo em texto. */
-  .ss-feedback-vote-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--ss-control-h-sm); padding: 0 .875rem;
+  .ss-feedback-vote-btn { display: inline-flex; align-items: center; gap: .5rem; min-height: var(--ss-control-h-sm); padding: 0 1rem;
                           border: 1px solid var(--line); border-radius: 999px; background: var(--field); color: var(--ink-2);
                           font: inherit; font-size: var(--ss-text-detail); font-weight: 700; white-space: nowrap; cursor: pointer;
                           transition: background-color var(--ss-dur-short) ease, border-color var(--ss-dur-short) ease, color var(--ss-dur-short) ease; }

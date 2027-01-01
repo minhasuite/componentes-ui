@@ -33,7 +33,7 @@
 
   /* O cartaz: a cor cheia com as duas manchas da paleta (o fundo das capas dos vídeos). */
   .ss-auth-poster { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column;
-                    justify-content: space-between; gap: 40px; padding: clamp(24px, 4vw, 56px);
+                    justify-content: space-between; gap: 48px; padding: clamp(24px, 4vw, 56px);
                     background: var(--ss-poster); color: var(--ss-poster-ink); }
   .ss-auth-poster::before { content: ""; position: absolute; z-index: -1; width: 1100px; height: 1100px; border-radius: 50%;
                             right: -320px; top: -680px; pointer-events: none;
@@ -49,11 +49,11 @@
   .ss-auth-poster .ss-auth-brand { align-self: flex-start; text-align: left; color: var(--ss-poster-ink); }
   .ss-auth-poster .ss-auth-brand b { color: color-mix(in srgb, var(--brand-from) 40%, var(--on-accent)); }
   .ss-auth-poster :focus-visible { outline: 3px solid var(--on-accent); outline-offset: 3px; border-radius: 4px; }
-  .ss-auth-product { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 16px; font-weight: 800; font-size: var(--ss-text-title); line-height: 1.2; }
+  .ss-auth-product { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 16px; font-weight: 800; font-size: var(--ss-text-title); line-height: 1.2; }
   .ss-auth-product .ss-icon { width: 1.5rem; height: 1.5rem; }
   .ss-auth-slogan { margin: 0; max-width: 11ch; font-family: var(--ss-font-display); font-weight: 900; line-height: .9;
                     letter-spacing: -.01em; font-size: var(--ss-text-stat-num); text-wrap: balance; overflow-wrap: break-word; }
-  .ss-auth-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 0; color: var(--ss-poster-ink);
+  .ss-auth-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; color: var(--ss-poster-ink);
                    font-family: var(--font-mono); font-weight: 500; font-size: var(--ss-text-body); letter-spacing: .01em; }
   .ss-auth-facts i { width: 2px; height: 1.2em; background: var(--ss-poster-line); }
 
@@ -85,12 +85,12 @@
   /* Celular e janela estreita: o cartaz vira uma faixa em cima (sem a linha de dados) e o papel desce. */
   @media (max-width: 860px) {
     .ss-auth.is-cartaz { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-    .ss-auth-poster { min-height: 240px; gap: 20px; padding: max(16px, env(safe-area-inset-top)) 16px 24px; }
+    .ss-auth-poster { min-height: 240px; gap: 24px; padding: max(16px, env(safe-area-inset-top)) 16px 24px; }
     .ss-auth-poster > .ss-auth-word { font-size: 12rem; right: -6vw; } /* ss-font: ok palavra de cartaz decorativa ao fundo (aria-hidden, sem seleção) */
     .ss-auth-poster .ss-auth-brand { font-size: var(--ss-text-screen-title); }
     .ss-auth-facts { display: none; }
     .ss-auth-slogan { font-size: var(--ss-text-stat-num); max-width: 11ch; }
-    .ss-auth-paper { justify-content: flex-start; gap: 24px; padding: 28px 16px max(24px, env(safe-area-inset-bottom)); }
+    .ss-auth-paper { justify-content: flex-start; gap: 24px; padding: 32px 16px max(24px, env(safe-area-inset-bottom)); }
     .ss-auth-paper .ss-auth-title { font-size: var(--ss-text-stat-num); }
   }
 }

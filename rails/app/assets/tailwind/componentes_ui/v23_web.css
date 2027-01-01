@@ -124,10 +124,10 @@
   .ss-seg > [aria-selected="true"] { color: var(--accent); font-weight: 800; }
   .ss-seg.is-scroll { display: flex; gap: .25rem; width: max-content; max-width: 100%; height: auto; overflow-x: auto; scrollbar-width: none; }
   .ss-seg.is-scroll::before { content: none; }
-  .ss-seg.is-scroll > * { flex: none; padding: .3rem .75rem; border-radius: 999px; white-space: nowrap; font-size: var(--ss-text-caption); font-weight: 700; color: var(--muted); }
+  .ss-seg.is-scroll > * { flex: none; padding: .25rem .75rem; border-radius: 999px; white-space: nowrap; font-size: var(--ss-text-caption); font-weight: 700; color: var(--muted); }
   .ss-seg.is-scroll > :is([aria-pressed="true"], [aria-current="true"], [aria-selected="true"]) { color: var(--ink); background: var(--surface); box-shadow: var(--shadow-card); }
-  .ss-chip-group { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: .4rem; }
-  .ss-chip-group > .ss-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .ss-chip-group { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: .5rem; }
+  .ss-chip-group > .ss-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 }
 
 /* v0.23.4 · ss-reveal: o item escondido some mesmo com display próprio (grid, flex). */
@@ -142,7 +142,7 @@
   .ss-device { container: ss-device / inline-size; }
   @container ss-device (max-width: 10rem) {
     .ss-device-main, .ss-device.is-wide .ss-device-main { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ico . end" "text text text";
-                                                          align-items: start; row-gap: calc(var(--ss-gap) * .55); }
+                                                          align-items: start; row-gap: var(--ss-pad-y); }
     .ss-device-name { font-size: var(--ss-text-detail); hyphens: none; overflow-wrap: normal; word-break: normal; }
     .ss-device-state { font-size: var(--ss-text-caption); }
   }

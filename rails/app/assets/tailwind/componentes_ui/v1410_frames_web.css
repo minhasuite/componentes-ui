@@ -7,13 +7,13 @@
   .ss-skel .ss-skel-bars { display: flex; align-items: flex-end; gap: .5rem; height: var(--h, 220px); margin-top: .75rem; }
   .ss-skel .ss-skel-bars i { flex: 1; min-width: 0; border-radius: 6px 6px 2px 2px; }
   .ss-skel.is-kpis { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: .75rem; }
-  .ss-skel-kpi { display: flex; align-items: center; gap: .85rem; min-height: 6.6rem; padding: 1rem 1.1rem; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); }
-  .ss-skel-kpi > span { flex: 1; display: grid; gap: .55rem; }
+  .ss-skel-kpi { display: flex; align-items: center; gap: .75rem; min-height: 6.6rem; padding: 1rem 1rem; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); }
+  .ss-skel-kpi > span { flex: 1; display: grid; gap: .5rem; }
   .ss-skel .ss-skel-kpi .ss-skel-title { height: 1.35rem; }
   @media (max-width: 39.99rem) { .ss-skel.is-kpis { grid-template-columns: minmax(0, 1fr); } }
 
   /* Falha do bloco: a nota ocupa o lugar do esqueleto, com o botão na mesma linha (quebra no celular). */
-  .ss-note.ss-frame-failed { align-items: center; flex-wrap: wrap; padding: .85rem 1rem; border: 1px dashed var(--line); border-radius: var(--r-card); background: var(--surface); }
+  .ss-note.ss-frame-failed { align-items: center; flex-wrap: wrap; padding: .75rem 1rem; border: 1px dashed var(--line); border-radius: var(--r-card); background: var(--surface); }
   .ss-note.ss-frame-failed > span:not(.ss-note-ico) { flex: 1 1 12rem; }
   .ss-note.ss-frame-failed > .ss-btn { flex: none; }
   /* A margem do bloco estava no esqueleto que a nota substitui: a nota respira sozinha. */

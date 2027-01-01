@@ -12,6 +12,6 @@
   .ss-chat-file > .ss-icon-btn { flex: none; }
   .ss-chat-form .ss-file-btn:has(input:disabled) { opacity: .5; }
   .ss-chat-form .ss-file-btn:has(input:disabled) > label { cursor: not-allowed; }
-  .ss-thinking[data-label]::after { content: attr(data-label); margin-inline-start: .35rem; color: var(--muted);
+  .ss-thinking[data-label]::after { content: attr(data-label); margin-inline-start: .25rem; color: var(--muted);
                                     font-size: var(--ss-text-caption); font-weight: 600; }
 }

@@ -7,7 +7,7 @@
   .ss-htl { container: ss-htl / inline-size; flex-wrap: wrap; overflow-x: visible; scroll-snap-type: none; }
   .ss-htl li { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
   @container ss-htl (max-width: 36rem) {
-    .ss-htl li { flex: 0 0 100%; grid-template-columns: 1.1rem minmax(0, 1fr); column-gap: .75rem; row-gap: .1rem; padding: 0 0 1rem; }
+    .ss-htl li { flex: 0 0 100%; grid-template-columns: 1.1rem minmax(0, 1fr); column-gap: .75rem; row-gap: 0; padding: 0 0 1rem; }
     .ss-htl li:last-child { padding-bottom: 0; }
     .ss-htl li > * { grid-column: 2; }
     .ss-htl li > i { grid-column: 1; grid-row: 1 / span 4; height: auto; margin: 0; align-self: stretch; }

@@ -16,7 +16,7 @@
 /* v1.76.0 · "Mostrar senha" do f.ss_password_field(reveal: true): o olho no fim do campo, alvo de 44 px. */
 @layer components {
   .ss-password { position: relative; display: block; }
-  .ss-password > .ss-input { width: 100%; padding-right: 2.75rem; }
+  .ss-password > .ss-input { width: 100%; padding-right: 3rem; }
   .ss-password-toggle { position: absolute; top: 50%; right: .125rem; transform: translateY(-50%); display: grid;
                         place-items: center; width: 2.75rem; height: 2.75rem; border: 0; background: none; color: var(--muted);
                         border-radius: var(--r-field); cursor: pointer; }

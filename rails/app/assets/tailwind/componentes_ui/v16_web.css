@@ -23,8 +23,8 @@ html:root[data-ss-contrast="high"], [data-ss-contrast="high"]:not(:root) {
 
 @layer components {
   /* Legenda (Ss::ChartLegendComponent ↔ SsChartLegend): <ul class="ss-legend"><li style="--c:…"><i></i><span>Rótulo</span><b class="num">valor</b></li></ul>. */
-  .ss-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 0; padding: 0; list-style: none; font-size: var(--ss-text-caption); font-weight: 600; color: var(--ink-2); }
-  .ss-legend li { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; max-width: 100%; }
+  .ss-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0; padding: 0; list-style: none; font-size: var(--ss-text-caption); font-weight: 600; color: var(--ink-2); }
+  .ss-legend li { display: inline-flex; align-items: center; gap: .5rem; min-width: 0; max-width: 100%; }
   .ss-legend i { flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--c, var(--accent)); }
   .ss-legend li.is-line i { width: .9rem; height: .2rem; border-radius: 2px; }
   .ss-legend li.is-dashed i { background: linear-gradient(90deg, var(--c) 0 35%, transparent 35% 65%, var(--c) 65%); }
@@ -32,13 +32,13 @@ html:root[data-ss-contrast="high"], [data-ss-contrast="high"]:not(:root) {
   .ss-legend b { font: 500 var(--ss-text-caption) var(--font-mono); color: var(--muted); white-space: nowrap; }
 
   /* Barras divergentes (Ss::DivergingBarsComponent ↔ SsDivergingBars). --f = |valor| / maior. */
-  .ss-diverging { display: grid; gap: calc(var(--ss-gap) * .9); margin: 0; padding: 0; list-style: none; }
-  .ss-diverging li { display: grid; gap: .2rem; }
+  .ss-diverging { display: grid; gap: var(--ss-gap); margin: 0; padding: 0; list-style: none; }
+  .ss-diverging li { display: grid; gap: .25rem; }
   .ss-diverging-head { display: flex; align-items: baseline; gap: .5rem; }
   .ss-diverging-head b { flex: 1; min-width: 0; font-size: var(--ss-text-detail); font-weight: 700; color: var(--ink); }
   .ss-diverging-head span { font-size: var(--ss-text-caption); white-space: nowrap; }
   .ss-diverging small { font-size: var(--ss-text-caption); color: var(--muted); }
-  .ss-diverging-bar { position: relative; height: .5rem; margin-top: .15rem; border-radius: 999px; background: var(--field); }
+  .ss-diverging-bar { position: relative; height: .5rem; margin-top: .25rem; border-radius: 999px; background: var(--field); }
   .ss-diverging-bar::after { content: ""; position: absolute; left: calc(50% - .75px); top: -2px; bottom: -2px; width: 1.5px; background: var(--line); }
   .ss-diverging-bar i { position: absolute; top: 0; bottom: 0; width: calc(var(--f) * 50%); border-radius: 999px; background: var(--muted);
                         animation: ss-div-grow .6s var(--ss-bounce) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
@@ -55,7 +55,7 @@ html:root[data-ss-contrast="high"], [data-ss-contrast="high"]:not(:root) {
   .ss-stars { width: calc(var(--max, 5) * var(--star-size, 1.2rem)); height: var(--star-size, 1.2rem);
               background: linear-gradient(90deg, var(--star) calc(var(--v) / var(--max, 5) * 100%), var(--line) 0);
               mask-size: var(--star-size, 1.2rem) var(--star-size, 1.2rem); }
-  .ss-rating { --star: color-mix(in oklab, #f5a524 65%, var(--warn)); display: inline-flex; gap: .1rem; margin: 0; padding: 0; border: 0; }
+  .ss-rating { --star: color-mix(in oklab, #f5a524 65%, var(--warn)); display: inline-flex; gap: 0; margin: 0; padding: 0; border: 0; }
   .ss-rating input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   .ss-rating label { display: grid; place-items: center; min-width: 2.25rem; min-height: 2.75rem; cursor: pointer; color: var(--line); border-radius: 10px;
                      transition: color var(--ss-dur-short), scale var(--ss-dur-indicator) var(--ss-bounce); }
@@ -72,7 +72,7 @@ html:root[data-ss-contrast="high"], [data-ss-contrast="high"]:not(:root) {
   .ss-offer-unit { font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); }
   .ss-offer-savings { font-size: var(--ss-text-caption); font-weight: 800; color: var(--success); }
   .ss-offer-savings.is-bad { color: var(--muted); }
-  .ss-offer-badges { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .25rem; }
+  .ss-offer-badges { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .25rem; }
   .ss-offer-meta { font-size: var(--ss-text-caption); color: var(--muted); }
   .ss-offer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .25rem; }
   .ss-offer.is-hit .ss-offer-price { color: var(--success); }
@@ -85,7 +85,7 @@ html:root[data-ss-contrast="high"], [data-ss-contrast="high"]:not(:root) {
   /* Etiqueta removível (.ss-tag ↔ SsInputChip): ícone antes e rótulo com reticências. */
   .ss-tag { max-width: 100%; min-width: 0; }
   .ss-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ss-tag > svg { flex: none; width: 1rem; height: 1rem; margin-right: .1rem; }
+  .ss-tag > svg { flex: none; width: 1rem; height: 1rem; margin-right: 0; }
   /* Chip com o texto num <span>: termina em … em vez de estourar (par do SsFilterChip). */
   .ss-chip { max-width: 100%; }
   .ss-chip > span:not(.ss-chip-count, .ss-chip-swatch) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -105,7 +105,7 @@ html:root[data-ss-contrast="high"], [data-ss-contrast="high"]:not(:root) {
   .ss-proportion.is-on-dark li b { opacity: .85; }
 
   /* Linha do tempo: horário (<time>, com fim) e o passo em alerta (.is-alert, conflito). */
-  .ss-timeline time { display: block; margin-bottom: .1rem; font: 500 var(--ss-text-caption) var(--font-mono); color: var(--muted); }
+  .ss-timeline time { display: block; margin-bottom: 0; font: 500 var(--ss-text-caption) var(--font-mono); color: var(--muted); }
   .ss-timeline .is-alert time { color: var(--danger); font-weight: 700; }
   .ss-timeline .is-alert time::before { content: "⚠ "; }
   .ss-timeline .is-alert::before { border-color: var(--danger); }

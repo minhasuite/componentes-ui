@@ -92,17 +92,17 @@
                        padding-inline: calc((100% - var(--ss-carousel-peek)) / 2); scrollbar-width: none; border-radius: var(--r-card, 1rem); }
   .ss-carousel-track::-webkit-scrollbar { display: none; }
   .ss-carousel-track:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .ss-carousel-slide { --d: 0; flex: 0 0 var(--ss-carousel-peek); padding-inline: 6px; scroll-snap-align: center; scroll-snap-stop: always;
+  .ss-carousel-slide { --d: 0; flex: 0 0 var(--ss-carousel-peek); padding-inline: 8px; scroll-snap-align: center; scroll-snap-stop: always;
                        min-width: 0; height: 100%; transform: scale(calc(1 - .1 * var(--d))); opacity: calc(1 - .35 * var(--d));
                        transition: transform .12s linear, opacity .12s linear; }
   .ss-carousel-slide > * { height: 100%; }
   .ss-carousel-foot { display: flex; align-items: center; justify-content: center; gap: .5rem; }
   .ss-carousel-arrow:disabled { opacity: .35; pointer-events: none; }
-  .ss-carousel-dots { display: inline-flex; gap: 6px; align-items: center; }
+  .ss-carousel-dots { display: inline-flex; gap: 8px; align-items: center; }
   .ss-carousel-dots i { width: 7px; height: 7px; border-radius: 999px; background: var(--muted); opacity: .45;
                         transition: width var(--ss-dur-indicator) var(--ss-bounce), background-color var(--ss-dur-short) ease, opacity var(--ss-dur-short) ease; }
   .ss-carousel-dots i[data-current] { width: 20px; background: var(--accent); opacity: 1; }
-  .ss-carousel-count { padding: .3rem .75rem; border-radius: 999px; background: var(--field); color: var(--ink-2); font-size: var(--ss-text-caption); }
+  .ss-carousel-count { padding: .25rem .75rem; border-radius: 999px; background: var(--field); color: var(--ink-2); font-size: var(--ss-text-caption); }
   /* v1.91.0 · profundidade (depth: true, par do SsSnapCarousel(depth: true)): o central à frente e os vizinhos (até 2 de
      cada lado) menores, desfocados e por trás, puxados para o meio. --dx vem do controller (distância com sinal, em
      larguras de item); --a é o módulo. O vizinho fica com o centro na borda do central (.5) e o seguinte em .8. O slide
@@ -130,7 +130,7 @@
 
   /* ── Anel de novidades (Ss::StoryRingComponent) ────────────────────── */
   .ss-story { --s: 64px; position: relative; display: inline-flex; flex-direction: column; align-items: center; width: calc(var(--s) + 4px); }
-  .ss-story-main { display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; text-decoration: none; border-radius: 1rem; }
+  .ss-story-main { display: flex; flex-direction: column; align-items: center; gap: 8px; color: inherit; text-decoration: none; border-radius: 1rem; }
   a.ss-story-main:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   a.ss-story-main:active .ss-story-ring { scale: .96; }
   .ss-story-ring { position: relative; display: grid; place-items: center; width: var(--s); height: var(--s); transition: scale var(--ss-dur-short) ease; }
@@ -196,8 +196,8 @@
   /* ── Constância (Ss::HeatCalendarComponent) ───────────────────────── */
   .ss-heatcal { --cell: 14px; display: grid; gap: .5rem; margin: 0; min-width: 0; }
   .ss-heatcal.is-month { --cell: 28px; }
-  .ss-heatcal-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell)); grid-auto-columns: var(--cell); gap: 3px;
-                     overflow-x: auto; padding: 2px; }
+  .ss-heatcal-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell)); grid-auto-columns: var(--cell); gap: 4px;
+                     overflow-x: auto; padding: 4px; }
   .ss-heatcal-day { width: var(--cell); height: var(--cell); padding: 0; border: 0; border-radius: calc(var(--cell) / 4); cursor: pointer;
                     background: var(--field); }
   .ss-heatcal-day[data-level="1"], .ss-heatcal-legend i[data-level="1"] { background: color-mix(in oklab, var(--accent) 28%, var(--field)); }
@@ -208,9 +208,9 @@
   .ss-heatcal-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .ss-heatcal-foot { display: flex; align-items: center; gap: .75rem; min-height: 1.25rem; }
   .ss-heatcal-out { flex: 1; margin: 0; font-size: var(--ss-text-caption); color: var(--ink-2); }
-  .ss-heatcal-legend { display: inline-flex; align-items: center; gap: 3px; font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); }
+  .ss-heatcal-legend { display: inline-flex; align-items: center; gap: 4px; font-size: var(--ss-text-caption); font-weight: 600; color: var(--muted); }
   .ss-heatcal-legend i { width: 10px; height: 10px; border-radius: 2.5px; background: var(--field); }
-  .ss-heatcal-legend span:last-child { margin-left: 2px; }
+  .ss-heatcal-legend span:last-child { margin-left: 4px; }
 
   /* ── Anel grande (Ss::BigRingComponent) ───────────────────────────── */
   .ss-bigring { --s: 200px; --c: var(--accent); position: relative; display: inline-grid; place-items: center; width: var(--s); height: var(--s); margin: 0; }
@@ -230,7 +230,7 @@
   .ss-bigring.ss-iv:not([data-in-view]) .ss-bigring-tick.is-on { stroke: var(--muted); opacity: .5; }
   .ss-bigring.ss-iv:not([data-in-view]) .ss-bigring-arc { stroke-dasharray: 0 100; }
   .ss-bigring.ss-iv:not([data-in-view]) .ss-bigring-knob { rotate: 0deg; }
-  .ss-bigring-center { position: relative; display: grid; justify-items: center; gap: 6px; }
+  .ss-bigring-center { position: relative; display: grid; justify-items: center; gap: 8px; }
   .ss-bigring-n { font-family: var(--font-mono); font-size: calc(var(--s) * .24); font-weight: 400; line-height: 1; color: var(--ink); } /* ss-font: ok número pelo tamanho do anel */
   .ss-bigring-n small { font-size: .46em; color: var(--muted); } /* ss-font: ok relativo ao número do anel (em) */
   .ss-bigring-cap { font-size: var(--ss-text-detail); font-weight: 600; color: var(--muted); }
@@ -244,7 +244,7 @@
   /* ── Faixa de dias (Ss::DateStripComponent) ───────────────────────── */
   .ss-date-strip { --w: 3.5rem; --gap: .5rem; display: grid; gap: .5rem; min-width: 0; }
   .ss-date-strip-head { position: relative; display: flex; justify-content: center; }
-  .ss-date-strip-month { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 .75rem; border: 0; border-radius: .75rem;
+  .ss-date-strip-month { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 .75rem; border: 0; border-radius: .75rem;
                          background: none; cursor: pointer; color: var(--ink); font: inherit; font-size: var(--ss-text-title); font-weight: 800; letter-spacing: -.01em; }
   .ss-date-strip-month svg { width: 1.4rem; height: 1.4rem; color: var(--accent); }
   .ss-date-strip-month:hover { background: var(--field); }
@@ -265,7 +265,7 @@
   .ss-date-strip-day[aria-current] { background: none; }
   .ss-date-strip-day[aria-current] :is(small, b) { color: #fff; }
   .ss-date-strip-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .ss-date-strip-dots { display: flex; gap: 3px; height: 6px; }
+  .ss-date-strip-dots { display: flex; gap: 4px; height: 6px; }
   .ss-date-strip-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   .ss-date-strip-dots i[data-tone="success"] { background: var(--success); }
   .ss-date-strip-dots i[data-tone="warn"] { background: var(--warn); }
@@ -274,9 +274,9 @@
   .ss-date-strip-day[aria-current] .ss-date-strip-dots i { background: #fff; }
 
   /* ── Divisão em centavos (Ss::SplitSliderComponent) ───────────────── */
-  .ss-split-slider { display: grid; gap: .9rem; min-width: 0; margin: 0; padding: 0; border: 0; }
-  .ss-split-slider-row { --c: var(--accent); display: grid; gap: .35rem; }
-  .ss-split-slider-head { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+  .ss-split-slider { display: grid; gap: 1rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .ss-split-slider-row { --c: var(--accent); display: grid; gap: .25rem; }
+  .ss-split-slider-head { display: flex; align-items: center; gap: .5rem; min-width: 0; }
   .ss-split-slider-head label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--ink); }
   .ss-split-slider-head output { font-family: var(--font-mono); color: var(--ink); }
   .ss-split-slider-range { --p: 0%; --marks: 8; width: 100%; height: 44px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
@@ -287,14 +287,14 @@
   .ss-split-slider-range::-moz-range-track { height: 8px; border-radius: 999px; background:
                 radial-gradient(circle, color-mix(in srgb, var(--muted) 60%, transparent) 1.2px, transparent 1.6px) 0 50% / calc(100% / var(--marks)) 100% repeat-x, var(--field); }
   .ss-split-slider-range::-moz-range-progress { height: 8px; border-radius: 999px; background: var(--c); }
-  .ss-split-slider-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%;
+  .ss-split-slider-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%;
                                                  background: var(--surface); border: 3px solid var(--c); box-shadow: var(--shadow-card, none); }
   .ss-split-slider-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 3px solid var(--c); }
   .ss-split-slider-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 999px; }
   .ss-split-slider-foot { margin: 0; font-size: var(--ss-text-detail); color: var(--ink-2); }
 
   /* ── Sincronização (Ss::SyncStatusComponent) ──────────────────────── */
-  a.ss-sync-link { min-height: 2.25rem; padding: 0 .65rem; border-radius: 999px; background: var(--field); text-decoration: none; }
+  a.ss-sync-link { min-height: 2.25rem; padding: 0 .75rem; border-radius: 999px; background: var(--field); text-decoration: none; }
   a.ss-sync-link[data-state="failed"] { background: var(--danger-soft); }
   a.ss-sync-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }

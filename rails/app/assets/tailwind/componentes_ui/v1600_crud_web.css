@@ -5,7 +5,7 @@
    is-sticky) já fica preso no fim. O corpo perde o respiro de cima do diálogo sem cabeçalho, que o cabeçalho traz. */
 .ss-dialog-panel-body:has(> turbo-frame > .ss-crud-form.is-modal) { padding-top: 0; }
 .ss-crud-form.is-modal > .ss-crud-form-head { position: sticky; top: 0; z-index: 3; margin-inline: calc(-1 * var(--ss-card-pad));
-  padding-inline: var(--ss-card-pad); padding-bottom: calc(var(--ss-card-pad) * .75); background: var(--surface); border-bottom: 1px solid var(--line); }
+  padding-inline: var(--ss-card-pad); padding-bottom: var(--ss-gap); background: var(--surface); border-bottom: 1px solid var(--line); }
 .ss-crud-form.is-modal > .ss-crud-form-notice { margin-top: var(--ss-card-pad); }
 .ss-crud-form.is-modal > .ss-crud-form-body { padding-top: var(--ss-card-pad); }
 
