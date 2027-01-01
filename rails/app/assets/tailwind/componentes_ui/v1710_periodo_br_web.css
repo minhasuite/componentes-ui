@@ -9,7 +9,7 @@
      botão um pouco mais estreito; o alvo de toque continua 44 × 44 (o ::before do botão). */
   @media (max-width: 40rem) {
     .ss-date-range-fields:has(> .ss-date-br) { column-gap: .5rem; }
-    .ss-date-range-fields > .ss-field.ss-date-br .ss-date-box > .ss-input { padding-left: .5rem; padding-right: 2.25rem; }
-    .ss-date-range-fields > .ss-field.ss-date-br .ss-date-btn { width: 2.25rem; }
+    .ss-date-range-fields > .ss-field.ss-date-br .ss-date-box > .ss-input { padding-left: .5rem; padding-right: 2rem; }
+    .ss-date-range-fields > .ss-field.ss-date-br .ss-date-btn { width: 2rem; }
   }
 }

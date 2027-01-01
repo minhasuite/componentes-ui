@@ -21,7 +21,7 @@ dependencies:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: flutter
-      ref: v1.141.0
+      ref: v1.142.0
 ```
 
 ```dart
@@ -52,7 +52,7 @@ O cliente do meulog vem do mesmo repo e da mesma tag, por outro `path`:
     git:
       url: https://github.com/minhasuite/componentes-ui.git
       path: meulog
-      ref: v1.141.0
+      ref: v1.142.0
 ```
 
 ## Acesso
@@ -667,6 +667,51 @@ Catálogo também: estado `sem-cartoes` no `ss-data-table` (Flutter) e as seçõ
 - Sem `header:`/`columns:`/`hide_labels:` o repetidor é o da v0.20.0; sem `stack: false` a tabela vira cartão no celular
   como antes (as regras do celular passaram a `.ss-dt:where(:not(.is-scroll))`, sem mudar a especificidade).
 
+## v1.142.0: os CSS v14 em diante na escala de espaçamento e a trava do CSS bloqueante para todos
+
+Parte 5c de minhasuite/issues#447 (card minhasuite/issues#482), a última. **Menor, nenhuma classe nem token mudou de
+nome**, mas **muda o visual de respiro no web**, como na v1.128.0 e na v1.140.0: todo `padding`, `margin`, `gap` e
+`scroll-padding` dos 38 CSS que ainda davam achado (`v14_web`, `v15_web`, `v16_web`, `v17_web`, `v18_web`, `v19_web`,
+`v19_2_web`, `v19_paridade_web`, `v19_produto`, `v20_web`, `v22_web`, `v23_web`, `v24_web`, `v26_web`, `v28_web`,
+`v120_web`, `v121_web`, `v140_web`, `v152_sino_web`, `v160_ajuda_web`, `v170_cartaz_web`, `v180_conquista_web`,
+`v1410_frames_web`, `v1460_periodo_web`, `v1490_data_hora_web`, `v1540_chat_web`, `v1600_crud_web`,
+`v1610_agent_web`, `v1670_paginacao_web`, `v1700_feedback_vote_web`, `v1710_periodo_br_web`,
+`v1720_ai_inbox_footer_web`, `v1760_signup_web`, `v1810_soil_web`, `v1850_row_swipe_web`, `v1870_horario_web`,
+`v11040_row_swipe_table_web` e `v11100_ncenter_swipe_web`) está na escala `SsSpace`, com a mesma regra (passo mais
+perto, empate vai para o maior, abaixo de 2 px vai para 0) e as contas com a densidade (`calc(var(--ss-gap) * .5)`,
+`calc(var(--ss-card-pad) * .75)`…) trocadas pelo token mais perto nas três densidades. Os outros CSS (`paletas.css`,
+`v19_movimento`, `v19_transicoes`, `v1370` em diante sem achado…) já estavam na escala.
+
+- **A trava do CSS reprova todos os CSS da gem**, inclusive arquivo novo: a lista `MIGRADOS` e o teste de modo
+  relatório saíram de `trava_espacamento_test.rb`; o teste bloqueante lê a pasta pelo helper
+  `TravaEspacamento.arquivos` (`test/support/trava_espacamento.rb`, a regra não mudou), um teste prova que um CSS novo
+  com `padding: 10px` numa pasta temporária dá achado pelo mesmo caminho, e outro confere que o helper lê os mesmos
+  arquivos que `Dir[CSS.join("*.css")]`. O teto de exceções (`/* ss-space: ok <motivo> */`) conta todos os CSS: 13 do
+  teto de 20, nenhuma nova nesta versão (a 13ª é a da barra do AppShell, da v1.141.0; lista na seção "A trava do CSS" da v1.128.0).
+- **Nas telas dos produtos a diferença é de poucos px** (a maioria anda 1 a 4 px). Peças que mudaram **mais de 4 px**:
+  - `.ss-auth-poster` (entrada "Cartaz + papel", `v170_cartaz_web`): o vão do cartaz de `40px` para `48px`.
+  - `.ss-auth-wall .ss-auth-head` (folhinha de parede, `v22_web`): o respiro de cima de `40px` para `48px`; o
+    respiro embaixo do dia gigante (`.ss-auth-wall .ss-auth-day`) saiu de `.1em` (17,6 a 30,4 px, pelo `clamp` da
+    fonte) para `1.5rem`.
+  - `.ss-combobox-box.has-lead > .ss-input` (`v18_web`): o recuo do ícone de `2.6rem` para `3rem` (o passo mais perto
+    por baixo, `2rem`, encostava o texto no ícone), como o seletor de ícone na v1.140.0.
+  - `.ss-fab.is-wide` (`v17_web`) na densidade confortável: `pad-x * 1.25` (30 px) virou `--ss-pad-x` (24 px); no
+    padrão anda 4 px (20 → 16).
+- **Também mudou de jeito:** o furo da folhinha (`.ss-auth-sheet::before`) centraliza por `translate: -50% 0` em vez
+  da margem de meio tamanho, e sobe junto com a margem da folha (`top: -24px`); a faixa do cartão com listra
+  (`.ss-card.has-stripe`) passou de 5 para 4 px de largura, com o respiro que a acompanha; o polegar do slider de
+  divisão (`.ss-split-slider-range`, WebKit) foi de 26 para 24 px para seguir centrado na trilha de 8 px com
+  `margin-top: -8px`; o botão do calendário no período do celular (`.ss-date-br .ss-date-btn`) foi de `2.25rem` para
+  `2rem`, com o recuo do campo; o recuo das imagens e botões do aviso rico (`.ss-ncenter-extra`) e o do rodapé da
+  caixa da IA (`.ss-ai-inbox-footer`, pela largura do `.ss-item-icon` na custom property `--ss-item-icon-w`) somam a
+  largura real do ícone em vez de números soltos; e os respiros em `em` do selo do solo (`.ss-soil-*`) e do ícone do
+  link (`.ss-link > svg`) foram para a escala em rem.
+
+Testes: `trava_espacamento_test.rb` (sem `MIGRADOS`, com o teste do arquivo novo e o da contagem), `v1_141_0_web_test.rb`
+e os que cravavam valor antigo (`v28_web_test.rb`: vão dos dias `4px`; `v1_110_0_web_test.rb`: vão da central com o
+gesto `0`; `v1_140_0_web_test.rb`: a parte 5b passa na trava). **Nenhum produto precisa subir a tag agora** (muda
+poucos px); suba quando quiser, conferindo as telas de entrada (folhinha e cartaz).
+
 ## v1.141.0: a barra do AppShell e a escala cabendo em 390 px com a fonte a 1,6×
 
 Card minhasuite/issues#535 (achado do meu-gestor#255). **Menor, só CSS do web, muda o visual no celular em todo produto
@@ -1236,19 +1281,27 @@ largura, raio, fonte e ícone.
   .ss-ai-card { position: relative; padding: 1.5px; /* ss-space: ok espessura da borda em degradê */
   ```
 
-  Até 20 nos CSS migrados (o teste conta). Hoje são 6: a malha do mapa de calor (`.ss-heat`, 3 px), as divisórias de
-  2 px das barras segmentadas (`.ss-proportion`, `.ss-allot-bar`), a borda em degradê do `.ss-ai-card` (1,5 px) e as
-  frestas óticas de 2 px entre eventos da agenda (`.ss-agenda-event`) e barras do gantt (`.ss-gantt-bar`).
-- **Reprova** em `engine.css`, `v09_fundacao.css`, `v09_layout.css`, `v09_dados.css`, `v09_cards.css`,
-  `v09_forms.css`, `v09_feedback.css`, `v09_acabamento.css` e `safe_area_web.css` (lista `MIGRADOS` no teste). **Os
-  demais CSS ficam em modo relatório** até as próximas partes de minhasuite/issues#447 (5b: `v10_*` a `v13_*` e
-  `v1100`–`v1340`; 5c: `v14_*` em diante, e a trava passa a reprovar todos): o teste imprime a contagem por arquivo e
-  não falha.
+  Até 20 em todos os CSS da gem (o teste conta as marcas de todos os arquivos). Hoje são 13 (a v1.140.0
+  contou 13, mas o relógio tem 4 linhas e não 5; a 13ª veio na v1.141.0):
+  - a malha do mapa de calor (`.ss-heat`, 3 px, `engine.css`);
+  - as divisórias de 2 px das barras segmentadas (`.ss-proportion` em `engine.css`, `.ss-allot-bar` em `v09_forms.css`);
+  - a borda em degradê do `.ss-ai-card` (1,5 px, `v09_cards.css`);
+  - as frestas óticas de 2 px entre eventos da agenda (`.ss-agenda-event`) e barras do gantt (`.ss-gantt-bar`), em
+    `v09_dados.css`;
+  - a compensação de 1 px da borda de 2 px do aviso não lido (`.ss-notice.is-unread`, `v10_casa.css`);
+  - o relógio (`.ss-clock-colon`, `.ss-clock-dot`, `.ss-clock-ampm`, `.ss-clock-sec`, `v10_casa.css`: 4 linhas em `em`
+    que acompanham o tamanho do relógio);
+  - o respiro em `em` do código no meio do texto (`.ss-prose code`, `v13_web.css`);
+  - os 2 px entre os botões da barra cheia do AppShell com até 23,5rem de coluna (`.ss-shell-top`,
+    `v11410_estreito_web.css`, v1.141.0).
+- **Reprova todos os CSS da gem** (v1.142.0, parte 5c de minhasuite/issues#447): o teste bloqueante confere todos os
+  `*.css` da pasta pelo `TravaEspacamento.arquivos` (o mesmo helper que o teste do arquivo novo usa numa pasta
+  temporária), sem lista de migrados. Um CSS novo fora da escala quebra a CI na hora, com `arquivo:linha:valor`.
 
 ```bash
 # em rails/sample
-bin/rails test test/components/trava_espacamento_test.rb                       # reprova os migrados; conta os demais
-SS_SPACE_RELATORIO=1 bin/rails test test/components/trava_espacamento_test.rb  # lista arquivo:linha:valor de todos
+bin/rails test test/components/trava_espacamento_test.rb                       # reprova qualquer CSS fora da escala
+SS_SPACE_RELATORIO=1 bin/rails test test/components/trava_espacamento_test.rb  # imprime também o que conferiu
 ```
 
 Testes: `trava_espacamento_test.rb` e `v1_128_0_web_test.rb`. Nenhum produto precisa subir a tag agora.
@@ -7947,6 +8000,7 @@ componente (estados e comportamentos). A skill `componentes` exporta tudo em SVG
 Tag `vX.Y.Z` a cada mudança, e os produtos apontam para a tag. Mudança que
 quebra (renomear componente, tirar token) sobe o X, e o produto atualiza quando quiser.
 
+- `v1.142.0` (01/01/2027): seção "v1.142.0". Menor, visual: os CSS `v14_*` em diante da gem (38 arquivos com achado) na escala de espaçamento e a trava do CSS bloqueante para todos os CSS da gem, sem lista de migrados, com 13 exceções do teto de 20 (minhasuite/issues#482).
 - `v1.141.0` (01/01/2027): seção "v1.141.0". Menor, só CSS do web: a barra do `Ss::AppShellComponent` e a escala (`Ss::RosterGridComponent`) cabem em 390 px com a fonte a 1,6× (container query em rem: botões a 44 px, espaço menor, nome da marca fora na barra estreita, grade e faixa dos dias rolando no próprio bloco e a troca grade ↔ lista pela largura do bloco); **a barra e a escala mudam no celular em todo produto que subir a tag**, nada muda no computador a 1× (minhasuite/issues#535).
 - `v1.140.0` (01/01/2027): seção "v1.140.0". Menor, visual: os CSS `v10_*` a `v13_*` e `v1100`–`v1340` da gem (31 arquivos) na escala de espaçamento e na lista `MIGRADOS` da trava do CSS, com 13 exceções no total (parte 5b de minhasuite/issues#447, card minhasuite/issues#481).
 - `v1.139.0` (01/01/2027): seção "v1.139.0". Menor, acréscimo: `SsBoletoCard` ↔ `Ss::BoletoCardComponent`, o cartão da guia/boleto a pagar (valor com centavos menores, vencimento, composição com total, linha digitável em blocos com "Copiar código" e o estado em aberto, vencido, pago ou expirado), par novo no `paridade.yml` (minhasuite/meu-contador#3).

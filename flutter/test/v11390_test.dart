@@ -42,12 +42,12 @@ void _mockClipboard(WidgetTester t) {
 
 void main() {
   test('versão 1.139.0; seção no README acima da v1.138.0, linha em Versões e o par no paridade.yml', () {
-    expect(ssComponentesUiVersion, '1.141.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.141.0'));
+    expect(ssComponentesUiVersion, '1.142.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.142.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(readme, contains('## v1.139.0: o cartão da guia/boleto a pagar'));
     expect(readme, contains('- `v1.139.0` ('));
-    expect(readme, contains('ref: v1.141.0'));
+    expect(readme, contains('ref: v1.142.0'));
     expect(readme, contains('minhasuite/meu-contador#3'));
     expect(readme.indexOf('## v1.139.0'), lessThan(readme.indexOf('## v1.138.0')));
     expect(File('../paridade.yml').readAsStringSync(), contains('SsBoletoCard: "Ss::BoletoCardComponent"'));

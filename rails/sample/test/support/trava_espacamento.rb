@@ -1,6 +1,6 @@
 # v1.128.0: a trava da escala de espaçamento no CSS da gem (o par do conferir_espacamento do Flutter).
 # Ruby puro (sem Rails), para rodar também fora do teste:
-#   ruby -r ./test/support/trava_espacamento -e 'puts TravaEspacamento.conferir(Dir["../app/assets/tailwind/componentes_ui/*.css"])'
+#   ruby -r ./test/support/trava_espacamento -e 'puts TravaEspacamento.conferir(TravaEspacamento.arquivos("../app/assets/tailwind/componentes_ui"))'
 #
 # Confere padding/margin (e os -*), gap, row-gap, column-gap e scroll-padding*, também dentro de @media e @keyframes.
 # Passam: 0, auto, inherit/initial/unset; 4, 8, 12, 16, 24, 32, 48 px (ou o mesmo em rem, base 16); acima de 48,
@@ -22,6 +22,11 @@ module TravaEspacamento
   end
 
   module_function
+
+  # Os CSS de uma pasta (todos os *.css, sem lista de inclusão): o que o teste bloqueante confere (v1.142.0).
+  def arquivos(pasta)
+    Dir[File.join(pasta.to_s, "*.css")].sort
+  end
 
   def conferir(arquivos)
     arquivos.flat_map { |a| conferir_texto(File.read(a), File.basename(a)) }

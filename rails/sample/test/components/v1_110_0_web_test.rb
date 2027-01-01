@@ -32,12 +32,12 @@ class V11100WebTest < ComponentTest
   end
 
   test "versão 1.116.0; seção no README, linha em Versões, paridade, catálogo e CSS importado" do
-    assert_equal "1.141.0", ComponentesUi::VERSION
-    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.141.0"
+    assert_equal "1.142.0", ComponentesUi::VERSION
+    assert_includes REPO.join("flutter/pubspec.yaml").read, "version: 1.142.0"
     readme = REPO.join("README.md").read
     assert_includes readme, "## v1.110.0: o arrastar com ações na central de notificações"
     assert_includes readme, "- `v1.110.0` ("
-    assert_includes readme, "ref: v1.141.0"
+    assert_includes readme, "ref: v1.142.0"
     assert_operator readme.index("## v1.110.0"), :<, readme.index("## v1.109.0")
     assert_includes REPO.join("paridade.yml").read, "v1.110.0: sem par novo"
     cat = REPO.join("rails/catalogo/index.html").read
@@ -131,7 +131,7 @@ class V11100WebTest < ComponentTest
 
   test "CSS: com o mouse o vão de antes; no gesto a faixa sai do fluxo" do
     css = TW.join("v11100_ncenter_swipe_web.css").read
-    assert_includes css, ".ss-ncenter-actions.is-swipe { gap: .1rem; }"
+    assert_includes css, ".ss-ncenter-actions.is-swipe { gap: 0; }"
     assert_includes css, "@media (hover: none), (pointer: coarse)"
     assert_includes css, "[data-ss-swipe-row] .ss-ncenter-actions.is-swipe { margin: 0; padding: 0; gap: 0; justify-content: normal; }"
   end

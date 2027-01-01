@@ -53,8 +53,8 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   test('versão 1.116.0; seção no README, paridade, strings e o token do coração', () {
-    expect(ssComponentesUiVersion, '1.141.0');
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.141.0'));
+    expect(ssComponentesUiVersion, '1.142.0');
+    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.142.0'));
     final readme = File('../README.md').readAsStringSync();
     expect(
       readme,

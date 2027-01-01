@@ -6,9 +6,9 @@
    .ss-value-row com valor longo no celular. Cor só por token. */
 @layer components {
   /* Faixa de status por dia */
-  .ss-day-strip { margin: 0; display: grid; gap: .4rem; min-width: 0; }
+  .ss-day-strip { margin: 0; display: grid; gap: .5rem; min-width: 0; }
   .ss-day-strip-title { font-size: var(--ss-text-detail); font-weight: 700; color: var(--ink); }
-  .ss-day-strip-days { display: flex; gap: 3px; align-items: stretch; height: var(--ss-day-h, 32px); min-width: 0; }
+  .ss-day-strip-days { display: flex; gap: 4px; align-items: stretch; height: var(--ss-day-h, 32px); min-width: 0; }
   .ss-day { flex: 1 1 0; min-width: 2px; border-radius: 3px; background: var(--success); }
   .ss-day[data-tone="warn"] { background: var(--warn); }
   .ss-day[data-tone="bad"] { background: var(--danger); }
@@ -36,7 +36,7 @@
   @media (min-width: 1024px) { .ss-aside-layout { grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr); } }
 
   /* Valor longo no .ss-value-row: quebra e desce para baixo do rótulo, sem estourar a largura. */
-  .ss-value-row { flex-wrap: wrap; column-gap: 1rem; row-gap: .15rem; }
+  .ss-value-row { flex-wrap: wrap; column-gap: 1rem; row-gap: .25rem; }
   .ss-value-row > :first-child { min-width: 0; }
   .ss-value-row > :last-child { white-space: normal; overflow-wrap: anywhere; text-align: right; margin-left: auto; min-width: 0; }
 }

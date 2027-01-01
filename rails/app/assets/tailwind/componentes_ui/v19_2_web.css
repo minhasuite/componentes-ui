@@ -7,15 +7,15 @@
   /* ── Card: faixa na borda esquerda (par do SsCard(stripe:)) e contorno no tom (SsCard(outline:)) ──
      <div class="ss-card has-stripe" style="--ss-card-stripe: var(--danger)">…</div>
      <div class="ss-card has-outline" style="--ss-card-outline: var(--success)">…</div> */
-  .ss-card.has-stripe { position: relative; overflow: hidden; padding-left: 5px; }
-  .ss-card.has-stripe.ss-card-pad { padding-left: calc(var(--ss-card-pad) + 5px); }
-  .ss-card.has-stripe::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--ss-card-stripe, var(--accent)); }
+  .ss-card.has-stripe { position: relative; overflow: hidden; padding-left: 4px; }
+  .ss-card.has-stripe.ss-card-pad { padding-left: calc(var(--ss-card-pad) + 4px); }
+  .ss-card.has-stripe::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--ss-card-stripe, var(--accent)); }
   .ss-card.has-outline { box-shadow: inset 0 0 0 2px var(--ss-card-outline, var(--accent)), var(--shadow-card); }
 
   /* ── Botão sobre o gradiente: sólido (branco, texto na cor funda da marca) e empilhado (ícone em cima) ── */
   .ss-btn.is-on-grad.is-solid { background: #fff; color: color-mix(in srgb, var(--accent-solid) 65%, #000); box-shadow: none; }
   .ss-btn.is-on-grad.is-solid:hover { background: color-mix(in srgb, #fff 88%, var(--accent)); color: color-mix(in srgb, var(--accent-solid) 65%, #000); }
-  .ss-btn.is-stacked { flex-direction: column; gap: .25rem; height: auto; min-height: var(--ss-control-h); padding: .6rem .25rem; border-radius: var(--r-field); font-weight: 800; }
+  .ss-btn.is-stacked { flex-direction: column; gap: .25rem; height: auto; min-height: var(--ss-control-h); padding: .5rem .25rem; border-radius: var(--r-field); font-weight: 800; }
   .ss-btn.is-stacked > svg { width: 1.35rem; height: 1.35rem; }
   .ss-btn.is-stacked > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
@@ -29,7 +29,7 @@
 
   /* ── Passos numerados (par do SsProseList(ordered: true)): <ol class="ss-steps"> ou ol.is-steps no .ss-prose ── */
   :is(.ss-steps, .ss-prose ol.is-steps) { list-style: none; padding-left: 0; counter-reset: ss-step; display: grid; gap: .5rem; }
-  :is(.ss-steps, .ss-prose ol.is-steps) > li { position: relative; counter-increment: ss-step; padding-left: 2.1rem; min-height: 1.5rem; }
+  :is(.ss-steps, .ss-prose ol.is-steps) > li { position: relative; counter-increment: ss-step; padding-left: 2rem; min-height: 1.5rem; }
   :is(.ss-steps, .ss-prose ol.is-steps) > li::before { content: counter(ss-step); position: absolute; left: 0; top: .1em; display: grid; place-items: center;
     width: 1.5rem; height: 1.5rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
     font: 700 var(--ss-text-caption)/1 var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -58,7 +58,7 @@
   .ss-photo-text { display: grid; min-width: 0; }
   .ss-photo.has-subtitle .ss-photo-title { font-size: var(--ss-text-title); font-weight: 800; line-height: 1.2; text-shadow: 0 1px 6px rgb(0 0 0 / .5); }
   .ss-photo-subtitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ss-text-detail); color: rgb(255 255 255 / .82); }
-  .ss-photo-credit { position: absolute; top: 0; right: 0; max-width: calc(100% - 2.5rem); padding: .35rem .5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  .ss-photo-credit { position: absolute; top: 0; right: 0; max-width: calc(100% - 2.5rem); padding: .25rem .5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
                      font-size: var(--ss-text-caption); color: rgb(255 255 255 / .82); text-shadow: 0 1px 4px rgb(0 0 0 / .6); text-decoration: none; }
   a.ss-photo-credit:hover { color: #fff; text-decoration: underline; }
   .ss-photo.is-selected { box-shadow: inset 0 0 0 3px var(--accent), var(--shadow-card); }

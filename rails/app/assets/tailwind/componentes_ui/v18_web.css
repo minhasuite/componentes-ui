@@ -31,11 +31,11 @@
   .ss-speed-dial.is-static { position: static; }
   .ss-speed-dial-menu { display: flex; flex-direction: column; align-items: inherit; gap: .5rem; }
   .ss-speed-dial-menu[hidden] { display: none; }
-  .ss-speed-dial-item { display: inline-flex; align-items: center; gap: .65rem; min-height: var(--ss-control-h); padding: .25rem .3rem .25rem calc(var(--ss-pad-x) * .9);
+  .ss-speed-dial-item { display: inline-flex; align-items: center; gap: .75rem; min-height: var(--ss-control-h); padding: .25rem .25rem .25rem var(--ss-pad-x);
                         border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer;
                         font: 700 var(--ss-text-detail) / 1.2 var(--font-sans); text-decoration: none; white-space: nowrap;
                         box-shadow: var(--shadow-hover); transition: background-color var(--ss-dur-short), border-color var(--ss-dur-short), scale var(--ss-dur-indicator, var(--ss-dur-medium)) var(--ss-bounce); }
-  .ss-speed-dial.is-start .ss-speed-dial-item { flex-direction: row-reverse; padding: .25rem calc(var(--ss-pad-x) * .9) .25rem .3rem; }
+  .ss-speed-dial.is-start .ss-speed-dial-item { flex-direction: row-reverse; padding: .25rem var(--ss-pad-x) .25rem .25rem; }
   .ss-speed-dial-item:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
   .ss-speed-dial-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .ss-speed-dial-item:active { scale: .97; transition-duration: .08s; }
@@ -65,15 +65,15 @@
   }
 
   /* ── Rodapé do formulário (Cancelar · Salvar) ── */
-  .ss-form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: calc(var(--ss-gap) * 1.25); }
+  .ss-form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: var(--ss-pad-x); }
   .ss-form-actions.is-start { justify-content: flex-start; }
   .ss-form-actions.is-between { justify-content: space-between; }
   .ss-form-actions.is-between > :first-child { margin-right: auto; }
   /* Preso no fim do painel do diálogo (o corpo rola por cima dele). */
   .ss-dialog-panel-body .ss-form-actions.is-sticky { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(-1 * var(--ss-card-pad));
-    margin-bottom: calc(-1 * var(--ss-card-pad)); padding: calc(var(--ss-card-pad) * .75) var(--ss-card-pad);
+    margin-bottom: calc(-1 * var(--ss-card-pad)); padding: var(--ss-gap) var(--ss-card-pad);
     background: var(--surface); border-top: 1px solid var(--line); }
-  .ss-form-errors ul { margin: 0; padding-left: 1.1rem; list-style: disc; }
+  .ss-form-errors ul { margin: 0; padding-left: 1rem; list-style: disc; }
 
   /* ── Diálogo sem cabeçalho (o conteúdo traz o dele) ── */
   .ss-dialog-panel.is-headless .ss-dialog-panel-body { padding-top: var(--ss-card-pad); }
@@ -82,7 +82,7 @@
   .ss-status[data-tone="warn"] { --c: var(--warn); }
 
   /* ── Tabela: vazio compacto, sem ilustração ── */
-  .ss-empty.is-compact { padding: 1.25rem 1rem; }
+  .ss-empty.is-compact { padding: 1.5rem 1rem; }
 
   /* ── Combobox com ícone/imagem por opção ── */
   .ss-combobox-list [role="option"] { align-items: center; }
@@ -93,7 +93,7 @@
   .ss-combobox-ico svg { width: .95rem; height: .95rem; }
   .ss-combobox-lead { position: absolute; left: .6rem; top: 50%; translate: 0 -50%; display: none; pointer-events: none; }
   .ss-combobox-box.has-lead .ss-combobox-lead { display: inline-flex; }
-  .ss-combobox-box.has-lead > .ss-input { padding-left: 2.6rem; }
+  .ss-combobox-box.has-lead > .ss-input { padding-left: 3rem; }
 
   /* ── Botão de ícone que alterna (aria-pressed troca o ícone) ── */
   .ss-icon-btn.is-toggle .ss-icon-on, .ss-icon-btn.is-toggle[aria-pressed="true"] .ss-icon-off { display: none; }

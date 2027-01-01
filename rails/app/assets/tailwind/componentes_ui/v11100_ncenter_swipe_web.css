@@ -5,7 +5,7 @@
    .ss-row-swipe-only e, com as horas, um Ss::PopoverComponent). Com o mouse, a faixa fica como sem o gesto. */
 @layer components {
   /* Mouse: o vão de antes entre os botões (o .ss-row-actions do v18_web.css traria .25rem). */
-  .ss-ncenter-actions.is-swipe { gap: .1rem; }
+  .ss-ncenter-actions.is-swipe { gap: 0; }
 
   @media (hover: none), (pointer: coarse) {
     /* No gesto, a faixa sai do fluxo do cartão (no celular ela descia para a linha de baixo, com margem negativa). */

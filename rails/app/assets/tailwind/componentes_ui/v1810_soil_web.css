@@ -6,7 +6,7 @@
    estado final direto. Entra na tela pelo ss-in-view (a água sobe do zero). */
 @layer components {
   .ss-soil { --v: 0; --s: 7.5rem; --a1: 0deg; --a2: 0deg; --lf: -30deg; --lt: -45deg; --leaf: var(--success);
-             display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .1rem; width: 100%;
+             display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; width: 100%;
              min-width: 0; text-align: center;
              /* A largura é a que o card dá, nunca a do texto: a coluna não passa da peça (o texto sem quebra corta
                 com elipse em vez de vazar) e o vaso tem o mesmo tamanho em cards da mesma largura. */
@@ -44,10 +44,10 @@
   /* O número numa pílula da superfície no vaso (a letra acompanha o tamanho do desenho, 13% da largura, como no app): tinta sobre superfície (AA nos dois temas), por cima da terra e
      da água. */
   .ss-soil-art > b { position: absolute; left: 50%; top: 77%; transform: translate(-50%, -50%); max-width: 90%;
-                     padding: .1em .55em; border-radius: 999px; background: var(--surface); color: var(--ink);
+                     padding: 0 .5rem; border-radius: 999px; background: var(--surface); color: var(--ink);
                      box-shadow: 0 0 0 1px var(--line); font: 500 max(var(--ss-text-caption), 13cqi)/1.15 var(--font-mono);
                      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ss-soil-band { display: flex; align-items: center; justify-content: center; gap: .35rem; max-width: 100%;
+  .ss-soil-band { display: flex; align-items: center; justify-content: center; gap: .25rem; max-width: 100%;
                   font-size: var(--ss-text-caption); font-weight: 800; color: var(--ink); }
   .ss-soil-band > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ss-soil-band::before { content: ""; flex: none; width: .5rem; height: .5rem; border-radius: 50%; background: var(--leaf); }
@@ -63,7 +63,7 @@
     .ss-card > .ss-soil { width: calc(100% + 1.5 * var(--ss-card-pad)); justify-self: center; }
   }
   @container (max-width: 5.5rem) {
-    .ss-soil-band { gap: .2rem; font-size: var(--ss-text-caption); }
+    .ss-soil-band { gap: .25rem; font-size: var(--ss-text-caption); }
     .ss-soil-band::before { width: .4rem; height: .4rem; }
     .ss-soil small { font-size: var(--ss-text-caption); }
   }

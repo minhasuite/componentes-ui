@@ -1,57 +1,54 @@
 require "test_helper"
 require_relative "../support/trava_espacamento"
+require "tmpdir"
 
 # v1.128.0 · a trava do CSS (minhasuite/issues#451, parte 5a da #447): padding, margin, gap e scroll-padding dos CSS da
 # gem só com a escala SsSpace (4, 8, 12, 16, 24, 32, 48; acima de 48, múltiplos de 8), igual ao conferir_espacamento do
-# Flutter. Os arquivos de MIGRADOS reprovam; os demais só relatam a contagem (SS_SPACE_RELATORIO=1 lista tudo).
+# Flutter. Desde a v1.142.0 (parte 5c, minhasuite/issues#482) reprova todos os CSS da pasta, inclusive arquivo novo, sem
+# lista de migrados (SS_SPACE_RELATORIO=1 lista tudo o que conferiu).
 # Exceção na linha: /* ss-space: ok <motivo> */ no fim dela ou sozinha na linha de cima.
 class TravaEspacamentoTest < ActiveSupport::TestCase
   CSS = Pathname(ComponentesUi::Engine.root).join("app/assets/tailwind/componentes_ui")
-
-  # Parte 5a (v1.128.0) e 5b (v1.140.0, minhasuite/issues#481) de minhasuite/issues#447 feitas; falta a 5c (v14_* a v28_*,
-  # v120/v121, v140–v180, v19_*, v1370 em diante e v11010+), que aumenta esta lista até ela cobrir todos os CSS da gem.
-  MIGRADOS = %w[
-    engine.css v09_fundacao.css v09_layout.css v09_dados.css v09_cards.css v09_forms.css v09_feedback.css
-    v09_acabamento.css safe_area_web.css
-    v10_controles.css v10_dados.css v10_casa.css v10_estrutura.css v10_web.css v10_1_web.css v10_2_web.css
-    v10_3_web.css v11_densidade.css v12_web.css v13_web.css
-    v1100_web.css v1110_web.css v1120_web.css v1130_web.css v1140_web.css v1141_web.css v1142_web.css v1147_web.css
-    v1160_novidades_web.css v1170_menu_botao_web.css v1180_campos_web.css v1200_login_web.css v1210_vazio_web.css
-    v1220_escala_web.css v1240_filtros_web.css v1250_painel_web.css v1260_escala_pessoa_web.css
-    v1270_sino_acoes_web.css v1330_filtros_web.css v1340_erro_web.css
-  ].freeze
   EXCECOES_MAX = 20
 
   def achados(css) = TravaEspacamento.conferir_texto(css, "t.css")
   def valores(css) = achados(css).map { |a| [a.linha, a.propriedade] }
 
-  test "os CSS migrados não têm padding, margin nem gap fora da escala" do
-    MIGRADOS.each { |a| assert CSS.join(a).exist?, "#{a} existe" }
-    erros = TravaEspacamento.conferir(MIGRADOS.map { |a| CSS.join(a).to_s })
-    assert_empty erros, "Fora da escala (arquivo:linha:valor). Use o passo mais perto da escala, um token " \
-                        "(var(--ss-gap|--ss-pad-x|--ss-pad-y|--ss-row-py|--ss-card-pad)) ou marque a linha com " \
-                        "/* ss-space: ok <motivo> */:\n#{erros.map(&:to_s).join("\n")}"
+  def mensagem(erros)
+    "Fora da escala (arquivo:linha:valor). Use o passo mais perto da escala, um token " \
+      "(var(--ss-gap|--ss-pad-x|--ss-pad-y|--ss-row-py|--ss-card-pad)) ou marque a linha com " \
+      "/* ss-space: ok <motivo> */:\n#{erros.map(&:to_s).join("\n")}"
   end
 
-  test "no máximo #{EXCECOES_MAX} exceções nos CSS migrados, todas com motivo" do
-    marcas = MIGRADOS.flat_map { |a| CSS.join(a).read.scan(%r{/\*\s*ss-space:\s*ok\b[^*]*\*/}) }
+  test "nenhum CSS da gem tem padding, margin nem gap fora da escala" do
+    arquivos = TravaEspacamento.arquivos(CSS)
+    refute_empty arquivos
+    erros = TravaEspacamento.conferir(arquivos)
+    puts "\ntrava do CSS (relatório): #{arquivos.size} CSS, #{erros.size} fora da escala\n#{erros.map(&:to_s).join("\n")}" if ENV["SS_SPACE_RELATORIO"].present?
+    assert_empty erros, mensagem(erros)
+  end
+
+  test "a trava lê todos os CSS da pasta, sem lista de inclusão" do
+    assert_equal Dir[CSS.join("*.css")].size, TravaEspacamento.arquivos(CSS).size
+    assert_equal Dir[CSS.join("*.css")].sort, TravaEspacamento.arquivos(CSS)
+  end
+
+  test "um CSS novo fora da escala quebra a trava; um certo na mesma pasta não" do
+    Dir.mktmpdir do |pasta|
+      File.write(File.join(pasta, "v9999_novo_web.css"), "@layer components {\n  .ss-novo { padding: 10px; }\n}\n")
+      File.write(File.join(pasta, "v9998_certo_web.css"), "@layer components {\n  .ss-certo { padding: 8px var(--ss-pad-x); }\n}\n")
+      arquivos = TravaEspacamento.arquivos(pasta)
+      assert_equal Dir[File.join(pasta, "*.css")].size, arquivos.size
+      erros = TravaEspacamento.conferir(arquivos)
+      assert_equal ["v9999_novo_web.css:2:padding: 10px (10px fora da escala)"], erros.map(&:to_s)
+      assert_empty erros.select { |e| e.arquivo == "v9998_certo_web.css" }
+    end
+  end
+
+  test "no máximo #{EXCECOES_MAX} exceções em todos os CSS da gem, todas com motivo" do
+    marcas = TravaEspacamento.arquivos(CSS).flat_map { |a| File.read(a).scan(%r{/\*\s*ss-space:\s*ok\b[^*]*\*/}) }
     assert_operator marcas.size, :<=, EXCECOES_MAX, marcas.join("\n")
     marcas.each { |m| assert_match(/ok\s+\S{3,}/, m, "marca sem motivo: #{m}") }
-  end
-
-  test "os outros CSS da gem ficam em modo relatório (contagem por arquivo)" do
-    outros = Dir[CSS.join("*.css")].reject { |a| MIGRADOS.include?(File.basename(a)) }.sort
-    refute_empty outros
-    todos = TravaEspacamento.conferir(outros)
-    contagem = TravaEspacamento.contagem(todos)
-    linhas = contagem.map { |a, n| format("  %-36s %d", a, n) }
-    if ENV["SS_SPACE_RELATORIO"].present?
-      puts "\ntrava do CSS (relatório): #{todos.size} fora da escala\n#{todos.map(&:to_s).join("\n")}"
-    else
-      puts "\ntrava do CSS: #{todos.size} fora da escala em #{contagem.size} arquivos ainda não migrados " \
-           "(SS_SPACE_RELATORIO=1 lista arquivo:linha:valor)\n#{linhas.first(10).join("\n")}"
-    end
-    assert_kind_of Integer, todos.size
   end
 
   test "propriedades conferidas e as que ficam de fora" do

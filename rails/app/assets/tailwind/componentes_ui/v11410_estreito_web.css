@@ -46,7 +46,7 @@
 /* Barra cheia em 360 px (ou 390 px com a fonte a 1,6× na densidade confortável): o botão não encolhe abaixo do de hoje,
    então o que cede é o espaço. */
 @container ss-shell (max-width: 23.5rem) {
-  /* ss-space: ok 2 px entre botões de 40 a 46 px, a última folga antes de a barra cheia passar da tela em 360 px */
+  /* ss-space: ok folga de 2 px entre botões de 40 a 46 px, a última folga antes de a barra cheia passar da tela em 360 px */
   .ss-shell-top:has(> .ss-shell-top-end > :nth-child(5)) { --ss-shell-gap: 2px; padding-left: max(4px, env(safe-area-inset-left, 0px)); padding-right: max(4px, env(safe-area-inset-right, 0px)); }
 }
 
