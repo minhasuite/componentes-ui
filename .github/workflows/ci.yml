@@ -15,6 +15,7 @@ concurrency:
 jobs:
   flutter:
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 30 # mais lenta verde medida: 6,5 min (minhasuite/issues#529)
     defaults:
       run:
         working-directory: flutter
@@ -28,11 +29,13 @@ jobs:
       # v1.129.0: a trava da escala de espaçamento (SsSpace) reprova: literal de respiro fora da escala em lib/ sai com 1.
       # Exceção só com // ss-space: ok <motivo> (seção v1.129.0 do README; minhasuite/issues#447).
       - run: dart run bin/conferir_espacamento.dart lib
-      - run: flutter test
+      - run: flutter test --timeout=2m
+        timeout-minutes: 20
 
   # O cliente do meulog (pasta meulog/, pacote `meulog`): separado do componentes_ui, sem tela.
   meulog:
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 20 # mais lenta verde medida: 0,8 min (minhasuite/issues#529)
     defaults:
       run:
         working-directory: meulog
@@ -43,10 +46,12 @@ jobs:
       - run: flutter pub get
       - run: dart format --set-exit-if-changed lib test
       - run: flutter analyze
-      - run: flutter test
+      - run: flutter test --timeout=2m
+        timeout-minutes: 10
 
   rails:
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 15 # mais lenta verde medida: 1,5 min (minhasuite/issues#529)
     # Mesma versão de Ruby da suíte (3.3.10); o runner novo do GitHub só tem o último 3.3.x pronto.
     container: ruby:3.3.10
     defaults:
@@ -68,6 +73,7 @@ jobs:
   # do README; minhasuite/issues#457). O teste planta literais numa árvore temporária e prova que a trava falha.
   fontes:
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 10 # mais lenta verde medida: 0,2 min (minhasuite/issues#529)
     steps:
       - uses: actions/checkout@v7
       - run: python3 scripts/test_conferir_fontes.py
@@ -75,6 +81,7 @@ jobs:
 
   gerados:
     runs-on: ${{ vars.RUNNER_LABEL || 'ubuntu-latest' }}
+    timeout-minutes: 10 # mais lenta verde medida: 0,2 min (minhasuite/issues#529)
     steps:
       - uses: actions/checkout@v7
       - run: python3 paletas/gerar.py --check
